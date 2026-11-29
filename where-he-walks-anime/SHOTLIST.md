@@ -33,7 +33,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 14 | 65.63-69.18 | DONE: "Every word of the Torah, living in the light": He reads from a scroll in a synagogue, with light shafts from the windows. | synagogue BG (new), scroll pose |
 | 15 | 69.18-73.24 | DONE: "Calmed the raging water in the middle of the night": a storm on the lake, the boat tossing; He stands and raises His hand; the waves fall still. | storm BG and wave FX (new) |
 | 16 | 73.24-77.30 | DONE: "No crown of gold, just a kingdom from above": on a hill at sunset He lifts a child; rays of light from the clouds. | hill BG (new), child (new) |
-| 17 | 77.30-87.44 | "Lion of Judah, bringing nothing but love": a lion made of light walks beside Him through a golden field and lies down by a lamb; flash back to the city. | field BG, light-lion FX (new) |
+| 17 | 77.30-87.44 | DONE: "Lion of Judah, bringing nothing but love": a lion made of light walks beside Him through a golden field and lies down by a lamb; flash back to the city. | field BG, light-lion FX (new) |
 
 ## Chorus 2 (87.44 - 121.44): the rain stops; people join
 | # | time | shot | needs |
