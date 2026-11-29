@@ -65,9 +65,10 @@ function jesusWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy;
     part(L([[.085,1.06],[.13,1.07],[.14,1.02],[.1,1.0]]),SASH.s,null,null,.0028);
     // ---- near arm (screen-right): hangs relaxed in a wide sleeve, the hand open toward the viewer
     const sw=lerp(-.05,.06,tB), NA=pts=>L(pts.map(p=>[p[0]+sw*(1.42-p[1]),p[1]]));
+    if(!o.noArms){
     part(NA([[.15,1.42],[.235,1.39],[.27,1.25],[.285,1.06],[.31,.87],[.255,.84],[.2,.86],[.19,1.05],[.18,1.25]]),RB.b,[[NA([[.24,1.5],[.4,1.5],[.4,.8],[.27,.85],[.26,1.1]]),RB.s],[NA([[.2,.9],[.33,.9],[.33,.8],[.2,.8]]),RB.d]],
       ()=>{ ink(X,NA([[.22,1.2],[.235,1.06],[.25,.9]]),lw(.0022),'rgba(96,80,120,.7)',[.2,.35]); ink(X,NA([[.26,1.0],[.28,.9]]),lw(.002),'rgba(96,80,120,.7)',[.2,.35]); },.0034);
-    openHand(X,...NA([[.26,.86]])[0],u*.0105,1.75-sw*1.2,false,SK,SKS,INK);
+    openHand(X,...NA([[.26,.86]])[0],u*.0105,1.75-sw*1.2,false,SK,SKS,INK); }
     // ---- mantle: draped round the shoulders, hanging in two panels to the knees (blue stripes near the ends, fringes)
     // mantle panels: cloth hanging from the shoulders, square corners, a slightly wavy hem, folds with a lit edge; the hems swing a little behind the step
     const msw=.012*Math.sin(ph*Math.PI*2-.7), D=pts=>L(pts.map(p=>[p[0]+msw*clamp((1.0-p[1])/.45),p[1]]));
@@ -85,11 +86,12 @@ function jesusWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy;
       ink(X,D([top,knot,end]),lw(.011),'#f6f1e4',[.05,.35]); ink(X,D([top,knot,end]),lw(.0016),'rgba(90,80,120,.6)',[.05,.35]);
       const k=D([knot])[0]; X.fillStyle='#f6f1e4'; X.beginPath(); X.ellipse(k[0],k[1],lw(.0075),lw(.006),0,0,7); X.fill(); X.lineWidth=lw(.0012); X.strokeStyle='rgba(90,80,120,.7)'; X.stroke(); }
     // ---- far arm (screen-left): reaching out toward the young person; the wide sleeve hangs below the forearm
-    const ex=lerp(-.3,-.4,R), ey=lerp(1.05,1.19,R), wx=lerp(-.36,-.6,R), wy=lerp(.92,1.12,R);
+    if(!o.noArms){ const ex=lerp(-.3,-.4,R), ey=lerp(1.05,1.19,R), wx=lerp(-.36,-.6,R), wy=lerp(.92,1.12,R);
     part(L([[-.13,1.42],[-.22,1.405],[ex-.02,ey+.07],[wx-.03,wy+.05],[wx-.06,wy-.02],[wx-.02,wy-.1],[wx+.06,wy-.16],[ex+.06,ey-.17],[ex+.1,ey-.06],[-.18,1.22]]),RB.b,
       [[L([[ex+.15,ey-.06],[wx+.1,wy-.08],[wx+.06,wy-.25],[ex+.2,ey-.3]]),RB.s],[L([[-.3,1.5],[-.13,1.5],[-.17,1.3],[-.3,1.25]]),RB.s]],
       ()=>{ fold([[ex+.04,ey-.02],[wx+.06,wy-.06],[wx+.02,wy-.12]],.0022); fold([[ex+.07,ey-.1],[wx+.08,wy-.14]],.002); fold([[-.2,1.33],[ex+.03,ey+.03]],.002,'rgba(120,104,150,.5)'); },.0034);
-    openHand(X,...T(wx-.035,wy+.005),u*.0105,-.12,true,SK,SKS,INK);
+    openHand(X,...T(wx-.035,wy+.005),u*.0105,-.12,true,SK,SKS,INK); }
+    if(o.extra) o.extra(T,u,X);
   };
   // head on top: long hair, beard, a gentle look toward the young person
   drawHead(X,Object.assign({cx:ox-.005*u,cy:oy-(1.645+bob)*u,S:u*.108,yaw:.32,beard:true,lookX:-.65,lookY:.55,smile:.7,kind:true,smileEye:.6,eyeOpen:.86,body:body},o.headOpt||{})); }
