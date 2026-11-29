@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 22 (chorus 2): children run and laugh in the street (song 103.68-107.74; 92 frames, absorbing the earlier drift) =====
+// three children come running down the lit street toward us, laughing - a girl in a yellow raincoat, a boy in a red hoodie, a small one in green
+// who stamps through a puddle in a splash of gold; every footfall leaves a small ring of light. Behind them, on the left, He and the young person
+// walk slowly and watch them go by.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d');
+const WK=mkLayer(), X=WK.getContext('2d');
+const CX=.3, FPS=24, NF=92, DUR=NF/FPS;
+const PUD=[.25,8.3];
+const S=bgStreet3(X,{cx:CX,lightsK:1.7,noRain:true,noRings:true,sky:['#0c1440','#22306e','#5a5aa0','#a888b8'],clearing:true,puddles:[[-.4,3.6,2.3,1.3],[PUD[0],PUD[1],.85,.75]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// the children: path start -> end (street metres), start time, run duration
+const KIDS=[ {kid:KID_GIRL, a:[.3,10.2],  b:[-2.8,3.4], t0:-.35, d:3.0, ph:.1, look:{lookX:-.6,lookY:.2}},
+             {kid:KID_BOY,  a:[1.0,11.6],  b:[-1.5,2.7], t0:.05,  d:3.2, ph:.45, look:{lookX:.5,lookY:-.1,yaw:-.05}},
+             {kid:KID_SMALL,a:[.9,12.4],   b:[-.4,4.2],  t0:.5,  d:3.3, ph:.7, look:{lookX:-.4,lookY:.3}} ];
+const kidPos=(k,t)=>{ const f=(t-k.t0)/k.d; return f<0||f>1.05?null:{x:lerp(k.a[0],k.b[0],f),z:lerp(k.a[1],k.b[1],f),f}; };
+// the small one reaches the puddle at this time (nearest point of the path)
+const SPL=(()=>{ const k=KIDS[2]; let best=1e9, bt=0; for(let t=0;t<DUR;t+=.01){ const p=kidPos(k,t); if(!p) continue; const d=Math.hypot(p.x-PUD[0],p.z-PUD[1]); if(d<best){ best=d; bt=t; } } return bt; })();
+let cache=null, cacheKey=-1;
+function lit(L,base,Ju,ambK,rimA,ink_){ inkOuter(L,ink_||1.1,'#0c0a18'); lightLayer(L,{ambient:'#8a84c8',ambientK:ambK,key:[base[0],base[1]-1.2*Ju,1.6*Ju,'rgba(255,214,150,1)',.4],rims:[{dx:3,dy:0,col:'rgba(255,214,160,1)',a:rimA}]}); }
+function drawChars(th){ const items=[];
+  // He and the young person, walking slowly on the left and watching the children go by
+  const Jx=1.45, Jz=lerp(8.9,8.5,th/DUR), base=S.P(Jx,0,Jz), Ju=S.f/Jz, ph=th/1.3;
+  { const J=mkLayer(), JC=J.getContext('2d'); jesusWalk(JC,{u:Ju,ox:base[0],oy:base[1],phase:ph,reach:0,headOpt:{lookX:-.7,lookY:.35,smile:.6,yaw:-.25}}); inkOuter(J,1.0,'#6a4c6a');
+    lightLayer(J,{ambient:'#e0d0f4',ambientK:.16,key:[base[0],base[1]-1.3*Ju,1.1*Ju,'rgba(255,224,176,1)',.4],rims:[{dx:2,dy:0,col:'rgba(255,236,196,1)',a:.45}]});
+    items.push({L:J,z:Jz,by:base[1],refl:.9,glowJ:true}); }
+  { const Yx=Jx+.75, Yz=Jz-.25, yb=S.P(Yx,0,Yz), Yu=S.f/Yz, Y=mkLayer(); youngWalk(Y.getContext('2d'),{u:Yu,ox:yb[0],oy:yb[1],phase:ph,headOpt:{yaw:-.3,lookX:-.9,lookY:.1,smile:.85,smileEye:.6,open:.15}}); inkOuter(Y,1.2,'#0b0a1c');
+    lightLayer(Y,{ambient:'#7d84cc',ambientK:.36,key:[base[0],base[1]-1.1*Ju,1.3*Ju,'rgba(255,212,150,1)',.5],rims:[{dx:3,dy:0,col:'rgba(255,214,160,1)',a:.85}]});
+    items.push({L:Y,z:Yz,by:yb[1],refl:.7}); }
+  // the children
+  KIDS.forEach((k,i)=>{ const p=kidPos(k,th); if(!p) return; const b=S.P(p.x,0,p.z), u=S.f/p.z, L=mkLayer();
+    const laugh=Math.abs(Math.sin(th*9+i*2)), happy=((th*2.2+i*.37)%1)<.45;
+    kidRun(L.getContext('2d'),{u,ox:b[0],oy:b[1],phase:(th-k.t0)*1.55+k.ph,kid:k.kid,headOpt:Object.assign({open:.35+.35*laugh,happyEyes:happy,smile:.95},k.look)});
+    lit(L,base,Ju,.3,.75,1.1); items.push({L,z:p.z,by:b[1],refl:.7}); });
+  items.sort((a,b)=>b.z-a.z); return {items,Jx,Jz,base,Ju}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(cacheKey!==th){ cache=drawChars(th); cacheKey=th; }
+  const {items,Jx,Jz,base,Ju}=cache;
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  S.wallLight(Jx,1.4,Jz,'rgba(255,200,130,A)',.5,4.6); S.groundGlow(Jx,Jz,5.0,'rgba(255,205,140,A)',.42); S.groundGlow(Jx,Jz,1.4,'rgba(255,236,200,A)',.45);
+  // a ring of light at every footfall (three steps a second for each child)
+  X.save(); X.globalCompositeOperation='lighter'; KIDS.forEach((k,ki)=>{ for(let s=0;s<14;s++){ const ts=k.t0+.15+s/3.1, age=(t-ts)*FPS; if(age<0||age>14) continue; const p=kidPos(k,ts); if(!p) continue;
+    const c=S.P(p.x+(s%2?.06:-.06),0,p.z), r=S.f*(.05+.22*age/14)/p.z; X.strokeStyle=`rgba(255,220,150,${.55*(1-age/14)})`; X.lineWidth=Math.max(1,S.f*.012/p.z); X.beginPath(); X.ellipse(c[0],c[1],r,r*S.hc/p.z*.9,0,0,7); X.stroke(); } }); X.restore();
+  // the characters far to near, each mirrored in the wet road
+  items.forEach(it=>{ S.reflect(it.L,it.by,it.refl,t*2.5); if(it.glowJ){ glow(X,base[0],base[1]-1.0*Ju,1.3*Ju,'rgba(255,214,160,A)',.3); glow(X,base[0],base[1]-1.64*Ju,.55*Ju,'rgba(255,240,205,A)',.4); } X.drawImage(it.L,0,0);
+    // the splash where the small one stamps through the puddle, drawn just in front of them
+    if(it.splash){} });
+  { const age=t-SPL; if(age>-.02&&age<1.0){ const c=S.P(PUD[0],0,PUD[1]), u=S.f/PUD[1]; X.save(); X.globalCompositeOperation='lighter';
+      for(let r=0;r<2;r++){ const a=clamp((age-r*.15)/.8); if(a<=0||a>=1) continue; X.strokeStyle=`rgba(255,226,160,${.7*(1-a)})`; X.lineWidth=2.5; X.beginPath(); X.ellipse(c[0],c[1],u*(.15+.75*a),u*(.15+.75*a)*S.hc/PUD[1],0,0,7); X.stroke(); }
+      for(let k=0;k<38;k++){ const ang=(hash(k)-.5)*2.6-Math.PI/2, v=(1.7+hash(k+.3)*1.9), vx=Math.cos(ang)*v*.6, vy=-Math.sin(ang)*v, x=vx*age, y=vy*age-4.9*age*age; if(y<-.02) continue;
+        const px=c[0]+x*u, py=c[1]-y*u, rr=Math.max(1.5,u*(.012+.012*hash(k+.6))); X.fillStyle=`rgba(255,${196+Math.round(50*hash(k+.9))},${120+Math.round(60*hash(k+.2))},${.95*(1-age)})`; X.beginPath(); X.ellipse(px,py,rr,rr*1.4,Math.atan2(vy-9.8*age,vx),0,7); X.fill(); }
+      X.restore(); } }
+  // camera: a gentle pan left with the children and a slight push
+  const s=1+.04*ease(t/DUR), fx=lerp(1050,860,ease(t/DUR)); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(fx,560); O.scale(s,s); O.translate(-fx+lerp(0,40,ease(t/DUR)),-560); O.drawImage(WK,0,0); O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

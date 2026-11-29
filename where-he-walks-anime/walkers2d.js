@@ -77,3 +77,42 @@ function townWalk(X,o){ const who=o.who, u=o.u, ox=o.ox, oy=o.oy, ph=((o.phase||
   return withLook(look,()=>{ const v=drawHead(X,opt); if(OLD) drawBeanie(X,v,hS,0); return v; }); }
 // darken a #rrggbb colour by k (0..1)
 function shadeHex(h,k){ const n=parseInt(h.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255; return '#'+[r,g,b].map(c=>Math.round(c*k).toString(16).padStart(2,'0')).join(''); }
+// ===== children running (3/4, facing screen-left): a run cycle with a forward lean, bent pumping arms, knees lifting high =====
+// o.kid: {h: body height scale, look (palettes for the head), coat:{b,s,d,l}, legs:{b,s}, shoe, line, hem (coat length below the hip), head:{...head-rig options}}
+function kidRun(X,o){ const u=o.u, ox=o.ox, oy=o.oy, K=o.kid, hs=K.h||1, ph=((o.phase||0)%1+1)%1, TAU=Math.PI*2, lean=.2;
+  const Lt=.245*hs, Ls=.235*hs, hipY=.51*hs, shY=hipY+.36*hs, LINE=K.line||'#1a1020';
+  // a leg at phase p: thigh angle a (+ = forward), knee flex k (high while the leg swings through, low at contact)
+  const legJ=p=>{ const a=.62*Math.sin(TAU*p), k=.25+1.15*Math.max(0,Math.sin(TAU*p+1.9)), hip=[0,hipY], kn=[-Math.sin(a)*Lt,hipY-Math.cos(a)*Lt], an=[kn[0]-Math.sin(a-k)*Ls,kn[1]-Math.cos(a-k)*Ls]; return {a,k,hip,kn,an,ang:a-k}; };
+  const nearL=legJ(ph), farL=legJ(ph+.5), off=.065*hs-Math.min(nearL.an[1],farL.an[1])+.025*hs*Math.max(0,Math.cos(TAU*ph*2));   // the lowest foot on the ground, a little lift in mid-stride
+  const T=(x,y)=>[ox+(x-lean*Math.max(0,y-hipY))*u,oy-(y+off)*u], L=pts=>pts.map(p=>T(p[0],p[1])), lw=a=>a*u;
+  const part=(pts,col,shadows,inner,w=.0036)=>{ fillS(X,pts,col); if(shadows) inside(X,pts,()=>shadows.forEach(([sh,c])=>fillS(X,sh,c))); if(inner) inside(X,pts,inner); inkC(X,pts,lw(w),LINE); };
+  const drawLeg=(J,far)=>{ const c=far?{b:K.legs.s,s:K.legs.s}:K.legs, P=tubeM([[J.hip[0]+(far?-.03:.03),J.hip[1]],J.kn,[J.an[0],J.an[1]+.02]],[.11*hs,.08*hs,.062*hs]);
+    part(L(P),c.b,[[L([[J.hip[0]+.04,J.hip[1]+.1],[.4,J.hip[1]+.1],[.4,J.an[1]-.1],[J.an[0]+.02,J.an[1]],[J.kn[0]+.025,J.kn[1]]]),c.s]],null,.0032);
+    const a=T(J.an[0],J.an[1]); X.save(); X.translate(a[0],a[1]); X.scale(-1,1); sideFoot(X,0,0,u/100*.52*hs,-(J.ang*.8+.1),{kind:'sneaker',px:lw(.003),shoe:far?shadeHex(K.shoe,.72):K.shoe}); X.restore(); };
+  // arms: upper arm swings against the same-side leg, the elbow bent about 80 degrees, small fists
+  const armJ=(p,sh)=>{ const b=.85*Math.sin(TAU*(p+.5)), el=[sh[0]-Math.sin(b)*.17*hs,sh[1]-Math.cos(b)*.17*hs], fa=b+1.35, wr=[el[0]-Math.sin(fa)*.15*hs,el[1]-Math.cos(fa)*.15*hs]; return {sh,el,wr}; };
+  const drawArm=(A,far)=>{ const col=far?{b:K.coat.s,s:K.coat.d}:K.coat, look=K.look.pal;
+    const f=T(A.wr[0]-.01,A.wr[1]); X.fillStyle=far?look.skinS:look.skin; X.strokeStyle=LINE; X.lineWidth=lw(.003); X.beginPath(); X.arc(f[0],f[1],lw(.036*hs),0,7); X.fill(); X.stroke();
+    part(L(tubeM([A.sh,A.el,A.wr],[.09*hs,.075*hs,.065*hs])),col.b,[[L([[A.sh[0]+.03,A.sh[1]+.1],[.5,A.sh[1]+.1],[.5,A.wr[1]-.2],[A.wr[0]+.02,A.wr[1]],[A.el[0]+.025,A.el[1]]]),col.s]],null,.0032); };
+  const body=()=>{
+    drawArm(armJ(ph+.5,[-.08*hs,shY-.02]),true);
+    drawLeg(farL,true); drawLeg(nearL,false);
+    // the coat / hoodie: shoulders to the hem, flaring a little with the run
+    const hem=hipY-(K.hem||0), fl=.02*Math.sin(TAU*ph*2);
+    const TOR=L([[-.12*hs,shY+.01],[-.16*hs,shY-.06],[-.15*hs,hipY+.15],[-.155*hs-fl,hem],[.15*hs+fl,hem-.01],[.15*hs,hipY+.15],[.16*hs,shY-.05],[.11*hs,shY+.02],[.0,shY+.04]]);
+    part(TOR,K.coat.b,[[L([[.03,shY+.2],[.4,shY+.2],[.4,hem-.1],[.06,hem-.1],[.05,hipY+.2]]),K.coat.s],[L([[-.18,shY+.04],[-.06,shY+.06],[.0,shY+.03],[-.1,shY-.03],[-.17,shY-.05]]),K.coat.l]],
+      ()=>{ ink(X,L([[-.02,shY+.02],[-.015,hipY+.1],[-.01,hem]]),lw(.0024),'rgba(10,8,20,.5)',[.05,.05]); if(K.trim) for(const y of [shY-.12,hipY+.12]){ const b=T(-.05,y); X.fillStyle=K.trim; X.beginPath(); X.arc(b[0],b[1],lw(.012),0,7); X.fill(); } },.0036);
+    if(K.hood) part(L([[-.09,shY+.02],[-.07,shY+.09],[.0,shY+.11],[.09,shY+.08],[.11,shY+.02],[.03,shY+.03]]),K.coat.b,[[L([[.0,shY+.2],[.2,shY+.2],[.2,shY],[.02,shY+.03]]),K.coat.s]],null,.0032);
+    drawArm(armJ(ph,[.09*hs,shY-.02]),false); };
+  const hx=T(-.01,shY+.17*hs)[0], hy=T(0,shY+.17*hs)[1], hS=u*.135*Math.sqrt(hs);
+  const opt=Object.assign({cx:hx,cy:hy,S:hS,yaw:-.3,pitch:.05,chinK:.78,eyeK:1.25,eyeH:1.15,kind:true,neckK:.7,smile:.9,open:.45,lookX:-.5,lookY:.1,body},K.head||{},o.headOpt||{});
+  return withLook(K.look,()=>drawHead(X,opt)); }
+const KID_GIRL={h:.95,line:'#2a1810',hem:.18,coat:{b:'#f2c230',s:'#c8901c',d:'#9a6a12',l:'#ffe27a'},legs:{b:'#3a3a6a',s:'#262650'},shoe:'#d8343a',trim:'#2a1810',
+  look:{pal:{skin:'#f4caa8',skinS:'#d49a82',skinS2:'#b07a64',skinL:'#ffe2cc',line:'#4a2418',hair:'#5a2e18',hairS:'#381a0c',hairLine:'#1c0a06'},hc:{base:'#5a2e18',shadow:'#381a0c',deep:'#200e06',light:'#9a5a32',shine:'#c08050',line:'#1c0a06'}},
+  head:{fem:true,iris:['#1c0e08','#6a3a18','#d0904a']}};
+const KID_BOY={h:1.0,line:'#1c1018',hem:-.02,hood:true,coat:{b:'#d8424a',s:'#a82a3a',d:'#7a1a2a',l:'#ff7a72'},legs:{b:'#3a4a78',s:'#283458'},shoe:'#f0f0f4',
+  look:{pal:{skin:'#d8a07a',skinS:'#ae7860',skinS2:'#8e5c48',line:'#3a1e14'}},
+  head:{hair:'messy',hairCol:{base:'#1c1a2a',shadow:'#0e0c18',deep:'#06060e',light:'#4a4a70'},iris:['#101018','#3a2a1a','#8a6a4a']}};
+const KID_SMALL={h:.82,line:'#10201a',hem:.04,coat:{b:'#4aa86a',s:'#2e7a4a',d:'#1e5a36',l:'#8ad89a'},legs:{b:'#4a3a2a',s:'#32261a'},shoe:'#3a6ad8',trim:'#f0e070',
+  look:{pal:{skin:'#c8865c',skinS:'#9e6044',skinS2:'#7e4a34',line:'#3a1e14'}},
+  head:{hair:'short',noBangs:false,hairCol:{base:'#16120e',shadow:'#0a0806',light:'#4a3a2a'},iris:['#0e0a06','#2a1a0c','#6a4a2a']}};

@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script>
+const OUT=document.getElementById('c'), X=OUT.getContext('2d');
+X.fillStyle='#3a3470'; X.fillRect(0,0,W,H); X.fillStyle='#2a2450'; X.fillRect(0,1000,W,80); X.fillRect(0,480,W,4);
+const u=430;
+[0,.125,.25,.375,.5,.625].forEach((ph,i)=>kidRun(X,{u,ox:150+i*290,oy:470,phase:ph,kid:[KID_GIRL,KID_BOY,KID_SMALL][i%3]}));
+[0,.125,.25,.375,.5,.625].forEach((ph,i)=>kidRun(X,{u,ox:150+i*290,oy:1000,phase:ph,kid:KID_BOY,headOpt:i%2?{happyEyes:true,open:.6}:{}}));
+window.READY=true;
+</script>
