@@ -21,7 +21,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 06 | 22.68-26.56 | DONE: He kneels beside them on the wet road and holds out His hand ("Yeah, you know it's true"). | Jesus kneeling (new pose) |
 | 07 | 26.56-30.62 | DONE: Close-up of the two hands: theirs hesitates, then takes His; light blooms where they touch. | hands close-up (hand rig: have) |
 | 08 | 30.62-34.68 | DONE: Wide: a ripple of light runs down the wet street, and windows and signs flicker on one by one. | street with animated lights (extend bgstreet3) |
-| 09 | 34.68-38.74 | "Every step you move": low shot of feet, His sandals and their sneakers side by side; each step leaves a glowing ripple. | feet walk close-up (new) |
+| 09 | 34.68-38.74 | DONE: "Every step you move": low shot of feet, His sandals and their sneakers side by side; each step leaves a glowing ripple. | feet walk close-up (new) |
 | 10 | 38.74-46.85 | They walk down the street together; cut-in: a woman at a window and an old man under an awning look up as the light passes. | standing young person (new), townspeople (new) |
 | 11 | 46.85-57.51 | Crane up: the light spreads through the dark city like a path; the clouds part; the stars dissolve into the night sky over the Sea of Galilee (into verse 1). | city aerial (new), sky |
 

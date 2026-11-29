@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="feet2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 09: "Every step you move" (song 34.68-38.74, 4.06 s; beats every 0.508 s, His heel lands every second beat) =====
+// a tracking shot at ground level: His sandalled feet under the swinging robe hem in front, their sneakers under jeans behind,
+// walking in step; every step of His sends a ring of light across the wet ground; puddles and lights slide past.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=4.06, PB=1.016;
+const SKY=mkLayer(); { const p=SKY.getContext('2d'); bgNeon(p,{seed:63,sx:600,noRain:true}); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const V=.55/PB;
+// camera at knee height looking down at the feet: His ground line, theirs a little further up (further away)
+const JG=560, YG=488, JS=12.5, YS=9.8, JX=1080, YX=520;
+function leg(ph){ const A=V*1.2*PB/2; ph=((ph%1)+1)%1;
+  if(ph<.6){ const u=ph/.6, x=A-2*A*u, ang=u<.2?.28*(1-u/.2):u>.7?-.5*((u-.7)/.3):0, lift=u>.7?.035*((u-.7)/.3):0; return {x,lift,ang}; }
+  const s=(ph-.6)/.4, x=-A+2*A*ease(s), ang=lerp(-.5,.28,ease(s)), lift=.035*(1-s)+.055*Math.sin(Math.PI*s); return {x,lift,ang}; }
+let cache=null, ck=-1;
+function drawYoung(th){ const L=mkLayer(), c=L.getContext('2d');
+  for(const side of [1,0]){ const g=leg(th/(2*PB)+.5*side+.02), ax=YX+g.x*100*YS, ay=YG-10.3*YS-g.lift*100*YS, kx=YX+(g.x*.35+.04)*100*YS;
+    jeansLeg(c,[ax,ay],[kx,-40],YS,{col:side?'#2e3758':'#3c4770',shade:side?'#1d2340':'#262c4a',px:2});
+    sideFoot(c,ax,ay,YS,g.ang,{kind:'sneaker',px:2.2,shoe:side?'#c9c7dc':'#ecebf4'}); }
+  inkOuter(L,1.3,'#0b0a1c'); lightLayer(L,{ambient:'#7d84cc',ambientK:.35,key:[JX,YG-150,700,'rgba(255,214,160,1)',.35],rims:[{dx:-3,dy:0,col:'rgba(255,220,170,1)',a:.7}]}); return L; }
+function drawJesus(th){ const L=mkLayer(), c=L.getContext('2d'), js=JS, jg=JG, gs=[0,1].map(side=>leg(th/(2*PB)+.5*side));
+  gs.forEach((g,side)=>{ const ax=JX+g.x*100*js, ay=jg-8.5*js-g.lift*100*js;
+    ink(c,[[ax-.5*js,ay+2*js],[ax-.2*js,ay-16*js]],5.4*js,'#2a1c28',[.05,.05]); ink(c,[[ax-.5*js,ay+2*js],[ax-.2*js,ay-16*js]],4.5*js,side?'#b57d66':'#e0aa86',[.05,.05]);
+    sideFoot(c,ax,ay,js,g.ang,{kind:'sandal',px:2.4,skin:side?'#c89272':'#e0aa86'}); });
+  const fx=Math.max(gs[0].x,gs[1].x), bx=Math.min(gs[0].x,gs[1].x), ph=th/(2*PB)*Math.PI*2, R=(x,y)=>[JX+x*100*js,jg-y*100*js];
+  const N=9, hem=[]; for(let k=0;k<=N;k++){ const u=k/N, x=lerp(-.42+.18*bx,.4+.3*fx,u), y=.1+.018*Math.sin(u*Math.PI*N*.5+ph)*(1-.5*Math.abs(u-.5))+(u>.85?.02*(u-.85)/.15:0); hem.push(R(x,y)); }
+  const ROBE=[R(-.55,.6),R(.6,.6),R(.5+.22*fx,.3),...hem.slice().reverse(),R(-.5+.12*bx,.28)];
+  fillS(c,ROBE,'#f3ead6');
+  inside(c,ROBE,()=>{ for(let k=0;k<N;k++){ const u=(k+.5)/N, x=lerp(-.42+.18*bx,.4+.3*fx,u), x0=lerp(-.5,.55,u)+.03*Math.sin(ph+k); const sh=k%2===0;
+      fillS(c,[R(x0-.01,.6),R(x0+.025,.6),R(x+.035,.08),R(x-.02,.08)],sh?'rgba(160,145,200,.42)':'rgba(255,252,240,.5)'); }
+    fillS(c,[R(-.7,.7),R(-.28,.7),R(-.3+.12*bx,.05),R(-.7,.05)],'rgba(150,135,190,.5)'); fillS(c,[R(.3,.7),R(.7,.7),R(.6+.3*fx,.05),R(.3+.28*fx,.05)],'rgba(255,240,200,.35)');
+    ink(c,hem.map(p=>[p[0],p[1]-3*js]),3.2,'rgba(150,130,180,.6)',[.05,.05]); });
+  inkC(c,ROBE,3,'#3a2a40');
+  inkOuter(L,1.4,'#1a1426'); lightLayer(L,{ambient:'#e0d6f4',ambientK:.16,key:[JX,jg-40*js,900,'rgba(255,224,176,1)',.35],rims:[{dx:-3,dy:0,col:'rgba(255,226,180,1)',a:.6}]}); return L; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, camX=V*t, PX=JS*100;   // ground px per metre at His line
+  if(ck!==th){ cache={Y:drawYoung(th),J:drawJesus(th)}; ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  // the wet road fills the frame: dark asphalt; the lit street above us mirrored in it (blurred colour), sliding past
+  { const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#2a2058'); g.addColorStop(1,'#110c2c'); X.fillStyle=g; X.fillRect(0,0,W,H);
+    const off=-(camX*PX*.9)%W; X.save(); X.globalAlpha=.45; X.filter='blur(6px)'; X.translate(0,H); X.scale(1,-1); X.drawImage(SKY,off,-200,W,H*1.3); X.drawImage(SKY,off+W,-200,W,H*1.3); X.restore(); }
+  // grain + puddles (sharper reflections) at their place on the road, moving with it
+  X.save(); for(let k=0;k<700;k++){ const wx=hash(k)*30, y=hash(k+.5)*H, x=((wx-camX)*PX%(W+100)+W+100)%(W+100)-50; X.fillStyle=hash(k+.7)<.5?'rgba(170,150,240,.12)':'rgba(5,3,20,.22)'; X.fillRect(x,y,2.5,1.5); } X.restore();
+  for(let k=0;k<10;k++){ const wx=k*1.1+hash(k+3.2)*.6, y=lerp(560,1040,hash(k+3.4)), rx=90+hash(k+3.3)*170, ry=rx*.32, x=(wx-camX)*PX+200;
+    if(x<-rx||x>W+rx) continue; X.save(); X.beginPath(); X.ellipse(x,y,rx,ry,0,0,7); X.clip(); X.fillStyle='rgba(24,16,60,.55)'; X.fill(); X.globalAlpha=.75; X.translate(0,H); X.scale(1,-1); X.drawImage(SKY,-(camX*PX*.9)%W,-200,W,H*1.3); X.restore();
+    X.strokeStyle='rgba(210,200,255,.25)'; X.lineWidth=1.5; X.beginPath(); X.ellipse(x,y,rx,ry,0,0,7); X.stroke(); }
+  // rings of light where His heels land (they stay where they were struck while the camera moves on)
+  for(let k=0;k<6;k++){ const ts=k*PB, age=t-ts; if(age<0||age>1.7) continue; const wx=V*ts+.36, x=JX+(wx-camX)*PX, y=JG+6, a=1-age/1.7, rx=50+560*Math.pow(age/1.7,.7), ry=rx*.3;
+    X.save(); X.globalCompositeOperation='lighter'; X.strokeStyle=`rgba(255,236,190,${.85*a})`; X.lineWidth=7*a+1.5; X.beginPath(); X.ellipse(x,y,rx,ry,0,0,7); X.stroke();
+    X.lineWidth=2.5; X.strokeStyle=`rgba(255,255,240,${.6*a})`; X.beginPath(); X.ellipse(x,y,rx*.68,ry*.68,0,0,7); X.stroke(); X.restore(); glow(X,x,y,170,'rgba(255,220,160,A)',.55*a*a);
+    for(let m=0;m<9;m++){ const ma=age*(1.1+hash(k*9+m)), mx=x+(hash(k*9+m+.3)-.5)*rx*1.3, my=y-ma*190-10; if(ma<1.4) star4(X,mx,my,4+6*hash(k*9+m+.6),(1-ma/1.4)*.9); } }
+  // reflections (each about its own ground line), then the walkers
+  // reflections fade away from where the feet touch the water (wet asphalt mirrors only close to the contact)
+  for(const [Lr,g] of [[cache.Y,YG],[cache.J,JG]]){ const T=mkLayer(), tc=T.getContext('2d'); tc.save(); tc.filter='blur(1.8px)'; tc.translate(0,2*g); tc.scale(1,-1); tc.drawImage(Lr,0,0); tc.restore();
+    tc.globalCompositeOperation='destination-in'; const fg=tc.createLinearGradient(0,g,0,g+320); fg.addColorStop(0,'rgba(0,0,0,.5)'); fg.addColorStop(.35,'rgba(0,0,0,.22)'); fg.addColorStop(1,'rgba(0,0,0,0)'); tc.fillStyle=fg; tc.fillRect(0,0,W,H); X.drawImage(T,0,0); }
+  X.drawImage(cache.Y,0,0); glow(X,JX,JG-80,560,'rgba(255,214,160,A)',.2); X.drawImage(cache.J,0,0);
+  X.save(); for(let k=0;k<150;k++){ const v=46+hash(k+.1)*20, l=16+hash(k+.2)*26, x=hash(k+.3)*W, y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60, a=.15+hash(k+.6)*.2; X.strokeStyle=`rgba(225,230,255,${a})`; X.lineWidth=1.3; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0); grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
