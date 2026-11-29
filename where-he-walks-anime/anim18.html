@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 02 (intro): close on the broken "HOPE" sign (song 4.00-7.28, 3.28 s) =====
+// a vertical neon sign on a wet wall at night: H, P, E burn orange; the O is a dead grey tube that tries to light - a few weak flickers that die;
+// rain streams down the sign, drops gather on its bottom edge and fall; the street behind is a cold blur; a slow tilt down.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=3.28; const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const BG=mkLayer(); { const c=BG.getContext('2d'); bgNeon(c,{seed:77,sx:-600,noRain:true}); c.fillStyle='rgba(10,8,40,.55)'; c.fillRect(0,0,W,H); }
+const SX=1020, SY0=60, SW=300, LH=330;      // the sign box (screen units at the start of the tilt)
+const NEON='#ff9a3c', NEONG='rgba(255,140,60,A)';
+function letter(c,ch,x,y,on,flick){ c.save(); c.font='900 250px "Inter","Arial Black",sans-serif'; c.textAlign='center'; c.textBaseline='middle';
+  if(on){ c.shadowColor=NEON; c.shadowBlur=60; c.lineWidth=22; c.strokeStyle=NEON; c.strokeText(ch,x,y); c.shadowBlur=20; c.lineWidth=7; c.strokeStyle='#fff4dc'; c.strokeText(ch,x,y); }
+  else { c.lineWidth=22; c.strokeStyle='#4a4058'; c.strokeText(ch,x,y); c.lineWidth=7; c.strokeStyle='#6a6070'; c.strokeText(ch,x,y);
+    if(flick>0){ c.globalAlpha=flick; c.shadowColor=NEON; c.shadowBlur=40; c.lineWidth=18; c.strokeStyle='rgba(255,150,70,.8)'; c.strokeText(ch,x,y); } }
+  c.restore(); }
+function renderFrame(i){ const t=i/FPS, tilt=ease(t/DUR)*260;
+  // the O tries to light: a few weak flickers that die out
+  const fl=[[.55,.07,.5],[.9,.05,.35],[1.6,.1,.6],[1.75,.04,.3],[2.6,.06,.2]].reduce((m,[a,d,s])=>t>=a&&t<a+d?Math.max(m,s):m,0);
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(BG,-60,-40-tilt*.3,W*1.08,H*1.08);
+  // the wall the sign hangs from (dark, wet, streaked)
+  X.save(); X.translate(0,-tilt); X.fillStyle='#16123a'; X.fillRect(1380,-200,600,1700); X.strokeStyle='rgba(120,110,200,.15)'; X.lineWidth=2; for(let k=0;k<30;k++){ const x=1400+hash(k)*560; X.beginPath(); X.moveTo(x,-200); X.lineTo(x+hash(k+.5)*10,1500); X.stroke(); }
+    // bracket arms
+    X.fillStyle='#0e0c26'; for(const y of [SY0+80,SY0+1180]){ X.fillRect(SX+SW/2,y,240,18); }
+    // the sign box
+    X.fillStyle='#0e0b24'; X.fillRect(SX-SW/2,SY0,SW,LH*4+80); X.fillStyle='#2a1e2e'; X.fillRect(SX-SW/2+16,SY0+16,SW-32,LH*4+48); X.strokeStyle='#4a3a4a'; X.lineWidth=4; X.strokeRect(SX-SW/2+16,SY0+16,SW-32,LH*4+48);
+    glow(X,SX,SY0+LH*.5+40,420,NEONG,.35); glow(X,SX,SY0+LH*2.5+40,420,NEONG,.35); glow(X,SX,SY0+LH*3.5+40,420,NEONG,.35); if(fl>0) glow(X,SX,SY0+LH*1.5+40,420,NEONG,.3*fl);
+    ['H','O','P','E'].forEach((ch,k)=>letter(X,ch,SX,SY0+LH*(k+.5)+40,k!==1,k===1?fl:0));
+    // the orange light on the wet wall beside it
+    X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(SX+SW/2,0,SX+SW/2+400,0); g.addColorStop(0,'rgba(255,140,60,.22)'); g.addColorStop(1,'rgba(255,140,60,0)'); X.fillStyle=g; X.fillRect(SX+SW/2,SY0,400,LH*4+80); X.restore();
+    // water running down the sign face, drops gathering at the bottom edge and falling
+    X.save(); X.strokeStyle='rgba(220,230,255,.35)'; X.lineWidth=2; for(let k=0;k<14;k++){ const x=SX-SW/2+24+hash(k)*(SW-48), y0=SY0+20+((hash(k+.3)*LH*4+t*(120+80*hash(k+.5)))%(LH*4)); X.beginPath(); X.moveTo(x,y0); X.lineTo(x+2,y0+40+hash(k+.7)*60); X.stroke(); } X.restore();
+    for(let k=0;k<9;k++){ const x=SX-SW/2+20+k*(SW-40)/8, ph=(t*.9+hash(k+2))%1, by=SY0+LH*4+80; const y=ph<.6?by+ph*12:by+7+Math.pow((ph-.6)/.4,2)*500; X.fillStyle=`rgba(225,235,255,${ph<.6?.8:.7})`; X.beginPath(); X.ellipse(x,y,4,ph<.6?4+ph*8:7,0,0,7); X.fill(); }
+  X.restore();
+  // rain in front (on ones)
+  X.save(); for(let k=0;k<220;k++){ const v=60+hash(k+.1)*30, l=30+hash(k+.2)*40, y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60, x=hash(k+.3)*W-y*.08; X.strokeStyle=`rgba(210,220,245,${.2+hash(k+.6)*.3})`; X.lineWidth=1.4; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.08,y+l); X.stroke(); } X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0); grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

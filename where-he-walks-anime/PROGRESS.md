@@ -81,6 +81,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 20:07-20:12 CET (block 2 of 2): shot 17 done ("Lion of Judah, bringing nothing but love", song 77.30-87.44, 10.1 s; `anim16.html` -> `shot17.mp4`, stills `kf26a.png` walking / `kf26.png` lying with the lamb). A golden wheat field at sunset (thousands of stalks and ears lit from the low sun, a trampled path, swaying wheat in front). A lion made of light forms from gathering sparks and walks beside Him (a four-leg walk cycle), sparks streaming off its mane; they stop, the lion lies down (front legs stretched out on the ground, hind legs folded), the lamb walks up and nestles against its chest, His hand rests over them, a warm pulse of light on "love"; then the frame flashes white into chorus 2. The lion is drawn in profile (deep chest, shaggy tufted mane over the shoulders, a muzzle and nose, a calm half-closed eye, a haunch, a tufted tail) and composited as a blurred glow plus a crisp body. Fix: the first lion looked like a cartoon sun on a sausage-dog body, and the lamb was hidden inside its glow. `sequence1.mp4` now holds shots 04-17 (song 11.38-87.59, 76 s) - verse 1 is complete.
 
+- 29 Nov, 21:03-21:09 CET (block 1 of 2): the intro begins - shots 01 and 02 done. Shot 01 (song 0-4.00, `anim17.html`, still `kf27.png`): fade in from black over the dark rainy city seen from high above (the crane shot's city with His light switched off and only a few cold windows), the camera descending through falling rain toward their street, the title "WHERE HE WALKS" in a light serif fading in and out. Shot 02 (song 4.00-7.28, `anim18.html`, still `kf28.png`): close on the broken "HOPE" sign on a wet wall - H, P, E burn orange, the O is a dead grey tube that tries to light with a few weak flickers that die; water runs down the sign face, drops gather on its bottom edge and fall; the street behind is a cold blur; a slow tilt down. Fixed: the light at their street showed in the intro before He arrives; the sign page did not load (a missing helper script).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -93,7 +95,7 @@ The frame reads as an anime scene with a clear story: a lonely young person on t
 
 ## Next
 1. Chorus 2, shot 18 (song 87.44-91.50): back in the city after the rain - the street at dawn-blue with puddles mirroring a clearing sky; the two of them walking (needs a street time-of-day setting in `bgStreet3`: after-rain palette, no rain, wet road).
-2. The intro (shots 01-03, song 0-11.38) is still empty; it should be made before the whole video is assembled.
+2. Intro shot 03 (song 7.28-11.38): the young person walking alone down the dark street in the rain, head down, hands in the hoodie pocket; far away a small warm light appears.
 2. The crane shot (11) is the least hand-drawn-looking shot so far (clean 3D blocks): later, paint over it - roof details, water tanks, irregular outlines - so it matches the painted street.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.

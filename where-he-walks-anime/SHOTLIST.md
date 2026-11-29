@@ -9,8 +9,8 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 ## Intro (0 - 14.38, instrumental)
 | # | time | shot | needs |
 |---|------|------|-------|
-| 01 | 0.00-4.00 | Black. Rain falls past the camera onto a dark city seen from above; slow descent. | city aerial at night (new) |
-| 02 | 4.00-7.28 | Close on the broken "HOPE" sign, the dead O flickering, rain dripping off it; a lamp buzzes. | street (have) |
+| 01 | 0.00-4.00 | DONE: Black. Rain falls past the camera onto a dark city seen from above; slow descent. | city aerial at night (new) |
+| 02 | 4.00-7.28 | DONE: Close on the broken "HOPE" sign, the dead O flickering, rain dripping off it; a lamp buzzes. | street (have) |
 | 03 | 7.28-11.38 | Over the shoulder: the young person sits down on the kerb, hood wet, the empty street ahead; far down the street a small warm light appears. | street (have), seated figure from behind (new pose) |
 
 ## Chorus 1 (14.38 - 57.51): He comes, and the street begins to light up
