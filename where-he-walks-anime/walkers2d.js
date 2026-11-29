@@ -1,0 +1,79 @@
+// ===== townspeople walking (3/4, facing screen-left like Him and the young person): the old man and the woman from the window =====
+// body space: metres, origin on the ground under the body, x to screen-right, y up. phase: 0 = far leg forward, .5 = near leg forward.
+// arms swing against the legs; heads come from the shared head rig with each person's own look (people2d.js).
+function tubeM(pts,ws){ const n=pts.length, A=[], B=[]; for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)]; let dx=b[0]-a[0], dy=b[1]-a[1]; const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
+  A.push([pts[i][0]-dy*ws[i]/2,pts[i][1]+dx*ws[i]/2]); B.push([pts[i][0]+dy*ws[i]/2,pts[i][1]-dx*ws[i]/2]); } return A.concat(B.reverse()); }
+function townWalk(X,o){ const who=o.who, u=o.u, ox=o.ox, oy=o.oy, ph=((o.phase||0)%1+1)%1, tB=(1-Math.cos(ph*Math.PI*2))/2, bob=.011*Math.sin(tB*Math.PI);
+  const OLD=who==='old', stoop=OLD?.045:0;
+  const T=(x,y)=>[ox+(x-stoop*clamp((y-.85)/.55))*u,oy-(y+bob*clamp(y/.6))*u], L=pts=>pts.map(p=>T(p[0],p[1])), lw=a=>a*u;
+  const look=OLD?LOOK_OLD:LOOK_WOMAN, SK=look.pal.skin, SKS=look.pal.skinS, SKL=look.pal.line;
+  const C=OLD?{line:'#1c180e',top:{b:'#5a5242',s:'#3c3628',d:'#2c281e',l:'#7a7058'},leg:{b:'#3a3a46',s:'#26262f'},shoe:'#6a4a32'}
+             :{line:'#3a1424',top:{b:'#b8566a',s:'#8a3a52',d:'#6a2a40',l:'#d47a8a'},leg:{b:'#2e2840',s:'#1e1a2c'},shoe:'#4a1c2a',skirt:{b:'#3a3e6e',s:'#282b52',d:'#1c1e3c',l:'#565ca0'}};
+  const LINE=C.line;
+  const part=(pts,col,shadows,inner,w=.0036)=>{ fillS(X,pts,col); if(shadows) inside(X,pts,()=>shadows.forEach(([sh,c])=>fillS(X,sh,c))); if(inner) inside(X,pts,inner); inkC(X,pts,lw(w),LINE); };
+  // legs: hip -> knee -> ankle (the old man takes shorter steps)
+  const st=OLD?.78:1;
+  const legAt=k=>{ const knee=[lerp(-.1,.06,k)*st,lerp(.46,.45,k)], ank=[lerp(-.19,.17,k)*st,lerp(.075,.1,k)+lerp(0,.03,k)], ang=-lerp(.22,-.42,k)*st; return {knee,ank,ang}; };
+  const legs=[{hip:[-.05,.88],k:tB,far:true},{hip:[.06,.87],k:1-tB,far:false}];
+  const legW=OLD?[.15,.12,.09]:[.12,.085,.06];
+  const drawLeg=g=>{ const l=legAt(g.k), h=g.hip, kn=l.knee, an=l.ank, c=g.far?{b:C.leg.s,s:C.leg.s}:{b:C.leg.b,s:C.leg.s};
+    const P=tubeM([[h[0],h[1]],[kn[0],kn[1]],[an[0],an[1]+.03]],legW);
+    part(L(P),c.b,[[L([[h[0]+.03,h[1]+.1],[h[0]+.2,h[1]+.1],[kn[0]+.2,kn[1]],[an[0]+.2,an[1]],[an[0]+.02,an[1]+.03],[kn[0]+.02,kn[1]]]),c.s]],
+      OLD?()=>{ ink(X,L([[kn[0]-.04,kn[1]+.03],[kn[0],kn[1]-.005],[kn[0]+.045,kn[1]+.02]]),lw(.0022),'rgba(10,10,20,.5)',[.2,.3]); }:null,.0032);
+    const a=T(an[0],an[1]); X.save(); X.translate(a[0],a[1]); X.scale(-1,1); sideFoot(X,0,0,u/100*(OLD?.76:.6),l.ang,{kind:'sneaker',px:lw(.003),shoe:g.far?shadeHex(C.shoe,.75):C.shoe}); X.restore(); };
+  // an arm swinging from the shoulder: theta from vertical, + = forward (screen-left); the forward arm bends more at the elbow
+  const arm=(sh,th,near)=>{ const bend=.12+.35*Math.max(0,th), up=.29, fo=OLD?.26:.25;
+    const el=[sh[0]-Math.sin(th)*up,sh[1]-Math.cos(th)*up], fa=th+bend, wr=[el[0]-Math.sin(fa)*fo,el[1]-Math.cos(fa)*fo];
+    const W=OLD?[.105,.09,.075]:[.085,.07,.058], col=near?C.top:{b:C.top.s,s:C.top.d,d:C.top.d,l:C.top.s};
+    const SL=tubeM([sh,el,wr],W);
+    // the hand: a relaxed mitten, fingers loosely curled, the thumb on the forward side
+    const hd=fa+.12, dx=-Math.sin(hd), dy=-Math.cos(hd), nx=-dy, ny=dx, at=(a,b)=>[wr[0]+dx*a+nx*b,wr[1]+dy*a+ny*b], hw=OLD?.03:.025;
+    const HAND=[at(-.01,-hw),at(.045,-hw*1.15),at(.085,-hw*.8),at(.1,0),at(.085,hw*.9),at(.04,hw*1.1),at(-.01,hw)];
+    const TH=[at(.0,-hw*.8),at(.035,-hw*1.6),at(.06,-hw*1.5),at(.045,-hw*.9)];
+    const sgn=Math.sign(nx)||1;   // which side is forward on screen
+    const thumbSide=(-sgn>0)?TH:[at(.0,hw*.8),at(.035,hw*1.6),at(.06,hw*1.5),at(.045,hw*.9)];
+    part(L(thumbSide),near?SK:SKS,null,null,.0028); part(L(HAND),near?SK:SKS,[[L([at(-.02,hw*.2),at(.12,hw*.2),at(.12,hw*2),at(-.02,hw*2)]),SKS]],()=>{ ink(X,L([at(.06,-hw*.5),at(.08,-hw*.2)]),lw(.0016),'rgba(80,40,30,.5)',[.2,.2]); },.0028);
+    part(L(SL),col.b,[[L([[sh[0]+.03,sh[1]+.1],[sh[0]+.3,sh[1]+.1],[wr[0]+.3,wr[1]],[wr[0]+.02,wr[1]],[el[0]+.025,el[1]]]),col.s]],
+      ()=>{ ink(X,L([[el[0]-.04,el[1]+.03],[el[0]+.005,el[1]-.01],[el[0]+.04,el[1]+.02]]),lw(.0022),'rgba(10,10,20,.45)',[.2,.3]); },.0034);
+    // the cuff
+    ink(X,L([[wr[0]-nx*W[2]*.5+dx*.015,wr[1]-ny*W[2]*.5+dy*.015],[wr[0]+nx*W[2]*.5+dx*.015,wr[1]+ny*W[2]*.5+dy*.015]]),lw(.003),LINE,[.1,.1]); };
+  const thN=lerp(.3,-.26,tB)*(OLD?.75:.85), thF=lerp(-.26,.3,tB)*(OLD?.75:.85);
+  const body=()=>{
+    // far arm behind everything
+    arm(OLD?[-.13,1.3]:[-.12,1.27],thF,false);
+    legs.forEach(drawLeg);
+    if(!OLD){ // the skirt: A-line to mid-calf, the hem swinging a little behind the step
+      const sw=.018*Math.sin(ph*Math.PI*2-.9), fw=lerp(-.04,.04,tB);
+      const SKT=L([[-.125,.99],[.125,.99],[.155,.84],[.185,.55],[.2+sw,.365],[.1+sw,.345],[.0+sw,.34],[-.1+sw+fw,.345],[-.2+sw+fw,.365],[-.18,.55],[-.15,.84]]);
+      part(SKT,C.skirt.b,[[L([[.05,1.0],[.3,1.0],[.3,.2],[.08+sw,.2],[.08,.6],[.06,.9]]),C.skirt.s],[L([[.16,1.0],[.3,1.0],[.3,.2],[.19+sw,.2],[.17,.6]]),C.skirt.d]],
+        ()=>{ for(const [x0,x1] of [[-.06,-.12],[.02,.04],[-.13,-.21],[.1,.16]]) ink(X,L([[x0,.9],[x0+(x1-x0)*.5,.62],[x1+sw,.34]]),lw(.0022),'rgba(14,14,40,.55)',[.25,.15]);
+          ink(X,L([[-.2,.55],[-.12,.62],[-.06,.8]]),lw(.004),'rgba(140,150,230,.35)',[.3,.3]); },.0034); }
+    // torso: the jacket (old man, collar up) / the cardigan open over a cream blouse (woman)
+    if(OLD){
+      const TOR=L([[-.15,1.36],[-.19,1.27],[-.185,1.08],[-.17,.9],[-.175,.72],[.15,.71],[.17,.9],[.18,1.1],[.19,1.28],[.13,1.37],[.04,1.4],[-.07,1.4]]);
+      part(TOR,C.top.b,[[L([[.03,1.5],[.3,1.5],[.3,.6],[.06,.6],[.07,1.0],[.05,1.25]]),C.top.s],[L([[.14,1.5],[.3,1.5],[.3,.6],[.16,.6],[.17,1.1]]),C.top.d],[L([[-.2,1.36],[-.08,1.41],[-.01,1.39],[-.1,1.32],[-.19,1.29]]),C.top.l]],
+        ()=>{ ink(X,L([[-.03,1.37],[-.025,1.05],[-.02,.72]]),lw(.0024),'rgba(16,12,6,.6)',[.05,.05]);   // the jacket front
+          for(const y of [1.2,1.02,.86]){ const b=T(-.045,y); X.fillStyle='#2a2418'; X.beginPath(); X.arc(b[0],b[1],lw(.008),0,7); X.fill(); }
+          part(L([[-.15,.98],[-.07,.98],[-.07,.86],[-.15,.86]]),C.top.s,null,null,.0022);                                                     // a patch pocket
+          for(const [a,b] of [[[-.12,1.2],[-.1,1.12]],[[.09,1.25],[.12,1.12]],[[-.13,.8],[-.06,.76]]]) ink(X,L([a,b]),lw(.002),'rgba(16,12,6,.45)',[.3,.3]); },.0038);
+      // the collar turned up round the neck
+      for(const sd of [-1,1]){ const CL=L([[.02*sd-.01,1.39],[.13*sd-.01,1.37],[.15*sd-.01,1.47],[.07*sd-.01,1.5],[.02*sd-.01,1.45]]); part(CL,sd>0?C.top.s:C.top.l,null,null,.003); }
+    } else {
+      const TOR=L([[-.13,1.33],[-.165,1.25],[-.15,1.1],[-.125,.99],[-.15,.86],[-.16,.8],[.15,.8],[.145,.88],[.12,.99],[.145,1.1],[.16,1.25],[.12,1.34],[.04,1.37],[-.06,1.37]]);
+      part(TOR,C.top.b,[[L([[.03,1.5],[.3,1.5],[.3,.6],[.06,.6],[.07,1.0],[.05,1.25]]),C.top.s],[L([[.12,1.5],[.3,1.5],[.3,.6],[.14,.6],[.15,1.1]]),C.top.d],[L([[-.17,1.33],[-.07,1.38],[-.01,1.36],[-.1,1.3],[-.17,1.27]]),C.top.l]],
+        ()=>{ // the blouse in the open front: a V at the neck, then a narrow band down to the hem
+          const BL=L([[-.075,1.36],[.035,1.36],[.0,1.12],[-.005,.8],[-.045,.8],[-.04,1.12]]); fillS(X,BL,'#f4ece2'); inside(X,BL,()=>fillS(X,L([[-.02,1.4],[.1,1.4],[.1,.7],[-.02,.7]]),'#d6cad8'));
+          fillS(X,L([[-.05,1.37],[.012,1.37],[-.02,1.27]]),SK);
+          ink(X,L([[-.075,1.36],[-.04,1.12],[-.045,.8]]),lw(.0024),LINE,[.05,.05]); ink(X,L([[.035,1.36],[.0,1.12],[-.005,.8]]),lw(.0024),LINE,[.05,.05]);
+          for(const y of [1.06,.96,.86]){ const b=T(-.055,y); X.fillStyle='#f0e2c8'; X.beginPath(); X.arc(b[0],b[1],lw(.007),0,7); X.fill(); }
+          ink(X,L([[-.155,.84],[.0,.83],[.15,.84]]),lw(.003),'rgba(60,16,30,.55)',[.1,.1]);                                                    // the ribbed hem
+          for(const [a,b] of [[[-.1,1.2],[-.085,1.1]],[[.08,1.22],[.1,1.1]]]) ink(X,L([a,b]),lw(.002),'rgba(60,16,30,.45)',[.3,.3]); },.0036);
+    }
+    // near arm in front
+    arm(OLD?[.13,1.3]:[.12,1.27],thN,true); };
+  const hx=ox-(stoop+.01)*u, hy=oy-((OLD?1.475:1.45)+bob)*u, hS=u*(OLD?.12:.112);
+  const opt=Object.assign(OLD?{cx:hx,cy:hy,S:hS,yaw:-.3,pitch:.1,chinK:.95,eyeK:.82,eyeH:.85,iris:['#1a1612','#4a4038','#8a7a66'],age:1,kind:true,beard:true,hair:'short',noBangs:true,hairCol:{base:'#b8b4c0',shadow:'#86828e',light:'#e6e2ec'},lookX:-.6,lookY:.3,neckK:1.05,smile:.6,smileEye:.5,body}
+                            :{cx:hx,cy:hy,S:hS,yaw:-.28,pitch:.02,chinK:.86,eyeK:1.1,eyeH:1.05,iris:['#1c0e08','#5a3418','#c48a52'],fem:true,kind:true,lookX:-.7,lookY:.3,neckK:.78,smile:.6,smileEye:.45,body},o.headOpt||{});
+  return withLook(look,()=>{ const v=drawHead(X,opt); if(OLD) drawBeanie(X,v,hS,0); return v; }); }
+// darken a #rrggbb colour by k (0..1)
+function shadeHex(h,k){ const n=parseInt(h.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255; return '#'+[r,g,b].map(c=>Math.round(c*k).toString(16).padStart(2,'0')).join(''); }

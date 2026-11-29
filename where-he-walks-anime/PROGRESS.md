@@ -89,6 +89,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 22:06-22:10 CET (block 2 of 2): shot 19 done ("they follow", song 91.50-95.56; `anim21.html`, stills `kf31a.png` / `kf31.png`). Two cut-ins in the warm light, no rain (drips from the awning): the old man lifts his beanie in greeting with his whole arm raised (new `hatLift` option in `oldMan`: the hat comes off in his hand, his grey hair underneath) and stands up, smiling; the woman leans out of her window and waves (a raised arm with the hand turning side to side). Fixes: the hat first floated with a hand that had no arm; her hand first read as touching her hair. The full cut `where-he-walks-anime-so-far.mp4` now runs from 0 to 95.75 s (shots 01-19).
 
+- 29 Nov, 23:03-23:13 CET (block 1 of 2): shot 20 done ("the small group", song 95.56-99.62, "Yeah, you know it's true"; `anim22.html`, still `kf32.png`). New `walkers2d.js`: walking bodies for the old man (a jacket with the collar up, a slight stoop, shorter steps, his beanie) and the woman from the window (her pink cardigan open over the blouse, an A-line skirt to mid-calf that swings behind the step), with arms that swing against the legs and simple relaxed hands; the beanie moved into its own function (`drawBeanie`, shot 19 checked unchanged). The four walk toward us in a loose diagonal in His light - the young person at His side, the woman and the old man following - all mirrored in the wet road; the young person glances back at the two who joined, then turns to Him with a wide smile; slow push-in. Fixed on the test sheet: the skirt first flared like a bell, the shoes were too big. Honest note: at this distance the followers' faces are small, and the glance back reads mostly as a turn of the head.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -100,7 +102,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 20 (song 95.56-99.62, "Yeah, you know it's true"): a small group now walks behind Him - the young person, the old man, the woman - the young person smiling (needs standing/walking bodies for the old man and the woman).
+1. Shot 21 (song 99.62-103.68): "HOPE" fully lit; the neon turns warm; flowers push up through cracks in the pavement. Then shot 22 (children run and laugh in the street).
 2. Weak spots to revisit: the young person's downcast face in shot 03 reads as looking at us; the crane shots (01, 11) look computer-made; the child in shot 16 is simple.
 2. The crane shot (11) is the least hand-drawn-looking shot so far (clean 3D blocks): later, paint over it - roof details, water tanks, irregular outlines - so it matches the painted street.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.

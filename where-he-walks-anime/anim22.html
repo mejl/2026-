@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 20 (chorus 2): the small group (song 95.56-99.62, 4.06 s, "Yeah, you know it's true") =====
+// He walks toward us with the young person at His side; behind them, in a loose diagonal, the woman from the window and the old man in his beanie follow.
+// the young person glances back at the two who joined, then turns to Him with a wide smile. After the rain: no rain, lit windows, puddles.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d');
+const WK=mkLayer(), X=WK.getContext('2d');
+const CX=.3, FPS=24, DUR=4.06;
+const S=bgStreet3(X,{cx:CX,lightsK:1.6,noRain:true,noRings:true,sky:['#0c1440','#22306e','#5a5aa0','#a888b8'],clearing:true,puddles:[[-.4,3.7,2.3,1.35],[1.9,9.5,.8,1.0]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const J0=[-.25,7.0], J1=[-.4,5.45];
+let cache=null, cacheKey=-1;
+function lit(L,base,Ju,amb,ambK,keyA,rimA,inkCol,inkPx){ inkOuter(L,inkPx,inkCol);
+  lightLayer(L,{ambient:amb,ambientK:ambK,key:[base[0],base[1]-1.2*Ju,1.3*Ju,'rgba(255,214,150,1)',keyA],rims:[{dx:-3,dy:0,col:'rgba(255,214,160,1)',a:rimA}]}); }
+function drawChars(th){ const a=th/DUR, Jx=lerp(J0[0],J1[0],a), Jz=lerp(J0[1],J1[1],a), base=S.P(Jx,0,Jz), Ju=S.f/Jz, ph=th/1.016;
+  // the old man (furthest), then the woman
+  const ox_=Jx+1.45, oz=Jz+1.95, ob=S.P(ox_,0,oz), Ou=S.f/oz, OL=mkLayer();
+  townWalk(OL.getContext('2d'),{who:'old',u:Ou,ox:ob[0],oy:ob[1],phase:ph+.55,headOpt:{lookX:-.7,lookY:.35,smile:.55,smileEye:.5,blink:th>=1.9&&th<2.0}});
+  lit(OL,base,Ju,'#8a84c8',.3,.32,.6,'#0c0a18',1.0);
+  const wx=Jx+.78, wz=Jz+1.2, wb=S.P(wx,0,wz), Wu=S.f/wz, WL=mkLayer();
+  townWalk(WL.getContext('2d'),{who:'woman',u:Wu,ox:wb[0],oy:wb[1],phase:ph+.3,headOpt:{lookX:-.75,lookY:.4,smile:.7,smileEye:.55,blink:th>=3.1&&th<3.2}});
+  lit(WL,base,Ju,'#8a84c8',.3,.36,.7,'#140a18',1.05);
+  // Him
+  const J=mkLayer(), JC=J.getContext('2d'); jesusWalk(JC,{u:Ju,ox:base[0],oy:base[1],phase:ph,reach:.2,headOpt:{lookX:-.6,lookY:.45,smile:.35}}); inkOuter(J,1.1,'#6a4c6a');
+  lightLayer(J,{ambient:'#e0d0f4',ambientK:.16,key:[base[0],base[1]-1.3*Ju,1.1*Ju,'rgba(255,224,176,1)',.4],rims:[{dx:2,dy:0,col:'rgba(255,236,196,1)',a:.45},{dx:-2,dy:0,col:'rgba(255,220,160,1)',a:.3}]});
+  // the young person, nearest: glances back at the two who joined (1.1-2.5 s), then turns to Him with a wide smile
+  const back=ease((th-1.1)/.35)*(1-ease((th-2.35)/.4)), grin=ease((th-2.5)/.5);
+  const Yx=Jx-.8, Yz=Jz-.25, yb=S.P(Yx,0,Yz), Yu=S.f/Yz;
+  const Y=mkLayer(), YC=Y.getContext('2d'); youngWalk(YC,{u:Yu,ox:yb[0],oy:yb[1],phase:ph,headOpt:{yaw:lerp(-.18,.42,back),lookX:lerp(.9,.95,back),lookY:lerp(-.5,-.1,back),blink:th>=2.42&&th<2.52,
+    smile:lerp(.55,.95,Math.max(back*.6,grin)),smileEye:lerp(.4,.85,grin),open:lerp(.05,.28,grin),shine:.7}}); inkOuter(Y,1.3,'#0b0a1c');
+  lightLayer(Y,{ambient:'#7d84cc',ambientK:.36,key:[base[0],base[1]-1.1*Ju,1.3*Ju,'rgba(255,212,150,1)',.5],rims:[{dx:3,dy:0,col:'rgba(255,214,160,1)',a:.85}]});
+  return {OL,ob,WL,wb,J,Jx,Jz,base,Ju,Y,yb}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(cacheKey!==th){ cache=drawChars(th); cacheKey=th; }
+  const {OL,ob,WL,wb,J,Jx,Jz,base,Ju,Y,yb}=cache;
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  // His light on the walls and the wet road
+  S.wallLight(Jx,1.4,Jz,'rgba(255,200,130,A)',.5,4.4); S.groundGlow(Jx,Jz,4.6,'rgba(255,205,140,A)',.42); S.groundGlow(Jx,Jz,1.4,'rgba(255,236,200,A)',.5);
+  // the last drips from the wires and signs ring the puddles now and then
+  X.save(); for(let k=0;k<(t+1)*6;k++){ const ts=k/6-1, age=(t-ts)*FPS; if(age<0||age>12) continue; const z=3+hash(k)*9, xw=-3+hash(k+.5)*6;
+    const c=S.P(xw,0,z), r=S.f*(.015+.06*age/12)/z; X.strokeStyle=`rgba(235,225,255,${.4*(1-age/12)})`; X.lineWidth=Math.max(.6,S.f*.006/z); X.beginPath(); X.ellipse(c[0],c[1],r,r*S.hc/z,0,0,7); X.stroke(); } X.restore();
+  // far to near: the old man, the woman, Him, the young person; each mirrored in the wet road
+  S.reflect(OL,ob[1],.6,t*2.5); X.drawImage(OL,0,0);
+  S.reflect(WL,wb[1],.65,t*2.5); X.drawImage(WL,0,0);
+  S.reflect(J,base[1],.95,t*2.5);
+  glow(X,base[0],base[1]-1.0*Ju,1.3*Ju,'rgba(255,214,160,A)',.3); glow(X,base[0],base[1]-1.64*Ju,.55*Ju,'rgba(255,240,205,A)',.45);
+  X.drawImage(J,0,0);
+  S.reflect(Y,yb[1],.75,t*2.5); X.drawImage(Y,0,0);
+  // camera: a slow push-in, drifting a little toward the young person's face as they smile
+  const s=1+.05*ease(t/DUR), fx=lerp(1000,900,ease(t/DUR)); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(fx,520); O.scale(s,s); O.translate(-fx,-520); O.drawImage(WK,0,0); O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

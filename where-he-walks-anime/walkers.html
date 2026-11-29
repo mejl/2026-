@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script>
+// test sheet: the old man and the woman walking at four phases, big
+const OUT=document.getElementById('c'), X=OUT.getContext('2d');
+X.fillStyle='#3a3470'; X.fillRect(0,0,W,H); X.fillStyle='#2a2450'; X.fillRect(0,900,W,180);
+const u=480;
+[0,.25,.5,.75].forEach((ph,i)=>townWalk(X,{who:'old',u,ox:180+i*230,oy:900+i*0,phase:ph}));
+[0,.25,.5,.75].forEach((ph,i)=>townWalk(X,{who:'woman',u,ox:1100+i*230,oy:900,phase:ph}));
+window.READY=true;
+</script>
