@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script src="light2d.js"></script><script src="bggalilee.js"></script><script>
+const X=document.getElementById('c').getContext('2d');
+try{ const G=bgGalilee(X,{pan:0});
+ const J=mkLayer(), JC=J.getContext('2d'), u=360; jesusWalk(JC,{u,ox:820,oy:900,phase:.25,reach:0}); inkOuter(J,1.4,'#6a4c3a');
+ lightLayer(J,{ambient:'#f0d8c8',ambientK:.18,key:[1240,500,900,'rgba(255,214,160,1)',.35],rims:[{dx:3,dy:0,col:'rgba(255,236,190,1)',a:.85}]});
+ X.drawImage(J,0,0); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

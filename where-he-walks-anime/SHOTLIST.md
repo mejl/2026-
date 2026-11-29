@@ -23,13 +23,13 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 08 | 30.62-34.68 | DONE: Wide: a ripple of light runs down the wet street, and windows and signs flicker on one by one. | street with animated lights (extend bgstreet3) |
 | 09 | 34.68-38.74 | DONE: "Every step you move": low shot of feet, His sandals and their sneakers side by side; each step leaves a glowing ripple. | feet walk close-up (new) |
 | 10 | 38.74-46.85 | DONE: They walk down the street together; cut-in: a woman at a window and an old man under an awning look up as the light passes. | standing young person (new), townspeople (new) |
-| 11 | 46.85-57.51 | Crane up: the light spreads through the dark city like a path; the clouds part; the stars dissolve into the night sky over the Sea of Galilee (into verse 1). | city aerial (new), sky |
+| 11 | 46.85-57.51 | DONE: Crane up: the light spreads through the dark city like a path; the clouds part; the stars dissolve into the night sky over the Sea of Galilee (into verse 1). | city aerial (new), sky |
 
 ## Verse 1 (57.51 - 87.44): memories, a warm painted style
 | # | time | shot | needs |
 |---|------|------|-------|
-| 12 | 57.51-61.57 | "Out of Nazareth, walking by the sea": He walks along the shore at dawn, with fishing boats. | Galilee shore BG (new), side walk (new) |
-| 13 | 61.57-65.63 | "Son of David from the shores of Galilee": fishermen mending nets look up; He calls them. | fishermen (new) |
+| 12 | 57.51-61.57 | DONE: "Out of Nazareth, walking by the sea": He walks along the shore at dawn, with fishing boats. | Galilee shore BG (new), side walk (new) |
+| 13 | 61.57-65.63 | DONE: "Son of David from the shores of Galilee": fishermen mending nets look up; He calls them. | fishermen (new) |
 | 14 | 65.63-69.18 | "Every word of the Torah, living in the light": He reads from a scroll in a synagogue, with light shafts from the windows. | synagogue BG (new), scroll pose |
 | 15 | 69.18-73.24 | "Calmed the raging water in the middle of the night": a storm on the lake, the boat tossing; He stands and raises His hand; the waves fall still. | storm BG and wave FX (new) |
 | 16 | 73.24-77.30 | "No crown of gold, just a kingdom from above": on a hill at sunset He lifts a child; rays of light from the clouds. | hill BG (new), child (new) |

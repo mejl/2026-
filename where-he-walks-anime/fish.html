@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#c8a888'; X.fillRect(0,0,W,H);
+try{ fisherman(X,{cx:600,cy:420,S:150,look:LOOK_FISH1,yaw:-.35}); fisherman(X,{cx:1300,cy:440,S:140,look:LOOK_FISH2,yaw:-.5}); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

@@ -30,3 +30,26 @@ function oldMan(X,o){ const S=o.S; return withLook(LOOK_OLD,()=>{ const v=drawHe
     const BR=[P(-1.04,-.48,.44),P(-.62,-.6,.86),P(0,-.64,1.0),P(.62,-.6,.86),P(1.04,-.48,.44),P(1.02,-.72,.4),P(.6,-.84,.84),P(0,-.88,.98),P(-.6,-.84,.84),P(-1.02,-.72,.4)];
     fillS(X,BR,'#3a7c8a'); inside(X,BR,()=>{ for(let k=-6;k<=6;k++) ink(X,[P(k*.15,-.86,.95),P(k*.16,-.62,.97)],.014*S,'rgba(10,30,36,.4)',[.1,.1]); }); inkC(X,BR,.022*S,'#0e2228');
     return v; }); }
+// a fisherman sitting in a boat (seen from the waist up behind the gunwale): a tunic with the sleeves pushed up, forearms down to the net
+// on his lap, a headcloth held by a cord; beard and skin from his own look.
+function fisherman(X,o){ const S=o.S, look=o.look; return withLook(look,()=>{ const v=drawHead(X,Object.assign({cx:o.cx,cy:o.cy,S,yaw:o.yaw??-.3,pitch:-.1,chinK:.98,eyeK:.9,eyeH:.9,iris:['#1a1008','#4a2a14','#9a6a3a'],beard:true,hair:'short',noBangs:true,hairCol:look.hairCol,kind:true,neckK:1.08,
+    body:(v,P)=>{ const pt=(x,y,z=0)=>{ const p=P(x*.98,(y-2)*.98+1.5,z); return [p[0],p[1]]; }, C=look.tunic;
+      // forearms reaching down to the net (behind the torso edge, drawn first)
+      for(const sd of [-1,1]){ const A=[pt(1.9*sd,2.9),pt(2.5*sd,3.6),pt(2.0*sd,5.6),pt(1.2*sd,6.4),pt(.9*sd,5.9),pt(1.4*sd,4.4)]; fillS(X,A,PAL.skin); inside(X,A,()=>fillS(X,[pt(1.6*sd,3.0),pt(3*sd,3.0),pt(3*sd,6.6),pt(1.5*sd,6.6)],PAL.skinS)); inkC(X,A,.02*S,PAL.line); }
+      const B=[pt(-2.55,6.6),pt(-2.6,3.4),pt(-2.35,2.6),pt(-1.7,2.12),pt(-.6,1.95),pt(.6,1.95),pt(1.7,2.12),pt(2.35,2.6),pt(2.6,3.4),pt(2.55,6.6)];
+      fillS(X,B,C[0]); inside(X,B,()=>{ fillS(X,[pt(.4,1.8),pt(2.9,1.8),pt(2.9,6.8),pt(.9,6.8),pt(1.0,3.6)],C[1]); for(const [a,b,c] of [[[-1.6,2.6],[-1.2,3.8],[-1.3,5.2]],[[1.3,2.7],[.9,4.0],[1.0,5.6]],[[-.3,3.0],[-.2,4.4]]]) ink(X,c?[pt(...a),pt(...b),pt(...c)]:[pt(...a),pt(...b)],.016*S,'rgba(40,24,16,.45)',[.25,.4]);
+        for(const sd of [-1,1]) fillS(X,[pt(1.9*sd,2.5),pt(2.65*sd,3.0),pt(2.6*sd,3.5),pt(1.95*sd,3.2)],C[1]); });   // pushed-up sleeve rolls
+      inkC(X,B,.022*S,'#2a1810'); fillS(X,[pt(-.5,1.95),pt(0,2.6),pt(.5,1.95)],PAL.skin); ink(X,[pt(-.5,1.98),pt(0,2.6),pt(.5,1.98)],.018*S,'#2a1810',[.05,.05]); } },o.head||{}));
+    // headcloth: over the crown and down the back to the shoulders, a cord around the head
+    const P=(x,y,z)=>{ const r=v.P(V3(x,y,z)); return [r[0],r[1]]; }, C=look.cloth;
+    const HC2=[P(-1.06,-.42,.4),P(-1.02,-.95,.25),P(-.6,-1.36,.1),P(0,-1.46,.05),P(.6,-1.36,.1),P(1.02,-.95,.25),P(1.06,-.42,.4),P(1.2,.4,.0),P(1.3,1.3,-.2),P(.6,1.5,-.6),P(-.6,1.5,-.6),P(-1.3,1.3,-.2),P(-1.2,.4,.0)];
+    X.save(); X.globalCompositeOperation='destination-over'; fillS(X,[P(-1.25,-.2,-.2),P(-1.5,1.9,-.4),P(0,2.1,-.8),P(1.5,1.9,-.4),P(1.25,-.2,-.2),P(0,-1.0,-.9)],C[1]); X.restore();   // the drape behind the neck
+    // the cloth over the crown, falling past the ears to the shoulders on both sides; the face shows in the opening
+    for(const sd of [-1,1]){ const SP=[P(1.0*sd,-.75,.45),P(1.2*sd,-.1,.25),P(1.38*sd,.8,.0),P(1.62*sd,1.8,-.2),P(1.25*sd,1.92,.0),P(.98*sd,1.85,.1),P(.9*sd,.9,.38),P(.82*sd,.15,.6),P(.8*sd,-.45,.66)];
+      fillS(X,SP,sd*(o.yaw??-.3)>0?C[1]:C[0]); inside(X,SP,()=>{ ink(X,[P(1.08*sd,-.2,.4),P(1.18*sd,.8,.2),P(1.25*sd,1.7,0)],.014*S,'rgba(40,24,16,.35)',[.2,.3]); }); inkC(X,SP,.02*S,'#2a1810'); }
+    const FR=[P(-1.06,-.42,.4),P(-1.0,-.98,.26),P(-.6,-1.38,.1),P(0,-1.48,.05),P(.6,-1.38,.1),P(1.0,-.98,.26),P(1.06,-.42,.4),P(.92,-.3,.6),P(.6,-.6,.84),P(0,-.66,.98),P(-.6,-.6,.84),P(-.92,-.3,.6)];
+    fillS(X,FR,C[0]); inside(X,FR,()=>{ fillS(X,[P(.1,-1.6,.3),P(1.3,-1.2,.2),P(1.3,.8,0),P(.4,.2,.6)],C[1]); for(const x of [-.5,0,.5]) ink(X,[P(x*.9,-1.3,.3),P(x*1.1,-.7,.9)],.012*S,'rgba(40,24,16,.35)',[.2,.3]); }); inkC(X,FR,.02*S,'#2a1810');
+    const CORD=[P(-1.06,-.5,.42),P(-.6,-.72,.86),P(0,-.76,.99),P(.6,-.72,.86),P(1.06,-.5,.42)]; ink(X,CORD,.06*S,'#2a1810',[.02,.02]); ink(X,CORD,.04*S,C[2],[.02,.02]);
+    return v; }); }
+const LOOK_FISH1={ pal:{skin:'#c88a62',skinS:'#9a6248',skinS2:'#7a4a38',line:'#3a1e14',hair:'#1c120c',hairS:'#0e0806',hairL:'#4a3020',hairLine:'#0a0604'}, hairCol:{base:'#1c120c',shadow:'#0e0806',light:'#4a3020'}, tunic:['#b88a5a','#8a6040'], cloth:['#e8dcc4','#b8a888','#6a4a2a'] };
+const LOOK_FISH2={ pal:{skin:'#d49a72',skinS:'#a86e54',skinS2:'#8a5440',line:'#3a1e14',hair:'#6a3a1c',hairS:'#3a1e0e',hairL:'#9a6a3a',hairLine:'#1c0e06'}, hairCol:{base:'#6a3a1c',shadow:'#3a1e0e',light:'#9a6a3a'}, tunic:['#6a7a5a','#4a5a40'], cloth:['#c8a070','#9a7448','#3a2a1a'] };
