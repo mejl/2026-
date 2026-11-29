@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="fullbody.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d');
+try{
+const S=bgStreet3(X,{puddles:[[.62,3.75,.62,.95]]});
+// Jesus walks down the middle of the wet street: world position from the camera model (feet on the ground line)
+const JX=1300, JFEET=767, Jz=S.f*S.hc/(JFEET-S.VY), Jx=(JX-S.VX)*Jz/S.f;
+// His warm light: on the walls, the kerbs and the wet ground around Him
+S.wallLight(Jx,1.4,Jz,'rgba(255,200,130,A)',.5,4.2);
+S.groundGlow(Jx,Jz,4.2,'rgba(255,205,140,A)',.42); S.groundGlow(Jx,Jz,1.4,'rgba(255,236,200,A)',.5);
+const J=mkLayer(), JC=J.getContext('2d'), SJ=26;
+drawHead(JC,{cx:JX,cy:330,S:SJ,yaw:.3,beard:true,lookX:-.6,lookY:.4,smile:.5,body:(v,P)=>jesusFull(JC,v,P,SJ,{reach:.8,reachSide:-1})});
+lightLayer(J,{ambient:'#d8c8f0',ambientK:.22,key:[1260,420,300,'rgba(255,220,170,1)',.45],rims:[{dx:3,dy:0,col:'rgba(255,230,180,1)',a:.55},{dx:-3,dy:0,col:'rgba(255,214,150,1)',a:.35}]});
+S.reflect(J,JFEET,.95);
+glow(X,JX,420,330,'rgba(255,214,160,A)',.28); glow(X,JX,330,150,'rgba(255,240,205,A)',.45);
+X.drawImage(J,0,0);
+// the young person in the foreground, head bowed, has not seen Him yet
+const Y=mkLayer(), YC=Y.getContext('2d'), SY=118;
+drawHead(YC,{cx:430,cy:700,S:SY,yaw:-.42,pitch:-.28,hair:'short',chinK:.82,eyeK:1.18,eyeH:1.12,iris:['#101a2e','#2c4a7a','#8fb6e8'],lookX:.3,lookY:1,sad:true,neckK:.8,tear:true,body:(v,P)=>hoodieBody(YC,v,P,SY)});
+lightLayer(Y,{ambient:'#6f78c8',ambientK:.55,shade:[700,250,'rgba(20,20,70,1)',.5],key:[800,640,560,'rgba(255,200,140,1)',.25],rims:[{dx:-3,dy:1,col:'rgba(255,200,130,1)',a:.45,mask:[[260,0,820,0],[[0,'rgba(0,0,0,0)'],[.5,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,1)']]]},{dx:3,dy:0,col:'rgba(150,200,255,1)',a:.3,mask:[[200,0,700,0],[[0,'rgba(0,0,0,1)'],[.5,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,0)']]]}]});
+X.drawImage(Y,0,0);
+fgRain(X,70); [[1180,250,14],[1420,300,10],[1250,190,9]].forEach(s=>star4(X,...s,.8)); grade(X);
+}catch(e){ X.fillStyle='#fff'; X.font='30px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

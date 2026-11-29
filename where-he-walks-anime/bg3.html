@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); const t0=performance.now();
+try{ bgStreet3(X); grade(X); }catch(e){ X.fillStyle='#fff'; X.font='30px sans-serif'; X.fillText(e.message+' '+e.stack.split('\n')[1],20,60); }
+document.title='ms '+Math.round(performance.now()-t0);
+</script>

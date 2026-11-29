@@ -30,6 +30,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 27 Nov, 19:20-19:50 CET: street background v2 (`bgstreet.js`): each side is now 5 buildings with different heights, colours and window styles (grids with blinds, strip windows, balconies), lit shopfronts with coloured awnings, vertical neon signs (24H, CAFE, MOTEL), rooftop water tanks and antennas, cables strung across the street. The young person's head now bows (pitch sign fixed) and the hoodie has wet highlights and raindrops. Still: `kf7d.png`.
 
+- 29 Nov, 06:18-06:45 CET: street background v3 (`bgstreet3.js`, key frame `kf8.html` -> `kf8c.png`). Rebuilt on a real camera model (pinhole camera 1 m above the road, every receding line meets one vanishing point; the old version's buildings did not converge and had sky where tall buildings would be). Painted without ink lines, the way anime background art is done (only the characters carry line art). Buildings with floors, lit/dark windows (curtains, blinds), balconies seen from below, air conditioners, drain pipes, lit shops and closed shutters with notices, awnings, vertical signs that face the camera (fixed the bug that showed only one letter), rooftop tanks/antennas, a skyline in the gap of sky, atmospheric haze with distance, a low hall at the end of the street with a warm open door and the neon sign on its roof. Ground: kerb stones (top and side face), pavement tiles, gutter and drain grates, manholes, worn road paint, asphalt grain, a glowing vending machine. Wet road: the whole scene is re-projected with height negated to get mirror-exact reflections; blurred vertical streaks on the wet asphalt (stronger toward the horizon), sharp mirror images in puddles, real-size rain rings. Utility poles with lamps and wires converging on the vanishing point. Jesus is placed by the camera model (feet on the ground line): His light falls on the walls, kerbs and wet road, and He is mirrored in a puddle in front of Him.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -37,8 +39,11 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 - lighting is basic (needs a proper key/rim light pass, colour-tinted shadows, highlight shapes on hair and cloth);
 - clothes are simple (folds, shawl drape, tassels).
 
+## Honest quality assessment (kf8c, 29 Nov)
+The background is now the strongest part: it reads like a painted anime night-street background (perspective, lighting, reflections). The characters lag behind it: the young person in the corner is a floating bust with a helmet-shaped hairstyle, a sticker-like rim and a blob hoodie; Jesus is clean but simple (paper-doll robe, small hand). Not studio quality yet.
+
 ## Next
-1. kf7d weak points: Jesus' hand small/simple, shawl shoulders square, tassels thin; ground-level detail (pavement texture, puddles with sharp reflections, kerb stones, a bench or bus stop where the young person sits); stronger light interaction (His light on the nearby walls, rim on the young person).
+1. The young person: redesign as a full seated figure on the kerb (knees up, arms around the knees, hood down, wet hair) placed with the camera model; better hair shapes (no helmet), proper hoodie folds; then Jesus' figure (hand, shawl drape, robe folds).
 2. Fix the far-side hair bulk of the short style in 3/4 views.
 2. Model sheets for the wanderer (sad young person in a hoodie), villagers (men and women), the widow.
 3. Backgrounds: street (wide), village, Sea of Galilee at night, hillside, tomb at dawn, cross on the hill, city at dawn.
