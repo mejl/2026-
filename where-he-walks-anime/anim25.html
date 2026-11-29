@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="hands2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 23 (chorus 2): He lays a hand on a crying woman's shoulder (song 107.74-112.30; 109 frames) =====
+// close-up: a woman in a dark coat and a mustard scarf stands with her head bowed, crying, her shoulders shaking. His hand comes in from the
+// right, in its white sleeve, and rests on her shoulder - a soft warm bloom where it lands. She lifts her head and looks up at Him, eyes wide and
+// wet; she blinks, a last tear rolls, and her face eases into a small smile as His light grows on it. Character on twos, tears and camera on ones.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=109, DUR=NF/FPS, S0=205, HX=800, HY=470;
+const PLATE=mkLayer(); { const c=PLATE.getContext('2d'); bgNeon(c,{seed:33,sx:900,noRain:true}); c.save(); c.globalCompositeOperation='soft-light'; c.fillStyle='rgba(255,170,90,.35)'; c.fillRect(0,0,W,H); c.restore(); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const LOOK_MOURN={ pal:{skin:'#f2c8aa',skinS:'#cf9c86',skinS2:'#ab7a66',skinL:'#ffe0cc',line:'#4a2418',hair:'#1e1a26',hairS:'#100e16',hairLine:'#08060c'},
+  hc:{base:'#231e2e',shadow:'#120f1a',deep:'#08060c',light:'#4e4870',shine:'#6e6890',line:'#08060c'} };
+const TLAND=1.25, TUP0=1.55, TUP1=2.35, TSOFT=2.9;
+const lightK=t=>ease((t-TLAND)/2.4);
+function expr(th){ const up=ease((th-TUP0)/(TUP1-TUP0)), soft=ease((th-TSOFT)/.9), sob=1-ease((th-TLAND)/.5);
+  let eo=lerp(.5,1.08,up); if(th>=2.42&&th<2.5) eo=.45; else if(th>=2.5&&th<2.62) eo=0; else if(th>=2.62&&th<2.7) eo=.45;
+  return {yaw:.38,pitch:lerp(.36,-.06,up),lookX:lerp(-.1,.72,up),lookY:lerp(.85,-.42,up),sadK:lerp(1,.75,up)-.6*soft,smile:.42*soft,smileEye:.35*soft,open:lerp(.12+.06*sob*Math.abs(Math.sin(th*14)),.1,up)*(1-soft)+.03,
+    eyeOpen:eo*(1-.06*soft),blink:eo===0,shine:lerp(.3,1,up)}; }
+// her coat and scarf, in head units on a body view turned a little less than the head
+function mournBody(YC,P,S){ const pt=(x,y,z=0)=>{ const p=P(x*.64,(y-2)*.66+1.62,z); return [p[0],p[1]]; };
+  const B=[pt(-2.7,6.5),pt(-2.65,3.4),pt(-2.35,2.55),pt(-1.6,2.1),pt(-.6,1.92),pt(.6,1.92),pt(1.7,2.1),pt(2.4,2.55),pt(2.7,3.4),pt(2.75,6.5)];
+  fillS(YC,B,'#3c4262'); inside(YC,B,()=>{ fillS(YC,[pt(-.6,1.8),pt(-3,1.8),pt(-3,6.8),pt(-1.2,6.8),pt(-1.1,3.6)],'#2a2e48'); fillS(YC,[pt(1.5,2.1),pt(2.2,2.4),pt(2.5,3.0),pt(1.9,2.9)],'#5a6290');
+    ink(YC,[pt(.2,3.6),pt(.3,6.5)],.022*S,'#141628',[.05,.05]); for(const [a,b] of [[[1.4,3.4],[1.0,4.6]],[[-1.6,3.6],[-1.2,4.8]],[[2.1,3.2],[2.3,4.4]]]) ink(YC,[pt(...a),pt(...b)],.016*S,'rgba(14,16,30,.55)',[.25,.4]);
+    // lapels
+    for(const sd of [-1,1]){ const Lp=[pt(.75*sd,2.2),pt(1.35*sd,2.35),pt(.95*sd,3.4),pt(.3*sd,3.7)]; fillS(YC,Lp,sd>0?'#4a5278':'#30354f'); inkC(YC,Lp,.016*S,'#141628'); } });
+  inkC(YC,B,.024*S,'#141628');
+  // the knitted scarf: wrapped round the neck, one end hanging down the front
+  const SC=[pt(-1.05,1.75),pt(-.4,1.6),pt(.45,1.62),pt(1.1,1.8),pt(1.25,2.35),pt(.5,2.55),pt(-.4,2.55),pt(-1.15,2.3)];
+  fillS(YC,SC,'#d89a2c'); inside(YC,SC,()=>{ fillS(YC,[pt(.3,1.5),pt(1.4,1.5),pt(1.4,2.7),pt(.4,2.7)],'#b07a1c'); for(let k=-4;k<=4;k++) ink(YC,[pt(k*.26,1.7),pt(k*.27,2.5)],.012*S,'rgba(120,70,10,.45)',[.1,.1]); }); inkC(YC,SC,.02*S,'#3a2408');
+  const EN=[pt(-.55,2.3),pt(.1,2.35),pt(.2,4.6),pt(-.45,4.7)]; fillS(YC,EN,'#d89a2c'); inside(YC,EN,()=>{ fillS(YC,[pt(-.05,2.2),pt(.4,2.2),pt(.4,4.8),pt(0,4.8)],'#b07a1c'); for(let y=2.6;y<4.6;y+=.28) ink(YC,[pt(-.52,y),pt(.15,y+.04)],.011*S,'rgba(120,70,10,.45)',[.1,.1]); }); inkC(YC,EN,.02*S,'#3a2408');
+  for(let k=0;k<5;k++) ink(YC,[pt(-.5+k*.15,4.66),pt(-.52+k*.15,4.95)],.02*S,'#b07a1c',[.05,.3]); }
+let cache=null, cacheKey=-1;
+function drawChar(th){ const Y=mkLayer(), YC=Y.getContext('2d'), S=S0, g=lightK(th), sob=(1-ease((th-TLAND)/.5))*Math.sin(th*15)*4;
+  const BV=mkView(HX,HY+sob-.22*S,S,.18,0), BP=(x,y,z)=>BV.P(V3(x,y,z)); let shoulder;
+  const v=withLook(LOOK_MOURN,()=>drawHead(YC,Object.assign({cx:HX,cy:HY+sob*1.3,S,warmSide:-1,faceShadow:.6,chinK:.86,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.78,
+    body:(vv,P)=>{ mournBody(YC,BP,S); const q=BP(1.95*.64,(2.3-2)*.66+1.62,0); shoulder=[q[0],q[1]]; }},expr(th))));
+  inkOuter(Y,2.0,'#0e0a18');
+  lightLayer(Y,{ambient:'#8a84c8',ambientK:.42-.12*g,shade:[500,600,'rgba(20,16,60,1)',.45-.15*g],key:[1280,520,640+200*g,'rgba(255,206,150,1)',.35+.4*g],
+    rims:[{dx:5,dy:0,col:'rgba(255,214,160,1)',a:.55+.4*g,mask:[[600,0,1100,0],[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]]},{dx:-4,dy:-1,col:'rgba(150,170,255,1)',a:.5-.2*g,mask:[[600,0,1000,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
+  // His hand and sleeve, coming in from the upper right and resting on her shoulder
+  const H_=mkLayer(), HC_=H_.getContext('2d'), land=ease((th-.6)/(TLAND-.6)), ox=lerp(330,0,land), oy=lerp(-260,0,land), squeeze=th>TLAND?.04*Math.exp(-(th-TLAND)*3):0;
+  const wr=[shoulder[0]+.5*S+ox,shoulder[1]-.38*S+oy], ang=2.5-.12*land;
+  if(land>0){ // the forearm in its sleeve: a tube from off-screen upper right to the wrist, the wide cuff hanging below it
+    const far=[W+260,wr[1]-1.5*S], dx=wr[0]-far[0], dy=wr[1]-far[1], l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l, at=(f,w)=>[lerp(far[0],wr[0],f)+nx*w*S,lerp(far[1],wr[1],f)+ny*w*S];
+    const sl=[at(0,-.55),at(.55,-.4),at(.97,-.3),at(1.04,-.22),at(1.06,.12),at(1.0,.46),at(.8,.66),at(.5,.68),at(0,.66)];
+    fillS(HC_,sl,'#f3ead6'); inside(HC_,sl,()=>{ fillS(HC_,[at(0,.12),at(.9,.08),at(1.1,.3),at(1.0,.8),at(0,.9)],'#cfc3dc'); fillS(HC_,[at(.7,.42),at(1.05,.3),at(1.0,.8),at(.7,.8)],'#ad9fc6');
+      for(let k=0;k<4;k++) ink(HC_,[at(.25+k*.18,-.3),at(.32+k*.18,.05),at(.3+k*.18,.4)],.014*S,'rgba(96,80,120,.6)',[.3,.3]); ink(HC_,[at(0,-.38),at(.95,-.24)],.012*S,'rgba(255,255,255,.8)',[.2,.2]); });
+    inkC(HC_,sl,.02*S,'#3a2a40');
+    handBack(HC_,wr[0]-.05*S,wr[1]+.02*S,S/11.5*(1+squeeze),ang,{col:'#e0aa86',shade:'#b57d66',line:'#3a2a40',px:.018*S,fw:2.35,curl:.3+.12*land});
+    // the open end of the sleeve round the wrist: a shadowed inside and a lit hem
+    const op=[at(1.0,-.24),at(1.05,-.05),at(1.04,.2),at(.99,.4),at(.97,.15),at(.98,-.06)]; fillS(HC_,op,'#8a7aa0'); inkC(HC_,op,.014*S,'#3a2a40');
+    ink(HC_,[at(1.03,-.24),at(1.07,.0),at(1.05,.26),at(1.0,.44)],.03*S,'#fbf6ea',[.1,.1]); }
+  inkOuter(H_,1.6,'#2a1c30');
+  lightLayer(H_,{ambient:'#e8d8f0',ambientK:.12,key:[wr[0]+.4*S,wr[1]-.6*S,600,'rgba(255,226,180,1)',.45],rims:[{dx:-3,dy:0,col:'rgba(255,236,200,1)',a:.6}]});
+  return {Y,v,H_,wr}; }
+// a tear rolls from her near eye (screen-right side, the face turned toward Him) down the cheek and drips off
+const TEARPATH=[[.4,.3,.86],[.47,.52,.82],[.48,.72,.74],[.43,.92,.62],[.36,1.04,.52]];
+function tear(v,t0,t1,t){ if(t<t0) return; const P=TEARPATH.map(p=>{ const q=v.P(V3(...p)); return [q[0],q[1]]; }), path=cr(P,false,14), n=path.length-1, S=v.S;
+  const u=clamp((t-t0)/(t1-t0)), s=u*u*(1.6-.6*u), idx=Math.min(n,Math.floor(s*n)), fade=clamp(1-(t-t1)/1.6);
+  if(idx>1){ X.save(); X.globalAlpha=.85*fade; ink(X,path.slice(0,idx+1),.022*S,'rgba(190,225,255,.6)',[.05,.2]); ink(X,path.slice(0,idx+1),.008*S,'rgba(255,255,255,.85)',[.05,.2]); X.restore(); }
+  let p=path[idx]; if(t>t1){ const ft=t-t1; p=[path[n][0]+ft*S*.05,path[n][1]+ft*ft*S*9]; if(ft>.4) return; }
+  X.fillStyle='rgba(205,232,255,.92)'; X.beginPath(); X.ellipse(p[0],p[1],.026*S,.04*S,.2,0,7); X.fill(); X.fillStyle='#fff'; X.beginPath(); X.arc(p[0]-.008*S,p[1]-.012*S,.009*S,0,7); X.fill(); }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, g=lightK(t);
+  if(cacheKey!==th){ cache=drawChar(th); cacheKey=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(PLATE,-40-20*t/DUR,-27,W*1.05,H*1.05);
+  // His presence off-screen right: a warm light that grows
+  glow(X,1800,300,760,'rgba(255,205,140,A)',.45+.3*g); glow(X,1920,240,420,'rgba(255,240,210,A)',.45+.4*g);
+  X.drawImage(cache.Y,0,0);
+  tear(cache.v,.15,1.45,t); tear(cache.v,3.05,4.3,t);
+  if(t>.9){ const w=cache.wr, a=clamp((t-.95)/.35); X.save(); X.globalAlpha=.4*a; X.filter='blur(10px)'; X.fillStyle='#08040f'; X.beginPath(); X.ellipse(w[0]-.62*S0,w[1]+.62*S0,.55*S0,.28*S0,-.6,0,7); X.fill(); X.restore(); }
+  X.drawImage(cache.H_,0,0);
+  // a soft bloom where His hand lands, settling into a steady glow
+  if(t>TLAND-.05){ const a=t-TLAND, w=cache.wr; glow(X,w[0]-.25*S0,w[1]+.35*S0,(.6+.9*clamp(a/.5))*S0,'rgba(255,226,170,A)',.55*Math.exp(-a*2.2)+.18); }
+  // light motes drifting in the warm light
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<40;k++){ const ph=(t*.12+hash(k))%1, x=900+hash(k+.3)*1000+Math.sin(t+k)*20, y=1100-ph*1200; X.fillStyle=`rgba(255,226,170,${.5*Math.sin(Math.PI*ph)*(.3+.7*g)})`; X.beginPath(); X.arc(x,y,1.5+hash(k+.5)*2.5,0,7); X.fill(); } X.restore();
+  // camera: a slow push-in on her face
+  const s=1+.07*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(860,500); O.scale(s,s); O.translate(-860,-500); O.drawImage(WK,0,0); O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
