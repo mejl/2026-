@@ -64,6 +64,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 17:31-17:41 CET (extra block, on request): shot 10a done (song 38.74-42.80; `walk2d.js`, `ywalk.html` -> `ywalk2.png`, `anim8.html` -> `shot10a.mp4`, still `kf18.png`). New full figure: the young person walking (3/4, hands tucked in the hoodie's kangaroo pocket, shoulders a little hunched, the hood bunched behind the neck, jeans in a two-key walk cycle with knee and ankle folds, sneakers, the head turned up toward Him with a small smile and a blink). The shot: the street now lit (`lightsK` 1.6); they walk toward us in step, His hand held a little toward them, both mirrored in the wet road and a puddle; His path moved right so the "JESUS CHRIST LOVES YOU" sign stays readable. `sequence1.mp4` now holds shots 04-10a (song 11.38-42.80, 31.4 s).
 
+- 29 Nov, 18:03-18:07 CET (block 1 of 2): shot 10b done (song 42.80-46.85; `people2d.js`, `people.html` -> `people2.png`, `anim9.html` -> `shot10b.mp4`, still `kf19.png`). Two townspeople on the same head rig, each with its own palette (`withLook` swaps the shared skin/hair palettes and restores them): a woman at an open window of a warm room (chestnut hair, lashes and lip colour via the new `fem` option, a raspberry cardigan over a blouse), and an old man under a striped awning (grey hair and beard, a knitted beanie with a folded ribbed brim, a worn jacket with the collar up, age lines via the new `age` option; `noBangs` keeps the fringe under the hat). Each cut-in is 2 s: they look up as His warm light sweeps across from the right, the sad look softens into a smile; rain, drops from the awning edge, slow push-in. Necks shortened (bodies raised) after the first test. `sequence1.mp4` now holds shots 04-10 (song 11.38-46.85, 35.5 s) - the first chorus is complete except shot 11.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -75,8 +77,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 10b (song 42.80-46.85): cut-ins of a woman at a window and an old man under an awning looking up as the light passes - two townspeople from the head rig (new hair, colours, simple bodies).
-2. Then 11 (crane up over the city into verse 1).
+1. Shot 11 (song 46.85-57.51, 10.7 s): crane up from the street over the dark city - the path of light spreading through the streets, the clouds parting, the night sky dissolving into the Sea of Galilee at dawn (into verse 1). Needs a city aerial background (rooftops in perspective, streets as lines of light).
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).

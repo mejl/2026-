@@ -95,6 +95,12 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   { const m=P(0,.81,.86), ml=P(-.17,.79,.82), mr=P(.17,.79,.82); const sm=o.smile||0; { const lp=P(0,.86,.84); X.fillStyle='rgba(170,80,66,.45)'; X.beginPath(); X.ellipse(lp[0],lp[1],S*.09*(.5+.5*Math.cos(o.yaw)),S*.022,0,0,7); X.fill(); }
     const sad=o.sadK??(o.sad?1:0); ink(X,[[ml[0],ml[1]-sm*S*.02+sad*S*.018],[m[0],m[1]+S*.02+sm*S*.02-sad*S*.03],[mr[0],mr[1]-sm*S*.02+sad*S*.018]],.022*S,'#4c2018',[.25,.25]);
     if(o.open){ fillS(X,[[ml[0]+S*.05,ml[1]+S*.01],[m[0],m[1]+S*.1*o.open],[mr[0]-S*.05,mr[1]+S*.01]],'#5a1e1a'); } }
+  // age: soft lines (forehead, crow's feet, under-eye, nose-to-mouth); fem: lashes at the outer corners, coloured lips
+  if(o.age){ const A=o.age, lc=`rgba(120,64,48,${.5*A})`, ln=(pts,w)=>ink(X,pts.map(p=>{ const q=P(...p); return [q[0],q[1]]; }),w*S,lc,[.3,.3]);
+    for(const y of [-.62,-.52]) ln([[-.34,y,.93],[0,y-.02,.96],[.34,y,.93]],.012);
+    for(const sd of [-1,1]){ if(rotY(V3(.35*sd,0,.94),o.yaw).z<.15) continue; ln([[.66*sd,.06,.76],[.78*sd,.1,.68]],.011); ln([[.66*sd,.16,.76],[.78*sd,.2,.68]],.01); ln([[.24*sd,.3,.9],[.42*sd,.33,.86],[.56*sd,.3,.8]],.011); ln([[.2*sd,.58,.94],[.3*sd,.74,.88],[.32*sd,.88,.84]],.014); } }
+  if(o.fem){ for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.15) continue; const e=P(.66*sd,.06,.76), e2=P(.74*sd,0,.7); ink(X,[[e[0],e[1]],[e2[0],e2[1]-.04*S]],.03*S,'#1a0a05',[.1,.6]); }
+    const lp=P(0,.86,.86); X.fillStyle='rgba(205,95,100,.55)'; X.beginPath(); X.ellipse(lp[0],lp[1],S*.08*(.5+.5*Math.cos(o.yaw)),S*.026,0,0,7); X.fill(); }
   // beard + moustache (short, shaped, follows the jaw)
   if(o.beard){ const bd=[[.94,.12,.36],[.94,.4,.36],[.86,.66,.38],[.7,.9,.46],[.54,1.04,.52],[.36,1.14,.58],[.22,1.24,.63],[.08,1.2,.65],[-.06,1.28,.66],[-.2,1.22,.64],[-.36,1.14,.58],[-.54,1.04,.52],[-.7,.9,.46],[-.86,.66,.38],[-.94,.4,.36],[-.94,.12,.36],[-.86,.24,.46],[-.76,.5,.6],[-.56,.68,.74],[-.4,.775,.84],[-.27,.845,.88],[-.15,.895,.9],[0,.905,.9],[.15,.895,.9],[.27,.845,.88],[.4,.775,.84],[.56,.68,.74],[.76,.5,.6],[.86,.24,.46]].map(p=>P(p[0],p[1],p[2])).filter(p=>true);
     const bp=bd.map(p=>[p[0],p[1]]); fillS(X,bp,PAL.hair);
@@ -163,9 +169,9 @@ function drawHairShort(X,v,o,S){ const far=Math.sign(o.yaw)||1, P=(x,y,z)=>v.P(V
   fillS(X,cr0,C.base);
   // side clumps (over the ears, to the jaw)
   for(const sd of [far,-far]) for(const [dz,ty] of [[-.25,.42],[0,.3],[.22,.16]]) hairClump(X,v,S,[[.62*sd,-1.12,.4+dz],[.98*sd,-.6,.38+dz],[1.06*sd,-.05,.28+dz],[1.02*sd,ty,.3+dz]],.42,{base:C.base,shadow:C.shadow,rim:sd===far});
-  // bangs: five clumps from the crown, pointed tips at brow height, slightly irregular
-  const bx=[-.62,-.32,-.02,.28,.58], tipY=[-.24,-.14,-.2,-.1,-.26];
-  bx.forEach((x,i)=>{ const j=.05*Math.sin(i*2.3); hairClump(X,v,S,[[x*.6,-1.18,.5],[x*.95,-.92,.86],[x*1.06+j,-.56,.96],[x*1.1+j*1.5+.04*(i-2),tipY[i],.97]],.4,{base:C.base,shadow:C.shadow}); });
+  // bangs: five clumps from the crown, pointed tips at brow height, slightly irregular (skipped under a hat)
+  if(!o.noBangs){ const bx=[-.62,-.32,-.02,.28,.58], tipY=[-.24,-.14,-.2,-.1,-.26];
+  bx.forEach((x,i)=>{ const j=.05*Math.sin(i*2.3); hairClump(X,v,S,[[x*.6,-1.18,.5],[x*.95,-.92,.86],[x*1.06+j,-.56,.96],[x*1.1+j*1.5+.04*(i-2),tipY[i],.97]],.4,{base:C.base,shadow:C.shadow}); }); }
   // shine
   for(let i=0;i<4;i++){ const u0=-.9+i*.48, pts=[]; for(let k=0;k<=5;k++){ const u=u0+k*.05; const p=P(Math.sin(u)*.86,-1.02-.05*Math.cos(u*1.5),Math.cos(u)*.55); pts.push([p[0],p[1]]); } ink(X,pts,.06*S,C.light,[.45,.45]); }
   // a couple of loose strands sticking out (messy)
