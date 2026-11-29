@@ -18,7 +18,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 |---|------|------|-------|
 | 04 | 11.38-18.38 | DONE: He walks toward them; "HOPE" lights up on "loves"; they lift their head. | |
 | 05 | 18.38-22.68 | DONE: close-up; a tear rolls; a slow blink; the face softens into a tearful smile. | |
-| 06 | 22.68-26.56 | He kneels beside them on the wet road and holds out His hand ("Yeah, you know it's true"). | Jesus kneeling (new pose) |
+| 06 | 22.68-26.56 | DONE: He kneels beside them on the wet road and holds out His hand ("Yeah, you know it's true"). | Jesus kneeling (new pose) |
 | 07 | 26.56-30.62 | Close-up of the two hands: theirs hesitates, then takes His; light blooms where they touch. | hands close-up (hand rig: have) |
 | 08 | 30.62-34.68 | Wide: a ripple of light runs down the wet street, and windows and signs flicker on one by one. | street with animated lights (extend bgstreet3) |
 | 09 | 34.68-38.74 | "Every step you move": low shot of feet, His sandals and their sneakers side by side; each step leaves a glowing ripple. | feet walk close-up (new) |

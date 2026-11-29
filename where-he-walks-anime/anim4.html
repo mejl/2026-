@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 06: "Yeah, you know it's true" (song 22.68-26.56, 3.88 s; "true" at 1.81 s) =====
+// His hand extends the last part of the way; their eyes drop to the hand, then lift to His face as a smile grows; He nods on "true".
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=3.88, CX=-2.3;
+const S=bgStreet3(X,{cx:CX,noRain:true,noRings:true,puddles:[[-1.75,2.9,.6,.75],[-1.0,5.5,.7,1.2]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const Jx=-1.72, Jz=3.4, Jb=S.P(Jx,0,Jz), Ju=S.f/Jz, Yx=-3.12, Yz=2.9, Yu=S.f/Yz, YSP=S.P(Yx,.13,Yz);
+let cache=null, ck=-1;
+function drawChars(th){ const r=lerp(.55,1,ease(th/1.1)), nod=Math.sin(clamp((th-1.65)/.5)*Math.PI);
+  const J=mkLayer(), JC=J.getContext('2d'); jesusKneel(JC,{u:Ju,ox:Jb[0],oy:Jb[1],reach:r,headOpt:{pitch:-.14-.08*nod,lookY:.6+.15*nod}}); inkOuter(J,1.2,'#6a4c6a');
+  lightLayer(J,{ambient:'#e0d0f4',ambientK:.16,key:[Jb[0],Jb[1]-.8*Ju,1.0*Ju,'rgba(255,224,176,1)',.4],rims:[{dx:2,dy:0,col:'rgba(255,236,196,1)',a:.45},{dx:-2,dy:0,col:'rgba(255,220,160,1)',a:.3}]});
+  // their gaze: His face -> the offered hand -> His face; the smile grows; breathing
+  const down=ease((th-.45)/.35)*(1-ease((th-1.6)/.45)), sm=ease((th-1.7)/1.2), b=Math.sin(th/3.4*Math.PI*2), blink=th>=2.9&&th<3.02;
+  const Y=mkLayer(), YC=Y.getContext('2d');
+  seatedHug(YC,{u:Yu,sx:YSP[0],sy:YSP[1]-.003*Yu*b,head:[.36,.7-.008*down],roll:-2,far:[.085,.035],headOpt:{yaw:-.66,pitch:.05-.08*down,lookX:.95-.2*down,lookY:.05+.75*down,eyeH:1.08,sadK:.35-.25*sm,smile:.3+.25*sm,open:.06,smileEye:.3+.3*sm,shine:1,faceShadow:.6,blink}});
+  inkOuter(Y,1.5,'#0b0a1c');
+  lightLayer(Y,{ambient:'#6f78c8',ambientK:.42,shade:[YSP[0]+.55*Yu,YSP[0]-.1*Yu,'rgba(16,16,60,1)',.4],key:[YSP[0]+.7*Yu,YSP[1]-.55*Yu,.85*Yu,'rgba(255,205,145,1)',.55+.1*sm],
+    rims:[{dx:-3,dy:1,col:'rgba(255,212,150,1)',a:1,mask:[[YSP[0]+.05*Yu,0,YSP[0]+.45*Yu,0],[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]]},{dx:0,dy:3,col:'rgba(170,190,255,1)',a:.25,mask:[[0,YSP[1]-.9*Yu,0,YSP[1]-.3*Yu],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
+  return {J,Y}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawChars(th); ck=th; } const {J,Y}=cache;
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  X.save(); for(let k=0;k<(t+1)*30;k++){ const ts=k/30, age=(t-ts)*FPS; if(age<0||age>10) continue; const z=2.4+Math.pow(hash(k),1.3)*20, xw=-4.0+hash(k+.5)*7; if(z<3.1&&xw<-2.85) continue;
+    const c=S.P(xw,0,z), rr=S.f*(.012+.05*age/10)/z; X.strokeStyle=`rgba(225,220,255,${.45*(1-age/10)})`; X.lineWidth=Math.max(.5,S.f*.006/z); X.beginPath(); X.ellipse(c[0],c[1],rr,rr*S.hc/z,0,0,7); X.stroke(); } X.restore();
+  S.wallLight(Jx,1.0,Jz,'rgba(255,200,130,A)',.55,4.0); S.groundGlow(Jx,Jz,3.6,'rgba(255,205,140,A)',.5); S.groundGlow(Jx,Jz,1.2,'rgba(255,236,200,A)',.55);
+  S.reflect(J,Jb[1],.9,t*2.5); glow(X,Jb[0],Jb[1]-.7*Ju,1.2*Ju,'rgba(255,214,160,A)',.32); glow(X,Jb[0]-.1*Ju,Jb[1]-1.15*Ju,.5*Ju,'rgba(255,240,205,A)',.45);
+  X.drawImage(J,0,0);
+  // a soft glow gathers in His open palm
+  { const hk=ease((t-.8)/1.5); glow(X,S.P(Jx-.6,.7,Jz)[0],S.P(Jx-.6,.7,Jz)[1],.25*Ju,'rgba(255,236,190,A)',.25+.35*hk); }
+  X.save(); X.filter='blur(10px)'; X.fillStyle='rgba(6,4,20,.5)'; X.beginPath(); X.ellipse(YSP[0]+.2*Yu,YSP[1]+.02*Yu,.38*Yu,.06*Yu,0,0,7); X.fill(); X.restore();
+  S.reflect(Y,YSP[1]+.13*Yu,.5,t*2.5); X.drawImage(Y,0,0);
+  X.save(); X.lineWidth=.9; for(let k=0;k<380;k++){ const v=26+hash(k+.1)*12, l=10+hash(k+.2)*18, x0=hash(k+.3)*(W+80), y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60, x=x0-(y+60)*.1; let a=.1+hash(k+.6)*.16;
+    if(Math.hypot(x-Jb[0],(y-(Jb[1]-.6*Ju))*.7)<1.4*Ju) a+=.25; X.strokeStyle=`rgba(210,220,255,${Math.min(.7,a)})`; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  const s=1+.03*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(1000,640); O.scale(s,s); O.translate(-1000,-640); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.strokeStyle='rgba(225,238,255,.6)'; for(let k=0;k<60;k++){ const v=70+hash(k+7.1)*30, l=45+hash(k+7.2)*60, y=((hash(k+7.3)*(H+300))+v*i)%(H+300)-150, x=hash(k+7.4)*(W+100)-y*.18; O.lineWidth=1.3+hash(k+7.5)*1.4; O.beginPath(); O.moveTo(x,y); O.lineTo(x-l*.18,y+l); O.stroke(); } O.restore();
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#7c7598'; X.fillRect(0,0,W,H);
+try{ jesusKneel(X,{u:760,ox:1060,oy:1020,reach:1}); X.strokeStyle='rgba(0,0,0,.3)'; X.beginPath(); X.moveTo(0,1020); X.lineTo(W,1020); X.stroke(); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

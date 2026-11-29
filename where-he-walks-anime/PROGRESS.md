@@ -52,6 +52,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 13:17-13:20 CET: shot list for the whole song (`SHOTLIST.md`): 51 shots against the 51 timed sections in ../mv6/data.json. Story: the choruses stay in the present-day city, where the light grows chorus by chorus (night rain, then after rain, dawn, then sunrise); the verses become warm painted memories of His life (Galilee shore, the storm stilled, the Torah, loaves and fishes, Zion, the nail marks, the empty tomb); the bridge is the dawn breaking; the final chorus is joy across the city; the outro is "Shalom" and the credit. Reuse plan (one street with time of day and a "lights on" mask, one city aerial, rigs for both characters plus townspeople) and production order. Shots 04 and 05 are done.
 
+- 29 Nov, 14:17-14:24 CET: shot 06 done. New pose `jesusKneel` (in `jesus3.js`; test `kneel.html` -> `kneel2.png`): kneeling on the near knee with the sole of that foot showing behind, the far knee raised with the foot planted in a sandal, the robe draped over the raised knee and pooled on the ground, the far mantle panel falling onto the raised knee (stripes above the sash, so they no longer line up with it like a striped belt), the near panel hanging down the kneeling thigh, fringes, the reaching arm with the wide sleeve hanging under it, the other hand resting by the thigh, the kind face bowed toward them. Key frame `kf14.html` -> `kf14b.png` (camera nearer the kerb; His hand placed in the gap in front of their arms - the first try hid it behind their head). Animation `anim4.html` -> `shot06.mp4` (song 22.68-26.56, "Yeah, you know it's true"): His hand extends the last part of the way and a soft glow gathers in the palm; their eyes drop to the hand and lift back to His face as the smile grows; a blink; He nods on "true". `sequence1.mp4` now holds shots 04+05+06 (song 11.38-26.56, 15.2 s).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -63,8 +65,8 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 06 (`SHOTLIST.md`): Jesus kneeling beside the young person on the wet road, holding out His hand - a new kneeling pose drawn as a key frame first, then animated.
-2. Then 07 (hands), 08 (light running down the street: add a "lights on" mask to `bgStreet3`), 09 (glowing footsteps), 10 (walking together, townspeople).
+1. Shot 07 (`SHOTLIST.md`, song 26.56-30.62): close-up of the two hands - theirs half hidden in the wet hoodie cuff, hesitating, then taking His; light blooms where they touch.
+2. Then 08 (light running down the street: add a "lights on" mask to `bgStreet3`), 09 (glowing footsteps), 10 (walking together, townspeople).
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).

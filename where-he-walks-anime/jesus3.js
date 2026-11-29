@@ -93,3 +93,44 @@ function jesusWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy;
   };
   // head on top: long hair, beard, a gentle look toward the young person
   drawHead(X,Object.assign({cx:ox-.005*u,cy:oy-(1.645+bob)*u,S:u*.108,yaw:.32,beard:true,lookX:-.65,lookY:.55,smile:.7,kind:true,smileEye:.6,eyeOpen:.86,body:body},o.headOpt||{})); }
+
+// ===== Jesus kneeling on one knee (3/4, facing screen-left toward the one He comes for), holding out His hand =====
+// body space: metres, origin on the ground under the hips, x to screen-right, y up.
+function jesusKneel(X,o){ const u=o.u, ox=o.ox, oy=o.oy, R=o.reach??1; const T=(x,y)=>[ox+x*u,oy-y*u]; const L=pts=>pts.map(p=>T(p[0],p[1]));
+  const lw=a=>a*u, INK='#3a2a40', SK='#e0aa86', SKS='#b57d66';
+  const RB={b:'#f3ead6',s:'#cfc3dc',d:'#ad9fc6',l:'#fffaf0'}, MT={b:'#fdfbf6',s:'#d9d3ea'}, BLUE='#2d5fd8', SASH={b:'#8c5c2c',s:'#6a421e'};
+  const part=(pts,col,shadows,inner,w=.0034)=>{ fillS(X,pts,col); if(shadows) inside(X,pts,()=>shadows.forEach(([sh,c])=>fillS(X,sh,c))); if(inner) inside(X,pts,inner); inkC(X,pts,lw(w),INK); };
+  const fold=(pts,w=.0022,c='rgba(96,80,120,.7)')=>ink(X,L(pts),lw(w),c,[.2,.35]);
+  const body=()=>{
+    // the sole of the kneeling (near) foot shows behind, toes on the ground
+    part(L([[.4,.0],[.43,.07],[.5,.09],[.53,.05],[.51,.0]]),SKS,null,null,.003);
+    // the robe: over the raised far knee, pooled on the ground round the kneeling leg
+    const ROBE=L([[-.1,1.01],[-.2,.99],[-.25,.93],[-.22,.78],[-.2,.63],[-.27,.57],[-.36,.53],[-.41,.47],[-.385,.26],[-.37,.07],[-.43,.0],[-.25,-.01],[-.08,.0],[.08,-.005],[.22,.0],[.38,.01],[.47,.05],[.42,.16],[.3,.3],[.22,.46],[.19,.62],[.17,.8],[.2,.94],[.13,1.0],[.0,1.02]]);
+    part(ROBE,RB.b,[[L([[.02,1.1],[.3,1.1],[.5,.1],[.5,-.05],[.12,-.05],[.1,.3],[.06,.6],[.04,.85]]),RB.s],[L([[.15,1.1],[.3,1.1],[.5,.06],[.5,-.05],[.3,-.05],[.34,.12],[.24,.3],[.16,.55],[.13,.8]]),RB.d],
+      [L([[-.36,.535],[-.27,.575],[-.2,.6],[-.12,.55],[-.2,.5],[-.3,.49]]),RB.l],[L([[-.42,.45],[-.37,.47],[-.33,.3],[-.32,.08],[-.38,.06],[-.39,.26]]),RB.l]],
+      ()=>{ fold([[-.18,.55],[-.12,.4],[-.06,.2],[-.02,.04]],.0026); fold([[-.28,.5],[-.25,.3],[-.27,.06]],.0022); fold([[.05,.55],[.08,.3],[.12,.06]],.0024);   // folds falling from the knee and the sash
+        fold([[.18,.3],[.3,.15],[.4,.06]],.0022); fold([[-.08,.85],[-.06,.72]],.002); fold([[.08,.85],[.07,.72]],.002);
+        ink(X,L([[-.43,.005],[-.25,-.005],[-.05,.0],[.2,.005],[.42,.03]]),lw(.003),'rgba(150,130,180,.55)',[.1,.1]); });
+    // the planted far foot, sandal, in front of the hem
+    part(L([[-.5,.012],[-.49,.045],[-.43,.06],[-.37,.05],[-.35,.025],[-.37,.005],[-.45,.0]]),SK,[[L([[-.52,.0],[-.42,.0],[-.43,.025],[-.52,.025]]),SKS]],null,.003);
+    ink(X,L([[-.505,.0],[-.35,.004]]),lw(.007),'#6a4424',[.05,.05]); ink(X,L([[-.45,.055],[-.43,.02],[-.4,.055]]),lw(.0045),'#7a4c26',[.1,.1]);
+    // sash and its hanging end
+    part(L([[-.205,.66],[.18,.665],[.185,.605],[-.21,.6]]),SASH.b,[[L([[.06,.7],[.25,.7],[.25,.55],[.06,.55]]),SASH.s]],null,.003);
+    part(L([[.1,.63],[.135,.635],[.15,.47],[.12,.41],[.095,.47]]),SASH.b,[[L([[.125,.7],[.2,.7],[.2,.35],[.13,.35]]),SASH.s]],null,.0028);
+    // near arm: resting, the hand open on the thigh
+    part(L([[.12,.99],[.21,.95],[.25,.8],[.27,.62],[.26,.5],[.19,.48],[.15,.55],[.15,.75],[.14,.9]]),RB.b,[[L([[.2,1.1],[.35,1.1],[.35,.45],[.22,.5],[.22,.8]]),RB.s]],()=>{ fold([[.19,.85],[.21,.7],[.22,.56]],.002); },.0034);
+    openHand(X,...T(.205,.5),u*.0105,1.45,false,SK,SKS,INK);
+    // mantle panels: the far one falls onto the raised knee
+    const NP=L([[.03,1.02],[.13,1.005],[.19,.97],[.185,.8],[.18,.6],[.172,.36],[.172,.36],[.14,.366],[.1,.357],[.07,.363],[.05,.36],[.05,.36],[.045,.6],[.035,.85],[.025,.95]]);
+    part(NP,MT.b,[[L([[.155,1.1],[.3,1.1],[.3,.3],[.155,.3],[.165,.8]]),MT.s]],()=>{ for(const y of [.43,.47]) part(L([[.0,y],[.3,y],[.3,y+.016],[.0,y+.016]]),BLUE); },.003);
+    const FP=L([[-.05,1.015],[-.13,1.0],[-.19,.96],[-.2,.8],[-.21,.66],[-.26,.585],[-.3,.56],[-.3,.56],[-.24,.54],[-.17,.545],[-.12,.55],[-.1,.552],[-.1,.552],[-.07,.7],[-.05,.85]]);
+    part(FP,MT.b,[[L([[-.35,1.1],[-.14,1.1],[-.15,.8],[-.17,.6],[-.35,.5]]),'rgba(214,208,234,.55)']],()=>{ for(const y of [.7,.735]) part(L([[-.35,y],[0,y],[0,y+.016],[-.35,y+.016]]),BLUE); },.003);
+    part(L([[-.1,1.03],[-.05,1.06],[.04,1.065],[.13,1.035],[.17,1.0],[.08,1.005],[0,1.01],[-.07,1.005]]),MT.b,[[L([[.04,1.1],[.25,1.1],[.25,.96],[.06,1.0]]),MT.s]],null,.003);
+    for(const [x,y] of [[.168,.36],[.054,.36],[-.29,.56],[-.11,.552]]){ ink(X,L([[x,y],[x+.002,y-.03],[x,y-.075]]),lw(.011),'#f6f1e4',[.05,.35]); ink(X,L([[x,y],[x+.002,y-.03],[x,y-.075]]),lw(.0016),'rgba(90,80,120,.6)',[.05,.35]); }
+    // far arm reaching out toward them, palm up; the wide sleeve hangs under the forearm
+    const ex=lerp(-.3,-.38,R), ey=lerp(.74,.8,R), wx=lerp(-.42,-.56,R), wy=lerp(.62,.68,R);
+    part(L([[-.13,.98],[-.22,.965],[ex-.02,ey+.06],[wx-.02,wy+.045],[wx-.05,wy-.02],[wx-.01,wy-.09],[wx+.06,wy-.15],[ex+.06,ey-.16],[ex+.1,ey-.06],[-.18,.8]]),RB.b,
+      [[L([[ex+.15,ey-.06],[wx+.1,wy-.07],[wx+.06,wy-.24],[ex+.2,ey-.28]]),RB.s]],()=>{ fold([[ex+.04,ey-.02],[wx+.05,wy-.06],[wx+.02,wy-.11]],.0022); fold([[ex+.07,ey-.1],[wx+.08,wy-.13]],.002); },.0034);
+    openHand(X,...T(wx-.03,wy+.004),u*.0105,-.25,true,SK,SKS,INK);
+  };
+  drawHead(X,Object.assign({cx:ox-.1*u,cy:oy-1.145*u,S:u*.108,yaw:.4,pitch:-.14,beard:true,lookX:-.7,lookY:.6,smile:.7,kind:true,smileEye:.6,eyeOpen:.84,body},o.headOpt||{})); }
