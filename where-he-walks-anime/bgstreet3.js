@@ -43,7 +43,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
   for(let i=0;i<5;i++){ const s=R()<.5?-1:1, z=7+R()*14, x=s*(RW+KW+.4+R()*1.2), r=.35+R()*.6; const pts=[]; for(let k=0;k<9;k++){ const t=k/9*Math.PI*2, rr=r*(.6+R()*.5); pts.push([x+Math.cos(t)*rr,z+Math.sin(t)*rr*.8]); } puddles.push(pts); }
 
   // ---------- painters ----------
-  const sky=(C,m)=>{ const g=m>0?C.createLinearGradient(0,0,0,VY):C.createLinearGradient(0,2*VY,0,VY); g.addColorStop(0,'#06072a'); g.addColorStop(.5,'#1c165a'); g.addColorStop(.82,'#4f2c84'); g.addColorStop(1,'#9a4d92'); C.fillStyle=g; if(m>0) C.fillRect(0,0,W,VY+3); else C.fillRect(0,VY,W,H-VY); };
+  const sky=(C,m)=>{ const g=m>0?C.createLinearGradient(0,0,0,VY):C.createLinearGradient(0,2*VY,0,VY); const SKY=o.sky||['#06072a','#1c165a','#4f2c84','#9a4d92']; g.addColorStop(0,SKY[0]); g.addColorStop(.5,SKY[1]); g.addColorStop(.82,SKY[2]); g.addColorStop(1,SKY[3]); C.fillStyle=g; if(m>0) C.fillRect(0,0,W,VY+3); else C.fillRect(0,VY,W,H-VY); };
   const skyline=(C,m)=>{ towers.forEach(t=>facing(C,m,t.z,()=>{ const a=P(t.x,0,t.z), c=P(t.x+t.w,t.h,t.z); C.fillStyle=mixc('#2a2068','#6a3f9a',.45); C.fillRect(a[0],c[1],c[0]-a[0],a[1]-c[1]);
       t.l.forEach(([u,v,q])=>{ if(q<.45) return; C.fillStyle=q>.8?'rgba(255,214,150,.75)':'rgba(255,170,220,.5)'; C.fillRect(lerp(a[0],c[0],u)-1,lerp(a[1],c[1],v*.9),2.2,1.6); });
       if(t.h>80){ C.fillStyle='rgba(255,70,90,.9)'; C.fillRect((a[0]+c[0])/2-1.5,c[1]-3,3,3); } })); };
@@ -137,6 +137,9 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
 
   // ---------- 1) sky + scene ----------
   sky(X,1); for(let i=0;i<110;i++){ X.fillStyle=`rgba(255,248,230,${.15+R()*.55})`; X.beginPath(); X.arc(R()*W,R()*360,.6+R()*1.4,0,7); X.fill(); }
+  if(o.clearing){ const sd=SEED; X.save(); X.filter='blur(7px)'; for(let k=0;k<12;k++){ const hh=Math.sin(k*91.3)*43758.5; const r1=hh-Math.floor(hh), r2=(r1*7.13)%1, r3=(r1*3.71)%1; const x=r1*W, y=40+r2*300, w=200+r3*360;
+      const cg=X.createLinearGradient(0,y-30,0,y+30); cg.addColorStop(0,'rgba(120,120,190,.55)'); cg.addColorStop(1,'rgba(60,50,120,.25)'); X.fillStyle=cg; X.beginPath(); X.ellipse(x,y,w,26+r2*20,0,0,7); X.fill(); } X.restore(); SEED=sd;
+    for(let k=0;k<60;k++){ const hh=Math.sin(k*17.7+3)*43758.5, r1=hh-Math.floor(hh), r2=(r1*5.17)%1; X.fillStyle=`rgba(255,250,236,${.3+.6*r2})`; X.beginPath(); X.arc(r1*W,r2*380,1+r2*1.6,0,7); X.fill(); } }
   scene(X,1);
   // ---------- 2) ground: road, kerbs, pavements (painted, no ink) ----------
   const ROAD=[P(-RW,0,ZEND),P(RW,0,ZEND),P(RW,0,ZN),P(-RW,0,ZN)];

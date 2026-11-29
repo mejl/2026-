@@ -85,6 +85,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 21:09-21:12 CET (block 2 of 2): intro shot 03 done (song 7.28-11.38; `anim19.html`, still `kf29.png`): the dark street in the rain (lights at .55), the young person walking toward us alone, head down, hands in the hoodie pocket, cool rim light; far down the street a small warm light appears on the road (Him, arriving in shot 04) - moved off the end hall's bright doorway, where it was lost. The intro is complete, and the video is now cut from 0 s: `where-he-walks-anime-so-far.mp4` (shots 01-17, song 0-87.58, 87.6 s: intro, chorus 1, the crane shot, verse 1).
 
+- 29 Nov, 22:03-22:06 CET (block 1 of 2): chorus 2 begins - shot 18 done ("after the rain", song 87.44-91.50; `anim20.html`, still `kf30.png`). `bgStreet3` got after-rain options (`sky` colours, `clearing`: thinning cloud bands and stars), checked pixel-identical for the old shots. The rain has stopped: no rain streaks, the last drips ring the puddles and die away, the windows are lit (`lightsK` 1.5); the camera on the other side of the street; the two walk toward us, the young person talking and smiling up at Him, both mirrored in a big puddle in the foreground. Honest note: the clearing sky only shows in the gap between the buildings, so the difference from chorus 1 is mostly the missing rain and the calm reflections.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -96,7 +98,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Chorus 2, shot 18 (song 87.44-91.50): back in the city after the rain - the street at dawn-blue with puddles mirroring a clearing sky; the two of them walking (needs a street time-of-day setting in `bgStreet3`: after-rain palette, no rain, wet road).
+1. Shot 19 (song 91.50-95.56): the old man takes off his beanie and stands up from under his awning; the woman opens her window and waves - both follow.
 2. Weak spots to revisit: the young person's downcast face in shot 03 reads as looking at us; the crane shots (01, 11) look computer-made; the child in shot 16 is simple.
 2. The crane shot (11) is the least hand-drawn-looking shot so far (clean 3D blocks): later, paint over it - roof details, water tanks, irregular outlines - so it matches the painted street.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
