@@ -92,4 +92,4 @@ function jesusWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy;
     openHand(X,...T(wx-.035,wy+.005),u*.0105,-.12,true,SK,SKS,INK);
   };
   // head on top: long hair, beard, a gentle look toward the young person
-  drawHead(X,Object.assign({cx:ox-.005*u,cy:oy-(1.645+bob)*u,S:u*.108,yaw:.32,beard:true,lookX:-.65,lookY:.45,smile:.55,body:body},o.headOpt||{})); }
+  drawHead(X,Object.assign({cx:ox-.005*u,cy:oy-(1.645+bob)*u,S:u*.108,yaw:.32,beard:true,lookX:-.65,lookY:.55,smile:.7,kind:true,smileEye:.6,eyeOpen:.86,body:body},o.headOpt||{})); }

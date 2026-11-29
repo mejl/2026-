@@ -30,6 +30,7 @@ function drawEye(X,v,side,o){ const C=V3(.4*side,.12,.82); const c=v.P(C); const
   // eye shape: flatter, longer upper lid typical of an adult male anime face
   const E=[[cx-w/2,cy+.01*S],[cx-w*.28,cy-h*.5],[cx+w*.12,cy-h*.6],[cx+w/2,cy-h*.18],[cx+w*.36,cy+h*.4],[cx-w*.18,cy+h*.42]];
   if(side<0) E.forEach(p=>p[0]=cx-(p[0]-cx));
+  const se=o.smileEye||0; E[4][1]-=h*.24*se; E[5][1]-=h*.24*se;
   if(o.open<.12){ ink(X,[[cx-w/2,cy],[cx,cy+h*.1+.01*S],[cx+w/2,cy-.01*S]],.05*S,'#1c0c06',[.15,.15]); return; }
   fillS(X,E,PAL.eyeW);
   const ix=cx+(o.lookX||0)*w*.22, iy=cy+(o.lookY||0)*h*.2+.01*S, irx=w*.24, iry=.15*S*ek;
@@ -43,7 +44,8 @@ function drawEye(X,v,side,o){ const C=V3(.4*side,.12,.82); const c=v.P(C); const
   const up=[[E[0][0],E[0][1]],[E[1][0],E[1][1]],[E[2][0],E[2][1]],[E[3][0],E[3][1]],[E[3][0]+side*w*.12,E[3][1]+h*.28]];
   ink(X,up,.052*S*(.6+.4*face),'#1a0a05',[.08,.25]);
   ink(X,[[E[5][0],E[5][1]],[(E[5][0]+E[4][0])/2,E[4][1]+h*.06],[E[4][0],E[4][1]]],.014*S,'#4a261a',[.3,.3]);
-  ink(X,[[E[1][0],E[1][1]-h*.42],[E[2][0],E[2][1]-h*.45],[E[3][0],E[3][1]-h*.3]],.011*S,'rgba(80,40,26,.65)',[.3,.3]); }
+  ink(X,[[E[1][0],E[1][1]-h*.42],[E[2][0],E[2][1]-h*.45],[E[3][0],E[3][1]-h*.3]],.011*S,'rgba(80,40,26,.65)',[.3,.3]);
+  if(se>0) ink(X,[[E[5][0]-side*w*.05,E[5][1]+h*.38],[(E[5][0]+E[4][0])/2,E[4][1]+h*.5],[E[4][0]+side*w*.08,E[4][1]+h*.3]],.01*S,`rgba(150,80,60,${.45*se})`,[.35,.35]); }
 // ---------- the whole head ----------
 function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, far=Math.sign(o.yaw)||1; v.chin=o.chinK||1; v.eyeK=o.eyeK||1; v.eyeH=o.eyeH||1; v.iris=o.iris||null;
   const P=(x,y,z)=>v.P(V3(x,y,z));
@@ -79,8 +81,8 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   const earSide=-far; const ec=rotY(V3(1.0*earSide,.22,-.05),o.yaw); if(ec.z>-.2){ const e0=P(1.0*earSide,.05,-.05), e1=P(1.08*earSide,.22,-.1), e2=P(1.0*earSide,.44,-.02);
     const ear=[e0,[e1[0]+earSide*S*.03,e1[1]],e2,[lerp(e0[0],e2[0],.5)-earSide*S*.02,e1[1]]].map(p=>[p[0],p[1]]); fillS(X,ear,PAL.skinS); inkC(X,ear,.02*S,PAL.line); }
   // eyes, brows
-  for(const sd of [-1,1]) drawEye(X,v,sd,{open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
-  for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=P(.12*sd,-.17+(o.sad?-.08:0),.9), b=P(.42*sd,-.26+(o.sad?-.02:0),.88), c=P(.72*sd,-.17+(o.sad?.05:0),.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z),'#2a160c',[.06,.7]); }
+  for(const sd of [-1,1]) drawEye(X,v,sd,{smileEye:o.smileEye||0,open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
+  for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=o.kind?P(.13*sd,-.25,.9):P(.12*sd,-.17+(o.sad?-.08:0),.9), b=o.kind?P(.42*sd,-.31,.88):P(.42*sd,-.26+(o.sad?-.02:0),.88), c=o.kind?P(.72*sd,-.21,.74):P(.72*sd,-.17+(o.sad?.05:0),.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z)*(o.kind?.72:1),'#2a160c',o.kind?[.35,.55]:[.06,.7]); }
   // nose: bridge shadow on the shadow side, small tip line, nostril
   { const t=P(0,.5,1.0), b0=P(.05*far,.15,.92); fillS(X,[[b0[0],b0[1]],[t[0]+far*S*.05,t[1]-S*.04],[t[0]+far*S*.02,t[1]+S*.04],[t[0]-far*S*.03,t[1]+S*.04],[t[0]+far*S*.02,t[1]-S*.06]],PAL.skinS);
     ink(X,[[t[0]-far*S*.07,t[1]+S*.045],[t[0],t[1]+S*.065],[t[0]+far*S*.05,t[1]+S*.05]],.022*S,PAL.line,[.3,.3]);
@@ -90,13 +92,13 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
     const sad=o.sad?1:0; ink(X,[[ml[0],ml[1]-sm*S*.02+sad*S*.018],[m[0],m[1]+S*.02+sm*S*.02-sad*S*.03],[mr[0],mr[1]-sm*S*.02+sad*S*.018]],.022*S,'#4c2018',[.25,.25]);
     if(o.open){ fillS(X,[[ml[0]+S*.05,ml[1]+S*.01],[m[0],m[1]+S*.1*o.open],[mr[0]-S*.05,mr[1]+S*.01]],'#5a1e1a'); } }
   // beard + moustache (short, shaped, follows the jaw)
-  if(o.beard){ const bd=[[.94,.12,.36],[.94,.4,.36],[.86,.66,.38],[.7,.9,.46],[.54,1.04,.52],[.36,1.14,.58],[.22,1.24,.63],[.08,1.2,.65],[-.06,1.28,.66],[-.2,1.22,.64],[-.36,1.14,.58],[-.54,1.04,.52],[-.7,.9,.46],[-.86,.66,.38],[-.94,.4,.36],[-.94,.12,.36],[-.86,.2,.46],[-.8,.52,.56],[-.6,.78,.7],[-.36,.9,.82],[-.18,.95,.86],[0,.96,.87],[.18,.95,.86],[.36,.9,.82],[.6,.78,.7],[.8,.52,.56],[.86,.2,.46]].map(p=>P(p[0],p[1],p[2])).filter(p=>true);
+  if(o.beard){ const bd=[[.94,.12,.36],[.94,.4,.36],[.86,.66,.38],[.7,.9,.46],[.54,1.04,.52],[.36,1.14,.58],[.22,1.24,.63],[.08,1.2,.65],[-.06,1.28,.66],[-.2,1.22,.64],[-.36,1.14,.58],[-.54,1.04,.52],[-.7,.9,.46],[-.86,.66,.38],[-.94,.4,.36],[-.94,.12,.36],[-.86,.24,.46],[-.76,.5,.6],[-.56,.68,.74],[-.4,.775,.84],[-.27,.845,.88],[-.15,.895,.9],[0,.905,.9],[.15,.895,.9],[.27,.845,.88],[.4,.775,.84],[.56,.68,.74],[.76,.5,.6],[.86,.24,.46]].map(p=>P(p[0],p[1],p[2])).filter(p=>true);
     const bp=bd.map(p=>[p[0],p[1]]); fillS(X,bp,PAL.hair);
     inside(X,bp,()=>{ fillS(X,[P(.1*far,.5,.9),P(1.3*far,.4,.4),P(1.3*far,1.5,.3),P(.1*far,1.4,.6)].map(p=>[p[0],p[1]]),PAL.hairS); for(let i=-5;i<=5;i++){ const a=P(i*.13,.98+Math.abs(i)*.005,.8), b=P(i*.15,1.16-Math.abs(i)*.03,.66); ink(X,[[a[0],a[1]],[b[0],b[1]]],.013*S,'rgba(150,100,64,.6)',[.35,.35]); }
       { const ls=(P(.5,0,.8)[0]<P(-.5,0,.8)[0])?1:-1; const hb=[P(.78*ls,.5,.56),P(.6*ls,.86,.66),P(.4*ls,1.0,.74),P(.46*ls,.92,.72),P(.66*ls,.74,.62)].map(p=>[p[0],p[1]]); fillS(X,hb,'rgba(122,78,48,.75)'); } });
-    inkC(X,bp,.02*S,PAL.hairLine);
-    const mu=[P(-.32,.8,.83),P(-.22,.735,.89),P(-.09,.69,.94),P(0,.712,.95),P(.09,.69,.94),P(.22,.735,.89),P(.32,.8,.83),P(.19,.77,.9),P(0,.758,.95),P(-.19,.77,.9)].map(p=>[p[0],p[1]]);
-    fillS(X,mu,PAL.hair); inside(X,mu,()=>fillS(X,[P(.02*far,.6,.95),P(.5*far,.6,.8),P(.5*far,.9,.8),P(.02*far,.9,.95)].map(p=>[p[0],p[1]]),PAL.hairS)); inkC(X,mu,.016*S,PAL.hairLine); }
+    inkC(X,bp,.012*S,PAL.hairLine);
+    const mu=[P(-.4,.85,.82),P(-.3,.765,.87),P(-.18,.695,.92),P(-.07,.668,.95),P(0,.683,.96),P(.07,.668,.95),P(.18,.695,.92),P(.3,.765,.87),P(.4,.85,.82),P(.33,.86,.85),P(.25,.8,.89),P(.14,.772,.92),P(0,.776,.95),P(-.14,.772,.92),P(-.25,.8,.89),P(-.33,.86,.85)].map(p=>[p[0],p[1]]);
+    fillS(X,mu,PAL.hair); inside(X,mu,()=>fillS(X,[P(.02*far,.6,.95),P(.5*far,.6,.8),P(.5*far,.9,.8),P(.02*far,.9,.95)].map(p=>[p[0],p[1]]),PAL.hairS)); inkC(X,mu,.01*S,PAL.hairLine); }
   if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy(X,v,o,S); else drawHairV3(X,v,o,S);
   if(o.tear){ const sd=-far, a=P(.42*sd,.27,.84), b=P(.46*sd,.5,.8), c=P(.44*sd,.66,.78); ink(X,[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.035*S,'rgba(190,225,255,.85)',[.1,.4]); X.fillStyle='#fff'; X.beginPath(); X.arc(b[0]-S*.006,b[1],S*.008,0,7); X.fill(); }
   return v; }

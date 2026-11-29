@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#8a82a6'; X.fillRect(0,0,W,H);
+const q=new URLSearchParams(location.hash.slice(1));
+try{ const base={yaw:.32,beard:true,lookX:-.65,lookY:.45,smile:.55};
+ [[480,{}],[1440,{kind:true,smileEye:.6,eyeOpen:.86,lookX:-.55,lookY:.55,smile:.7}]].forEach(([x,o],i)=>{ drawHead(X,Object.assign({cx:x,cy:560,S:200},base,o,i===1?JSON.parse(q.get('o')||'{}'):{})); }); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>
