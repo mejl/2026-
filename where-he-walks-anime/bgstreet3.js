@@ -16,7 +16,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
 
   // ---------- scene data (generated once so the reflection matches the scene exactly) ----------
   const winCol=lit=>{ const r=R(); if(r>lit) return null; const q=R(); return q<.55?['#ffc56e','#ffe2a6']:q<.78?['#7fcfff','#d2f2ff']:['#ff7fc4','#ffc4e6']; };
-  const SPEC={ L:[ [1,7.5,22,'#1b1949','grid','#e8a868',null,null],
+  const SPEC={ L:[ [1,7.5,22,'#1b1949','grid','#ecd2a6',null,null],
       [7.5,13,13,'#221d54','balcony',null,null,['CAFE','#ff5cb4',12.2]],
       [13,19.5,17,'#1a1745','strip','#c9f1ff',null,['24H','#3fc6ff',18.9]],
       [19.5,26,10,'#262058','grid',null,'#3a7ad8',null],
@@ -83,13 +83,30 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     { const p=F(z1-.12,0), q=F(z1-.12,h); c.strokeStyle='rgba(10,8,30,.7)'; c.lineWidth=lw(z1)*2.2; c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); c.stroke(); c.strokeStyle='rgba(160,150,230,.25)'; c.lineWidth=lw(z1)*.7; c.stroke(); }
     // ground floor: a lit shop or a closed shutter
     if(b.shop){ const za=z0+.35, zb=z1-.35, q=[F(za,.2),F(zb,.2),F(zb,2.55),F(za,2.55)]; poly(c,q); const a=F(zm,.2), t=F(zm,2.55); let g=c.createLinearGradient(a[0],a[1],t[0],t[1]); const nr=zm<9; g.addColorStop(0,mixc(b.shop,'#ffffff',nr?.05:.3)); g.addColorStop(.5,mixc(b.shop,'#8a6aa0',nr?.35:.12)); g.addColorStop(1,mixc(b.shop,'#5a3a58',nr?.6:.35)); c.fillStyle=g; c.fill();
-      c.fillStyle='rgba(70,40,70,.35)'; for(const y of [.85,1.5]){ poly(c,[F(za,y),F(lerp(za,zb,.7),y),F(lerp(za,zb,.7),y+.12),F(za,y+.12)]); c.fill(); }
-      if(zm<14){ for(const y of [.55,1.05,1.55]){ for(let z=za+.15;z<zb-.25;z+=.22){ const z2=z+.16, h2=.18+((z*7.3)%1)*.14; poly(c,[F(z,y+.06),F(z2,y+.06),F(z2,y+.06+h2),F(z,y+.06+h2)]); c.fillStyle=['rgba(200,70,100,.75)','rgba(60,120,210,.7)','rgba(230,180,70,.75)','rgba(90,170,110,.7)'][Math.floor(z*13)%4]; c.fill(); }
-          poly(c,[F(za,y),F(zb,y),F(zb,y+.06),F(za,y+.06)]); c.fillStyle='rgba(70,40,70,.8)'; c.fill(); }
-        for(const [p0,y0,w0,h0,col] of [[.15,1.75,.5,.55,'rgba(255,120,150,.75)'],[.55,1.9,.4,.42,'rgba(110,180,255,.7)']]){ const a1=lerp(za,zb,p0); poly(c,[F(a1,y0),F(a1+w0,y0),F(a1+w0,y0+h0),F(a1,y0+h0)]); c.fillStyle=col; c.fill(); }
-        c.save(); c.globalCompositeOperation='screen'; for(const k of [.2,.62]){ const a1=lerp(za,zb,k); poly(c,[F(a1,.2),F(a1+.35,.2),F(a1+.9,2.55),F(a1+.55,2.55)]); c.fillStyle='rgba(255,255,255,.12)'; c.fill(); } c.restore(); }
+      if(zm>=14){ c.fillStyle='rgba(70,40,70,.35)'; for(const y of [.85,1.5]){ poly(c,[F(za,y),F(lerp(za,zb,.7),y),F(lerp(za,zb,.7),y+.12),F(za,y+.12)]); c.fill(); } }
+      else { // a late-night shop seen through the glass: drinks fridge, shelves of small goods with price tags, ceiling lights; soft focus, toned by the glass
+        const hsh=(p,r)=>{ const x=Math.sin(p*91.7+r*47.3)*43758.55; return x-Math.floor(x); };
+        const GOODS=['#c86a6a','#e8d8b8','#6a9ab8','#d8a060','#8ab89a','#f0ece0','#b87aa0','#a08060','#e06a40','#5a7ab0','#d8c070','#9a6ac0'];
+        const T2=mk(), c2=T2.getContext('2d'), qd=(a1,y1,a2,y2)=>poly(c2,[F(a1,y1),F(a2,y1),F(a2,y2),F(a1,y2)]);
+        { poly(c2,q); const a=F(zm,.2), t=F(zm,2.55), g=c2.createLinearGradient(a[0],a[1],t[0],t[1]); g.addColorStop(0,'rgba(60,30,60,.45)'); g.addColorStop(.45,'rgba(120,80,110,.12)'); g.addColorStop(.85,'rgba(255,246,228,.35)'); g.addColorStop(1,'rgba(255,250,240,.55)'); c2.fillStyle=g; c2.fill(); }
+        c2.fillStyle='rgba(255,250,235,.9)'; for(let z=za+.3;z<zb-.4;z+=1.25){ qd(z,2.3,z+.85,2.37); c2.fill(); }
+        const fz0=za+.08, fz1=Math.min(zb-.6,za+1.35); qd(fz0,.22,fz1,2.12); c2.fillStyle='rgba(222,238,255,.95)'; c2.fill();
+        for(let y=.36;y<2.0;y+=.25){ for(let z=fz0+.04;z<fz1-.05;z+=.068){ const hh=.11+hsh(z,y)*.08; qd(z,y,z+.044,y+hh); c2.fillStyle=['#d84a5a','#3a8ad8','#f0c040','#5ab07a','#f4f0e0','#e07a30'][Math.floor(hsh(y*3.1,z*1.7)*6)]; c2.fill(); }
+          qd(fz0,y-.025,fz1,y); c2.fillStyle='rgba(120,130,170,.85)'; c2.fill(); }
+        c2.strokeStyle='rgba(80,90,130,.95)'; c2.lineWidth=lw(fz0)*1.3; for(let k=0;k<=2;k++){ const z=lerp(fz0,fz1,k/2), p=F(z,.22), r=F(z,2.12); c2.beginPath(); c2.moveTo(p[0],p[1]); c2.lineTo(r[0],r[1]); c2.stroke(); }
+        for(const y of [.3,.7,1.1,1.5]){ let z=fz1+.14; while(z<zb-.08){ const w=.045+hsh(z,y)*.08, hh=.07+hsh(y,z)*.17; qd(z,y+.035,z+w,y+.035+hh); c2.fillStyle=GOODS[Math.floor(hsh(z*3.3,y*1.9)*GOODS.length)]; c2.fill();
+            if(hsh(z,y*2)>.5){ qd(z,y+.035+hh-.02,z+w,y+.035+hh); c2.fillStyle='rgba(255,255,255,.35)'; c2.fill(); } z+=w+.01; }
+          qd(fz1+.1,y,zb,y+.035); c2.fillStyle='rgba(236,228,242,.92)'; c2.fill();
+          for(let z=fz1+.2;z<zb-.1;z+=.32){ qd(z,y,z+.055,y+.03); c2.fillStyle='rgba(255,214,90,.95)'; c2.fill(); } }
+        qd(fz1+.3,1.82,fz1+.75,2.18); c2.fillStyle='rgba(230,90,110,.7)'; c2.fill(); qd(fz1+.9,1.86,fz1+1.25,2.16); c2.fillStyle='rgba(90,150,220,.6)'; c2.fill();   // posters on the back wall
+        const T3=mk(), c3=T3.getContext('2d'); c3.save(); poly(c3,q); c3.clip(); c3.filter='blur(1.2px)'; c3.drawImage(T2,0,0); c3.restore();
+        c3.globalCompositeOperation='source-atop'; c3.fillStyle=rgbA(b.shop,.2); c3.fillRect(0,0,W,H); c.drawImage(T3,0,0);
+        c.save(); c.globalCompositeOperation='screen'; for(const k of [.18,.6]){ const a1=lerp(za,zb,k); poly(c,[F(a1,.2),F(a1+.3,.2),F(a1+.85,2.55),F(a1+.55,2.55)]); c.fillStyle='rgba(255,255,255,.1)'; c.fill(); } c.restore();
+        poly(c,[F(za,.0),F(zb,.0),F(zb,.22),F(za,.22)]); c.fillStyle='#2a2450'; c.fill(); }
       c.strokeStyle='rgba(40,24,50,.55)'; c.lineWidth=lw(za)*1.4; for(let z=za;z<=zb+.01;z+=(zb-za)/Math.max(1,Math.round((zb-za)/1.6))){ const p=F(z,.2), r=F(z,2.55); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); }
       const fa=[F(z0+.2,2.68),F(z1-.2,2.68),F(z1-.2,3.2),F(z0+.2,3.2)]; poly(c,fa); c.fillStyle=mixc(b.shop,'#ffffff',.35); c.fill();
+      if(zm<14){ poly(c,fa); c.fillStyle='#2c3f86'; c.fill(); poly(c,[F(z0+.2,2.7),F(z1-.2,2.7),F(z1-.2,2.75),F(z0+.2,2.75)]); c.fillStyle='#f2c64a'; c.fill();
+        for(let z=z0+.9;z<z1-.6;z+=2.4){ const p=F(z,2.95), r=Math.abs(F(z+.22,2.95)[0]-p[0])*.5+.5, rv=Math.abs(F(z,3.12)[1]-p[1]); c.fillStyle='#fff6d8'; c.beginPath(); c.ellipse(p[0],p[1],r,rv,0,0,7); c.fill(); c.fillStyle='#2c3f86'; c.beginPath(); c.ellipse(p[0]+r*.45,p[1]-rv*.15,r*.85,rv*.85,0,0,7); c.fill(); } }
       c.save(); c.globalCompositeOperation='lighter'; c.filter='blur(10px)'; c.globalAlpha=zm<9?.12:.3; poly(c,q); c.fillStyle=b.shop; c.fill(); c.restore(); }
     else { const za=z0+.3, zb=z1-.3; poly(c,[F(za,0),F(zb,0),F(zb,2.75),F(za,2.75)]); c.fillStyle='#3f3a78'; c.fill(); c.strokeStyle='rgba(20,16,50,.5)'; c.lineWidth=lw(za)*.6; for(let y=.12;y<2.75;y+=.14){ const p=F(za,y), r=F(zb,y); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); }
       poly(c,[F(za,2.75),F(zb,2.75),F(zb,3.05),F(za,3.05)]); c.fillStyle='#2a2560'; c.fill();

@@ -38,6 +38,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 06:50-07:00 CET: polish + first motion test. Heavier outer contour on both characters (`inkOuter`: thin inner lines, firm silhouette, a warm lighter line for Him), `kf11.html` -> `kf11b.png`. Jesus' walk cycle (`jesusWalk` `phase`): key A (far leg forward) and key B (near leg forward) with in-betweens blending every outline point, the planted foot sliding back while the other swings forward with a lift, body bob at the passing position, the near arm swinging against the legs (sheet `walk1.png`). Motion test `anim1.html` -> `motiontest1.mp4` (5 s, song 11.38-16.38 s): static painted background plate; characters on twos; rain and rain rings on ones; He walks slowly toward us with His light and reflection following; the young person breathes and blinks; the dead O of "HOPE" flickers on as the chorus sings "loves"; a slow camera push-in. Character reflections now keep their shape on the wet road (a puddle only sharpens them).
 
+- 29 Nov, 07:18-07:35 CET: polish of the two weakest spots in kf11 (`kf12.html` -> `kf12d.png`). (a) The near shop on the left (its goods looked like toy blocks): now a late-night shop seen through the glass - a drinks fridge with rows of bottles, shelves of many small goods in muted colours with price tags, ceiling light bars, light falling off toward the floor, soft focus and a tint from the glass, glass reflections, a navy fascia with a crescent moon (generic, not a real brand's look). Goods are sized by a position hash so the reflection pass draws exactly the same shop. (b) Jesus' mantle: the panels hang like cloth (square corners, a slightly wavy hem, fold strips with a lit edge), knotted fringes at the four corners, and the hems/fringes swing a little behind the step.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -45,12 +47,12 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 - lighting is basic (needs a proper key/rim light pass, colour-tinted shadows, highlight shapes on hair and cloth);
 - clothes are simple (folds, shawl drape, tassels).
 
-## Honest quality assessment (kf10b, 29 Nov)
-The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, the near shop's goods look like toy blocks, and nothing moves yet.
+## Honest quality assessment (kf12d, 29 Nov; written for kf10b, still valid)
+The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
 1. Motion: the walk is gentle but subtle at this size - more visible robe swing and hem motion, hair and mantle fringes swaying; the young person slowly lifting their head at the end (they notice the light).
-2. Drawing polish: sandals with toes, mantle panels draped (not flat strips), the near shop's goods smaller and varied, more cel-shade contrast on the young person's clothes.
+2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).
 2. Fix the far-side hair bulk of the short style in 3/4 views.
 2. Model sheets for the wanderer (sad young person in a hoodie), villagers (men and women), the widow.
