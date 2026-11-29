@@ -48,6 +48,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 11:18-11:22 CET: close-up (shot 2) polish, `cu1.html` -> `cu1g.png`. (a) New `hoodieBody2` for 3/4 close-ups lit from screen-right (the old front hoodie was a flat dark ring-collar shaded on the wrong side): the hood bunched behind the neck and drawn behind hair and neck, its front edges crossing in a V with the lining showing, a cel shadow with a curved edge plus a core shadow on the side away from the light, a lit shoulder top with a warm wet highlight, shoulder/armpit folds, a centre seam, drawstrings (the lit one brighter). (b) Face: new `faceShadow` option - a crisp cel shadow over the cheek away from the light, so the head reads round. (c) Bokeh: soft discs of varied size and softness with only a faint rim (they read as soap bubbles before).
 
+- 29 Nov, 12:17-12:25 CET: shot 2 animated and the first sequence cut. `anim3.html` -> `shot2.mp4` (4.3 s, song 18.38-22.68 s, the second line "Jesus Christ loves you"): a tear rolls down the near cheek (on the shadow side, so it catches the light as a glint) and drips off, a slow blink on "loves" spills a second tear, drips fall from the wet fringe, His light grows on the face, and after "you" the face softens from sorrow into a tearful smile; slow push-in, bokeh drifting, rain on ones, character on twos. Rig: `sadK` (0..1) so brows and mouth soften gradually; `bgNeon` `noRain` for animated rain. `sequence1.mp4`: shot 1 (He comes) + shot 2 (close-up) cut together with continuous audio, song 11.38-22.68 s (11.3 s) - the first piece of the actual video.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -59,7 +61,8 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Animate the close-up (shot 2, about 3 s after shot 1 in the edit: the tear rolling down, a slow blink, His light growing on the face, drips from the hair, rain, slow camera drift, bokeh drifting).
+1. Plan the whole edit: a shot list for all 254 s against the lyrics in ../mv6/data.json (intro 0-14.4 s before shot 1; the rest of the song), reusing the street, the characters and the rigs; decide which new backgrounds/characters are needed (the 3D version's story: dark city, light spreading where He walks).
+2. Shot 3 onward in story order.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).

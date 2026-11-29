@@ -85,14 +85,15 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
     const ear=[e0,[e1[0]+earSide*S*.03,e1[1]],e2,[lerp(e0[0],e2[0],.5)-earSide*S*.02,e1[1]]].map(p=>[p[0],p[1]]); fillS(X,ear,PAL.skinS); inkC(X,ear,.02*S,PAL.line); }
   // eyes, brows
   for(const sd of [-1,1]) drawEye(X,v,sd,{shine:o.shine||0,warmSide:o.warmSide||1,smileEye:o.smileEye||0,open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
-  for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=o.kind?P(.13*sd,-.25,.9):P(.12*sd,-.17+(o.sad?-.08:0),.9), b=o.kind?P(.42*sd,-.31,.88):P(.42*sd,-.26+(o.sad?-.02:0),.88), c=o.kind?P(.72*sd,-.21,.74):P(.72*sd,-.17+(o.sad?.05:0),.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z)*(o.kind?.72:1),'#2a160c',o.kind?[.35,.55]:[.06,.7]); }
+  const sdK=o.sadK??(o.sad?1:0);   // how sad the brows/mouth are, 0..1 (so an expression can soften gradually)
+  for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=o.kind?P(.13*sd,-.25,.9):P(.12*sd,-.17-.08*sdK,.9), b=o.kind?P(.42*sd,-.31,.88):P(.42*sd,-.26-.02*sdK,.88), c=o.kind?P(.72*sd,-.21,.74):P(.72*sd,-.17+.05*sdK,.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z)*(o.kind?.72:1),'#2a160c',o.kind?[.35,.55]:[.06,.7]); }
   // nose: bridge shadow on the shadow side, small tip line, nostril
   { const t=P(0,.5,1.0), b0=P(.05*far,.15,.92); fillS(X,[[b0[0],b0[1]],[t[0]+far*S*.05,t[1]-S*.04],[t[0]+far*S*.02,t[1]+S*.04],[t[0]-far*S*.03,t[1]+S*.04],[t[0]+far*S*.02,t[1]-S*.06]],PAL.skinS);
     ink(X,[[t[0]-far*S*.07,t[1]+S*.045],[t[0],t[1]+S*.065],[t[0]+far*S*.05,t[1]+S*.05]],.022*S,PAL.line,[.3,.3]);
     X.fillStyle='rgba(255,240,220,.85)'; X.beginPath(); X.ellipse(t[0]-far*S*.03,t[1]-S*.02,S*.018,S*.035,0,0,7); X.fill(); }
   // mouth
   { const m=P(0,.81,.86), ml=P(-.17,.79,.82), mr=P(.17,.79,.82); const sm=o.smile||0; { const lp=P(0,.86,.84); X.fillStyle='rgba(170,80,66,.45)'; X.beginPath(); X.ellipse(lp[0],lp[1],S*.09*(.5+.5*Math.cos(o.yaw)),S*.022,0,0,7); X.fill(); }
-    const sad=o.sad?1:0; ink(X,[[ml[0],ml[1]-sm*S*.02+sad*S*.018],[m[0],m[1]+S*.02+sm*S*.02-sad*S*.03],[mr[0],mr[1]-sm*S*.02+sad*S*.018]],.022*S,'#4c2018',[.25,.25]);
+    const sad=o.sadK??(o.sad?1:0); ink(X,[[ml[0],ml[1]-sm*S*.02+sad*S*.018],[m[0],m[1]+S*.02+sm*S*.02-sad*S*.03],[mr[0],mr[1]-sm*S*.02+sad*S*.018]],.022*S,'#4c2018',[.25,.25]);
     if(o.open){ fillS(X,[[ml[0]+S*.05,ml[1]+S*.01],[m[0],m[1]+S*.1*o.open],[mr[0]-S*.05,mr[1]+S*.01]],'#5a1e1a'); } }
   // beard + moustache (short, shaped, follows the jaw)
   if(o.beard){ const bd=[[.94,.12,.36],[.94,.4,.36],[.86,.66,.38],[.7,.9,.46],[.54,1.04,.52],[.36,1.14,.58],[.22,1.24,.63],[.08,1.2,.65],[-.06,1.28,.66],[-.2,1.22,.64],[-.36,1.14,.58],[-.54,1.04,.52],[-.7,.9,.46],[-.86,.66,.38],[-.94,.4,.36],[-.94,.12,.36],[-.86,.24,.46],[-.76,.5,.6],[-.56,.68,.74],[-.4,.775,.84],[-.27,.845,.88],[-.15,.895,.9],[0,.905,.9],[.15,.895,.9],[.27,.845,.88],[.4,.775,.84],[.56,.68,.74],[.76,.5,.6],[.86,.24,.46]].map(p=>P(p[0],p[1],p[2])).filter(p=>true);
