@@ -44,6 +44,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 09:18-09:24 CET: Jesus' face (the weakest point of the end frame: His expression read worried/frowning while He reaches out). Close-up check `face.html` -> `face4.png`, before/after `face_cmp.png`. The drooping thin handlebar moustache made a frown whatever the mouth did, the beard was a chin-strap ring with bare lower cheeks, the brows were thick at the inner ends (a furrowed look) and the eyes stared wide. Now: a fuller beard rising from the sideburns to the mouth corners and starting right under the lower lip, a fuller moustache that flows into the beard at the corners, lighter ink on the facial hair edges, new `kind` brows (thinner, even arch, inner ends lifted) and `smileEye` (the cheeks lift the lower lids, a soft crease below), relaxed lids (`eyeOpen` .86), a warmer smile. Motion test 2 re-rendered with the new face: `motiontest2b.mp4`.
 
+- 29 Nov, 10:17-10:30 CET: shot 2 key frame - close-up of the young person seeing the light (`cu1.html` -> `cu1c.png`): blurred neon street with bokeh and the sign behind, His warm light from screen-right, rain. Fixes found by drawing the face large: the body now has its own untilted view (it used the head's view, so tilting the head up stretched the neck into a stick) with the shoulders higher; eyes get a `shine` option for close-ups (a bigger iris, His warm light reflected on the side facing it, an extra catch-light, tears welling along the lower lid); smaller back hair and shorter nape clumps; a two-sided rim (warm on the face side, cool from the neon behind on the hair) so the dark hair does not merge into the night.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -55,7 +57,8 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Motion polish: His hair swaying with the walk; rain splashes on the young person's shoulders; the lamp flicker; a short hold at the end on their faces (a close-up shot would be the next shot in the edit).
+1. Close-up (shot 2) polish: a hoodie drawn for this angle (the generic front hoodie is a big flat dark shape), a stronger cel shadow on the face, varied bokeh (sizes, soft/hard edges, not in rows); then animate it (2-3 s: the tear rolling, a slow blink, the light growing, hair dripping).
+2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).
 2. Fix the far-side hair bulk of the short style in 3/4 views.

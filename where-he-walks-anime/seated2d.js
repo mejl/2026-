@@ -4,10 +4,10 @@
 
 // ---------- wet, messy short hair (clumps form the silhouette: no smooth helmet outline) ----------
 function drawHairMessyBack(X,v,o){ const P=(x,y,z)=>{ const r=v.P(V3(x,y,z)); return [r[0],r[1]]; }; const C=o.hairCol;
-  const bk=[[-.97,-.4,-.05],[-1.0,.15,-.3],[-.8,.5,-.55],[0,.62,-.75],[.8,.5,-.55],[1.0,.15,-.3],[.97,-.4,-.05],[.7,-1.1,-.2],[0,-1.3,-.12],[-.7,-1.1,-.2]].map(p=>P(...p));
+  const bk=[[-.97,-.4,-.05],[-.98,.05,-.3],[-.74,.34,-.6],[0,.56,-.75],[.74,.34,-.6],[.98,.05,-.3],[.97,-.4,-.05],[.7,-1.1,-.2],[0,-1.3,-.12],[-.7,-1.1,-.2]].map(p=>P(...p));
   fillS(X,bk,C.shadow);
   // nape: pointed wet clumps hanging past the hairline
-  for(const [x,len] of [[-.75,.2],[-.45,.32],[-.12,.36],[.2,.3],[.5,.28],[.78,.16]]) hairClump(X,v,v.S,[[x*.9,.2,-.6],[x,.55,-.68],[x*1.04,.62+len,-.62]],.34,{base:C.shadow,shadow:C.deep,lightRight:o.lightRight}); }
+  for(const [x,len] of [[-.7,.1],[-.42,.22],[-.12,.3],[.2,.26],[.48,.2],[.74,.08]]) hairClump(X,v,v.S,[[x*.9,.2,-.6],[x,.55,-.68],[x*1.04,.62+len,-.62]],.34,{base:C.shadow,shadow:C.deep,lightRight:o.lightRight}); }
 
 function drawHairMessy(X,v,o,S){ const C=o.hairCol, P=(x,y,z)=>{ const r=v.P(V3(x,y,z)); return [r[0],r[1]]; };
   const op=e=>Object.assign({base:C.base,shadow:C.shadow,lightRight:o.lightRight,streak:'rgba(110,125,190,.7)'},e||{});

@@ -33,13 +33,16 @@ function drawEye(X,v,side,o){ const C=V3(.4*side,.12,.82); const c=v.P(C); const
   const se=o.smileEye||0; E[4][1]-=h*.24*se; E[5][1]-=h*.24*se;
   if(o.open<.12){ ink(X,[[cx-w/2,cy],[cx,cy+h*.1+.01*S],[cx+w/2,cy-.01*S]],.05*S,'#1c0c06',[.15,.15]); return; }
   fillS(X,E,PAL.eyeW);
-  const ix=cx+(o.lookX||0)*w*.22, iy=cy+(o.lookY||0)*h*.2+.01*S, irx=w*.24, iry=.15*S*ek;
+  const sh=o.shine||0, ix=cx+(o.lookX||0)*w*.22, iy=cy+(o.lookY||0)*h*.2+.01*S, irx=w*.24*(1+.1*sh), iry=.15*S*ek*(1+.12*sh);
   inside(X,E,()=>{ fillS(X,[[cx-w,cy-h],[cx+w,cy-h],[cx+w,cy-h*.18],[cx-w,cy-h*.1]],'#dcc9c2');
     const ig=X.createLinearGradient(0,iy-iry,0,iy+iry); const IR=v.iris||[PAL.iris1,PAL.iris2,PAL.iris3]; ig.addColorStop(0,IR[0]); ig.addColorStop(.5,IR[1]); ig.addColorStop(.88,IR[2]); ig.addColorStop(1,'#f0c07a');
     X.fillStyle=ig; X.beginPath(); X.ellipse(ix,iy,irx,iry,0,0,7); X.fill(); X.lineWidth=.012*S; X.strokeStyle='#160903'; X.stroke();
     X.fillStyle='#140803'; X.beginPath(); X.ellipse(ix,iy-.012*S,irx*.42,iry*.45,0,0,7); X.fill();
     X.fillStyle='rgba(255,226,170,.5)'; X.beginPath(); X.ellipse(ix,iy+iry*.6,irx*.72,iry*.22,0,0,7); X.fill();
-    X.fillStyle='#fff'; X.beginPath(); X.ellipse(ix-irx*.36,iy-iry*.42,irx*.36,iry*.26,-.4,0,7); X.fill(); X.beginPath(); X.arc(ix+irx*.42,iy+iry*.3,irx*.15,0,7); X.fill(); });
+    X.fillStyle='#fff'; X.beginPath(); X.ellipse(ix-irx*.36,iy-iry*.42,irx*.36,iry*.26,-.4,0,7); X.fill(); X.beginPath(); X.arc(ix+irx*.42,iy+iry*.3,irx*.15,0,7); X.fill();
+    if(sh){ const ws=o.warmSide||1; X.fillStyle=`rgba(255,214,150,${.75*sh})`; X.beginPath(); X.ellipse(ix+ws*irx*.5,iy-iry*.05,irx*.2,iry*.32,ws*.3,0,7); X.fill();
+      X.fillStyle='rgba(255,255,255,.9)'; X.beginPath(); X.arc(ix-irx*.05,iy+iry*.55,irx*.07,0,7); X.fill();
+      X.strokeStyle=`rgba(170,215,255,${.8*sh})`; X.lineWidth=.022*S; X.beginPath(); X.moveTo(E[5][0],E[5][1]-.03*S); X.quadraticCurveTo((E[5][0]+E[4][0])/2,E[4][1]-.005*S,E[4][0],E[4][1]-.035*S); X.stroke(); } });
   // lash line, outer flick, lower lid and crease
   const up=[[E[0][0],E[0][1]],[E[1][0],E[1][1]],[E[2][0],E[2][1]],[E[3][0],E[3][1]],[E[3][0]+side*w*.12,E[3][1]+h*.28]];
   ink(X,up,.052*S*(.6+.4*face),'#1a0a05',[.08,.25]);
@@ -81,7 +84,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   const earSide=-far; const ec=rotY(V3(1.0*earSide,.22,-.05),o.yaw); if(ec.z>-.2){ const e0=P(1.0*earSide,.05,-.05), e1=P(1.08*earSide,.22,-.1), e2=P(1.0*earSide,.44,-.02);
     const ear=[e0,[e1[0]+earSide*S*.03,e1[1]],e2,[lerp(e0[0],e2[0],.5)-earSide*S*.02,e1[1]]].map(p=>[p[0],p[1]]); fillS(X,ear,PAL.skinS); inkC(X,ear,.02*S,PAL.line); }
   // eyes, brows
-  for(const sd of [-1,1]) drawEye(X,v,sd,{smileEye:o.smileEye||0,open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
+  for(const sd of [-1,1]) drawEye(X,v,sd,{shine:o.shine||0,warmSide:o.warmSide||1,smileEye:o.smileEye||0,open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
   for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=o.kind?P(.13*sd,-.25,.9):P(.12*sd,-.17+(o.sad?-.08:0),.9), b=o.kind?P(.42*sd,-.31,.88):P(.42*sd,-.26+(o.sad?-.02:0),.88), c=o.kind?P(.72*sd,-.21,.74):P(.72*sd,-.17+(o.sad?.05:0),.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z)*(o.kind?.72:1),'#2a160c',o.kind?[.35,.55]:[.06,.7]); }
   // nose: bridge shadow on the shadow side, small tip line, nostril
   { const t=P(0,.5,1.0), b0=P(.05*far,.15,.92); fillS(X,[[b0[0],b0[1]],[t[0]+far*S*.05,t[1]-S*.04],[t[0]+far*S*.02,t[1]+S*.04],[t[0]-far*S*.03,t[1]+S*.04],[t[0]+far*S*.02,t[1]-S*.06]],PAL.skinS);
