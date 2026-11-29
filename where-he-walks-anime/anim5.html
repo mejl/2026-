@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="hands2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 07: the hands (song 26.56-30.62, 4.06 s; "Jesus" .01, "Christ" .71, "loves" 1.31, "you" 1.77) =====
+// their hand comes out of the wet hoodie cuff, hesitates and curls back, reaches again and rests on His open palm on "you";
+// His fingers close gently and His thumb folds over theirs; light blooms where they touch and drifts up.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=4.06;
+const PLATE=mkLayer(); { const p=PLATE.getContext('2d'); bgNeon(p,{seed:47,sx:-400,noRain:true}); p.fillStyle='rgba(8,6,28,.45)'; p.fillRect(0,0,W,H); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const HW=[1330,655], HS=27;                       // His wrist and scale
+const CONTACT=[1150,628];
+function theirPose(th){   // wrist position, finger curl, how far the cuff covers the hand
+  const a=ease(th/.7), hes=ease((th-.7)/.35)*(1-ease((th-1.05)/.4)), reach=ease((th-1.1)/.67);
+  const x=lerp(260,520,a)-60*hes+lerp(0,215,reach), y=lerp(640,612,a)+8*hes-lerp(0,6,reach);
+  return {x,y,curl:.18+.4*hes-.12*reach,cover:lerp(.55,.25,a)+.2*hes-.15*reach,ang:.05-.06*hes}; }
+let cache=null, ck=-1;
+function drawHands(th){ const L=mkLayer(), c=L.getContext('2d');
+  const close=ease((th-1.77)/.55);
+  // His sleeve: wide cream cloth from the right edge, the bell hanging under the forearm
+  const SLV=[[1960,430],[1700,470],[1500,520],[1365,585],[1345,640],[1360,712],[1440,770],[1600,860],[1800,960],[1960,1000]];
+  fillS(c,SLV,'#f3ead6'); inside(c,SLV,()=>{ fillS(c,[[1960,700],[1600,760],[1400,700],[1380,740],[1600,880],[1960,1060]],'#cfc3dc'); fillS(c,[[1960,880],[1700,900],[1500,820],[1600,920],[1960,1060]],'#ad9fc6');
+    for(const [a,b] of [[[1700,520],[1480,640]],[[1800,600],[1560,760]],[[1900,700],[1650,860]]]) ink(c,[a,[(a[0]+b[0])/2+20,(a[1]+b[1])/2],b],3,'rgba(96,80,120,.55)',[.2,.3]); });
+  inkC(c,SLV,4,'#3a2a40');
+  // His hand, palm up and open toward them; fingers close a little, the thumb folds over after the touch
+  handPalm(c,...HW,HS,-.05,{flip:true,curl:.12+.3*close,thumb:0,px:2.6,fw:1.85,light:'rgba(255,236,200,.6)'});
+  // their hand from the wet hoodie cuff
+  const p=theirPose(th);
+  handBack(c,p.x,p.y,24.5,p.ang,{curl:p.curl,px:2.6,fw:1.75,light:'rgba(255,214,160,.5)'});
+  // hoodie sleeve + ribbed cuff over the wrist (it covers part of the back of the hand: "sweater paws")
+  const cx=p.x+p.cover*95, SL=[[-40,450],[cx-140,500],[cx-10,548],[cx+18,600],[cx-6,665],[cx-150,700],[-40,760]];
+  fillS(c,SL,'#2e3758'); inside(c,SL,()=>{ fillS(c,[[-40,640],[cx-150,660],[cx,640],[cx,720],[-40,800]],'#1d2340'); for(let k=0;k<6;k++){ const xx=cx-16-k*13; ink(c,[[xx,548+k*1.5],[xx-4,600],[xx,662-k*1.5]],2,'rgba(10,12,30,.55)',[.05,.05]); }
+    ink(c,[[cx-90,520],[cx-30,548]],3.5,'rgba(150,170,240,.55)',[.3,.3]); }); inkC(c,SL,4,'#0c0e20');
+  // His thumb folding over their fingers (drawn last, on top)
+  if(close>0) handPalm(c,...HW,HS,-.05,{flip:true,thumb:close,thumbOnly:true,px:2.6,fw:1.85});
+  inkOuter(L,1.4,'#1a1426');
+  lightLayer(L,{ambient:'#7d78c8',ambientK:.32,key:[CONTACT[0],CONTACT[1],520,'rgba(255,214,160,1)',.35+.4*close],rims:[{dx:-3,dy:0,col:'rgba(255,220,170,1)',a:.7},{dx:3,dy:-2,col:'rgba(140,170,255,1)',a:.35,mask:[[0,0,900,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
+  return L; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, bloom=ease((t-1.77)/1.2);
+  if(ck!==th){ cache=drawHands(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(PLATE,-30-20*t/DUR,-20,W*1.04,H*1.04);
+  glow(X,1700,560,820,'rgba(255,205,140,A)',.45+.2*bloom); glow(X,CONTACT[0],CONTACT[1],320,'rgba(255,240,205,A)',.12+.2*ease(t/1.7));
+  X.drawImage(cache,0,0);
+  // the bloom: a soft burst, thin rays turning slowly, sparkles, motes drifting up
+  if(bloom>0){ glow(X,...CONTACT,260+260*bloom,'rgba(255,236,190,A)',.55*bloom); glow(X,...CONTACT,90+60*bloom,'rgba(255,255,245,A)',.8*bloom);
+    X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<14;k++){ const a=k/14*Math.PI*2+t*.25, l=(220+160*hash(k))*bloom; const g=X.createLinearGradient(CONTACT[0],CONTACT[1],CONTACT[0]+Math.cos(a)*l,CONTACT[1]+Math.sin(a)*l); g.addColorStop(0,`rgba(255,240,200,${.35*bloom})`); g.addColorStop(1,'rgba(255,240,200,0)');
+      X.strokeStyle=g; X.lineWidth=3+4*hash(k+.3); X.beginPath(); X.moveTo(...CONTACT); X.lineTo(CONTACT[0]+Math.cos(a)*l,CONTACT[1]+Math.sin(a)*l); X.stroke(); } X.restore();
+    for(let k=0;k<26;k++){ const born=1.77+hash(k)*1.8, age=t-born; if(age<0) continue; const x=CONTACT[0]+(hash(k+.2)-.5)*260+Math.sin(age*2+k)*18, y=CONTACT[1]-age*(70+60*hash(k+.4)), a=Math.max(0,1-age/2.2);
+      glow(X,x,y,10+8*hash(k+.6),'rgba(255,230,170,A)',.7*a); if(hash(k+.8)>.6) star4(X,x,y,6+6*hash(k+.9),a); } }
+  // rain: a few drops falling through the light
+  X.save(); for(let k=0;k<120;k++){ const v=40+hash(k+.1)*20, l=16+hash(k+.2)*24, x=hash(k+.3)*W, y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60; let a=.12+hash(k+.6)*.18; if(Math.hypot(x-CONTACT[0],y-CONTACT[1])<420) a+=.25*bloom+.1;
+    X.strokeStyle=`rgba(225,230,255,${a})`; X.lineWidth=1.2; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  const s=1+.035*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(...CONTACT); O.scale(s,s); O.translate(-CONTACT[0],-CONTACT[1]); O.drawImage(WK,0,0); O.restore();
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
