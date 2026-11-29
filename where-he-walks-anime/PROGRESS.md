@@ -46,6 +46,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 10:17-10:21 CET: shot 2 key frame - close-up of the young person seeing the light (`cu1.html` -> `cu1c.png`): blurred neon street with bokeh and the sign behind, His warm light from screen-right, rain. Fixes found by drawing the face large: the body now has its own untilted view (it used the head's view, so tilting the head up stretched the neck into a stick) with the shoulders higher; eyes get a `shine` option for close-ups (a bigger iris, His warm light reflected on the side facing it, an extra catch-light, tears welling along the lower lid); smaller back hair and shorter nape clumps; a two-sided rim (warm on the face side, cool from the neon behind on the hair) so the dark hair does not merge into the night.
 
+- 29 Nov, 11:18-11:30 CET: close-up (shot 2) polish, `cu1.html` -> `cu1g.png`. (a) New `hoodieBody2` for 3/4 close-ups lit from screen-right (the old front hoodie was a flat dark ring-collar shaded on the wrong side): the hood bunched behind the neck and drawn behind hair and neck, its front edges crossing in a V with the lining showing, a cel shadow with a curved edge plus a core shadow on the side away from the light, a lit shoulder top with a warm wet highlight, shoulder/armpit folds, a centre seam, drawstrings (the lit one brighter). (b) Face: new `faceShadow` option - a crisp cel shadow over the cheek away from the light, so the head reads round. (c) Bokeh: soft discs of varied size and softness with only a faint rim (they read as soap bubbles before).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -57,7 +59,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Close-up (shot 2) polish: a hoodie drawn for this angle (the generic front hoodie is a big flat dark shape), a stronger cel shadow on the face, varied bokeh (sizes, soft/hard edges, not in rows); then animate it (2-3 s: the tear rolling, a slow blink, the light growing, hair dripping).
+1. Animate the close-up (shot 2, about 3 s after shot 1 in the edit: the tear rolling down, a slow blink, His light growing on the face, drips from the hair, rain, slow camera drift, bokeh drifting).
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).

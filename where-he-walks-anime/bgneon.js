@@ -7,8 +7,10 @@ function bgNeon(X,o={}){ SEED=o.seed||21;
   X.restore();
   X.save(); X.filter='blur(5px)'; X.font='900 64px "Inter Display","Inter",sans-serif'; X.textAlign='center'; X.letterSpacing='4px';
   X.shadowColor='#3a7bff'; X.shadowBlur=40; X.fillStyle='#9cc4ff'; X.fillText('JESUS CHRIST',o.sx??470,250); X.shadowColor='#ff3fc0'; X.fillStyle='#ffa6e4'; X.fillText('LOVES YOU',o.sx??470,330); X.restore();
-  for(let i=0;i<46;i++){ const x=R()*W, y=R()*H*.9, r=14+R()*60; const cols=['rgba(255,140,210,A)','rgba(120,220,255,A)','rgba(255,200,110,A)','rgba(170,140,255,A)']; const cc=cols[(R()*4)|0];
-    X.save(); X.globalCompositeOperation='lighter'; X.globalAlpha=.1+R()*.18; X.fillStyle=cc.replace('A',1); X.beginPath(); X.arc(x,y,r,0,7); X.fill(); X.globalAlpha*=.9; X.lineWidth=2; X.strokeStyle=cc.replace('A',1); X.stroke(); X.restore(); }
+  // lens bokeh: soft discs of varied size and softness with only a faint brighter rim (no hard ring), denser near the lights
+  for(let i=0;i<54;i++){ const x=R()*W, y=R()*H*.9, r=8+Math.pow(R(),1.6)*80; const cols=['255,140,210','120,220,255','255,200,110','170,140,255','255,230,190']; const cc=cols[(R()*5)|0], a=.08+R()*.2, bl=R()*R()*4;
+    X.save(); X.globalCompositeOperation='lighter'; X.filter=`blur(${bl.toFixed(1)}px)`; const g=X.createRadialGradient(x,y,0,x,y,r); g.addColorStop(0,`rgba(${cc},${a*.8})`); g.addColorStop(.86,`rgba(${cc},${a*.88})`); g.addColorStop(.97,`rgba(${cc},${a*1.02})`); g.addColorStop(1,`rgba(${cc},0)`);
+    X.fillStyle=g; X.beginPath(); X.arc(x,y,r,0,7); X.fill(); X.restore(); }
   X.save(); X.strokeStyle='rgba(190,215,255,.32)'; X.lineWidth=1.5; for(let i=0;i<260;i++){ const x=R()*W,y=R()*H,l=24+R()*40; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.18,y+l); X.stroke(); } X.restore(); }
 function fgRain(X,n=70){ X.save(); X.strokeStyle='rgba(225,238,255,.7)'; for(let i=0;i<n;i++){ const x=R()*W,y=R()*H,l=40+R()*70; X.lineWidth=1.4+R()*1.4; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.18,y+l); X.stroke(); } X.restore(); }
 function grade(X){ X.save(); X.globalCompositeOperation='soft-light'; X.fillStyle='rgba(90,70,200,.3)'; X.fillRect(0,0,W,H); X.restore();

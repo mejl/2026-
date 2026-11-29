@@ -8,8 +8,8 @@ glow(X,1750,420,700,'rgba(255,205,140,A)',.55); glow(X,1900,380,380,'rgba(255,24
 const Y=mkLayer(), YC=Y.getContext('2d'), S=200, HX=860, HY=520;
 // the body has its own view (it does not tilt with the head), shoulders a little higher so the neck is not a stick
 const BV=mkView(HX,HY-.22*S,S,-.28,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
-drawHead(YC,{cx:HX,cy:HY,S,yaw:-.5,pitch:.1,shine:1,warmSide:1,hair:'messy',chinK:.82,eyeK:1.18,eyeH:1.12,iris:['#101a2e','#2c4a7a','#8fb6e8'],lookX:.75,lookY:-.45,sad:true,open:.16,tear:true,neckK:.95,lightRight:true,
-  hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(v,P)=>hoodieBody(YC,v,BP,S)});
+drawHead(YC,{cx:HX,cy:HY,S,yaw:-.5,pitch:.1,shine:1,warmSide:1,faceShadow:1,hair:'messy',chinK:.82,eyeK:1.18,eyeH:1.12,iris:['#101a2e','#2c4a7a','#8fb6e8'],lookX:.75,lookY:-.45,sad:true,open:.16,tear:true,neckK:.95,lightRight:true,
+  hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(v,P)=>hoodieBody2(YC,v,BP,S)});
 inkOuter(Y,2.2,'#0b0a1c');
 lightLayer(Y,{ambient:'#6f78c8',ambientK:.45,shade:[1150,560,'rgba(16,16,60,1)',.55],key:[1250,430,620,'rgba(255,205,150,1)',.5],rims:[{dx:-5,dy:0,col:'rgba(255,214,160,1)',a:.85,mask:[[700,0,1000,0],[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]]},{dx:4,dy:-1,col:'rgba(140,170,255,1)',a:.6,mask:[[700,0,1000,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
 X.drawImage(Y,0,0);

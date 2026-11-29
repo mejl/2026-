@@ -71,7 +71,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   inside(X,F,()=>{
     const lx=o.cx-S*1.1, rx=o.cx+S*1.1; const lg=X.createLinearGradient(lx,0,rx,0); lg.addColorStop(0,'rgba(255,224,190,.55)'); lg.addColorStop(.45,'rgba(255,224,190,0)'); X.fillStyle=lg; X.fillRect(lx,o.cy-S*1.4,S*2.2,S*2.8);
     // cel shadow on the side away from the key light (light from screen-left): a crisp shape following the cheek
-    const LR=o.lightRight?-1:1; const sh=[[.46,-1,.7],[.62,-.2,.8],[.6,.2,.78],[.7,.5,.66],[.55,.82,.5],[.3,1.06,.6],[1.4,1.4,0],[1.4,-1.2,0]].map(p=>P(p[0]*LR,p[1],p[2])).map(p=>[p[0],p[1]]);
+    const LR=o.lightRight?-1:1, fs=o.faceShadow||0; const sh=[[.46-.16*fs,-1,.7],[.62-.2*fs,-.2,.8],[.6-.22*fs,.2,.82],[.7-.25*fs,.5,.72],[.55-.17*fs,.84,.55],[.3-.1*fs,1.06,.6],[1.4,1.4,0],[1.4,-1.2,0]].map(p=>P(p[0]*LR,p[1],p[2])).map(p=>[p[0],p[1]]);
     fillS(X,sh,PAL.skinS);
     // hair shadow across the forehead + under-jaw shadow
     for(const sd of [-1,1]) fillS(X,[P(.03*sd,-.98,.8),P(.3*sd,-.72,.92),P(.7*sd,-.36,.8),P(.94*sd,.12,.58),P(.86*sd,.3,.62),P(.62*sd,-.18,.84),P(.26*sd,-.52,.94),P(0,-.7,.95)].map(p=>[p[0],p[1]]),'rgba(160,98,80,.55)');   // shadow cast by the hair curtains, following their edge
