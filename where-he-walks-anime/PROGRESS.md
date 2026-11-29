@@ -50,6 +50,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 12:17-12:22 CET: shot 2 animated and the first sequence cut. `anim3.html` -> `shot2.mp4` (4.3 s, song 18.38-22.68 s, the second line "Jesus Christ loves you"): a tear rolls down the near cheek (on the shadow side, so it catches the light as a glint) and drips off, a slow blink on "loves" spills a second tear, drips fall from the wet fringe, His light grows on the face, and after "you" the face softens from sorrow into a tearful smile; slow push-in, bokeh drifting, rain on ones, character on twos. Rig: `sadK` (0..1) so brows and mouth soften gradually; `bgNeon` `noRain` for animated rain. `sequence1.mp4`: shot 1 (He comes) + shot 2 (close-up) cut together with continuous audio, song 11.38-22.68 s (11.3 s) - the first piece of the actual video.
 
+- 29 Nov, 13:17-13:25 CET: shot list for the whole song (`SHOTLIST.md`): 51 shots against the 51 timed sections in ../mv6/data.json. Story: the choruses stay in the present-day city, where the light grows chorus by chorus (night rain, then after rain, dawn, then sunrise); the verses become warm painted memories of His life (Galilee shore, the storm stilled, the Torah, loaves and fishes, Zion, the nail marks, the empty tomb); the bridge is the dawn breaking; the final chorus is joy across the city; the outro is "Shalom" and the credit. Reuse plan (one street with time of day and a "lights on" mask, one city aerial, rigs for both characters plus townspeople) and production order. Shots 04 and 05 are done.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -61,8 +63,8 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Plan the whole edit: a shot list for all 254 s against the lyrics in ../mv6/data.json (intro 0-14.4 s before shot 1; the rest of the song), reusing the street, the characters and the rigs; decide which new backgrounds/characters are needed (the 3D version's story: dark city, light spreading where He walks).
-2. Shot 3 onward in story order.
+1. Shot 06 (`SHOTLIST.md`): Jesus kneeling beside the young person on the wet road, holding out His hand - a new kneeling pose drawn as a key frame first, then animated.
+2. Then 07 (hands), 08 (light running down the street: add a "lights on" mask to `bgStreet3`), 09 (glowing footsteps), 10 (walking together, townspeople).
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).
