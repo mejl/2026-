@@ -83,6 +83,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 21:03-21:09 CET (block 1 of 2): the intro begins - shots 01 and 02 done. Shot 01 (song 0-4.00, `anim17.html`, still `kf27.png`): fade in from black over the dark rainy city seen from high above (the crane shot's city with His light switched off and only a few cold windows), the camera descending through falling rain toward their street, the title "WHERE HE WALKS" in a light serif fading in and out. Shot 02 (song 4.00-7.28, `anim18.html`, still `kf28.png`): close on the broken "HOPE" sign on a wet wall - H, P, E burn orange, the O is a dead grey tube that tries to light with a few weak flickers that die; water runs down the sign face, drops gather on its bottom edge and fall; the street behind is a cold blur; a slow tilt down. Fixed: the light at their street showed in the intro before He arrives; the sign page did not load (a missing helper script).
 
+- 29 Nov, 21:09-21:12 CET (block 2 of 2): intro shot 03 done (song 7.28-11.38; `anim19.html`, still `kf29.png`): the dark street in the rain (lights at .55), the young person walking toward us alone, head down, hands in the hoodie pocket, cool rim light; far down the street a small warm light appears on the road (Him, arriving in shot 04) - moved off the end hall's bright doorway, where it was lost. The intro is complete, and the video is now cut from 0 s: `where-he-walks-anime-so-far.mp4` (shots 01-17, song 0-87.58, 87.6 s: intro, chorus 1, the crane shot, verse 1).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -95,7 +97,7 @@ The frame reads as an anime scene with a clear story: a lonely young person on t
 
 ## Next
 1. Chorus 2, shot 18 (song 87.44-91.50): back in the city after the rain - the street at dawn-blue with puddles mirroring a clearing sky; the two of them walking (needs a street time-of-day setting in `bgStreet3`: after-rain palette, no rain, wet road).
-2. Intro shot 03 (song 7.28-11.38): the young person walking alone down the dark street in the rain, head down, hands in the hoodie pocket; far away a small warm light appears.
+2. Weak spots to revisit: the young person's downcast face in shot 03 reads as looking at us; the crane shots (01, 11) look computer-made; the child in shot 16 is simple.
 2. The crane shot (11) is the least hand-drawn-looking shot so far (clean 3D blocks): later, paint over it - roof details, water tanks, irregular outlines - so it matches the painted street.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.

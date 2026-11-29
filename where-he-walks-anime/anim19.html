@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 03 (intro): alone (song 7.28-11.38, 4.1 s) =====
+// the dark street in the rain; the young person walks toward us alone, head down, hands in the hoodie pocket, shoulders hunched;
+// far down the street behind them a small warm light appears (they do not see it) - it is Him, arriving in shot 04.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d');
+const WK=mkLayer(), X=WK.getContext('2d');
+const CX=-1.6, FPS=24, DUR=4.1;
+const S=bgStreet3(X,{cx:CX,lightsK:.55,noRain:true,noRings:true,puddles:[[.1,3.9,.9,1.4],[-2.4,6.5,.6,.9]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const J0=[.78,6.6], J1=[.42,5.25], YOFF=[-.78,-.18];
+const HOPE=null, hopeOn=t=>0;
+let cacheJ=null, cacheKey=-1;
+function drawChars(th){ const a=th/DUR, Yx=lerp(-2.25,-2.45,a), Yz=lerp(7.2,4.6,a), yb=S.P(Yx,0,Yz), Yu=S.f/Yz, ph=th/1.2;
+  const Y=mkLayer(), YC=Y.getContext('2d'); youngWalk(YC,{u:Yu,ox:yb[0],oy:yb[1],phase:ph,headOpt:{yaw:-.05,pitch:-.32,lookX:.1,lookY:.95,sadK:1,smile:0,smileEye:0,shine:0,eyeOpen:.75,blink:th>=2.2&&th<2.33}}); inkOuter(Y,1.3,'#0b0a1c');
+  lightLayer(Y,{ambient:'#6f78c8',ambientK:.52,shade:[yb[0]+.3*Yu,yb[0]-.3*Yu,'rgba(16,16,60,1)',.4],rims:[{dx:3,dy:-1,col:'rgba(160,190,255,1)',a:.55},{dx:-2,dy:0,col:'rgba(255,170,220,1)',a:.25}]});
+  return {Y,yb,Yu}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(cacheKey!==th){ const c=drawChars(th); cacheJ=c; cacheKey=th; }
+  const {Y,yb,Yu}=cacheJ;
+  X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  // the dead O of HOPE flickers on as the chorus sings "loves"
+  if(false){ const L=HOPE; X.save(); X.font=`900 ${L.size}px "Inter Display","Inter",sans-serif`; X.textAlign='center'; X.textBaseline='middle'; X.shadowColor=L.col; X.shadowBlur=L.size; X.fillStyle='#fff'; X.globalAlpha=1-L.hz*.5; X.fillText('O',L.x,L.y); X.restore(); glow(X,L.x,L.y,L.size*1.6,'rgba(255,180,90,A)',.35); }
+  // rain rings on the wet road: each ring is an event (spawn time, place), growing and fading over 10 frames
+  X.save(); for(let k=0;k<(t+1)*30;k++){ const ts=k/30, age=(t-ts)*FPS; if(age<0||age>10) continue; const z=2.4+Math.pow(hash(k),1.3)*22, xw=-4.2+hash(k+.5)*7.2; if(z<2.6&&xw<-2.9) continue;
+    const c=S.P(xw,0,z), r=S.f*(.012+.05*age/10)/z; X.strokeStyle=`rgba(225,220,255,${.45*(1-age/10)})`; X.lineWidth=Math.max(.5,S.f*.006/z); X.beginPath(); X.ellipse(c[0],c[1],r,r*S.hc/z,0,0,7); X.stroke(); } X.restore();
+  // His light on the walls, kerbs and wet road, His reflection, then Him
+  // far down the street, a small warm light appears and grows a little (Him, still far away)
+  { const k=ease((t-2.2)/1.6); if(k>0){ const p=S.P(.9,1.0,20); glow(X,p[0],p[1],80+50*k,'rgba(255,214,160,A)',.8*k); glow(X,p[0],p[1],16+8*k,'rgba(255,250,235,A)',.95*k); S.groundGlow(.9,20,3,'rgba(255,205,140,A)',.45*k); } }
+  S.reflect(Y,yb[1],.7,t*2.5); X.drawImage(Y,0,0);
+  // fine rain in the street (falls on ones), brighter inside the lamp cones
+  X.save(); X.lineWidth=.9; for(let k=0;k<420;k++){ const v=26+hash(k+.1)*12, l=10+hash(k+.2)*18, x0=hash(k+.3)*(W+80), y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60, x=x0-(y+60)*.1; let a=.1+hash(k+.6)*.16;
+    for(const p of S.poles){ if(!p.lamp) continue; const hd=S.lampHeadAt(p), gr=S.groundAt(p), u=S.f/p.z; if(y>hd[1]&&y<gr[1]&&Math.abs(x-hd[0])<u*(.3+(y-hd[1])/(gr[1]-hd[1])*1.8)) a+=.35; }
+    X.strokeStyle=`rgba(210,220,255,${Math.min(.7,a)})`; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  // camera: a slow push-in toward the two of them
+  const s=1+.035*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(1010,600); O.scale(s,s); O.translate(-1010,-600); O.drawImage(WK,0,0); O.restore();
+  // near rain in front of the lens (on ones), then the grade
+  O.save(); O.strokeStyle='rgba(225,238,255,.6)'; for(let k=0;k<70;k++){ const v=70+hash(k+7.1)*30, l=45+hash(k+7.2)*60, y=((hash(k+7.3)*(H+300))+v*i)%(H+300)-150, x=hash(k+7.4)*(W+100)-(y)*.18; O.lineWidth=1.3+hash(k+7.5)*1.4; O.beginPath(); O.moveTo(x,y); O.lineTo(x-l*.18,y+l); O.stroke(); } O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
