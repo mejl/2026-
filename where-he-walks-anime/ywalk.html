@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="jesus3.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#7c7598'; X.fillRect(0,0,W,H);
+try{ youngWalk(X,{u:560,ox:620,oy:1040,phase:0}); youngWalk(X,{u:300,ox:1250,oy:1040,phase:.5}); jesusWalk(X,{u:300,ox:1560,oy:1040,phase:.5}); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>
