@@ -31,7 +31,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 12 | 57.51-61.57 | DONE: "Out of Nazareth, walking by the sea": He walks along the shore at dawn, with fishing boats. | Galilee shore BG (new), side walk (new) |
 | 13 | 61.57-65.63 | DONE: "Son of David from the shores of Galilee": fishermen mending nets look up; He calls them. | fishermen (new) |
 | 14 | 65.63-69.18 | DONE: "Every word of the Torah, living in the light": He reads from a scroll in a synagogue, with light shafts from the windows. | synagogue BG (new), scroll pose |
-| 15 | 69.18-73.24 | "Calmed the raging water in the middle of the night": a storm on the lake, the boat tossing; He stands and raises His hand; the waves fall still. | storm BG and wave FX (new) |
+| 15 | 69.18-73.24 | DONE: "Calmed the raging water in the middle of the night": a storm on the lake, the boat tossing; He stands and raises His hand; the waves fall still. | storm BG and wave FX (new) |
 | 16 | 73.24-77.30 | "No crown of gold, just a kingdom from above": on a hill at sunset He lifts a child; rays of light from the clouds. | hill BG (new), child (new) |
 | 17 | 77.30-87.44 | "Lion of Judah, bringing nothing but love": a lion made of light walks beside Him through a golden field and lies down by a lamb; flash back to the city. | field BG, light-lion FX (new) |
 
