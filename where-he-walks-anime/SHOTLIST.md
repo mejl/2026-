@@ -39,7 +39,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | # | time | shot | needs |
 |---|------|------|-------|
 | 18 | 87.44-91.50 | DONE: The rain has stopped; the puddles mirror the clearing sky; the two of them walk. | street, after-rain palette |
-| 19 | 91.50-95.56 | The old man stands up from a bench and follows; the woman opens her window and smiles. | townspeople |
+| 19 | 91.50-95.56 | DONE: The old man stands up from a bench and follows; the woman opens her window and smiles. | townspeople |
 | 20 | 95.56-99.62 | A small group now walks behind Him ("Yeah, you know it's true"); the young person smiles. | group |
 | 21 | 99.62-103.68 | "HOPE" fully lit; the neon turns warm; flowers push up through cracks in the pavement. | FX |
 | 22 | 103.68-107.74 | Children run and laugh in the street. | kids |
