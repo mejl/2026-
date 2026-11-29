@@ -79,7 +79,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   const earSide=-far; const ec=rotY(V3(1.0*earSide,.22,-.05),o.yaw); if(ec.z>-.2){ const e0=P(1.0*earSide,.05,-.05), e1=P(1.08*earSide,.22,-.1), e2=P(1.0*earSide,.44,-.02);
     const ear=[e0,[e1[0]+earSide*S*.03,e1[1]],e2,[lerp(e0[0],e2[0],.5)-earSide*S*.02,e1[1]]].map(p=>[p[0],p[1]]); fillS(X,ear,PAL.skinS); inkC(X,ear,.02*S,PAL.line); }
   // eyes, brows
-  for(const sd of [-1,1]) drawEye(X,v,sd,{open:o.blink?0:1,lookX:o.lookX||0,lookY:o.lookY||0});
+  for(const sd of [-1,1]) drawEye(X,v,sd,{open:o.blink?0:(o.eyeOpen??1),lookX:o.lookX||0,lookY:o.lookY||0});
   for(const sd of [-1,1]){ const n=rotY(V3(.35*sd,0,.94),o.yaw); if(n.z<.1) continue; const a=P(.12*sd,-.17+(o.sad?-.08:0),.9), b=P(.42*sd,-.26+(o.sad?-.02:0),.88), c=P(.72*sd,-.17+(o.sad?.05:0),.74); ink(X,sd*far<0?[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]]:[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.05*S*(.5+.5*n.z),'#2a160c',[.06,.7]); }
   // nose: bridge shadow on the shadow side, small tip line, nostril
   { const t=P(0,.5,1.0), b0=P(.05*far,.15,.92); fillS(X,[[b0[0],b0[1]],[t[0]+far*S*.05,t[1]-S*.04],[t[0]+far*S*.02,t[1]+S*.04],[t[0]-far*S*.03,t[1]+S*.04],[t[0]+far*S*.02,t[1]-S*.06]],PAL.skinS);

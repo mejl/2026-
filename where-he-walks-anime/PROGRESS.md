@@ -40,6 +40,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 07:18-07:22 CET: polish of the two weakest spots in kf11 (`kf12.html` -> `kf12d.png`). (a) The near shop on the left (its goods looked like toy blocks): now a late-night shop seen through the glass - a drinks fridge with rows of bottles, shelves of many small goods in muted colours with price tags, ceiling light bars, light falling off toward the floor, soft focus and a tint from the glass, glass reflections, a navy fascia with a crescent moon (generic, not a real brand's look). Goods are sized by a position hash so the reflection pass draws exactly the same shop. (b) Jesus' mantle: the panels hang like cloth (square corners, a slightly wavy hem, fold strips with a lit edge), knotted fringes at the four corners, and the hems/fringes swing a little behind the step.
 
+- 29 Nov, 08:17-08:23 CET: the young person's second key pose and motion test 2 (`yp2.html` -> `yp5.png`, `anim2.html` -> `motiontest2.mp4`, 7 s, song 11.38-18.38 s). Key B: the head lifted off the arms and turned toward His light, eyes wide and looking at Him, lips parted, a tear; the in-between drawings blend head position, turn, tilt and gaze, with half-lidded eyes in mid-motion (eyes lead the head). Rig: numeric eye opening (`eyeOpen`). Clothes: a third, lit tone along the top edges of the hoodie (sleeve, back, hood) for more cel contrast; shorter side hair so the turned head does not get a heavy dark curtain. Timeline: He walks slowly toward us the whole time; the dead O of "HOPE" lights on "loves"; the young person lifts their head from "loves" to "you" and His light on their face grows as they look up; a second blink near the end. Jesus' robe hem now also swings a little behind each step.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -51,7 +53,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Motion: the walk is gentle but subtle at this size - more visible robe swing and hem motion, hair and mantle fringes swaying; the young person slowly lifting their head at the end (they notice the light).
+1. Motion polish: His hair swaying with the walk; rain splashes on the young person's shoulders; the lamp flicker; a short hold at the end on their faces (a close-up shot would be the next shot in the edit).
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).
 2. Fix the far-side hair bulk of the short style in 3/4 views.

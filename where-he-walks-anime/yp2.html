@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="light2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#8a86a8'; X.fillRect(0,0,W,H);
+// key A (head on the arms, looking down) -> in-between -> key B (head lifted toward His light, eyes wide, a tear)
+const A={head:[.37,.655],roll:-6,h:{}}, B={head:[.36,.7],roll:-2,h:{yaw:-.66,pitch:.05,lookX:.95,lookY:-.2,eyeH:1.12,open:.18,tear:true}};
+const mid=(k)=>({head:[lerp(A.head[0],B.head[0],k),lerp(A.head[1],B.head[1],k)],roll:lerp(A.roll,B.roll,k),h:{yaw:lerp(-.55,-.66,k),pitch:lerp(-.18,.05,k),lookX:lerp(.5,.95,k),lookY:lerp(.9,-.2,k),eyeH:lerp(1.05,1.12,k),eyeOpen:k>.3&&k<.6?.55:1,open:.18*k}});
+try{ [A,mid(.5),B].forEach((p,i)=>{ const L=mkLayer(), c=L.getContext('2d'); seatedHug(c,{u:720,sx:170+i*620,sy:830,head:p.head,roll:p.roll,headOpt:p.h}); inkOuter(L,2,'#0b0a1c'); X.drawImage(L,0,0); }); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>
