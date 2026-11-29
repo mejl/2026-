@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="light2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#8a86a8'; X.fillRect(0,0,W,H);
+try{ const q=new URLSearchParams(location.hash.slice(1)); const u=+(q.get('u')||1300);
+ seatedHug(X,{u,sx:+(q.get('x')||560),sy:+(q.get('y')||930),head:[+(q.get('hx')||.37),+(q.get('hy')||.64)],roll:+(q.get('r')||-6)});
+ X.strokeStyle='rgba(0,0,0,.25)'; X.beginPath(); X.moveTo(0,+(q.get('y')||930)+.13*u); X.lineTo(W,+(q.get('y')||930)+.13*u); X.stroke();
+}catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

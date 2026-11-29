@@ -6,8 +6,8 @@ const rgbA=(h,a='A')=>{ const c=hx(h); return `rgba(${c.join(',')},${a})`; };
 const mixc=(a,b,t,al=1)=>{ const A=hx(a),B=hx(b); return `rgba(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')},${al})`; };
 
 function bgStreet3(X,o={}){ SEED=o.seed||31;
-  const f=1500, hc=1.0, VX=1100, VY=500, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
-  const P=(x,y,z,m=1)=>[VX+f*x/z, VY+f*(hc-m*y)/z];               // world (x right, y up, z forward, metres) -> screen; m=-1 mirrors in the wet ground
+  const f=1500, hc=1.0, VX=1100, VY=500, CX=o.cx||0, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
+  const P=(x,y,z,m=1)=>[VX+f*(x-CX)/z, VY+f*(hc-m*y)/z];               // world (x right, y up, z forward, metres) -> screen; m=-1 mirrors in the wet ground
   const yg=z=>VY+f*hc/z;                                           // screen y of the ground at depth z
   const poly=(C,pts)=>{ C.beginPath(); pts.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1])); C.closePath(); };
   const mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; };
@@ -16,7 +16,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
 
   // ---------- scene data (generated once so the reflection matches the scene exactly) ----------
   const winCol=lit=>{ const r=R(); if(r>lit) return null; const q=R(); return q<.55?['#ffc56e','#ffe2a6']:q<.78?['#7fcfff','#d2f2ff']:['#ff7fc4','#ffc4e6']; };
-  const SPEC={ L:[ [1,7.5,22,'#1b1949','grid','#ffd79a',null,null],
+  const SPEC={ L:[ [1,7.5,22,'#1b1949','grid','#e8a868',null,null],
       [7.5,13,13,'#221d54','balcony',null,null,['CAFE','#ff5cb4',12.2]],
       [13,19.5,17,'#1a1745','strip','#c9f1ff',null,['24H','#3fc6ff',18.9]],
       [19.5,26,10,'#262058','grid',null,'#3a7ad8',null],
@@ -26,7 +26,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     R:[ [1,9,19,'#1f1b52','balcony','#ffe0a8',null,null],
       [9,15,24,'#19174a','grid',null,null,['MOTEL','#ff5f8a',14.3]],
       [15,21,12,'#25205a','strip','#ffd08a','#e0a03a',null],
-      [21,28,16,'#1c1a4c','grid','#c9f1ff',null,['24H','#5ad0ff',27.3]],
+      [21,28,16,'#1c1a4c','grid','#c9f1ff',null,['HOPE','#ffb45a',27.3,[1]]],
       [28,36,9,'#221d55','balcony',null,null,null],
       [36,50,5.5,'#1e1a50','grid','#ffd79a',null,null] ] };
   const mkB=(spec,s)=>spec.map(([z0,z1,h,col,style,shop,awn,sign],i,arr)=>{ const b={s,z0,z1,h,col,style,shop,awn,sign,wins:[],acs:[],rails:[],side:i>0&&arr[i-1][2]<h,shut:[],tank:R()<.5,notes:[...Array(3)].map(()=>[R()*.8,.9+R()*.9,.25+R()*.3,.35+R()*.25,.18+R()*.2])};
@@ -54,7 +54,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
       // rooftop sign frame with the neon words
       const f0=P(-4.6,h,z), f1=P(4.6,h+3.5,z); C.fillStyle='#120e30'; [[-4.2],[4.0]].forEach(([x])=>{ const p=P(x,h,z), q=P(x+.18,h+3.4,z); C.fillRect(p[0],q[1],q[0]-p[0],p[1]-q[1]); });
       C.fillStyle='rgba(18,14,48,.85)'; C.fillRect(f0[0],f1[1],f1[0]-f0[0],(f0[1]-f1[1])*.92);
-      const neon=(t,y,sz,col,gl)=>{ C.save(); C.font=`900 ${sz}px "Inter Display","Inter",sans-serif`; C.textAlign='center'; C.textBaseline='middle'; C.letterSpacing='2px'; C.shadowColor=gl; C.shadowBlur=24; C.lineWidth=sz*.16; C.strokeStyle=col; C.lineJoin='round'; C.strokeText(t,VX,y); C.shadowBlur=8; C.lineWidth=sz*.055; C.strokeStyle='#fff'; C.strokeText(t,VX,y); C.restore(); };
+      const neon=(t,y,sz,col,gl)=>{ C.save(); C.font=`900 ${sz}px "Inter Display","Inter",sans-serif`; C.textAlign='center'; C.textBaseline='middle'; C.letterSpacing='2px'; C.shadowColor=gl; C.shadowBlur=24; C.lineWidth=sz*.16; C.strokeStyle=col; C.lineJoin='round'; const sx=P(0,0,z)[0]; C.strokeText(t,sx,y); C.shadowBlur=8; C.lineWidth=sz*.055; C.strokeStyle='#fff'; C.strokeText(t,sx,y); C.restore(); };
       neon('JESUS CHRIST',P(0,h+2.55,z)[1],27,'#6aa6ff','#3a7bff'); neon('LOVES YOU',P(0,h+1.15,z)[1],33,'#ff6ad8','#ff2fb8'); }); };
   const bld=(C,b,m)=>{ const T=mk(), c=T.getContext('2d'), s=b.s, Xf=s*PW, F=(z,y)=>P(Xf,y,z,m), {z0,z1,h}=b, zm=(z0+z1)/2, lw=z=>Math.max(.5,16/z);
     if(b.side){ poly(c,[P(Xf,0,z0,m),P(Xf+s*14,0,z0,m),P(Xf+s*14,h,z0,m),P(Xf,h,z0,m)]); c.fillStyle=mixc(b.col,'#05041a',.5); c.fill(); }
@@ -82,11 +82,15 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     // drain pipe at the far corner
     { const p=F(z1-.12,0), q=F(z1-.12,h); c.strokeStyle='rgba(10,8,30,.7)'; c.lineWidth=lw(z1)*2.2; c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); c.stroke(); c.strokeStyle='rgba(160,150,230,.25)'; c.lineWidth=lw(z1)*.7; c.stroke(); }
     // ground floor: a lit shop or a closed shutter
-    if(b.shop){ const za=z0+.35, zb=z1-.35, q=[F(za,.2),F(zb,.2),F(zb,2.55),F(za,2.55)]; poly(c,q); const a=F(zm,.2), t=F(zm,2.55); let g=c.createLinearGradient(a[0],a[1],t[0],t[1]); g.addColorStop(0,mixc(b.shop,'#ffffff',.3)); g.addColorStop(.5,mixc(b.shop,'#8a6aa0',.12)); g.addColorStop(1,mixc(b.shop,'#a06a60',.35)); c.fillStyle=g; c.fill();
+    if(b.shop){ const za=z0+.35, zb=z1-.35, q=[F(za,.2),F(zb,.2),F(zb,2.55),F(za,2.55)]; poly(c,q); const a=F(zm,.2), t=F(zm,2.55); let g=c.createLinearGradient(a[0],a[1],t[0],t[1]); const nr=zm<9; g.addColorStop(0,mixc(b.shop,'#ffffff',nr?.05:.3)); g.addColorStop(.5,mixc(b.shop,'#8a6aa0',nr?.35:.12)); g.addColorStop(1,mixc(b.shop,'#5a3a58',nr?.6:.35)); c.fillStyle=g; c.fill();
       c.fillStyle='rgba(70,40,70,.35)'; for(const y of [.85,1.5]){ poly(c,[F(za,y),F(lerp(za,zb,.7),y),F(lerp(za,zb,.7),y+.12),F(za,y+.12)]); c.fill(); }
+      if(zm<14){ for(const y of [.55,1.05,1.55]){ for(let z=za+.15;z<zb-.25;z+=.22){ const z2=z+.16, h2=.18+((z*7.3)%1)*.14; poly(c,[F(z,y+.06),F(z2,y+.06),F(z2,y+.06+h2),F(z,y+.06+h2)]); c.fillStyle=['rgba(200,70,100,.75)','rgba(60,120,210,.7)','rgba(230,180,70,.75)','rgba(90,170,110,.7)'][Math.floor(z*13)%4]; c.fill(); }
+          poly(c,[F(za,y),F(zb,y),F(zb,y+.06),F(za,y+.06)]); c.fillStyle='rgba(70,40,70,.8)'; c.fill(); }
+        for(const [p0,y0,w0,h0,col] of [[.15,1.75,.5,.55,'rgba(255,120,150,.75)'],[.55,1.9,.4,.42,'rgba(110,180,255,.7)']]){ const a1=lerp(za,zb,p0); poly(c,[F(a1,y0),F(a1+w0,y0),F(a1+w0,y0+h0),F(a1,y0+h0)]); c.fillStyle=col; c.fill(); }
+        c.save(); c.globalCompositeOperation='screen'; for(const k of [.2,.62]){ const a1=lerp(za,zb,k); poly(c,[F(a1,.2),F(a1+.35,.2),F(a1+.9,2.55),F(a1+.55,2.55)]); c.fillStyle='rgba(255,255,255,.12)'; c.fill(); } c.restore(); }
       c.strokeStyle='rgba(40,24,50,.55)'; c.lineWidth=lw(za)*1.4; for(let z=za;z<=zb+.01;z+=(zb-za)/Math.max(1,Math.round((zb-za)/1.6))){ const p=F(z,.2), r=F(z,2.55); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); }
       const fa=[F(z0+.2,2.68),F(z1-.2,2.68),F(z1-.2,3.2),F(z0+.2,3.2)]; poly(c,fa); c.fillStyle=mixc(b.shop,'#ffffff',.35); c.fill();
-      c.save(); c.globalCompositeOperation='lighter'; c.filter='blur(10px)'; c.globalAlpha=.3; poly(c,q); c.fillStyle=b.shop; c.fill(); c.restore(); }
+      c.save(); c.globalCompositeOperation='lighter'; c.filter='blur(10px)'; c.globalAlpha=zm<9?.12:.3; poly(c,q); c.fillStyle=b.shop; c.fill(); c.restore(); }
     else { const za=z0+.3, zb=z1-.3; poly(c,[F(za,0),F(zb,0),F(zb,2.75),F(za,2.75)]); c.fillStyle='#3f3a78'; c.fill(); c.strokeStyle='rgba(20,16,50,.5)'; c.lineWidth=lw(za)*.6; for(let y=.12;y<2.75;y+=.14){ const p=F(za,y), r=F(zb,y); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); }
       poly(c,[F(za,2.75),F(zb,2.75),F(zb,3.05),F(za,3.05)]); c.fillStyle='#2a2560'; c.fill();
       b.notes.forEach(([u,y,w,hh,a])=>{ const p=lerp(za,zb,u); poly(c,[F(p,y),F(p+w,y),F(p+w,y+hh),F(p,y+hh)]); c.fillStyle=`rgba(200,195,235,${a})`; c.fill(); }); }
@@ -101,9 +105,9 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
       else { c.fillRect(base[0]-u*.05,base[1]-u*3.2,u*.1,u*3.2); c.fillRect(base[0]-u*.7,base[1]-u*2.6,u*1.4,u*.07); c.fillRect(base[0]-u*.45,base[1]-u*2.0,u*.9,u*.07); } }); }
     // vertical sign sticking out over the pavement, facing us, readable
     if(b.sign){ const [txt,col,zs]=b.sign, x0=Xf, x1=Xf-s*.85, y0=3.4, y1=y0+.66*txt.length+.35; facing(c,m,zs,()=>{ const a=P(Math.min(x0,x1),y0,zs), q=P(Math.max(x0,x1),y1,zs), u=f/zs;
-        c.fillStyle='#0e0b26'; c.fillRect(a[0],q[1],q[0]-a[0],a[1]-q[1]); c.fillStyle=mixc(col,'#000000',.55); c.fillRect(a[0]+u*.07,q[1]+u*.07,q[0]-a[0]-u*.14,a[1]-q[1]-u*.14);
+        c.fillStyle='#0e0b26'; c.fillRect(a[0],q[1],q[0]-a[0],a[1]-q[1]); c.fillStyle=mixc(col,'#0a0820',.8); c.fillRect(a[0]+u*.07,q[1]+u*.07,q[0]-a[0]-u*.14,a[1]-q[1]-u*.14);
         c.save(); c.font=`900 ${u*.5}px "Inter Display","Inter",sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor=col; c.shadowBlur=u*.5; c.fillStyle='#fff';
-        txt.split('').forEach((ch,i)=>c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i))); c.restore();
+        txt.split('').forEach((ch,i)=>{ const dark=(b.sign[3]||[]).includes(i); c.shadowBlur=dark?0:u*.5; c.fillStyle=dark?'#3a3048':'#fff'; c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i)); }); c.restore();
         glow(c,(a[0]+q[0])/2,(a[1]+q[1])/2,(a[1]-q[1])*.75,rgbA(col),.35);
         const br=P(Xf,y0+.4,zs), bt=P(Xf,y1-.3,zs); c.fillStyle='#0e0b26'; c.fillRect(br[0]-u*.06,bt[1],u*.12,br[1]-bt[1]); }); }
     // atmospheric perspective: further buildings sink into the haze
@@ -132,7 +136,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     poly(X,[P(s*(RW-.35),0,ZEND),P(s*RW,0,ZEND),P(s*RW,0,ZN),P(s*(RW-.35),0,ZN)]); X.fillStyle='rgba(10,6,30,.3)'; X.fill();
     for(let z=4+(s>0?3:0);z<44;z+=9){ poly(X,[P(s*(RW-.42),0,z),P(s*(RW-.04),0,z),P(s*(RW-.04),0,z+.7),P(s*(RW-.42),0,z+.7)]); X.fillStyle='#120c2c'; X.fill(); X.strokeStyle='rgba(150,140,230,.3)'; X.lineWidth=Math.max(.4,8/z); for(let k=1;k<6;k++){ const x=s*lerp(RW-.42,RW-.04,k/6), p=P(x,0,z), q=P(x,0,z+.7); X.beginPath(); X.moveTo(p[0],p[1]); X.lineTo(q[0],q[1]); X.stroke(); } } }
   // asphalt grain (denser + bigger near the camera)
-  for(let i=0;i<7000;i++){ const y=VY+8+Math.pow(R(),.75)*(H-VY-8), x=R()*W, z=f*hc/(y-VY), xw=(x-VX)*z/f; if(Math.abs(xw)>RW) continue; const sz=.4+(y-VY)/(H-VY)*2.2; X.fillStyle=R()<.5?`rgba(170,150,240,${.05+R()*.1})`:`rgba(5,3,20,${.1+R()*.15})`; X.fillRect(x,y,sz,sz*.6); }
+  for(let i=0;i<7000;i++){ const y=VY+8+Math.pow(R(),.75)*(H-VY-8), x=R()*W, z=f*hc/(y-VY), xw=(x-VX)*z/f+CX; if(Math.abs(xw)>RW) continue; const sz=.4+(y-VY)/(H-VY)*2.2; X.fillStyle=R()<.5?`rgba(170,150,240,${.05+R()*.1})`:`rgba(5,3,20,${.1+R()*.15})`; X.fillRect(x,y,sz,sz*.6); }
   // road paint: worn edge lines + centre dashes
   const paint=(x0,x1,za,zb,a)=>{ poly(X,[P(x0,0,za),P(x1,0,za),P(x1,0,zb),P(x0,0,zb)]); X.fillStyle=`rgba(235,228,255,${a})`; X.fill(); };
   for(const s of [-1,1]) for(let z=ZN;z<ZEND;z+=2.2){ if(R()<.15) continue; paint(s*(RW-.62),s*(RW-.5),z,z+2.2*(.6+R()*.4),.32); }
@@ -185,7 +189,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
   { const g=X.createRadialGradient(VX,VY,10,VX,VY,620); g.addColorStop(0,'rgba(170,120,210,.32)'); g.addColorStop(1,'rgba(170,120,210,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); }
 
   // ---------- helpers for characters placed in this street ----------
-  return { P, yg, f, hc, VX, VY, RW, PW,
+  return { P, yg, f, hc, VX, VY, RW, PW, cx:CX,
     // mirror a character layer about its feet line into the wet road / puddles
     reflect:(layer,yb,a=.8,ph=0)=>{ const RF=mk(), rc=RF.getContext('2d'); rc.translate(0,2*yb); rc.scale(1,-1); rc.drawImage(layer,0,0); reflectInto(RF,a,ph); },
     // a light pool on the ground around a world point

@@ -53,7 +53,8 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   const leafP=(r0,r1,tip,bend,col)=>{ const a=v.P(V3(...r0)), b=v.P(V3(...r1)), t=v.P(V3(...tip)); const m1=[lerp(a[0],t[0],.55)+bend*S*.12,lerp(a[1],t[1],.55)], m2=[lerp(b[0],t[0],.55)+bend*S*.12,lerp(b[1],t[1],.55)];
     const q=[[a[0],a[1]],m1,[t[0],t[1]],m2,[b[0],b[1]]]; fillS(X,q,col); inkC(X,q,.018*S,PAL.hairLine); };
   if(o.hair==='short') drawHairShortBack(X,v,o);
-  if(o.hair!=='short'){   fillS(X,[P(-1.08,-.3,-.2),P(-1.12,.6,-.4),P(-1.0,1.5,-.5),P(-.4,1.6,-.7),P(.4,1.6,-.7),P(1.0,1.5,-.5),P(1.12,.6,-.4),P(1.08,-.3,-.2),P(.6,-1.1,-.3),P(-.6,-1.1,-.3)].map(p=>[p[0],p[1]]),PAL.hairS);
+  if(o.hair==='messy') drawHairMessyBack(X,v,o);
+  if(o.hair!=='short'&&o.hair!=='messy'){   fillS(X,[P(-1.08,-.3,-.2),P(-1.12,.6,-.4),P(-1.0,1.5,-.5),P(-.4,1.6,-.7),P(.4,1.6,-.7),P(1.0,1.5,-.5),P(1.12,.6,-.4),P(1.08,-.3,-.2),P(.6,-1.1,-.3),P(-.6,-1.1,-.3)].map(p=>[p[0],p[1]]),PAL.hairS);
   const tips=[[-1.28,1.95,-.35,-1],[-.95,2.12,-.5,-.6],[-.5,2.02,-.7,-.3],[0,2.1,-.8,0],[.5,2.02,-.7,.3],[.95,2.12,-.5,.6],[1.28,1.95,-.35,1]];
   tips.forEach((tp,i)=>{ const x0=tp[0]*.78; leafP([x0-.22,.3,-.45],[x0+.22,.3,-.45],[tp[0],tp[1],tp[2]],tp[3]*.4,i%2?PAL.hairS:'#2a160c'); }); }
   // neck
@@ -65,11 +66,11 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   inside(X,F,()=>{
     const lx=o.cx-S*1.1, rx=o.cx+S*1.1; const lg=X.createLinearGradient(lx,0,rx,0); lg.addColorStop(0,'rgba(255,224,190,.55)'); lg.addColorStop(.45,'rgba(255,224,190,0)'); X.fillStyle=lg; X.fillRect(lx,o.cy-S*1.4,S*2.2,S*2.8);
     // cel shadow on the side away from the key light (light from screen-left): a crisp shape following the cheek
-    const sh=[P(.46,-1,.7),P(.62,-.2,.8),P(.6,.2,.78),P(.7,.5,.66),P(.55,.82,.5),P(.3,1.06,.6),P(1.4,1.4,0),P(1.4,-1.2,0)].map(p=>[p[0],p[1]]);
+    const LR=o.lightRight?-1:1; const sh=[[.46,-1,.7],[.62,-.2,.8],[.6,.2,.78],[.7,.5,.66],[.55,.82,.5],[.3,1.06,.6],[1.4,1.4,0],[1.4,-1.2,0]].map(p=>P(p[0]*LR,p[1],p[2])).map(p=>[p[0],p[1]]);
     fillS(X,sh,PAL.skinS);
     // hair shadow across the forehead + under-jaw shadow
     for(const sd of [-1,1]) fillS(X,[P(.03*sd,-.98,.8),P(.3*sd,-.72,.92),P(.7*sd,-.36,.8),P(.94*sd,.12,.58),P(.86*sd,.3,.62),P(.62*sd,-.18,.84),P(.26*sd,-.52,.94),P(0,-.7,.95)].map(p=>[p[0],p[1]]),'rgba(160,98,80,.55)');   // shadow cast by the hair curtains, following their edge
-    { const ls=(P(.5,0,.8)[0]<P(-.5,0,.8)[0])?1:-1; X.fillStyle='rgba(255,226,196,.32)'; for(const [x,y,rx,ry,r] of [[.32,-.5,.13,.045,-.2],[.56,.3,.1,.035,-.5]]){ const q=P(x*ls,y,.84); X.beginPath(); X.ellipse(q[0],q[1],S*rx,S*ry,r*ls,0,7); X.fill(); }
+    { const ls=((P(.5,0,.8)[0]<P(-.5,0,.8)[0])?1:-1)*(o.lightRight?-1:1); X.fillStyle='rgba(255,226,196,.32)'; for(const [x,y,rx,ry,r] of [[.32,-.5,.13,.045,-.2],[.56,.3,.1,.035,-.5]]){ const q=P(x*ls,y,.84); X.beginPath(); X.ellipse(q[0],q[1],S*rx,S*ry,r*ls,0,7); X.fill(); }
       const n0=P(.03*ls,.12,.95), n1=P(.03*ls,.42,1.0); ink(X,[[n0[0],n0[1]],[n1[0],n1[1]]],.02*S,'rgba(255,232,206,.85)',[.3,.3]); }
     X.save(); X.filter=`blur(${S*.05}px)`; X.fillStyle='rgba(220,120,105,.1)'; for(const sd of [-1,1]){ const q=P(.5*sd,.5,.78); X.beginPath(); X.ellipse(q[0],q[1],S*.15*(.4+.6*Math.max(.2,Math.cos(o.yaw+sd*.5))),S*.06,0,0,7); X.fill(); } X.restore(); });
   // silhouette ink on the far side + chin (anime leaves the light side mostly open)
@@ -96,7 +97,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
     inkC(X,bp,.02*S,PAL.hairLine);
     const mu=[P(-.32,.8,.83),P(-.22,.735,.89),P(-.09,.69,.94),P(0,.712,.95),P(.09,.69,.94),P(.22,.735,.89),P(.32,.8,.83),P(.19,.77,.9),P(0,.758,.95),P(-.19,.77,.9)].map(p=>[p[0],p[1]]);
     fillS(X,mu,PAL.hair); inside(X,mu,()=>fillS(X,[P(.02*far,.6,.95),P(.5*far,.6,.8),P(.5*far,.9,.8),P(.02*far,.9,.95)].map(p=>[p[0],p[1]]),PAL.hairS)); inkC(X,mu,.016*S,PAL.hairLine); }
-  if(o.hair==='short') drawHairShort(X,v,o,S); else drawHairV3(X,v,o,S);
+  if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy(X,v,o,S); else drawHairV3(X,v,o,S);
   if(o.tear){ const sd=-far, a=P(.42*sd,.27,.84), b=P(.46*sd,.5,.8), c=P(.44*sd,.66,.78); ink(X,[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.035*S,'rgba(190,225,255,.85)',[.1,.4]); X.fillStyle='#fff'; X.beginPath(); X.arc(b[0]-S*.006,b[1],S*.008,0,7); X.fill(); }
   return v; }
 
@@ -110,14 +111,14 @@ function hairClump(X,v,S,spine,w0,opt={}){
     Lf.push([sp[i][0]-dy*w,sp[i][1]+dx*w]); Rt.push([sp[i][0]+dy*w,sp[i][1]-dx*w]); }
   const poly=Lf.concat(Rt.slice().reverse());
   pathOf(X,poly); X.fillStyle=opt.base||HC.base; X.fill();
-  const mid=Math.floor(n/2), dark=(Lf[mid][0]>Rt[mid][0])?Lf:Rt, lit=dark===Lf?Rt:Lf;     // key light from screen-left: the right-hand half is in shadow
+  const mid=Math.floor(n/2), dark=((Lf[mid][0]>Rt[mid][0])!==!!opt.lightRight)?Lf:Rt, lit=dark===Lf?Rt:Lf;     // key light from screen-left: the right-hand half is in shadow
   X.save(); pathOf(X,poly); X.clip();
   // shadow half (crisp cel edge slightly off the spine), deeper shade near the scalp
   pathOf(X,sp.map((p,i)=>[lerp(p[0],dark[i][0],-.15),lerp(p[1],dark[i][1],-.15)]).concat(dark.slice().reverse())); X.fillStyle=opt.shadow||HC.shadow; X.fill();
   const r0=Math.floor(n*.14); pathOf(X,Lf.slice(0,r0).concat(Rt.slice(0,r0).reverse())); X.fillStyle=HC.deep; X.globalAlpha=.18; X.fill(); X.globalAlpha=1;
   // a second, thin long highlight streak lower down
   const st=[]; for(let i=Math.floor(n*.45);i<Math.floor(n*.75);i++) st.push([lerp(sp[i][0],lit[i][0],.55),lerp(sp[i][1],lit[i][1],.55)]);
-  if(st.length>2) ink(X,st,.012*S,'rgba(140,96,60,.8)',[.4,.4]);
+  if(st.length>2) ink(X,st,.012*S,opt.streak||'rgba(140,96,60,.8)',[.4,.4]);
   X.restore();
   // ink: tapered lines along both edges (thicker on the shadow side), meeting at the tip
   ink(X,dark,.024*S,HC.line,[.08,.35]); ink(X,lit,.015*S,HC.line,[.08,.35]);
