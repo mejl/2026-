@@ -60,6 +60,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 17:17-17:27 CET (block 1 of 2): shot 09 done ("Every step you move", song 34.68-38.74; `feet2d.js`, `anim7.html` -> `shot09.mp4`, still `kf17.png`). Camera at knee height looking down at the feet: His sandalled feet under the swinging robe hem, their sneakers under jeans beside Him, walking in step, one step every two beats (His heel lands on the beat); every step of His sends a ring of light across the wet road with sparkles rising; the road, puddles and the lights mirrored in them slide past (tracking shot). New side-view drawings: `sideFoot` (bare foot in a sandal with straps, sneaker with midsole, stripe and laces) and `jeansLeg` (stacked folds at the hem); a side-view leg cycle (stance/heel-strike/toe-off, swing with lift). Two failed framings first: a ground-level camera made the robe a huge flat curtain over everything; looking down from knee height fixed it. Reflections fade away from the contact point. `sequence1.mp4` now holds shots 04-09 (song 11.38-38.74, 27.4 s).
 
+- 29 Nov, 17:27-17:33 CET (block 2 of 2): shot 09 polish - the robe hem read like a striped curtain (evenly spaced straight stripes). Now a few irregular folds of different widths that curve, flare toward the hem and sway with the step (shadow, deeper core, lit ridge beside each fold), and a warm/cool gradient across the cloth. Shot 09 and `sequence1.mp4` re-rendered.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -71,8 +73,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 09 polish: the robe in frame still reads a little like a striped curtain (even fold stripes) - fewer, irregular folds with a hem that flips more.
-2. Shot 10 (song 38.74-46.85): they walk down the street together; cut-in of a woman at a window and an old man under an awning looking up as the light passes - needs a standing/walking young person (full figure) and townspeople.
+1. Shot 10 (song 38.74-46.85): they walk down the street together; cut-in of a woman at a window and an old man under an awning looking up as the light passes - needs a standing/walking young person (full figure) and townspeople.
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).
