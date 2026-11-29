@@ -56,6 +56,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 15:18-15:24 CET: shot 07 done (`hands2d.js`, `anim5.html` -> `shot07.mp4`, still `kf15.png`; song 26.56-30.62). Close-up of the two hands: theirs comes out of the wet ribbed hoodie cuff, hesitates and curls back, reaches again and rests on His open palm on "you"; His fingers curl and His thumb folds over theirs; light blooms where they touch (burst, slowly turning rays, sparkles, motes drifting up), rain through the light, slow push-in. New hand drawings for close-ups: `handPalm` (fingers can curl, the thumb can fold) and `handBack` (knuckles with catch-lights, finger joints, nails, tendons, the thumb tucked under). First render looked like cartoon gloves - line widths were in hand units (about 30 px lines at this size) and the fingers were too thick; now outlines are set in pixels (`px`) and fingers are slimmer (`fw`). `sequence1.mp4` now holds shots 04-07 (song 11.38-30.62, 19.3 s).
 
+- 29 Nov, 16:18-16:24 CET: shot 08 done (`anim6.html` -> `shot08.mp4`, still `kf16.png`; song 30.62-34.68). Wide shot, slow pull-back: from their joined hands a ripple of light runs over the wet road and up the walls, and behind it windows, shops and signs come on. `bgStreet3` got a lights control (`lightsK`: below 1 switches a share of lit windows off and dims shops/signs; above 1 switches extra warm windows on) that uses a hash per window, so the street layout stays identical to the earlier shots (checked: kf14 renders pixel-identical). The shot reveals a lit plate over a dark plate by world distance from the hands (a per-pixel depth map from the camera model: ground, walls up to each roofline), with flickering cells near the front so lights come on one by one, and a bright band riding the front. Fixed: the band climbed into the sky as thin vertical beams (the depth map treated sky above roofs, and the open end of the street, as wall). `sequence1.mp4` now holds shots 04-08 (song 11.38-34.68, 23.3 s).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -67,8 +69,8 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 08 (song 30.62-34.68): wide street, a ripple of light runs down the wet road from the two of them and the windows and signs flicker on one by one - add a "lights on" control to `bgStreet3` (per window/sign switch-on times, a light wave along the road).
-2. Then 09 (glowing footsteps), 10 (walking together, townspeople).
+1. Shot 09 (song 34.68-38.74, "Every step you move"): low shot of feet - His sandals and their sneakers side by side on the wet road, each step leaving a glowing ripple. Needs a standing/walking young person (at least the legs and feet) and a side-view walk for His feet.
+2. Then 10 (walking together down the street, townspeople looking up).
 2. Motion polish of shot 1: His hair swaying, rain splashes on the young person's shoulders, the lamp flicker.
 2. Drawing polish: sandals with toes, more cel-shade contrast on the young person's clothes (lamp light on top surfaces), the far shops' interiors.
 3. Then the next shots in story order (see the shot list in ../mv6/data.json).

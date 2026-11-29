@@ -6,7 +6,7 @@ const rgbA=(h,a='A')=>{ const c=hx(h); return `rgba(${c.join(',')},${a})`; };
 const mixc=(a,b,t,al=1)=>{ const A=hx(a),B=hx(b); return `rgba(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')},${al})`; };
 
 function bgStreet3(X,o={}){ SEED=o.seed||31;
-  const f=1500, hc=1.0, VX=1100, VY=500, CX=o.cx||0, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
+  const f=1500, hc=1.0, VX=1100, VY=500, CX=o.cx||0, LK=o.lightsK??1, wh=(a,c)=>{ const x=Math.sin(a*12.9898+c*78.233)*43758.5453; return x-Math.floor(x); }, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
   const P=(x,y,z,m=1)=>[VX+f*(x-CX)/z, VY+f*(hc-m*y)/z];               // world (x right, y up, z forward, metres) -> screen; m=-1 mirrors in the wet ground
   const yg=z=>VY+f*hc/z;                                           // screen y of the ground at depth z
   const poly=(C,pts)=>{ C.beginPath(); pts.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1])); C.closePath(); };
@@ -62,7 +62,8 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     // floor ledges (a darker band with a thin lit underside: the street light comes from below)
     for(let yf=GF; yf<h-.5; yf+=FH){ poly(c,[F(z0,yf-.16),F(z1,yf-.16),F(z1,yf),F(z0,yf)]); c.fillStyle='rgba(8,6,30,.45)'; c.fill(); c.strokeStyle='rgba(170,150,240,.22)'; c.lineWidth=lw(zm)*.8; c.beginPath(); const p=F(z0,yf-.16), q=F(z1,yf-.16); c.moveTo(p[0],p[1]); c.lineTo(q[0],q[1]); c.stroke(); }
     // windows
-    b.wins.forEach(w=>{ const q=[F(w.za,w.ya),F(w.zb,w.ya),F(w.zb,w.yb),F(w.za,w.yb)]; poly(c,q);
+    b.wins.forEach(w0=>{ const hk=wh(w0.za*1.7+s*3.1,w0.ya*2.3); let wc=w0.c; if(LK<1&&wc&&hk>LK) wc=null; if(LK>1&&!wc&&hk<(LK-1)*.75) wc=hk<.25?['#ffcf86','#fff0c8']:['#ffbe78','#ffe2b0']; const w=Object.assign({},w0,{c:wc});
+      const q=[F(w.za,w.ya),F(w.zb,w.ya),F(w.zb,w.yb),F(w.za,w.yb)]; poly(c,q);
       if(w.c){ const a=F((w.za+w.zb)/2,w.ya), t=F((w.za+w.zb)/2,w.yb); const g=c.createLinearGradient(a[0],a[1],t[0],t[1]); g.addColorStop(0,w.c[1]); g.addColorStop(1,w.c[0]); c.fillStyle=g; c.fill();
         if(w.d<.35){ poly(c,[F(w.za,w.ya),F(lerp(w.za,w.zb,.42),w.ya),F(lerp(w.za,w.zb,.42),w.yb),F(w.za,w.yb)]); c.fillStyle='rgba(60,20,60,.35)'; c.fill(); }
         else if(w.d<.55){ c.strokeStyle='rgba(60,30,60,.3)'; c.lineWidth=lw(w.za)*.6; for(let y=w.ya+.15;y<w.yb;y+=.22){ const p=F(w.za,y), r=F(w.zb,y); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); } } }
@@ -107,7 +108,8 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
       const fa=[F(z0+.2,2.68),F(z1-.2,2.68),F(z1-.2,3.2),F(z0+.2,3.2)]; poly(c,fa); c.fillStyle=mixc(b.shop,'#ffffff',.35); c.fill();
       if(zm<14){ poly(c,fa); c.fillStyle='#2c3f86'; c.fill(); poly(c,[F(z0+.2,2.7),F(z1-.2,2.7),F(z1-.2,2.75),F(z0+.2,2.75)]); c.fillStyle='#f2c64a'; c.fill();
         for(let z=z0+.9;z<z1-.6;z+=2.4){ const p=F(z,2.95), r=Math.abs(F(z+.22,2.95)[0]-p[0])*.5+.5, rv=Math.abs(F(z,3.12)[1]-p[1]); c.fillStyle='#fff6d8'; c.beginPath(); c.ellipse(p[0],p[1],r,rv,0,0,7); c.fill(); c.fillStyle='#2c3f86'; c.beginPath(); c.ellipse(p[0]+r*.45,p[1]-rv*.15,r*.85,rv*.85,0,0,7); c.fill(); } }
-      c.save(); c.globalCompositeOperation='lighter'; c.filter='blur(10px)'; c.globalAlpha=zm<9?.12:.3; poly(c,q); c.fillStyle=b.shop; c.fill(); c.restore(); }
+      c.save(); c.globalCompositeOperation='lighter'; c.filter='blur(10px)'; c.globalAlpha=(zm<9?.12:.3)*Math.min(1.6,LK); poly(c,q); c.fillStyle=b.shop; c.fill(); c.restore();
+      if(LK<1){ poly(c,q); c.fillStyle=`rgba(14,10,36,${(1-LK)*.75})`; c.fill(); } }
     else { const za=z0+.3, zb=z1-.3; poly(c,[F(za,0),F(zb,0),F(zb,2.75),F(za,2.75)]); c.fillStyle='#3f3a78'; c.fill(); c.strokeStyle='rgba(20,16,50,.5)'; c.lineWidth=lw(za)*.6; for(let y=.12;y<2.75;y+=.14){ const p=F(za,y), r=F(zb,y); c.beginPath(); c.moveTo(p[0],p[1]); c.lineTo(r[0],r[1]); c.stroke(); }
       poly(c,[F(za,2.75),F(zb,2.75),F(zb,3.05),F(za,3.05)]); c.fillStyle='#2a2560'; c.fill();
       b.notes.forEach(([u,y,w,hh,a])=>{ const p=lerp(za,zb,u); poly(c,[F(p,y),F(p+w,y),F(p+w,y+hh),F(p,y+hh)]); c.fillStyle=`rgba(200,195,235,${a})`; c.fill(); }); }
@@ -124,8 +126,8 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     if(b.sign){ const [txt,col,zs]=b.sign, x0=Xf, x1=Xf-s*.85, y0=3.4, y1=y0+.66*txt.length+.35; facing(c,m,zs,()=>{ const a=P(Math.min(x0,x1),y0,zs), q=P(Math.max(x0,x1),y1,zs), u=f/zs;
         c.fillStyle='#0e0b26'; c.fillRect(a[0],q[1],q[0]-a[0],a[1]-q[1]); c.fillStyle=mixc(col,'#0a0820',.8); c.fillRect(a[0]+u*.07,q[1]+u*.07,q[0]-a[0]-u*.14,a[1]-q[1]-u*.14);
         c.save(); c.font=`900 ${u*.5}px "Inter Display","Inter",sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor=col; c.shadowBlur=u*.5; c.fillStyle='#fff';
-        txt.split('').forEach((ch,i)=>{ const dark=(b.sign[3]||[]).includes(i); if(m>0) LETTERS.push({txt,i,ch,x:(a[0]+q[0])/2,y:q[1]+u*(.18+.33+.66*i),size:u*.5,col,dark,hz:hz(zm)}); c.shadowBlur=dark?0:u*.5; c.fillStyle=dark?'#6a5a74':'#fff'; c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i)); }); c.restore();
-        glow(c,(a[0]+q[0])/2,(a[1]+q[1])/2,(a[1]-q[1])*.75,rgbA(col),.35);
+        txt.split('').forEach((ch,i)=>{ const dark=(b.sign[3]||[]).includes(i)||(LK<1&&wh(zs,i)>LK*.8); if(m>0) LETTERS.push({txt,i,ch,x:(a[0]+q[0])/2,y:q[1]+u*(.18+.33+.66*i),size:u*.5,col,dark,hz:hz(zm)}); c.shadowBlur=dark?0:u*.5; c.fillStyle=dark?'#6a5a74':'#fff'; c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i)); }); c.restore();
+        glow(c,(a[0]+q[0])/2,(a[1]+q[1])/2,(a[1]-q[1])*.75,rgbA(col),.35*Math.min(1.5,LK));
         const br=P(Xf,y0+.4,zs), bt=P(Xf,y1-.3,zs); c.fillStyle='#0e0b26'; c.fillRect(br[0]-u*.06,bt[1],u*.12,br[1]-bt[1]); }); }
     // atmospheric perspective: further buildings sink into the haze
     c.globalCompositeOperation='source-atop'; c.fillStyle=mixc(HAZE,HAZE,0,hz(zm)); c.fillRect(0,0,W,H);
@@ -206,7 +208,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
   { const g=X.createRadialGradient(VX,VY,10,VX,VY,620); g.addColorStop(0,'rgba(170,120,210,.32)'); g.addColorStop(1,'rgba(170,120,210,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); }
 
   // ---------- helpers for characters placed in this street ----------
-  return { P, yg, f, hc, VX, VY, RW, PW, cx:CX, letters:LETTERS, puddles, poles, lampHeadAt:p=>P(p.x+1.15,5.55,p.z), groundAt:p=>P(p.x+1.15,0,p.z),
+  return { P, yg, f, hc, VX, VY, RW, PW, cx:CX, blds:{L:BL,R:BR}, letters:LETTERS, puddles, poles, lampHeadAt:p=>P(p.x+1.15,5.55,p.z), groundAt:p=>P(p.x+1.15,0,p.z),
     // mirror a character layer about its feet line into the wet road / puddles
     reflect:(layer,yb,a=.8,ph=0)=>{ const RF=mk(), rc=RF.getContext('2d'); rc.translate(0,2*yb); rc.scale(1,-1); rc.drawImage(layer,0,0); reflectInto(RF,a,ph,{n:6,st:3,k:1.6}); },   // characters keep their shape on the wet road; a puddle only makes it sharper
     // a light pool on the ground around a world point

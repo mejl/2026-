@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 08: the light runs down the street (song 30.62-34.68, 4.06 s; "Jesus" .03, "Christ" .73, "loves" 1.27, "you" 2.03) =====
+// wide: from their joined hands a ripple of light spreads over the wet road and up the walls; behind its front the windows and
+// signs flick on one by one (the lit plate is revealed by world distance from the hands, broken into flickering cells near the front).
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=4.06, CX=-.6;
+const PZ=[[-2.4,5.6,.6,.8],[-1.2,9,.8,1.4],[.3,14,.9,2]];
+const DARK=mkLayer(), LIT=mkLayer();
+const S=bgStreet3(DARK.getContext('2d'),{cx:CX,lightsK:.55,noRain:true,noRings:true,puddles:PZ});
+bgStreet3(LIT.getContext('2d'),{cx:CX,lightsK:1.9,noRain:true,noRings:true,puddles:PZ});
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// the two of them, small, on the kerb
+const Yx=-3.12, Yz=6.0, Yu=S.f/Yz, YSP=S.P(Yx,.13,Yz), Jx=-2.25, Jz=6.3, Jb=S.P(Jx,0,Jz), Ju=S.f/Jz, ORG=[-2.62,6.1];
+// per-pixel world distance from their hands (half resolution), from the camera model: ground, left/right walls, sky = far
+const DW=960, DH=540, D=new Float32Array(DW*DH);
+for(let j=0;j<DH;j++) for(let i=0;i<DW;i++){ const x=i*2+1, y=j*2+1; let d=99;
+  if(y>S.VY+1){ const z=S.f*S.hc/(y-S.VY), xw=(x-S.VX)*z/S.f+CX; if(Math.abs(xw)<S.PW) d=Math.hypot(xw-ORG[0],z-ORG[1]); }
+  if(d===99){ const side=x<S.VX?-1:1, z=S.f*(side*S.PW-CX)/(x-S.VX); if(z>0&&z<60){ const bl=(side<0?S.blds.L:S.blds.R).find(b=>z>=b.z0&&z<b.z1), top=bl?S.VY+S.f*(S.hc-bl.h)/z:1e9; if(y>top) d=Math.hypot(side*S.PW-ORG[0],z-ORG[1]); } }   // walls only up to the roofline
+  D[j*DW+i]=d; }
+const MASK=document.createElement('canvas'); MASK.width=DW; MASK.height=DH; const mc=MASK.getContext('2d'), MI=mc.createImageData(DW,DH);
+const BAND=document.createElement('canvas'); BAND.width=DW; BAND.height=DH; const bc=BAND.getContext('2d'), BI=bc.createImageData(DW,DH);
+const Rw=t=>t<.25?0:6*Math.pow(t-.25,1.5);
+const cellN=(i,j)=>{ const a=Math.floor(i/7), b=Math.floor(j/7); const x=Math.sin(a*91.7+b*47.3)*43758.55; return x-Math.floor(x); };
+function buildMasks(t){ const R=Rw(t), soft=1.2, bw=1.0+.08*R;
+  for(let j=0;j<DH;j++) for(let i=0;i<DW;i++){ const k=j*DW+i, d=D[k]; if(d>98){ MI.data[k*4+3]=0; BI.data[k*4+3]=0; continue; }
+    const n=cellN(i,j), flick=(Math.sin(t*40+n*60)>.2?1:.3), a=clamp((R-d)/soft+(n-.5)*1.6*clamp(1-(R-d)/4));
+    MI.data[k*4]=MI.data[k*4+1]=MI.data[k*4+2]=0; MI.data[k*4+3]=255*(a>=1?1:a*flick);
+    const e=Math.exp(-Math.pow((d-R)/bw,2))*(R>0?1:0); BI.data[k*4]=255; BI.data[k*4+1]=228; BI.data[k*4+2]=170; BI.data[k*4+3]=255*e*.55; }
+  mc.putImageData(MI,0,0); bc.putImageData(BI,0,0); }
+let cache=null, ck=-1;
+function drawChars(th){ const J=mkLayer(), JC=J.getContext('2d'); jesusKneel(JC,{u:Ju,ox:Jb[0],oy:Jb[1],reach:1}); inkOuter(J,1,'#6a4c6a');
+  lightLayer(J,{ambient:'#e0d0f4',ambientK:.16,key:[Jb[0],Jb[1]-.8*Ju,1.0*Ju,'rgba(255,224,176,1)',.4],rims:[{dx:1.5,dy:0,col:'rgba(255,236,196,1)',a:.45}]});
+  const b=Math.sin(th/3.4*Math.PI*2), Y=mkLayer(), YC=Y.getContext('2d');
+  seatedHug(YC,{u:Yu,sx:YSP[0],sy:YSP[1]-.003*Yu*b,head:[.36,.7],roll:-2,far:[.085,.035],headOpt:{yaw:-.66,pitch:.05,lookX:.95,lookY:.05,sadK:.1,smile:.5,smileEye:.5,shine:1}});
+  inkOuter(Y,1.1,'#0b0a1c');
+  lightLayer(Y,{ambient:'#6f78c8',ambientK:.4,key:[YSP[0]+.7*Yu,YSP[1]-.55*Yu,.85*Yu,'rgba(255,205,145,1)',.6],rims:[{dx:-2,dy:1,col:'rgba(255,212,150,1)',a:1}]});
+  return {J,Y}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawChars(th); ck=th; } const {J,Y}=cache;
+  buildMasks(t);
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(DARK,0,0);
+  const L2=mkLayer(), l2=L2.getContext('2d'); l2.drawImage(LIT,0,0); l2.globalCompositeOperation='destination-in'; l2.imageSmoothingEnabled=true; l2.filter='blur(1.5px)'; l2.drawImage(MASK,0,0,W,H); X.drawImage(L2,0,0);
+  X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(3px)'; X.drawImage(BAND,0,0,W,H); X.restore();
+  // His light and the bloom at their hands
+  S.groundGlow(Jx,Jz,3.2,'rgba(255,205,140,A)',.45); const hp=S.P(ORG[0],.62,ORG[1]);
+  X.drawImage(J,0,0); X.drawImage(Y,0,0);
+  glow(X,hp[0],hp[1],110,'rgba(255,236,190,A)',.6); glow(X,hp[0],hp[1],30,'rgba(255,255,245,A)',.9);
+  // rain (on ones)
+  X.save(); X.lineWidth=.9; for(let k=0;k<420;k++){ const v=26+hash(k+.1)*12, l=10+hash(k+.2)*18, x0=hash(k+.3)*(W+80), y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60, x=x0-(y+60)*.1, a=.1+hash(k+.6)*.16;
+    X.strokeStyle=`rgba(210,220,255,${a})`; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  // camera: a slow pull-back from the two of them, revealing the street waking up
+  const s=1.12-.12*ease(t/DUR), cx=lerp(hp[0],1000,ease(t/DUR)), cy=lerp(hp[1],560,ease(t/DUR));
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(cx,cy); O.scale(s,s); O.translate(-cx,-cy); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.strokeStyle='rgba(225,238,255,.55)'; for(let k=0;k<55;k++){ const v=70+hash(k+7.1)*30, l=45+hash(k+7.2)*60, y=((hash(k+7.3)*(H+300))+v*i)%(H+300)-150, x=hash(k+7.4)*(W+100)-y*.18; O.lineWidth=1.3+hash(k+7.5)*1.4; O.beginPath(); O.moveTo(x,y); O.lineTo(x-l*.18,y+l); O.stroke(); } O.restore();
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
