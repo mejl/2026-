@@ -16,3 +16,7 @@ function lightLayer(CH,o){ const C=CH.getContext('2d');
     tx.globalCompositeOperation='destination-out'; tx.drawImage(CH,rm.dx,rm.dy);
     if(rm.mask){ tx.globalCompositeOperation='destination-in'; const g=tx.createLinearGradient(...rm.mask[0]); rm.mask[1].forEach(s=>g.addColorStop(s[0],s[1])); tx.fillStyle=g; tx.fillRect(0,0,W,H); }
     C.save(); C.globalCompositeOperation='lighter'; C.globalAlpha=rm.a??1; C.drawImage(T,0,0); C.restore(); } }
+// outer contour: stamp the figure's silhouette in ink colour around it, so the outside line is heavier than the inner lines
+function inkOuter(CH,px=1.6,col='#14102a'){ const S=mkLayer(), s=S.getContext('2d'); s.drawImage(CH,0,0); s.globalCompositeOperation='source-in'; s.fillStyle=col; s.fillRect(0,0,W,H);
+  const O=mkLayer(), o=O.getContext('2d'); for(let a=0;a<12;a++){ const t=a/12*Math.PI*2; o.drawImage(S,Math.cos(t)*px,Math.sin(t)*px); } o.drawImage(CH,0,0);
+  const C=CH.getContext('2d'); C.clearRect(0,0,W,H); C.drawImage(O,0,0); }

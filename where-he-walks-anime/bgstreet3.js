@@ -12,7 +12,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
   const poly=(C,pts)=>{ C.beginPath(); pts.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1])); C.closePath(); };
   const mk=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=H; return c; };
   const facing=(C,m,z,fn)=>{ if(m>0){ fn(); return; } C.save(); C.translate(0,2*yg(z)); C.scale(1,-1); fn(); C.restore(); };   // camera-facing plane: its mirror is a flip about its ground line
-  const HAZE='#4a3a8a', hz=z=>clamp((z-7)/50)*.6;
+  const HAZE='#4a3a8a', hz=z=>clamp((z-7)/50)*.6; const LETTERS=[];
 
   // ---------- scene data (generated once so the reflection matches the scene exactly) ----------
   const winCol=lit=>{ const r=R(); if(r>lit) return null; const q=R(); return q<.55?['#ffc56e','#ffe2a6']:q<.78?['#7fcfff','#d2f2ff']:['#ff7fc4','#ffc4e6']; };
@@ -107,7 +107,7 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     if(b.sign){ const [txt,col,zs]=b.sign, x0=Xf, x1=Xf-s*.85, y0=3.4, y1=y0+.66*txt.length+.35; facing(c,m,zs,()=>{ const a=P(Math.min(x0,x1),y0,zs), q=P(Math.max(x0,x1),y1,zs), u=f/zs;
         c.fillStyle='#0e0b26'; c.fillRect(a[0],q[1],q[0]-a[0],a[1]-q[1]); c.fillStyle=mixc(col,'#0a0820',.8); c.fillRect(a[0]+u*.07,q[1]+u*.07,q[0]-a[0]-u*.14,a[1]-q[1]-u*.14);
         c.save(); c.font=`900 ${u*.5}px "Inter Display","Inter",sans-serif`; c.textAlign='center'; c.textBaseline='middle'; c.shadowColor=col; c.shadowBlur=u*.5; c.fillStyle='#fff';
-        txt.split('').forEach((ch,i)=>{ const dark=(b.sign[3]||[]).includes(i); c.shadowBlur=dark?0:u*.5; c.fillStyle=dark?'#6a5a74':'#fff'; c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i)); }); c.restore();
+        txt.split('').forEach((ch,i)=>{ const dark=(b.sign[3]||[]).includes(i); if(m>0) LETTERS.push({txt,i,ch,x:(a[0]+q[0])/2,y:q[1]+u*(.18+.33+.66*i),size:u*.5,col,dark,hz:hz(zm)}); c.shadowBlur=dark?0:u*.5; c.fillStyle=dark?'#6a5a74':'#fff'; c.fillText(ch,(a[0]+q[0])/2,q[1]+u*(.18+.33+.66*i)); }); c.restore();
         glow(c,(a[0]+q[0])/2,(a[1]+q[1])/2,(a[1]-q[1])*.75,rgbA(col),.35);
         const br=P(Xf,y0+.4,zs), bt=P(Xf,y1-.3,zs); c.fillStyle='#0e0b26'; c.fillRect(br[0]-u*.06,bt[1],u*.12,br[1]-bt[1]); }); }
     // atmospheric perspective: further buildings sink into the haze
@@ -153,8 +153,8 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
   const RN=[]; { let v=0; for(let y=0;y<H;y++){ v=v*.55+(R()*2-1)*.45; RN.push(v); } }
   const ripple=(S,amp,ph=0)=>{ const T=mk(), t=T.getContext('2d'); const o=Math.floor(ph*37)%H; for(let y=0;y<H;y+=2){ const k=clamp((y-VY)/(H-VY)); const dx=RN[(y+o)%H]*amp*(.6+k*4.5); t.drawImage(S,0,y,W,2,dx,y,W,2); } return T; };
   const masked=(S,M)=>{ const t=S.getContext('2d'); t.globalCompositeOperation='destination-in'; t.drawImage(M,0,0); return S; };
-  const reflectInto=(RF,a=1,ph=0)=>{ const soft=masked(ripple(smear(RF),1.2,ph),WM); X.save(); X.globalAlpha=a; X.filter='blur(1.2px)'; X.drawImage(soft,0,0); X.restore();
-    const sharp=masked(ripple(RF,.35,ph),PM); X.save(); X.globalAlpha=a; X.drawImage(sharp,0,0); X.restore(); };
+  const reflectInto=(RF,a=1,ph=0,ch=null)=>{ const soft=masked(ripple(ch?smear(RF,ch.n,ch.st):smear(RF),1.2,ph),WM); X.save(); X.globalAlpha=a*(ch?ch.k:1); X.filter='blur(1.2px)'; X.drawImage(soft,0,0); X.restore();
+    const sharp=masked(ripple(RF,.35,ph),PM); X.save(); X.globalAlpha=a*(ch?.85:1); if(ch) X.filter='blur(.6px)'; X.drawImage(sharp,0,0); X.restore(); };
   { const RF=mk(), rc=RF.getContext('2d'); sky(rc,-1); scene(rc,-1); reflectInto(RF,1,o.t||0); }
   // puddle edges: a dark wet rim and a thin light lip on the far side
   puddles.forEach(pd=>{ const pts=cr(pd.map(([x,z])=>P(x,0,z)),true,8); pathOf(X,pts); X.strokeStyle='rgba(8,4,24,.22)'; X.lineWidth=2.5; X.stroke(); X.save(); X.clip(); X.strokeStyle='rgba(210,200,255,.14)'; X.lineWidth=1.6; X.translate(0,1.5); pathOf(X,pts); X.stroke(); X.restore(); });
@@ -180,18 +180,18 @@ function bgStreet3(X,o={}){ SEED=o.seed||31;
     const ca=P(p.x-.9,9.2,p.z), cb=P(p.x+.9,9.35,p.z); X.fillStyle='#0d0a26'; X.fillRect(ca[0],cb[1],cb[0]-ca[0],u*.12); X.fillRect(b[0]-u*.32,P(0,7.2,p.z)[1],u*.64,u*.9);
     if(p.lamp){ X.strokeStyle='#0d0a26'; X.lineWidth=u*.07; X.beginPath(); const a0=P(p.x,6.3,p.z); X.moveTo(a0[0],a0[1]); X.quadraticCurveTo(P(p.x+.4,6.0,p.z)[0],P(p.x,5.95,p.z)[1],hd[0],hd[1]); X.stroke(); lampHead(X,p,1); } }
   // fine background rain, brighter inside the lamp cones
-  X.save(); for(let i=0;i<520;i++){ const x=R()*W, y=R()*H*.95, l=8+R()*22; let a=.12+R()*.16; poles.forEach(p=>{ if(!p.lamp) return; const hd=P(p.x+1.15,5.55,p.z), u=f/p.z; if(y>hd[1]&&Math.abs(x-hd[0])<u*(.3+(y-hd[1])/(P(0,0,p.z)[1]-hd[1]+1)*1.8)) a+=.35; }); X.strokeStyle=`rgba(210,220,255,${Math.min(.7,a)})`; X.lineWidth=.9; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.12,y+l); X.stroke(); } X.restore();
+  if(!o.noRain){ X.save(); for(let i=0;i<520;i++){ const x=R()*W, y=R()*H*.95, l=8+R()*22; let a=.12+R()*.16; poles.forEach(p=>{ if(!p.lamp) return; const hd=P(p.x+1.15,5.55,p.z), u=f/p.z; if(y>hd[1]&&Math.abs(x-hd[0])<u*(.3+(y-hd[1])/(P(0,0,p.z)[1]-hd[1]+1)*1.8)) a+=.35; }); X.strokeStyle=`rgba(210,220,255,${Math.min(.7,a)})`; X.lineWidth=.9; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.12,y+l); X.stroke(); } X.restore(); }
   // rain rings on the puddles and the road
   const ring=(xw,z,a)=>{ const c=P(xw,0,z), r=f*(.02+R()*.045)/z; X.strokeStyle=`rgba(225,220,255,${a})`; X.lineWidth=Math.max(.5,r*.14); X.beginPath(); X.ellipse(c[0],c[1],r,r*hc/z,0,0,7); X.stroke(); if(R()<.4){ X.globalAlpha=.5; X.beginPath(); X.ellipse(c[0],c[1],r*1.8,r*1.8*hc/z,0,0,7); X.stroke(); X.globalAlpha=1; } };
-  X.save(); puddles.forEach(pd=>{ const cx=pd.reduce((a,p)=>a+p[0],0)/pd.length, cz=pd.reduce((a,p)=>a+p[1],0)/pd.length, rr=Math.min(...pd.map(p=>Math.hypot(p[0]-cx,(p[1]-cz)*1.2))); for(let k=0;k<7;k++){ const t=R()*7, d=Math.sqrt(R())*rr*.85; ring(cx+Math.cos(t)*d,cz+Math.sin(t)*d*.75,.18+R()*.22); } });
-    for(let i=0;i<90;i++){ const z=2.6+Math.pow(R(),1.4)*30, xw=(R()*2-1)*RW; ring(xw,z,.06+R()*.1); } X.restore();
+  if(!o.noRings){ X.save(); puddles.forEach(pd=>{ const cx=pd.reduce((a,p)=>a+p[0],0)/pd.length, cz=pd.reduce((a,p)=>a+p[1],0)/pd.length, rr=Math.min(...pd.map(p=>Math.hypot(p[0]-cx,(p[1]-cz)*1.2))); for(let k=0;k<7;k++){ const t=R()*7, d=Math.sqrt(R())*rr*.85; ring(cx+Math.cos(t)*d,cz+Math.sin(t)*d*.75,.18+R()*.22); } });
+    for(let i=0;i<90;i++){ const z=2.6+Math.pow(R(),1.4)*30, xw=(R()*2-1)*RW; ring(xw,z,.06+R()*.1); } X.restore(); }
   // haze toward the vanishing point
   { const g=X.createRadialGradient(VX,VY,10,VX,VY,620); g.addColorStop(0,'rgba(170,120,210,.32)'); g.addColorStop(1,'rgba(170,120,210,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); }
 
   // ---------- helpers for characters placed in this street ----------
-  return { P, yg, f, hc, VX, VY, RW, PW, cx:CX,
+  return { P, yg, f, hc, VX, VY, RW, PW, cx:CX, letters:LETTERS, puddles, poles, lampHeadAt:p=>P(p.x+1.15,5.55,p.z), groundAt:p=>P(p.x+1.15,0,p.z),
     // mirror a character layer about its feet line into the wet road / puddles
-    reflect:(layer,yb,a=.8,ph=0)=>{ const RF=mk(), rc=RF.getContext('2d'); rc.translate(0,2*yb); rc.scale(1,-1); rc.drawImage(layer,0,0); reflectInto(RF,a,ph); },
+    reflect:(layer,yb,a=.8,ph=0)=>{ const RF=mk(), rc=RF.getContext('2d'); rc.translate(0,2*yb); rc.scale(1,-1); rc.drawImage(layer,0,0); reflectInto(RF,a,ph,{n:6,st:3,k:1.6}); },   // characters keep their shape on the wet road; a puddle only makes it sharper
     // a light pool on the ground around a world point
     groundGlow:(xw,z,r,col,a)=>{ const c=P(xw,0,z), u=f*r/z; X.save(); X.globalCompositeOperation='lighter'; X.translate(c[0],c[1]); X.scale(1,hc/z); const g=X.createRadialGradient(0,0,0,0,0,u); g.addColorStop(0,col.replace('A',a)); g.addColorStop(1,col.replace('A',0)); X.fillStyle=g; X.fillRect(-u,-u,2*u,2*u); X.restore(); },
     // light from a world point falling on both facades and the kerbs (inverse-square-ish falloff)

@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#7c7598'; X.fillRect(0,0,W,H);
+try{ for(let i=0;i<8;i++) jesusWalk(X,{u:300,ox:150+i*235,oy:1000,phase:i/8,reach:1}); X.fillStyle='#fff'; X.font='22px sans-serif'; for(let i=0;i<8;i++) X.fillText('phase '+(i/8),100+i*235,1060); }
+catch(e){ X.fillStyle='#fff'; X.font='26px sans-serif'; X.fillText(e.message+' | '+e.stack.split('\n').slice(0,3).join(' | '),20,60); }
+</script>

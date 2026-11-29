@@ -36,6 +36,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 29 Nov, 06:45-06:50 CET: Jesus full figure v3 (`jesus3.js`, key frame `kf10.html` -> `kf10b.png`): redrawn as a 3/4 walking pose turned toward the young person (the old body was frontal under a 3/4 head and read as a box). Tapering silhouette (shoulders > sash > flaring hem), the forward knee pushes the robe out and the hem swings, a cel shadow that follows the form (under the arm, round the hip, down the trailing leg, under the sash), long folds from the sash, blousing, the inside of the back hem. Mantle round the shoulders with a rolled collar, two panels with blue stripes and fringes. The far arm reaches out toward the young person in a wide sleeve that hangs under the forearm; new `openHand` (palm, four curled fingers, thumb, creases, ink contour) for both hands. Puddle under Him enlarged so His whole reflection sits in it; the unlit O of "HOPE" now shows as a dead tube.
 
+- 29 Nov, 06:50-07:00 CET: polish + first motion test. Heavier outer contour on both characters (`inkOuter`: thin inner lines, firm silhouette, a warm lighter line for Him), `kf11.html` -> `kf11b.png`. Jesus' walk cycle (`jesusWalk` `phase`): key A (far leg forward) and key B (near leg forward) with in-betweens blending every outline point, the planted foot sliding back while the other swings forward with a lift, body bob at the passing position, the near arm swinging against the legs (sheet `walk1.png`). Motion test `anim1.html` -> `motiontest1.mp4` (5 s, song 11.38-16.38 s): static painted background plate; characters on twos; rain and rain rings on ones; He walks slowly toward us with His light and reflection following; the young person breathes and blinks; the dead O of "HOPE" flickers on as the chorus sings "loves"; a slow camera push-in. Character reflections now keep their shape on the wet road (a puddle only sharpens them).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -47,8 +49,9 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, the near shop's goods look like toy blocks, and nothing moves yet.
 
 ## Next
-1. Polish pass on kf10: line weight variation (thicker outer contour, thin inner lines), feet/sandals with toes, the mantle panels draped (not flat strips), the near shop's goods smaller and varied, more cel-shade contrast on the young person's clothes.
-2. First motion test of this shot (a few seconds): rain falling, ripples, His walk forward, the young person's slow breathing, a blink, the lamp flicker, the "HOPE" O flickering on as He passes - to check how it holds up in motion.
+1. Motion: the walk is gentle but subtle at this size - more visible robe swing and hem motion, hair and mantle fringes swaying; the young person slowly lifting their head at the end (they notice the light).
+2. Drawing polish: sandals with toes, mantle panels draped (not flat strips), the near shop's goods smaller and varied, more cel-shade contrast on the young person's clothes.
+3. Then the next shots in story order (see the shot list in ../mv6/data.json).
 2. Fix the far-side hair bulk of the short style in 3/4 views.
 2. Model sheets for the wanderer (sad young person in a hoodie), villagers (men and women), the widow.
 3. Backgrounds: street (wide), village, Sea of Galilee at night, hillside, tomb at dawn, cross on the hill, city at dawn.
