@@ -172,6 +172,12 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 30 Nov, 17:10-17:20 CET (block 2 of 2, polish): shot 26 B (the crowd fed on the hillside) - the seated people were cones with a ball head. New `townsfolkSit()` in `crowd2d.js`: the same townsfolk sitting cross-legged - a mound of robe with the feet showing, the torso in its robe leaning toward the middle of the ring, hands resting in the lap or one reaching toward the basket, a real head from the rig (beards, veils, headcloths; smiling, some with happy closed eyes), the back of the head for those turned away. Also fixed: in each ring the people on the near side now show their backs (it was the far side). Shot 26 re-rendered (97 frames, still `kf69.png`; old version `anim28.v1.html` / `inter/s26.v1.mp4`); full cut rebuilt (6104 frames). Honest note: at this distance the faces are tiny and the groups are neat rings - a real crowd would be looser and overlap more.
 
+- 30 Nov, 18:03-18:15 CET (block 1 of 2, audit): the whole cut checked one frame every 2 s (127 frames, labelled contact sheets), suspect spots re-checked at full size. Three real drawing errors found and fixed (each shot re-rendered with its exact frame count):
+  - shot 34 (2:42-2:46, He stands before the sunrise): the "mantle ends in the wind" were two thin white bands sticking out from His side and read as a broken extra arm - now one wide mantle end with the blue stripes, drawn behind Him from His shoulder and streaming out to the right (`anim36.html`, still `kf70.png`; old `anim36.v1.html`).
+  - shot 39 (3:13-3:17, close-up of His smile): the loose hair strands in the wind floated beside His face like scratches - now three locks drawn behind the hair so only their ends flare out past its edge (`anim41.html`; old `anim41.v1.html`).
+  - shot 17 (1:18-1:27, the lion of light): the lion was 88% opaque with no outline, so His robe showed through its body and it read as a ghost - now it is see-through only while it forms from the sparks, then solid with a warm ink outline (still glowing) (`anim16.html`, still `kf71.png`; old `anim16.v1.html`).
+  Checked and fine: the shadows of shot 35 (they fall toward us from figures walking into the sun - correct, if unusual), the globe, the hand shots, the crowds.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 17: "Lion of Judah, bringing nothing but love" (song 77.30-87.44, 10.14 s; "Lion" 4.12, "Judah" 4.96, "love" 6.64) =====
+// a golden wheat field at sunset: a lion made of light forms from sparks and walks beside Him; they stop, the lion lies down beside a lamb,
+// the lamb nuzzles into its mane, His hand rests over them; a warm pulse on "love"; the frame flashes white into chorus 2.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=10.14; const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const SUN=[1640,520], GJ=860, GL=920, LAMB=[640,930];
+const PLATE=mkLayer(); { const c=PLATE.getContext('2d');
+  let g=c.createLinearGradient(0,0,0,640); g.addColorStop(0,'#4a3a7a'); g.addColorStop(.4,'#c0708a'); g.addColorStop(.75,'#f8a868'); g.addColorStop(1,'#ffdc98'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  glow(c,...SUN,900,'rgba(255,200,120,A)',.6); glow(c,...SUN,130,'rgba(255,248,220,A)',1); c.fillStyle='#fff6dc'; c.beginPath(); c.arc(...SUN,58,0,7); c.fill();
+  c.save(); c.filter='blur(5px)'; for(let k=0;k<14;k++){ const y=70+hash(k)*330, x=hash(k+.3)*W, w=240+hash(k+.5)*460, h=18+hash(k+.7)*30; const cg=c.createLinearGradient(0,y-h,0,y+h); cg.addColorStop(0,'rgba(130,80,140,.7)'); cg.addColorStop(.6,'rgba(220,130,130,.7)'); cg.addColorStop(1,'rgba(255,210,150,.85)'); c.fillStyle=cg; c.beginPath(); c.ellipse(x,y,w,h,0,0,7); c.fill(); } c.restore();
+  c.beginPath(); c.moveTo(0,H); for(let x=0;x<=W;x+=8) c.lineTo(x,640-30*(.5+.5*Math.sin(x*.003+1))); c.lineTo(W,H); c.closePath(); c.fillStyle='#b08a8a'; c.fill();
+  // the wheat field: gold rows to the horizon, lit from the low sun
+  g=c.createLinearGradient(0,640,0,H); g.addColorStop(0,'#e8b860'); g.addColorStop(.35,'#c89040'); g.addColorStop(1,'#7a5422'); c.fillStyle=g; c.fillRect(0,650,W,H-650);
+  for(let k=0;k<2600;k++){ const y=650+Math.pow(hash(k),1.4)*(H-650), x=hash(k+.5)*W, s=(y-640)/(H-640), h=6+s*46; c.strokeStyle=hash(k+.7)<.5?`rgba(255,226,140,${.5+.4*s})`:`rgba(150,100,40,${.4+.4*s})`; c.lineWidth=1+s*2; c.beginPath(); c.moveTo(x,y); c.lineTo(x+(hash(k+.9)-.5)*6,y-h); c.stroke();
+    if(hash(k+.11)<.4){ c.fillStyle=`rgba(255,232,160,${.6+.3*s})`; c.beginPath(); c.ellipse(x+(hash(k+.9)-.5)*6,y-h,1.5+s*3,4+s*8,0,0,7); c.fill(); } }
+  // a trampled path where they walk
+  c.fillStyle='rgba(120,80,40,.35)'; c.beginPath(); c.ellipse(1000,905,1100,46,0,0,7); c.fill(); }
+// the lion, facing left, in lion units (1 = shoulder height); ph = walk phase, lie 0..1 (lowers the body, front legs stretch out on the ground)
+function drawLion(c,x,y,s,ph,lie,breath){ const dy=.36*lie-breath, P=(px,py,low=1)=>[x+px*s,y+(py+dy*low)*s];
+  const gold=(y0,y1)=>{ const g=c.createLinearGradient(0,y+y0*s,0,y+y1*s); g.addColorStop(0,'rgba(255,246,214,1)'); g.addColorStop(1,'rgba(255,186,90,1)'); return g; };
+  const leg=(hip,knee,paw,w,col)=>{ c.strokeStyle=col; c.lineCap='round'; c.lineJoin='round'; c.lineWidth=w*s; c.beginPath(); c.moveTo(...hip); c.quadraticCurveTo(...knee,...paw); c.stroke(); c.fillStyle=col; c.beginPath(); c.ellipse(paw[0]-.05*s,paw[1]-.035*s,w*.62*s,w*.32*s,0,0,7); c.fill(); };
+  const sw=k=>.3*Math.sin(ph*Math.PI*2+k)*(1-lie), lift=k=>Math.max(0,Math.sin(ph*Math.PI*2+k))*.07*(1-lie);
+  // far legs (darker), then tail, body, near legs, mane, head
+  const FL=lie<.5?null:null;
+  leg(P(-.38,-.6),[x+lerp(-.42+sw(Math.PI)*.4,-.8,lie)*s,y+lerp(-.28,-.08,lie)*s],[x+lerp(-.4+sw(Math.PI),-1.12,lie)*s,y-lift(Math.PI)*s],.15,'rgba(235,160,70,1)');
+  leg(P(.62,-.62),[x+lerp(.72+sw(0)*.4,.45,lie)*s,y+lerp(-.3,-.1,lie)*s],[x+lerp(.62+sw(0),.2,lie)*s,y-lift(0)*s],.16,'rgba(235,160,70,1)');
+  c.strokeStyle='rgba(255,200,110,1)'; c.lineWidth=.07*s; c.lineCap='round'; c.beginPath(); c.moveTo(...P(.86,-.82)); c.bezierCurveTo(...P(1.2,-.62),...P(1.32,lerp(-.25,-.08,lie)-dy,1),...P(1.5,lerp(-.36,-.06,lie)-dy,1)); c.stroke(); c.fillStyle='rgba(255,214,130,1)'; c.beginPath(); c.ellipse(...P(1.52,lerp(-.38,-.07,lie)-dy,1),.09*s,.065*s,.5,0,7); c.fill();
+  const BODY=[P(-.6,-.66),P(-.42,-.96),P(-.05,-.95),P(.35,-.9),P(.72,-.96),P(.92,-.78),P(.9,-.5),P(.62,-.4),P(.25,-.42),P(-.1,-.4),P(-.45,-.44)];
+  fillS(c,BODY,gold(-.98,-.4)); inside(c,BODY,()=>{ c.fillStyle='rgba(255,170,70,.45)'; c.beginPath(); c.ellipse(...P(.62,-.6),.28*s,.24*s,0,0,7); c.fill(); fillS(c,[P(-.7,-.5),P(1,-.52),P(1,-.3),P(-.7,-.3)],'rgba(230,140,60,.35)'); });
+  leg(P(-.5,-.58),[x+lerp(-.56+sw(0)*.4,-.85,lie)*s,y+lerp(-.28,-.05,lie)*s],[x+lerp(-.55+sw(0),-1.28,lie)*s,y-lift(0)*s],.17,'rgba(255,214,130,1)');
+  leg(P(.74,-.66),[x+lerp(.86+sw(Math.PI)*.4,.55,lie)*s,y+lerp(-.32,-.08,lie)*s],[x+lerp(.76+sw(Math.PI),.32,lie)*s,y-lift(Math.PI)*s],.18,'rgba(255,214,130,1)');
+  { const t=P(.66,-.72); c.fillStyle='rgba(255,226,160,1)'; c.beginPath(); c.ellipse(t[0],t[1],.24*s,.28*s,.3,0,7); c.fill(); }   // haunch
+  // the mane: a shaggy rounded mass over the neck and shoulders, tufted edge, darker inner locks
+  const hy=breath*.3, MN=[P(-1.18,-1.12+hy),P(-.98,-1.34+hy),P(-.62,-1.32+hy),P(-.3,-1.12),P(-.15,-.86),P(-.24,-.56),P(-.5,-.4),P(-.8,-.42),P(-1.02,-.58),P(-1.16,-.8)];
+  const tuft=[]; const pts=cr(MN,true,6); pts.forEach((p,i)=>{ const q=pts[(i+1)%pts.length]; const nx=-(q[1]-p[1]), ny=q[0]-p[0], l=Math.hypot(nx,ny)||1, cx=x-.68*s, cy=y+(-.86+dy)*s, out=((p[0]-cx)*nx+(p[1]-cy)*ny)>0?1:-1; tuft.push(p,[ (p[0]+q[0])/2+out*nx/l*.07*s, (p[1]+q[1])/2+out*ny/l*.07*s ]); });
+  fillS(c,tuft,'rgba(255,184,86,1)');
+  inside(c,tuft,()=>{ for(let k=0;k<16;k++){ const a0=k/16*Math.PI*2, cx=x-.66*s, cy=y+(-.86+dy)*s; c.strokeStyle=k%2?'rgba(230,140,50,.6)':'rgba(255,214,140,.7)'; c.lineWidth=.05*s; c.beginPath(); c.moveTo(cx+Math.cos(a0)*.15*s,cy+Math.sin(a0)*.15*s); c.quadraticCurveTo(cx+Math.cos(a0+.3)*.35*s,cy+Math.sin(a0+.3)*.35*s,cx+Math.cos(a0+.15)*.55*s,cy+Math.sin(a0+.15)*.5*s); c.stroke(); } });
+  // the head in profile: forehead, muzzle, nose, chin; an ear in the mane; a calm, half-closed eye
+  const HD=[P(-.92,-1.06+hy),P(-1.08,-1.14+hy),P(-1.28,-1.04+hy),P(-1.42,-.94+hy),P(-1.46,-.86+hy),P(-1.4,-.78+hy),P(-1.22,-.72+hy),P(-1.02,-.74+hy),P(-.9,-.86+hy)];
+  fillS(c,HD,gold(-1.15,-.7)); inside(c,HD,()=>{ fillS(c,[P(-1.5,-.86+hy),P(-1.2,-.84+hy),P(-1.0,-.76+hy),P(-1.0,-.65+hy),P(-1.5,-.65+hy)],'rgba(255,248,226,.8)'); });
+  c.fillStyle='rgba(255,214,140,1)'; c.beginPath(); c.ellipse(...P(-.92,-1.16+hy),.07*s,.09*s,-.3,0,7); c.fill();
+  c.fillStyle='rgba(140,64,24,.95)'; c.beginPath(); c.ellipse(...P(-1.44,-.9+hy),.045*s,.035*s,0,0,7); c.fill();
+  c.strokeStyle='rgba(150,70,30,.9)'; c.lineWidth=.022*s; c.beginPath(); c.moveTo(...P(-1.2,-1.0+hy)); c.quadraticCurveTo(...P(-1.15,-1.03+hy),...P(-1.09,-1.0+hy)); c.stroke();
+  c.beginPath(); c.moveTo(...P(-1.42,-.82+hy)); c.quadraticCurveTo(...P(-1.34,-.78+hy),...P(-1.25,-.8+hy)); c.stroke(); }
+function lamb(c,x,y,s,turn){ const P=(px,py)=>[x+px*s,y+py*s];
+  for(const lx of [-.3,-.15,.22,.36]){ c.strokeStyle='#3a2a2a'; c.lineWidth=.08*s; c.beginPath(); c.moveTo(...P(lx,-.4)); c.lineTo(...P(lx,0)); c.stroke(); }
+  c.fillStyle='#f6f2ea'; for(let k=0;k<14;k++){ const a=k/14*Math.PI*2; c.beginPath(); c.arc(...P(Math.cos(a)*.42,-.58+Math.sin(a)*.22),.16*s,0,7); c.fill(); } c.beginPath(); c.ellipse(...P(0,-.58),.42*s,.24*s,0,0,7); c.fill();
+  c.strokeStyle='rgba(180,170,160,.6)'; c.lineWidth=.02*s; for(let k=0;k<10;k++){ c.beginPath(); c.arc(...P((hash(k)-.5)*.6,-.6+(hash(k+.5)-.5)*.3),.06*s,0,4); c.stroke(); }
+  const hd=P(-.5+.18*turn,-.78), ang=-.3+.7*turn; c.save(); c.translate(...hd); c.rotate(ang); c.fillStyle='#4a3a3a'; c.beginPath(); c.ellipse(0,0,.16*s,.12*s,0,0,7); c.fill(); c.fillStyle='#f6f2ea'; c.beginPath(); c.arc(.04*s,-.1*s,.09*s,0,7); c.fill();
+  c.fillStyle='#4a3a3a'; c.beginPath(); c.ellipse(.14*s,-.02*s,.09*s,.04*s,.4,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(-.06*s,-.02*s,.025*s,0,7); c.fill(); c.restore(); }
+let cache=null, ck=-1;
+function drawJ(th){ const wk=ease(th/5.6), stop=th>5.4, ph=th<5.6?th/1.016*1.0:5.6/1.016, rest=ease((th-6.0)/1.0);
+  const J=mkLayer(), c=J.getContext('2d'); jesusWalk(c,{u:300,ox:lerp(1560,1130,wk),oy:GJ,phase:ph,reach:rest*.7,headOpt:{lookX:-.6,lookY:.5,pitch:-.1,smile:.7,kind:true,smileEye:.5}});
+  inkOuter(J,1.2,'#5a3a2a'); lightLayer(J,{ambient:'#e8c0b0',ambientK:.16,key:[1300,600,500,'rgba(255,220,170,1)',.25],rims:[{dx:3,dy:0,col:'rgba(255,236,180,1)',a:1}]}); return J; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, wk=ease(t/5.6), form=ease(t/1.6), lie=ease((th-5.7)/1.1), love=Math.exp(-Math.pow((t-6.9)/.5,2));
+  if(ck!==th){ cache=drawJ(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(PLATE,0,0);
+  glow(X,lerp(1560,1130,wk),GJ-330,420,'rgba(255,226,170,A)',.15);
+  X.drawImage(cache,0,0);
+  // the lamb, turning to the lion and stepping closer as it lies down
+  // the lion of light: drawn on its own layer, then composited as glow + body; sparks gather into it and stream off the mane
+  const s=250, lx=lerp(1400,960,wk); const L={mane:{c:[lx-.66*s,GL+(-.86+.36*lie)*s],r:.6*s}};
+  const LY=mkLayer(), lc=LY.getContext('2d'); drawLion(lc,lx,GL,s,th/1.016,lie,.015*Math.sin(t*2.2)*lie);
+  X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(22px)'; X.globalAlpha=.55*form+.35*love; X.drawImage(LY,0,0); X.restore();
+  X.save(); X.globalAlpha=.88*form; X.drawImage(LY,0,0); X.restore();
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<70;k++){ const born=hash(k)*DUR, age=t-born; if(age<0||age>1.6) continue; const a=1-age/1.6;
+    if(t<1.6){ const tx=lx+(hash(k+.2)-.5)*2*s, ty=GL-hash(k+.4)*1.1*s, sx=tx+(hash(k+.6)-.5)*900, sy=ty-300*hash(k+.8); const u=ease(age/1.6); glow(X,lerp(sx,tx,u),lerp(sy,ty,u),6,'rgba(255,230,160,A)',.9*a); }
+    else { const x=L.mane.c[0]+(hash(k+.2)-.5)*L.mane.r*2+age*60, y=L.mane.c[1]+(hash(k+.4)-.5)*L.mane.r*2-age*90; glow(X,x,y,5,'rgba(255,230,160,A)',.8*a); if(hash(k+.9)>.7) star4(X,x,y,6,a); } } X.restore();
+  const lt=ease((th-6.1)/1.1); lamb(X,lerp(LAMB[0],lx-1.0*s,lt),LAMB[1]+8*lt,150,lt);
+  // a warm pulse on "love"
+  if(love>.01){ glow(X,(lx+LAMB[0])/2,GL-180,700,'rgba(255,214,170,A)',.45*love); for(let k=0;k<12;k++){ const a=k/12*Math.PI*2, r=200+300*(t-6.4); star4(X,(lx+LAMB[0])/2+Math.cos(a)*r,GL-180+Math.sin(a)*r*.5,8,love); } }
+  // tall wheat in the foreground, swaying
+  X.save(); for(let k=0;k<70;k++){ const x=hash(k+70)*W, y=H+10, h=90+hash(k+71)*170, b=Math.sin(t*1.6+k)*10+(hash(k+72)-.5)*24; X.strokeStyle=hash(k+73)<.5?'rgba(220,170,80,.95)':'rgba(150,100,40,.95)'; X.lineWidth=3; X.beginPath(); X.moveTo(x,y); X.quadraticCurveTo(x+b*.3,y-h*.5,x+b,y-h); X.stroke(); X.fillStyle='rgba(255,220,130,.95)'; X.beginPath(); X.ellipse(x+b,y-h-10,5,14,b*.02,0,7); X.fill(); } X.restore();
+  const sc=1+.04*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(1000,700); O.scale(sc,sc); O.translate(-1000,-700); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,190,140,.25)'; O.fillRect(0,0,W,H); O.restore();
+  const vg=O.createRadialGradient(W*.5,H*.5,H*.35,W*.5,H*.5,H*1.05); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(60,24,30,.45)'); O.fillStyle=vg; O.fillRect(0,0,W,H);
+  const wf=ease((t-9.45)/.6); if(wf>0){ O.fillStyle=`rgba(255,246,230,${wf})`; O.fillRect(0,0,W,H); }
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

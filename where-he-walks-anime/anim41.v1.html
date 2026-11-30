@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="light2d.js"></script><script src="skyline2d.js"></script><script>
+// ===== shot 39 (final chorus): close-up of Jesus, smiling - "Yeah, you know it's true" (song 192.97-197.03; 98 frames) =====
+// the sunrise behind Him, His face turning from three-quarter to look at us, the smile growing, a small nod; loose strands of hair lifting
+// in the morning wind and catching the light; petals of light drifting past.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=98, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const BG=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); drawSky(c,.95,[1460,560],0,[]); drawSkyline(c,makeSkyline(7),.95,[1460,560],0); const b=BG.getContext('2d'); b.filter='blur(16px)'; b.drawImage(T,-500,-700,W*1.5,H*1.5); b.filter='none'; }
+const S=270, HX=930, HY=500;
+let cache=null, ck=-1;
+function drawJ(th){ const L=mkLayer(), c=L.getContext('2d'), turn=ease((th-.3)/1.2), nod=Math.sin(clamp((th-2.3)/.55)*Math.PI), sm=ease((th-.6)/1.6);
+  const v=drawHead(c,{cx:HX,cy:HY+6*nod,S,yaw:lerp(.36,.12,turn),pitch:-.03-.07*nod,beard:true,kind:true,lookX:lerp(-.55,-.05,turn),lookY:lerp(.15,.05,turn),smile:.6+.4*sm,open:.08+.1*sm,smileEye:.6+.3*sm,eyeOpen:.88,
+    blink:th>=3.3&&th<3.42,shine:.8,warmSide:-1,body:(vv,P)=>jesusBody(c,vv,P,S)});
+  // loose strands of hair lifting in the wind on the side away from us
+  const w=th*4;
+  for(let k=0;k<4;k++){ const r=v.P(V3(-1.06,-.2+k*.38,-.25)), P=[0,1,2,3,4].map(i=>[r[0]-i*.06*S-Math.sin(w+k*1.7+i*.8)*.035*S*i, r[1]+i*.1*S+Math.cos(w*.8+k+i)*.02*S*i]);
+    ink(c,P,.018*S,'#3a1e0c',[.1,.8]); }
+  inkOuter(L,2.4,'#3a2418');
+  lightLayer(L,{ambient:'#f0e0e8',ambientK:.12,key:[HX+1.6*S,HY-.8*S,3*S,'rgba(255,224,176,1)',.42],rims:[{dx:3,dy:-1,col:'rgba(255,230,180,1)',a:.95},{dx:-3,dy:-2,col:'rgba(255,240,210,1)',a:.7}]});
+  return {L,v}; }
+const PET=[]; for(let k=0;k<110;k++) PET.push({x:hash(k)*2200-140,y0:hash(k+.3)*1400,v:50+hash(k+.5)*70,s:6+hash(k+.7)*9,ph:hash(k+.9)*6,col:['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]});
+function petals(c,t,near){ for(let k=0;k<PET.length;k++){ const p=PET[k]; if(near!==(k%11===0)) continue; const sc=near?3:1, y=((p.y0+t*p.v)%1400)-160, x=p.x-t*40+Math.sin(t*1.2+p.ph)*40*sc;
+  c.save(); c.translate(x,y); c.rotate(t*1.5+p.ph); c.scale(1,Math.abs(Math.cos(t*2+p.ph))*.7+.3); c.fillStyle=p.col; c.globalAlpha=near?.5:.9; c.beginPath(); c.ellipse(0,0,p.s*sc,p.s*.55*sc,0,0,7); c.fill(); c.restore(); } }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawJ(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(BG,-30*t/DUR,0); glow(X,1700,300,900,'rgba(255,220,160,A)',.55);
+  petals(X,t,false); glow(X,HX,HY,2.4*S,'rgba(255,236,200,A)',.25);
+  X.drawImage(cache.L,0,0);
+  // a warm sparkle in His eyes as He looks at us
+  if(t>1.4){ const a=Math.min(1,(t-1.4)/.5); for(const sd of [-1,1]){ const e=cache.v.P(V3(.4*sd,.12,.82)); star4(X,e[0]+.06*S,e[1]-.06*S,10+5*Math.sin(t*3+sd),.6*a); } }
+  X.save(); X.filter='blur(5px)'; petals(X,t,true); X.restore();
+  const s=1+.05*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(HX,HY); O.scale(s,s); O.translate(-HX,-HY); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,200,140,.25)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

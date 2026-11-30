@@ -63,9 +63,9 @@ function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, wk=ease(t/5.6)
   // the lamb, turning to the lion and stepping closer as it lies down
   // the lion of light: drawn on its own layer, then composited as glow + body; sparks gather into it and stream off the mane
   const s=250, lx=lerp(1400,960,wk); const L={mane:{c:[lx-.66*s,GL+(-.86+.36*lie)*s],r:.6*s}};
-  const LY=mkLayer(), lc=LY.getContext('2d'); drawLion(lc,lx,GL,s,th/1.016,lie,.015*Math.sin(t*2.2)*lie);
+  const LY=mkLayer(), lc=LY.getContext('2d'); drawLion(lc,lx,GL,s,th/1.016,lie,.015*Math.sin(t*2.2)*lie); inkOuter(LY,1.6,'#9a5a1e');   // a warm ink line round the lion so it reads as a solid shape
   X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(22px)'; X.globalAlpha=.55*form+.35*love; X.drawImage(LY,0,0); X.restore();
-  X.save(); X.globalAlpha=.88*form; X.drawImage(LY,0,0); X.restore();
+  X.save(); X.globalAlpha=form; X.drawImage(LY,0,0); X.restore();   // see-through only while it forms from the sparks, then solid (He no longer shows through it)
   X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<70;k++){ const born=hash(k)*DUR, age=t-born; if(age<0||age>1.6) continue; const a=1-age/1.6;
     if(t<1.6){ const tx=lx+(hash(k+.2)-.5)*2*s, ty=GL-hash(k+.4)*1.1*s, sx=tx+(hash(k+.6)-.5)*900, sy=ty-300*hash(k+.8); const u=ease(age/1.6); glow(X,lerp(sx,tx,u),lerp(sy,ty,u),6,'rgba(255,230,160,A)',.9*a); }
     else { const x=L.mane.c[0]+(hash(k+.2)-.5)*L.mane.r*2+age*60, y=L.mane.c[1]+(hash(k+.4)-.5)*L.mane.r*2-age*90; glow(X,x,y,5,'rgba(255,230,160,A)',.8*a); if(hash(k+.9)>.7) star4(X,x,y,6,a); } } X.restore();
