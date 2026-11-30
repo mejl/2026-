@@ -178,6 +178,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
   - shot 17 (1:18-1:27, the lion of light): the lion was 88% opaque with no outline, so His robe showed through its body and it read as a ghost - now it is see-through only while it forms from the sparks, then solid with a warm ink outline (still glowing) (`anim16.html`, still `kf71.png`; old `anim16.v1.html`).
   Checked and fine: the shadows of shot 35 (they fall toward us from figures walking into the sun - correct, if unusual), the globe, the hand shots, the crowds.
 
+- 30 Nov, 18:15-18:25 CET (block 2 of 2): shot 16 (1:13-1:17, "No crown of gold": He lifts a laughing child) redrawn - the child was a stiff doll with stick limbs held up right in front of His face. Now a little girl with long hair (hair v4), happy closed eyes as she rises, a dress with puffed sleeves, a round collar, a pink sash and folds, arms raised with elbows and small open hands (`handFront`), legs with bent knees kicking, little shoes; He lifts her up beside His head so both faces show, looking up at her; His arms bent at the elbows, the wide sleeves falling back from them (the far arm's sleeve opening is left out where she covers it - it floated under her). 98 frames, still `kf72.png`; old version `anim15.v1.html` / `inter/s16.v1.mp4`. Full cut rebuilt (6104 frames, 21.5 MB); clip of the four fixed shots `audit-fixes.mp4`. Honest note: His near sleeve crossing His chest is still a plain tube; the lift reads, but it is simple limited animation.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
