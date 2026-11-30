@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script src="crowd2d.js"></script><script>
 // ===== shot 27 (verse 2): "Riding into Zion while the streets sing loud" (song 125.50-129.55; 97 frames) =====
 // a tracking shot beside Him: He rides a grey donkey toward the great stone gate of the city in bright morning light, smiling, one hand raised;
 // people line the road behind and in front waving palm branches, cloaks and palm fronds lie spread on the road, the gate slides closer.
@@ -78,7 +78,7 @@ function rider(c,x,saddle,u,th){ const J=mkLayer(), JC=J.getContext('2d'), wave=
   const ank=T(-.28,-.56+sw); ink(c,[T(-.3,-.42+sw),ank],.07*u,'#3a2a40',[.05,.05]); ink(c,[T(-.3,-.42+sw),ank],.055*u,'#e0aa86',[.05,.05]);
   c.save(); c.translate(ank[0],ank[1]); c.scale(-1,1); sideFoot(c,0,0,u/100*.85,.35,{kind:'sandal',px:2.4}); c.restore();
   c.drawImage(J,0,0); }
-let cache=null, ck=-1, frontCache=null;
+let cache=null, ck=-1, frontCache=null, backCache=null;
 function scene(th){ const L=mkLayer(), c=L.getContext('2d'), ph=th/1.1;
   donkey(c,DX,GY,U,ph); rider(c,DX+.0*U,GY-1.12*U,U*1.0,th);
   inkOuter(L,1.6,'#2a1c14');
@@ -90,7 +90,9 @@ const FRONT=[]; for(let k=0;k<9;k++) FRONT.push({x:k*420+hash(k+5)*120,k:Math.fl
 function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, cam=SPD*t;
   if(ck!==th){ cache=scene(th); ck=th;
     // the near crowd (on twos with the characters), soft and out of focus, kept off the middle of the frame so He stays clear
-    const F=mkLayer(), fc=F.getContext('2d'), camh=SPD*th; FRONT.forEach(p=>{ const x=((p.x-camh*1.6)%(3800)+3800)%3800-300; if(x<-400||x>W+400||(x>560&&x<1450)) return; waver(fc,x,H+300,p.s,p.k,th+1.3); });
+    const F=mkLayer(), fc=F.getContext('2d'), camh=SPD*th; FRONT.forEach(p=>{ const x=((p.x-camh*1.6)%(3800)+3800)%3800-300; if(x<-400||x>W+400||(x>560&&x<1450)) return; townsfolk(fc,x,H+300,p.s*.97,{k:p.k,t:th+1.3,toward:DX}); });
+    // the people behind the road (on twos with the characters), cheering, turned toward Him
+    const BR=mkLayer(), bc=BR.getContext('2d'); BACKROW.forEach(p=>{ const x=((p.x-camh*.8)%(3900)+3900)%3900-300; if(x<-200||x>W+200) return; townsfolk(bc,x,880+p.dy,p.s*.97,{k:p.k,t:th,toward:DX}); }); backCache=BR;
     const FB=mkLayer(), fb=FB.getContext('2d'); fb.filter='blur(4px)'; fb.drawImage(F,0,0); frontCache=FB; }
   X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
   X.drawImage(FAR,-200-cam*.45,0);   // the gate slides closer slowly
@@ -100,7 +102,7 @@ function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, cam=SPD*t;
       if(k%3===0){ X.fillStyle=['#b8344a','#3a6aa8','#c8a040','#6a8a4a'][k%4]; X.beginPath(); X.ellipse(x,y,130,26,(hash(k+.7)-.5)*.3,0,7); X.fill(); X.strokeStyle='rgba(40,20,10,.5)'; X.lineWidth=2; X.stroke(); }
       else frond(X,x-80,y,(hash(k+.2)-.5)*.4,180,4,.2); } }
   // the people behind the road, waving
-  BACKROW.forEach(p=>{ const x=((p.x-cam*.8)%(3900)+3900)%3900-300; if(x<-200||x>W+200) return; waver(X,x,880+p.dy,p.s,p.k,t); });
+  X.drawImage(backCache,0,0);
   // Him on the donkey (on twos), His light
   glow(X,DX-.1*U,GY-1.9*U,1.2*U,'rgba(255,236,190,A)',.35); X.drawImage(cache,0,0);
   // near people in front, soft and out of focus, waving across the bottom of the frame

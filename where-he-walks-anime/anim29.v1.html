@@ -1,0 +1,114 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script>
+// ===== shot 27 (verse 2): "Riding into Zion while the streets sing loud" (song 125.50-129.55; 97 frames) =====
+// a tracking shot beside Him: He rides a grey donkey toward the great stone gate of the city in bright morning light, smiling, one hand raised;
+// people line the road behind and in front waving palm branches, cloaks and palm fronds lie spread on the road, the gate slides closer.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS, SPD=110;   // px/s the road moves past (the camera tracks with Him)
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const GY=930, U=290, DX=1000;   // ground line, px per metre for Him and the donkey, the donkey's centre on screen
+// ---------- far plate: sky, the city wall with its gate (slides slowly), houses behind ----------
+const FAR=document.createElement('canvas'); FAR.width=3200; FAR.height=H; { const c=FAR.getContext('2d');
+  let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#5a9ad8'); g.addColorStop(.55,'#bcd8ee'); g.addColorStop(1,'#f4e2c0'); c.fillStyle=g; c.fillRect(0,0,3200,H);
+  c.save(); c.filter='blur(3px)'; for(let k=0;k<12;k++){ c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.ellipse(hash(k)*3200,80+hash(k+.4)*200,120+hash(k+.6)*200,22+hash(k+.8)*16,0,0,7); c.fill(); } c.restore();
+  // houses and the temple roof beyond the wall
+  for(let k=0;k<40;k++){ const x=hash(k)*3200, w=60+hash(k+.2)*110, h=60+hash(k+.5)*120; c.fillStyle=['#e8d0a8','#dcc098','#f0dcb8'][k%3]; c.fillRect(x,560-h,w,h+40); c.fillStyle='rgba(150,110,70,.35)'; c.fillRect(x+w*.6,560-h,w*.4,h+40); c.fillStyle='#8a6a4a'; c.fillRect(x+w*.3,560-h*.6,10,16); }
+  c.fillStyle='#f4ecd8'; c.fillRect(1500,300,520,200); c.fillStyle='#d8b860'; c.fillRect(1480,290,560,18); for(let k=0;k<9;k++){ c.fillStyle='#e8dcc0'; c.fillRect(1520+k*58,330,22,170); }
+  // the city wall with crenellations and the gate tower
+  g=c.createLinearGradient(0,470,0,900); g.addColorStop(0,'#e6c48e'); g.addColorStop(1,'#c09a66'); c.fillStyle=g; c.fillRect(0,520,3200,400);
+  for(let x=0;x<3200;x+=56){ c.fillStyle='#e6c48e'; c.fillRect(x,494,34,30); }
+  c.strokeStyle='rgba(120,84,50,.35)'; c.lineWidth=2; for(let y=540;y<900;y+=36){ c.beginPath(); c.moveTo(0,y); c.lineTo(3200,y); c.stroke(); for(let x=(y/36%2)*40;x<3200;x+=80){ c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+36); c.stroke(); } }
+  const GX=900; c.fillStyle='#dcb882'; c.fillRect(GX-260,330,520,590); for(let x=GX-260;x<GX+260;x+=52){ c.fillStyle='#dcb882'; c.fillRect(x,300,32,34); }
+  c.strokeStyle='rgba(120,84,50,.4)'; for(let y=350;y<900;y+=40){ c.beginPath(); c.moveTo(GX-260,y); c.lineTo(GX+260,y); c.stroke(); }
+  c.fillStyle='#3a2a1e'; c.beginPath(); c.moveTo(GX-150,920); c.lineTo(GX-150,600); c.arc(GX,600,150,Math.PI,0); c.lineTo(GX+150,920); c.fill();   // the open gate
+  g=c.createLinearGradient(0,500,0,920); g.addColorStop(0,'rgba(255,220,150,.55)'); g.addColorStop(1,'rgba(255,220,150,.1)'); c.fillStyle=g; c.beginPath(); c.moveTo(GX-120,920); c.lineTo(GX-120,610); c.arc(GX,610,120,Math.PI,0); c.lineTo(GX+120,920); c.fill();
+  c.lineWidth=8; c.strokeStyle='#a8845a'; c.beginPath(); c.arc(GX,600,166,Math.PI,0); c.stroke(); for(let k=0;k<=8;k++){ const a=Math.PI+k/8*Math.PI; c.beginPath(); c.moveTo(GX+Math.cos(a)*150,600+Math.sin(a)*150); c.lineTo(GX+Math.cos(a)*182,600+Math.sin(a)*182); c.stroke(); }
+  c.fillStyle='rgba(100,70,40,.25)'; c.fillRect(GX+120,330,140,590); }
+// ---------- standing people waving palm branches ----------
+const ROBES=[['#b88a5a','#8a6040'],['#6a7a5a','#4a5a40'],['#a0604a','#784434'],['#d8c8a8','#a89878'],['#5a6a8a','#3e4a66'],['#8a6a8a','#664a66'],['#c8a040','#9a7a28']];
+const CLOTHS=[['#e8dcc4','#b8a888'],['#c8a070','#9a7448'],['#9ab0c8','#6a8098'],['#d8b8a0','#a88870']];
+const SKINS=['#c88a62','#d49a72','#b87a52','#e0aa86'];
+function frond(c,x0,y0,ang,len,lw,sw){ const pts=[]; for(let k=0;k<=10;k++){ const u=k/10, a=ang+sw*u*u; pts.push([x0+Math.cos(a)*len*u,y0+Math.sin(a)*len*u]); }
+  for(let k=2;k<10;k++){ const p=pts[k], q=pts[k+1], a=Math.atan2(q[1]-p[1],q[0]-p[0]), l=len*.22*(1-Math.abs(k-5)/8); for(const sd of [-1,1]){ c.strokeStyle=k%2?'#3e8a3a':'#5aa84a'; c.lineWidth=Math.max(1.5,lw*.6); c.beginPath(); c.moveTo(p[0],p[1]); c.quadraticCurveTo(p[0]+Math.cos(a+sd*.9)*l*.6,p[1]+Math.sin(a+sd*.9)*l*.6,p[0]+Math.cos(a+sd*.6)*l,p[1]+Math.sin(a+sd*.6)*l+l*.3); c.stroke(); } }
+  ink(c,pts,lw,'#2e5a28',[.05,.4]); }
+function waver(c,x,y,s,k,t){ const R=ROBES[k%7], CL=CLOTHS[(k>>2)%4], skn=SKINS[(k>>3)%4], lw=Math.max(1.4,s*.012), ln='#3a2418', sw=Math.sin(t*5+k)*.35;
+  const B=[[x-.2*s,y],[x+.2*s,y],[x+.17*s,y-.45*s],[x+.15*s,y-.74*s],[x,y-.78*s],[x-.15*s,y-.74*s],[x-.17*s,y-.45*s]];
+  fillS(c,B,R[0]); inside(c,B,()=>fillS(c,[[x+.04*s,y-.9*s],[x+.3*s,y-.9*s],[x+.3*s,y+.1*s],[x+.07*s,y+.1*s]],R[1])); inkC(c,B,lw,ln);
+  // the raised arm with the frond swinging overhead
+  const sh=[x+.13*s,y-.72*s], hd=[x+.2*s+sw*.12*s,y-1.02*s]; ink(c,[sh,[x+.24*s,y-.86*s],hd],.075*s,ln,[.1,.1]); ink(c,[sh,[x+.24*s,y-.86*s],hd],.058*s,R[0],[.1,.1]);
+  frond(c,hd[0],hd[1],-Math.PI/2+sw,.55*s,.018*s,.5+sw*.4); c.fillStyle=skn; c.beginPath(); c.arc(hd[0],hd[1],.035*s,0,7); c.fill(); c.strokeStyle=ln; c.lineWidth=lw; c.stroke();
+  const hx=x, hy=y-.88*s; c.fillStyle=skn; c.beginPath(); c.ellipse(hx,hy,.075*s,.09*s,0,0,7); c.fill(); c.stroke();
+  if(k%3){ const T=[[hx-.09*s,hy+.0*s],[hx-.08*s,hy-.07*s],[hx,hy-.12*s],[hx+.08*s,hy-.07*s],[hx+.09*s,hy],[hx,hy-.04*s]]; fillS(c,T,CL[0]); inkC(c,T,lw,ln); for(const sd of [-1,1]){ const S_=[[hx+sd*.09*s,hy],[hx+sd*.11*s,hy+.16*s],[hx+sd*.07*s,hy+.15*s],[hx+sd*.07*s,hy+.02*s]]; fillS(c,S_,CL[1]); inkC(c,S_,lw,ln); } }
+  else { c.fillStyle='#2a1a10'; c.beginPath(); c.ellipse(hx,hy-.035*s,.08*s,.06*s,0,Math.PI,2*Math.PI); c.fill(); }
+  c.fillStyle='#1a1008'; for(const d of [-.028,.028]){ c.beginPath(); c.ellipse(hx+d*s,hy,.009*s,.014*s,0,0,7); c.fill(); }
+  c.strokeStyle='#6a2a1a'; c.lineWidth=Math.max(1,s*.009); c.beginPath(); c.arc(hx,hy+.035*s,.03*s,.1,Math.PI-.1); c.stroke(); }
+// ---------- the donkey (side view, facing left), a four-beat walk ----------
+function donkey(c,x,y,u,ph){ const T=(a,b)=>[x+a*u,y-b*u], L=p=>p.map(q=>T(q[0],q[1])), C={b:'#9a8e82',s:'#766a60',d:'#5a5048',l:'#c8bcae',belly:'#d8d0c4',ln:'#2a221c'}, lw=Math.max(2,u*.008);
+  const part=(pts,col,sh)=>{ fillS(c,L(pts),col); if(sh) inside(c,L(pts),()=>fillS(c,L(sh[0]),sh[1])); inkC(c,L(pts),lw,C.ln); };
+  // legs: [hip x, phase offset, far?]; each leg swings at the hip and bends at the knee, the hoof lifts in the swing
+  const leg=(hx,hy,off,far,front)=>{ const p=((ph+off)%1+1)%1, sw=p<.65?lerp(.22,-.22,p/.65):lerp(-.22,.22,ease((p-.65)/.35)), lift=p>=.65?.09*Math.sin(Math.PI*(p-.65)/.35):0;
+    const knee=[hx+sw*.55+(front?-.02:.06),hy-.38], hoof=[hx+sw-(front?0:.02),.04+lift], col=far?C.d:C.s;
+    part(tubeM([[hx,hy],knee,[hoof[0],hoof[1]+.04]],[.16,.09,.07]),col);
+    c.fillStyle='#2a221c'; const hp=T(hoof[0],hoof[1]); c.beginPath(); c.ellipse(hp[0],hp[1],.045*u,.03*u,0,0,7); c.fill(); };
+  leg(-.38,.82,.5,true,true); leg(.42,.84,.0,true,false);   // far legs
+  // tail
+  ink(c,L([[.66,1.0],[.76,.86],[.78,.62]]),.035*u,C.d,[.1,.4]); c.fillStyle='#3a302a'; const tp=T(.78,.6); c.beginPath(); c.ellipse(tp[0],tp[1],.03*u,.07*u,0,0,7); c.fill();
+  // body (barrel), the dark cross over the shoulders, a light belly and muzzle
+  const BODY=[[-.5,1.08],[-.2,1.15],[.3,1.13],[.62,1.08],[.72,.96],[.66,.78],[.4,.68],[-.1,.66],[-.44,.72],[-.58,.88]];
+  part(BODY,C.b,[[[-.6,.82],[.75,.82],[.75,.6],[-.6,.6]],C.belly]); ink(c,L([[-.42,1.13],[.0,1.16],[.5,1.12]]),.035*u,C.d,[.2,.2]); ink(c,L([[-.38,1.14],[-.36,.9]]),.03*u,C.d,[.2,.4]);
+  // neck and head (ears up, a grey-white muzzle), facing left, bobbing a little with the walk
+  const nb=.02*Math.sin(ph*Math.PI*4);
+  part([[-.42,1.12],[-.6,1.3+nb],[-.72,1.42+nb],[-.84,1.38+nb],[-.68,1.06],[-.56,.88]],C.b,[[[-.9,1.0],[-.6,1.0],[-.6,.8],[-.9,.8]],C.s]);
+  const HEAD=[[-.7,1.46+nb],[-.86,1.44+nb],[-1.06,1.3+nb],[-1.12,1.2+nb],[-1.06,1.12+nb],[-.92,1.16+nb],[-.72,1.24+nb]]; part(HEAD,C.b,[[[-1.2,1.24+nb],[-.95,1.24+nb],[-.95,1.0+nb],[-1.2,1.0+nb]],C.l]);
+  for(const [ex,far] of [[-.76,true],[-.7,false]]){ part([[ex,1.44+nb],[ex+.05,1.74+nb],[ex+.1,1.72+nb],[ex+.08,1.42+nb]],far?C.s:C.b,[[[ex+.03,1.7+nb],[ex+.07,1.7+nb],[ex+.06,1.46+nb],[ex+.04,1.46+nb]],'#e8d8d0']); }
+  c.fillStyle='#1a1410'; const ep=T(-.85,1.33+nb); c.beginPath(); c.ellipse(ep[0],ep[1],.025*u,.02*u,0,0,7); c.fill(); c.fillStyle='#fff'; c.beginPath(); c.arc(ep[0]-.008*u,ep[1]-.006*u,.007*u,0,7); c.fill();
+  ink(c,L([[-1.08,1.19+nb],[-1.04,1.18+nb]]),.012*u,C.ln,[.2,.2]);
+  for(let k=0;k<7;k++){ const a=T(-.48-k*.04,1.13+k*.045+nb*k/7); ink(c,[a,[a[0]+.01*u,a[1]-.06*u]],.025*u,'#4a4038',[.1,.5]); }   // the short upright mane
+  // the cloak laid over its back as a saddle
+  part([[-.38,1.16],[.32,1.16],[.36,.86],[.1,.82],[-.2,.84],[-.36,.9]],'#b8344a',[[[-.4,.95],[.4,.95],[.4,.8],[-.4,.8]],'#8a2236']); for(let k=0;k<6;k++) ink(c,L([[-.32+k*.12,.86],[-.32+k*.12,.8]]),.01*u,'#e8c060',[.1,.1]);
+  leg(-.3,.82,.25,false,true); leg(.48,.84,.75,false,false);   // near legs
+}
+// ---------- Him, riding: the upper body from the walking drawing, the robe draped over the donkey's side, a sandalled foot hanging ----------
+function rider(c,x,saddle,u,th){ const J=mkLayer(), JC=J.getContext('2d'), wave=ease((th-.6)/.6), hipY=saddle;
+  jesusWalk(JC,{u,ox:x,oy:hipY+.98*u,phase:.25,reach:.15+.5*wave,headOpt:{lookX:-.3+.5*wave,lookY:.2,smile:.6+.2*wave}});
+  JC.save(); JC.globalCompositeOperation='destination-in'; JC.fillStyle='#000'; JC.fillRect(0,0,W,hipY+.04*u); JC.restore();
+  // the seated drape: thigh forward over the cloak, the shin hanging down the donkey's flank
+  const T=(a,b)=>[x+a*u,hipY-b*u], L=p=>p.map(q=>T(q[0],q[1])), sw=.015*Math.sin(th*7);
+  const DR=L([[.2,.1],[-.15,.12],[-.36,.06],[-.42,-.12],[-.36,-.42+sw],[-.18,-.44+sw],[-.14,-.2],[.06,-.12],[.22,-.04]]); fillS(c,DR,'#f3ead6'); inside(c,DR,()=>{ fillS(c,L([[-.5,-.05],[.3,-.05],[.3,-.6],[-.5,-.6]]),'#cfc3dc'); ink(c,L([[-.1,.05],[-.28,-.3]]),3,'rgba(96,80,120,.6)',[.3,.3]); ink(c,L([[.05,0],[-.12,-.3]]),3,'rgba(96,80,120,.6)',[.3,.3]); }); inkC(c,DR,3,'#3a2a40');
+  const ank=T(-.28,-.56+sw); ink(c,[T(-.3,-.42+sw),ank],.07*u,'#3a2a40',[.05,.05]); ink(c,[T(-.3,-.42+sw),ank],.055*u,'#e0aa86',[.05,.05]);
+  c.save(); c.translate(ank[0],ank[1]); c.scale(-1,1); sideFoot(c,0,0,u/100*.85,.35,{kind:'sandal',px:2.4}); c.restore();
+  c.drawImage(J,0,0); }
+let cache=null, ck=-1, frontCache=null;
+function scene(th){ const L=mkLayer(), c=L.getContext('2d'), ph=th/1.1;
+  donkey(c,DX,GY,U,ph); rider(c,DX+.0*U,GY-1.12*U,U*1.0,th);
+  inkOuter(L,1.6,'#2a1c14');
+  lightLayer(L,{ambient:'#fff0dc',ambientK:.1,key:[400,200,1600,'rgba(255,236,200,1)',.3],rims:[{dx:-3,dy:-2,col:'rgba(255,244,214,1)',a:.75}]});
+  return L; }
+// the crowd: a row behind the road and a row in front (out of focus), sliding past with the camera
+const BACKROW=[]; for(let k=0;k<26;k++) BACKROW.push({x:k*150+hash(k)*60,k:Math.floor(hash(k+.3)*1000),s:300+hash(k+.6)*40,dy:hash(k+.9)*16});
+const FRONT=[]; for(let k=0;k<9;k++) FRONT.push({x:k*420+hash(k+5)*120,k:Math.floor(hash(k+5.3)*1000),s:540+hash(k+5.6)*80});
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, cam=SPD*t;
+  if(ck!==th){ cache=scene(th); ck=th;
+    // the near crowd (on twos with the characters), soft and out of focus, kept off the middle of the frame so He stays clear
+    const F=mkLayer(), fc=F.getContext('2d'), camh=SPD*th; FRONT.forEach(p=>{ const x=((p.x-camh*1.6)%(3800)+3800)%3800-300; if(x<-400||x>W+400||(x>560&&x<1450)) return; waver(fc,x,H+300,p.s,p.k,th+1.3); });
+    const FB=mkLayer(), fb=FB.getContext('2d'); fb.filter='blur(4px)'; fb.drawImage(F,0,0); frontCache=FB; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(FAR,-200-cam*.45,0);   // the gate slides closer slowly
+  // the road: packed earth with cloaks and palm fronds spread on it
+  { const g=X.createLinearGradient(0,860,0,H); g.addColorStop(0,'#d8b888'); g.addColorStop(1,'#b89060'); X.fillStyle=g; X.fillRect(0,860,W,H-860);
+    for(let k=0;k<26;k++){ const x=((k*230+hash(k)*100-cam)%(W+400)+W+400)%(W+400)-200, y=900+hash(k+.5)*150;
+      if(k%3===0){ X.fillStyle=['#b8344a','#3a6aa8','#c8a040','#6a8a4a'][k%4]; X.beginPath(); X.ellipse(x,y,130,26,(hash(k+.7)-.5)*.3,0,7); X.fill(); X.strokeStyle='rgba(40,20,10,.5)'; X.lineWidth=2; X.stroke(); }
+      else frond(X,x-80,y,(hash(k+.2)-.5)*.4,180,4,.2); } }
+  // the people behind the road, waving
+  BACKROW.forEach(p=>{ const x=((p.x-cam*.8)%(3900)+3900)%3900-300; if(x<-200||x>W+200) return; waver(X,x,880+p.dy,p.s,p.k,t); });
+  // Him on the donkey (on twos), His light
+  glow(X,DX-.1*U,GY-1.9*U,1.2*U,'rgba(255,236,190,A)',.35); X.drawImage(cache,0,0);
+  // near people in front, soft and out of focus, waving across the bottom of the frame
+  X.drawImage(frontCache,0,0);
+  // motes in the bright air
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<40;k++){ const ph=(t*.15+hash(k))%1, x=hash(k+.3)*W, y=900-ph*700; X.fillStyle=`rgba(255,240,200,${.45*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.5+hash(k+.5)*2,0,7); X.fill(); } X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0);
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,190,110,.25)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
