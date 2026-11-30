@@ -24,8 +24,7 @@ function drawJ(th){ const J=mkLayer(), JC=J.getContext('2d'), w=th*5.5;
     inkC(JC,P,Math.max(1.5,Ju*.004),'#3a2a40'); }
   jesusWalk(JC,{u:Ju,ox:Jb[0],oy:Jb[1],phase:.25,reach:.35,headOpt:{lookX:0,lookY:.2,yaw:-.05,smile:.4},
     extra:(T,u,c)=>{ // the ends of the mantle lifting and streaming to the right in the wind
-      // strands of hair lifting on the same side
-      for(let k=0;k<4;k++){ const p0=[.07+k*.012,1.6-k*.05], P=[0,1,2,3].map(i=>T(p0[0]+i*.05,p0[1]-i*.015+Math.sin(i*1.4-w+k)*.015)); ink(c,P,Math.max(1.5,u*.006),'#3a2414',[.1,.6]); } }});
+ }});
   inkOuter(J,1.0,'#4a3448');
   // backlit: a cooler, darker front with a bright gold rim all round
   lightLayer(J,{ambient:'#a898c8',ambientK:.3,key:[Jb[0],Jb[1]-1.2*Ju,1.4*Ju,'rgba(255,224,176,1)',.18],rims:[{dx:2,dy:-1,col:'rgba(255,226,170,1)',a:1},{dx:-2,dy:-1,col:'rgba(255,226,170,1)',a:1},{dx:0,dy:-2,col:'rgba(255,240,200,1)',a:.9}]});

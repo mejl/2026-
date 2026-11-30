@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 34 (bridge): "Yeshua HaMashiach, eternal and true" (song 162.03-166.08; 97 frames) =====
+// the street at sunrise: the sun comes up at the far end of the street and He stands in the middle of the road before it, backlit,
+// arms a little open, the ends of His mantle and His hair moving in the morning wind; His long shadow runs toward us down the wet road;
+// the street lights fade out; a slow push-in.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS, CX=0;
+const S=bgStreet3(X,{cx:CX,lightsK:.55,noRain:true,noRings:true,noStars:true,sky:['#6a8ac8','#d8a8b8','#ffc890','#fff0c0'],clearing:true,puddles:[[-.6,4.2,1.8,1.2],[1.2,8,.8,1.0]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const Jx=0, Jz=12.5, Jb=S.P(Jx,0,Jz), Ju=S.f/Jz, SUN=[S.VX,S.VY-30];
+let cache=null, ck=-1;
+function drawJ(th){ const J=mkLayer(), JC=J.getContext('2d'), w=th*5.5;
+  // the end of His mantle, from behind His right shoulder, streaming out to the right in the wind (drawn first, so the body covers its root)
+  { const T=(x,y)=>[Jb[0]+x*Ju,Jb[1]-y*Ju], A=[], B=[];
+    for(let k=0;k<=14;k++){ const f=k/14, x=.04+f*.52, y=1.28-f*.36-f*f*.1+Math.sin(f*5.5-w)*.05*f, wd=lerp(.34,.13,f)+.03*Math.sin(f*4-w*1.3);
+      A.push(T(x+.02*f,y+wd*.45)); B.push(T(x-.02*f,y-wd*.55)); }
+    const tip=T(.6,.86+Math.sin(5.5-w)*.05), P=A.concat([tip],B.reverse()); fillS(JC,P,'#f6f1e6');
+    inside(JC,P,()=>{ fillS(JC,B.map(p=>[p[0],p[1]]).concat(A.slice().reverse().map(p=>[p[0],p[1]+Ju*.08])),'#d4cce4');
+      for(const q of [.3,.6]){ const L=A.map((p,i)=>[lerp(p[0],B[B.length-1-i][0],q),lerp(p[1],B[B.length-1-i][1],q)]); ink(JC,L.slice(3),Math.max(1.2,Ju*.004),'rgba(110,96,140,.45)',[.2,.5]); }
+      const s1=A.map((p,i)=>[lerp(p[0],B[B.length-1-i][0],.78),lerp(p[1],B[B.length-1-i][1],.78)]), s2=A.map((p,i)=>[lerp(p[0],B[B.length-1-i][0],.88),lerp(p[1],B[B.length-1-i][1],.88)]);
+      ink(JC,s1.slice(2),Math.max(1.5,Ju*.012),'#4a6ab8',[.1,.3]); ink(JC,s2.slice(2),Math.max(1.5,Ju*.012),'#4a6ab8',[.1,.3]); });
+    inkC(JC,P,Math.max(1.5,Ju*.004),'#3a2a40'); }
+  jesusWalk(JC,{u:Ju,ox:Jb[0],oy:Jb[1],phase:.25,reach:.35,headOpt:{lookX:0,lookY:.2,yaw:-.05,smile:.4},
+    extra:(T,u,c)=>{ // the ends of the mantle lifting and streaming to the right in the wind
+      // strands of hair lifting on the same side
+      for(let k=0;k<4;k++){ const p0=[.07+k*.012,1.6-k*.05], P=[0,1,2,3].map(i=>T(p0[0]+i*.05,p0[1]-i*.015+Math.sin(i*1.4-w+k)*.015)); ink(c,P,Math.max(1.5,u*.006),'#3a2414',[.1,.6]); } }});
+  inkOuter(J,1.0,'#4a3448');
+  // backlit: a cooler, darker front with a bright gold rim all round
+  lightLayer(J,{ambient:'#a898c8',ambientK:.3,key:[Jb[0],Jb[1]-1.2*Ju,1.4*Ju,'rgba(255,224,176,1)',.18],rims:[{dx:2,dy:-1,col:'rgba(255,226,170,1)',a:1},{dx:-2,dy:-1,col:'rgba(255,226,170,1)',a:1},{dx:0,dy:-2,col:'rgba(255,240,200,1)',a:.9}]});
+  return J; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, rise=ease(t/DUR);
+  if(ck!==th){ cache=drawJ(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  // the sun rising at the end of the street, its light down the road and on the wet walls
+  const sun=[SUN[0],SUN[1]+40-60*rise];
+  glow(X,sun[0],sun[1],900,'rgba(255,200,130,A)',.55+.15*rise); glow(X,sun[0],sun[1],260,'rgba(255,244,214,A)',.85); X.fillStyle='#fffbe8'; X.beginPath(); X.arc(sun[0],sun[1],54,0,7); X.fill();
+  X.save(); X.globalCompositeOperation='lighter'; for(let r=0;r<14;r++){ const a=(r/14)*Math.PI*2+t*.05, l=1500; X.fillStyle=`rgba(255,226,170,${.05+.02*Math.sin(t*2+r)})`; X.beginPath(); X.moveTo(sun[0],sun[1]); X.lineTo(sun[0]+Math.cos(a-.04)*l,sun[1]+Math.sin(a-.04)*l); X.lineTo(sun[0]+Math.cos(a+.04)*l,sun[1]+Math.sin(a+.04)*l); X.closePath(); X.fill(); } X.restore();
+  { X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,S.VY,0,H); g.addColorStop(0,'rgba(255,214,150,.55)'); g.addColorStop(1,'rgba(255,214,150,.05)'); X.fillStyle=g; X.beginPath(); X.moveTo(sun[0]-30,S.VY); X.lineTo(sun[0]+30,S.VY); X.lineTo(W*.8,H); X.lineTo(W*.2,H); X.closePath(); X.fill(); X.restore(); }
+  // His long shadow toward us down the road
+  X.save(); X.filter='blur(6px)'; X.fillStyle='rgba(30,20,60,.45)'; X.beginPath(); X.moveTo(Jb[0]-.14*Ju,Jb[1]); X.lineTo(Jb[0]+.14*Ju,Jb[1]); X.lineTo(Jb[0]+.5*Ju,H+40); X.lineTo(Jb[0]-.5*Ju,H+40); X.closePath(); X.fill(); X.restore();
+  S.reflect(cache,Jb[1],.6,t*2.5);
+  glow(X,Jb[0],Jb[1]-1.0*Ju,1.6*Ju,'rgba(255,230,180,A)',.45);
+  X.drawImage(cache,0,0);
+  // motes in the sunlight
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<60;k++){ const ph=(t*.12+hash(k))%1, x=hash(k+.3)*W+Math.sin(t+k)*20, y=900-ph*700; X.fillStyle=`rgba(255,236,190,${.5*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.4+hash(k+.5)*2.2,0,7); X.fill(); } X.restore();
+  const s=1+.22*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(Jb[0],Jb[1]-.8*Ju); O.scale(s,s); O.translate(-Jb[0],-(Jb[1]-.8*Ju)); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,190,120,.3)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

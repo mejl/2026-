@@ -14,9 +14,7 @@ function drawJ(th){ const L=mkLayer(), c=L.getContext('2d'), turn=ease((th-.3)/1
     blink:th>=3.3&&th<3.42,shine:.8,warmSide:-1,body:(vv,P)=>jesusBody(c,vv,P,S)});
   // loose strands of hair lifting in the wind on the side away from us
   const w=th*4;
-  // three thin locks that grow out of the hair mass (their roots inside it) and curve out in the wind
-  for(let k=0;k<3;k++){ const r=v.P(V3(-.9,.05+k*.42,-.2)), P=[0,1,2,3,4,5].map(i=>[r[0]-i*.085*S-Math.sin(w+k*1.9+i*.7)*.03*S*i*.6, r[1]+i*(.05+.02*k)*S+Math.cos(w*.8+k+i)*.015*S*i]);
-    c.save(); c.globalCompositeOperation='destination-over'; ink(c,P,.05*S,'#3a2210',[.02,.92]); ink(c,P,.07*S,'#1a0c06',[.02,.92]); c.restore(); }   // behind the hair: only the ends that flare past its edge show
+  // (no loose strands: they wiggled like scratches - the hair moves as one mass with the head)
   inkOuter(L,2.4,'#3a2418');
   lightLayer(L,{ambient:'#f0e0e8',ambientK:.12,key:[HX+1.6*S,HY-.8*S,3*S,'rgba(255,224,176,1)',.42],rims:[{dx:3,dy:-1,col:'rgba(255,230,180,1)',a:.95},{dx:-3,dy:-2,col:'rgba(255,240,210,1)',a:.7}]});
   return {L,v}; }
