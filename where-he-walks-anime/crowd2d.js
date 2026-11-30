@@ -71,3 +71,38 @@ function townsfolk(c,x,y,s,o={}){ const k=o.k||0, t=o.t||0, r=q=>_h(k,q);
   // the arm(s) raised in front
   arm(side,true); if(both) arm(-side,true);
 }
+// ===== the same townsfolk sitting cross-legged on the grass (for the feeding of the crowd): s = seated height in px (ground to crown).
+// o: {k, t, face: -1/0/1 the way they turn (toward the middle of their ring), back: seen from behind, sun: x of the light}
+function townsfolkSit(c,x,y,s,o={}){ const k=o.k||0, t=o.t||0, r=q=>_h(k,q), f=o.face||0, back=!!o.back;
+  const kind=r(1)<.16?'child':r(1)<.55?'man':'woman', child=kind==='child', fem=kind==='woman'||(child&&r(2)<.5);
+  if(child) s*=.75;
+  const hu=child?s/3.0:s/3.45, ln='#3a2418', lw=Math.max(1,hu*.05);
+  const R=TF_ROBES[Math.floor(r(3)*TF_ROBES.length)], M=TF_MANTLES[Math.floor(r(4)*TF_MANTLES.length)], CL=TF_CLOTH[Math.floor(r(5)*TF_CLOTH.length)];
+  const SK=TF_SKIN[Math.floor(r(6)*TF_SKIN.length)], HR=TF_HAIR[!child&&!fem&&r(7)<.2?2:Math.floor(r(8)*2)], cover=fem?'veil':(!child&&r(9)<.55?'cloth':'none'), beard=!fem&&!child&&r(13)<.7;
+  const top=y-s, SH=top+hu*1.2, HIP=y-hu*.42, sw=hu*(fem?.86:.98)*(child?.92:1), sd=(o.sun??960)>x?1:-1, hc=x+f*hu*.12;
+  // crossed legs: a wide mound of robe on the grass, the feet showing at the front
+  const LG=[[x-hu*1.12,y-hu*.04],[x-hu*1.0,y-hu*.5],[x,y-hu*.62],[x+hu*1.0,y-hu*.5],[x+hu*1.12,y-hu*.04],[x,y+hu*.06]];
+  fillS(c,LG,R[1]); inside(c,LG,()=>fillS(c,[[x-hu*1.3,y-hu*.7],[x+hu*1.3,y-hu*.7],[x+hu*1.3,y-hu*.36],[x-hu*1.3,y-hu*.36]],R[0])); inkC(c,LG,lw,ln);
+  if(!back) for(const q of [-1,1]){ c.fillStyle=SK.skin; c.beginPath(); c.ellipse(x+q*hu*.28,y-hu*.12,hu*.18,hu*.08,q*.2,0,7); c.fill(); c.strokeStyle=ln; c.lineWidth=lw*.8; c.stroke(); }
+  // veil / headcloth behind the shoulders
+  if(cover!=='none'){ const BK=[[hc-hu*.62,top+hu*.2],[hc-hu*.84,top+hu*1.1],[x-sw*.98,SH+hu*.45],[x+sw*.98,SH+hu*.45],[hc+hu*.84,top+hu*1.1],[hc+hu*.62,top+hu*.2]]; fillS(c,BK,(cover==='veil'?M:CL)[1]); inkC(c,BK,lw,ln); }
+  // the head first (the robe covers the neck); from behind: the back of the head
+  if(!back){ const S=hu/2.3, cy=top+1.15*S;
+    withLook({pal:Object.assign({line:'#3a1e14',hair:HR.base,hairS:HR.shadow,hairLine:HR.line},SK),hc:HR},()=>{
+      drawHead(c,{cx:hc,cy,S,yaw:f*.5,pitch:.1,chinK:child?.74:fem?.86:.95,eyeK:child?1.3:fem?1.1:.92,eyeH:child?1.15:fem?1.02:.9,fem,kind:true,beard:beard&&cover!=='veil',hair:fem?'long':'short',noBangs:cover!=='none',hairLen:1.6,
+        iris:['#140c08','#4a2e1a','#9a7048'],lookX:f*.6,lookY:.25,smile:.8,smileEye:.5,open:.08+.12*Math.max(0,Math.sin(t*2.6+k)),happyEyes:r(14)<.3,neckK:child?.7:fem?.78:.92}); }); }
+  else { const hy=top+hu*.52; c.fillStyle=cover==='none'?HR.base:(cover==='veil'?M:CL)[0]; c.beginPath(); c.ellipse(hc,hy,hu*.5,hu*.56,0,0,7); c.fill(); c.strokeStyle=ln; c.lineWidth=lw; c.stroke(); }
+  // the torso in its robe, leaning a little toward the middle of the ring; shaded on the side away from the light
+  const lean=f*hu*.12, TB=[[hc-hu*.24,SH-hu*.1],[x-sw+lean+hu*.14,SH],[x-sw+lean,SH+hu*.3],[x-sw*.98,HIP],[x+sw*.98,HIP],[x+sw+lean,SH+hu*.3],[x+sw+lean-hu*.14,SH],[hc+hu*.24,SH-hu*.1]];
+  fillS(c,TB,R[0]); inside(c,TB,()=>{ fillS(c,sd>0?[[x-hu*2,top],[x-hu*.3,top],[x-hu*.38,y],[x-hu*2,y]]:[[x+hu*.3,top],[x+hu*2,top],[x+hu*2,y],[x+hu*.38,y]],R[1]);
+    if(!back){ fillS(c,[[hc-hu*.22,SH-hu*.12],[hc,SH+hu*.42],[hc+hu*.22,SH-hu*.12]],CL[0]); fillS(c,[[hc-hu*.13,SH-hu*.12],[hc,SH+hu*.26],[hc+hu*.13,SH-hu*.12]],SK.skinS); }
+    else ink(c,[[x,SH+hu*.2],[x+hu*.04,HIP]],lw*.8,'rgba(40,20,10,.35)',[.2,.2]); });
+  inkC(c,TB,lw,ln);
+  if(!child&&r(10)<.5){ const ms=r(12)<.5?-1:1, MT=[[hc+ms*hu*.2,SH-hu*.08],[x+ms*sw*1.02+lean,SH+hu*.22],[x+ms*sw,HIP],[x-ms*hu*.3,HIP],[x-ms*hu*.05,SH+hu*.5]]; fillS(c,MT,M[0]); inkC(c,MT,lw,ln); }
+  // arms: hands resting in the lap, or reaching toward the middle of the ring
+  if(!back){ for(const q of [-1,1]){ const reach=f!==0&&q===f, sh=[x+q*sw*.85+lean,SH+hu*.3], hand=reach?[x+q*hu*1.25,y-hu*.75]:[x+q*hu*.28,y-hu*.55], el=[x+q*sw*1.05,HIP-hu*.3];
+      const A=[sh,el,hand]; ink(c,A,hu*.42+2*lw,ln,[.15,.1]); ink(c,A,hu*.42,R[0],[.15,.1]);
+      c.fillStyle=SK.skin; c.beginPath(); c.ellipse(hand[0],hand[1],hu*.14,hu*.11,0,0,7); c.fill(); c.strokeStyle=ln; c.lineWidth=lw*.9; c.stroke(); } }
+  // the front of the veil / headcloth over the crown
+  if(!back&&cover!=='none'){ const C2=cover==='veil'?M:CL; const FR=[[hc-hu*.62,top+hu*.62],[hc-hu*.6,top+hu*.08],[hc,top-hu*.06],[hc+hu*.6,top+hu*.08],[hc+hu*.62,top+hu*.62],[hc+hu*.72,top+hu*1.2],[hc+hu*.5,top+hu*1.02],[hc+hu*.44,top+hu*.4],[hc,top+hu*.3],[hc-hu*.44,top+hu*.4],[hc-hu*.5,top+hu*1.02],[hc-hu*.72,top+hu*1.2]];
+    fillS(c,FR,C2[0]); inkC(c,FR,lw,ln); if(cover==='cloth') ink(c,[[hc-hu*.58,top+hu*.3],[hc,top+hu*.24],[hc+hu*.58,top+hu*.3]],hu*.08,'#3a2a20',[.05,.05]); } }

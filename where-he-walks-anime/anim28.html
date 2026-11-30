@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script src="people2d.js"></script><script src="crowd2d.js"></script><script>
 // ===== shot 26 (verse 2): "Five loaves, two fish, feeding the crowd" (song 121.44-125.50; 97 frames) =====
 // a warm painted memory, out of the light bloom: A) close on His hands breaking a round loaf over a basket with loaves and two fish -
 // the halves pull apart, crumbs fall, light glows in the break; B) a green hillside above the lake in the late gold light, the crowd sitting
@@ -117,7 +117,7 @@ function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS, th=Math.floor((A?i:i-
     // each group's basket goes round its ring from hand to hand (drawn at the middle of its group's depth)
     const BK=GROUPS.map(([gx,gy,s,n],gi)=>{ const f=(t*1.7+gi*.37), m=Math.floor(f), u=ease(clamp((f-m)*1.5)), a0=(m%n)/n*Math.PI*2+gi, a=a0+u*Math.PI*2/n;
       return {x:gx+Math.cos(a)*s*.95, y:gy+Math.sin(a)*s*.34-s*.42-Math.sin(Math.PI*u)*s*.12, s, gy}; });
-    const drawRow=list=>list.forEach(p=>{ const b=BK[p.g]; if(!b.done&&p.y>=b.gy){ basket(X,b.x,b.y,b.s); b.done=1; } seated(X,p); });
+    const drawRow=list=>list.forEach(p=>{ const b=BK[p.g]; if(!b.done&&p.y>=b.gy){ basket(X,b.x,b.y,b.s); b.done=1; } townsfolkSit(X,p.x,p.y,p.s*.95,{k:p.k,face:p.f,back:p.front&&p.f===0,t:th,sun:960}); });
     drawRow(rowsBehind);
     glow(X,JB[0],JB[1]-1.0*JBU,3.2*JBU,'rgba(255,220,160,A)',.5); glow(X,JB[0],JB[1],2.2*JBU,'rgba(255,236,190,A)',.35); X.drawImage(cache.L,0,0); glow(X,cache.loaf[0],cache.loaf[1],90,'rgba(255,244,210,A)',.8);
     drawRow(rowsFront);
