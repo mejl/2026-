@@ -16,28 +16,60 @@ const PA=mkLayer(); { const c=PA.getContext('2d');
   c.save(); c.filter='blur(4px)'; for(let k=0;k<9;k++){ const y=80+hash(k)*260, x=hash(k+.3)*W, w=300+hash(k+.5)*400, h=16+hash(k+.7)*22; c.fillStyle=`rgba(255,${200+Math.round(30*hash(k+.2))},190,.6)`; c.beginPath(); c.ellipse(x,y,w/2,h,0,0,7); c.fill(); } c.restore();
   // far hills in the dawn haze
   c.fillStyle='#c8a0b0'; c.beginPath(); c.moveTo(0,640); for(let x=0;x<=W;x+=40) c.lineTo(x,620-40*Math.sin(x/320)-18*Math.sin(x/120)); c.lineTo(W,H); c.lineTo(0,H); c.fill();
-  // the rock face: a big rounded outcrop, warm grey stone with cracks, moss and hanging plants
-  const ROCK=[[330,1080],[300,760],[360,520],[480,380],[700,300],[960,270],[1240,300],[1460,390],[1600,560],[1640,780],[1620,1080]];
-  g=c.createLinearGradient(0,280,0,1080); g.addColorStop(0,'#c8b4a0'); g.addColorStop(1,'#8a7464'); fillS(c,ROCK,g);
-  inside(c,ROCK,()=>{ fillS(c,[[1150,250],[1700,250],[1700,1080],[1300,1080],[1350,700]],'rgba(80,60,70,.35)'); fillS(c,[[300,300],[700,280],[560,600],[420,1080],[280,1080]],'rgba(255,236,210,.18)');
-    for(let k=0;k<18;k++){ const x=380+hash(k)*1200, y=330+hash(k+.4)*700; ink(c,[[x,y],[x+(hash(k+.6)-.5)*60,y+30+hash(k+.2)*50],[x+(hash(k+.8)-.5)*80,y+80+hash(k+.1)*60]],3,'rgba(70,50,50,.45)',[.2,.4]); }
-    for(let k=0;k<50;k++){ c.fillStyle=`rgba(${60+Math.round(40*hash(k))},${100+Math.round(30*hash(k+.2))},60,.6)`; const x=380+hash(k+.5)*1200, y=300+hash(k+.7)*80+(Math.abs(hash(k+.5)-.5))*220; for(let q=0;q<4;q++){ c.beginPath(); c.arc(x+q*9-14,y+(q%2)*5,7+4*hash(k+q),0,7); c.fill(); } }
-    fillS(c,[[300,1080],[330,700],[420,480],[520,400],[480,700],[440,1080]],'rgba(60,40,50,.28)'); });
+  // the rock face: a craggy outcrop painted in planes - lit faces toward the sunrise on the right, cool shadow faces on the left, ledges and
+  // fissures, an overhang over the doorway; moss and hanging plants on the top
+  const ROCK=[[300,1080],[285,820],[318,640],[372,520],[452,430],[540,382],[640,330],[770,300],[880,268],[1010,262],[1120,284],[1220,270],[1330,310],[1440,372],[1530,450],[1600,560],[1640,700],[1652,860],[1640,1080]];
+  g=c.createLinearGradient(0,260,0,1080); g.addColorStop(0,'#cdb8a4'); g.addColorStop(1,'#8c7666'); fillS(c,ROCK,g);
+  inside(c,ROCK,()=>{
+    // big planes: the lit right-hand faces, the shadowed left-hand faces, a mid plane round the door
+    fillS(c,[[1180,250],[1700,250],[1700,1080],[1420,1080],[1460,820],[1380,600],[1260,430]],'rgba(255,214,170,.28)');
+    fillS(c,[[250,300],[700,300],[600,430],[520,640],[480,860],[520,1080],[250,1080]],'rgba(70,52,86,.38)');
+    fillS(c,[[250,300],[560,300],[470,470],[420,700],[410,1080],[250,1080]],'rgba(50,36,70,.25)');
+    // a few broken ledges (strata), each only part of the way across, a dark underside and a lit top
+    for(const [x0,x1,y,sag] of [[380,700,520,30],[560,820,690,10],[1140,1480,470,-30],[1240,1560,640,-12],[420,640,830,8],[1300,1600,820,6],[700,820,360,-8],[1160,1300,330,-6]]){ const P=[]; for(let q=0;q<=8;q++){ const u=q/8; P.push([lerp(x0,x1,u),y-Math.sin(u*Math.PI)*sag+(hash(x0+q)-.5)*12]); }
+      ink(c,P,6,'rgba(60,42,52,.32)',[.4,.4]); ink(c,P.map(p=>[p[0],p[1]-5]),2.5,'rgba(255,236,208,.4)',[.4,.4]); }
+    // vertical fissures
+    for(const [x,y0,y1] of [[520,560,880],[1400,500,760],[1500,700,960],[440,800,1040]]){ const P=[[x,y0],[x+(hash(x)-.5)*30,lerp(y0,y1,.35)],[x+(hash(x+1)-.5)*40,lerp(y0,y1,.7)],[x+(hash(x+2)-.5)*30,y1]]; ink(c,P,4,'rgba(50,34,46,.5)',[.1,.5]); ink(c,P.map(p=>[p[0]+4,p[1]]),2,'rgba(255,230,200,.35)',[.2,.5]); }
+    // the brow of rock over the doorway: a soft shadow just above the carved frame
+    { const g2=c.createLinearGradient(0,400,0,470); g2.addColorStop(0,'rgba(60,40,56,0)'); g2.addColorStop(1,'rgba(60,40,56,.4)'); c.fillStyle=g2; c.beginPath(); c.ellipse(960,470,230,60,0,Math.PI,2*Math.PI); c.fill(); }
+    // moss and hanging plants on the top and ledges
+    for(let k=0;k<70;k++){ const x=360+hash(k+.5)*1260, u=(x-300)/1350, y=300+Math.pow(Math.abs(u-.5)*2,1.6)*230+hash(k+.7)*50; c.fillStyle=`rgba(${70+Math.round(40*hash(k))},${110+Math.round(40*hash(k+.2))},66,.75)`;
+      for(let q=0;q<4;q++){ c.beginPath(); c.arc(x+q*9-14,y+(q%2)*5,6+4*hash(k+q),0,7); c.fill(); } if(hash(k+.9)<.25){ ink(c,[[x,y+6],[x+4,y+40+hash(k)*60]],2.5,'rgba(70,110,60,.8)',[.1,.6]); } }
+  });
   inkC(c,ROCK,4,'#4a3438');
-  // the carved doorway (its light is drawn per frame), a groove for the stone along the ground
-  fillS(c,[[DOOR[0]-DW/2-24,DOOR[1]+DH/2+20],[DOOR[0]-DW/2-24,DOOR[1]-DH/2+30],[DOOR[0]-DW/2+10,DOOR[1]-DH/2-20],[DOOR[0]+DW/2-10,DOOR[1]-DH/2-20],[DOOR[0]+DW/2+24,DOOR[1]-DH/2+30],[DOOR[0]+DW/2+24,DOOR[1]+DH/2+20]],'#6a5450');
-  c.fillStyle='#5a4842'; c.fillRect(DOOR[0]-DW/2-60,DOOR[1]+DH/2+10,DW+520,26);
-  // the great round stone, rolled aside to the right
-  const SC=[DOOR[0]+DW/2+190,DOOR[1]+DH/2-150]; g=c.createRadialGradient(SC[0]-60,SC[1]-60,20,SC[0],SC[1],185); g.addColorStop(0,'#d8c8b4'); g.addColorStop(1,'#8a7868'); c.fillStyle=g; c.beginPath(); c.arc(SC[0],SC[1],175,0,7); c.fill(); c.lineWidth=5; c.strokeStyle='#4a3438'; c.stroke();
-  c.lineWidth=3; c.strokeStyle='rgba(80,60,60,.5)'; c.beginPath(); c.arc(SC[0],SC[1],140,0,7); c.stroke(); for(let k=0;k<6;k++){ ink(c,[[SC[0]+Math.cos(k)*60,SC[1]+Math.sin(k)*60],[SC[0]+Math.cos(k+.3)*120,SC[1]+Math.sin(k+.3)*120]],2.5,'rgba(80,60,60,.4)',[.3,.3]); }
-  // the garden: grass, an olive tree on the left, white lilies in front
-  g=c.createLinearGradient(0,900,0,H); g.addColorStop(0,'#7a9a5a'); g.addColorStop(1,'#3e6a36'); c.fillStyle=g; c.beginPath(); c.moveTo(0,930); c.quadraticCurveTo(960,880,1920,940); c.lineTo(1920,1080); c.lineTo(0,1080); c.fill();
-  for(let k=0;k<1400;k++){ const x=hash(k)*W, y=900+Math.pow(hash(k+.5),.7)*180, l=8+(y-900)/180*22; c.strokeStyle=hash(k+.7)<.5?'rgba(190,210,120,.6)':'rgba(30,70,30,.5)'; c.lineWidth=1.5+(y-900)/180*1.5; c.beginPath(); c.moveTo(x,y); c.lineTo(x+(hash(k+.9)-.5)*6,y-l); c.stroke(); }
-  c.fillStyle='#5a4430'; c.beginPath(); c.moveTo(150,1000); c.quadraticCurveTo(200,800,140,620); c.lineTo(190,610); c.quadraticCurveTo(250,800,215,1000); c.fill();
-  for(let k=0;k<7;k++){ c.fillStyle=k%2?'#7a9a6a':'#9ab884'; c.beginPath(); c.ellipse(120+hash(k)*170,520+hash(k+.4)*160,90,40,(hash(k+.7)-.5)*.5,0,7); c.fill(); }
-  for(let k=0;k<9;k++){ const x=380+k*160+hash(k)*60, y=1000+hash(k+.3)*50; ink(c,[[x,y+60],[x+6,y]],5,'#3a6a34',[.05,.3]);
-    for(let p=0;p<6;p++){ const a=-Math.PI/2+(p-2.5)*.42; const P=[[x+6,y],[x+6+Math.cos(a-.25)*22,y+Math.sin(a-.25)*22],[x+6+Math.cos(a)*42,y+Math.sin(a)*42],[x+6+Math.cos(a+.25)*22,y+Math.sin(a+.25)*22]]; fillS(c,P,'#fffaf0'); inkC(c,P,2,'#8a7a8a'); }
-    c.fillStyle='#e8b830'; c.beginPath(); c.arc(x+6,y-4,6,0,7); c.fill(); } }
+  // pebbles and fallen stones at the foot
+  for(let k=0;k<22;k++){ const x=320+hash(k+30)*1320, y=938+hash(k+31)*26, r=10+hash(k+32)*26; c.fillStyle=hash(k+33)<.5?'#a8927e':'#8a7464'; c.beginPath(); c.ellipse(x,y,r,r*.6,0,0,7); c.fill(); c.strokeStyle='#4a3438'; c.lineWidth=2; c.stroke(); c.fillStyle='rgba(255,236,208,.5)'; c.beginPath(); c.ellipse(x+r*.25,y-r*.25,r*.4,r*.18,0,0,7); c.fill(); }
+  // the carved doorway with the thickness of the rock showing on its right jamb (the light is drawn per frame)
+  fillS(c,[[DOOR[0]-DW/2-28,DOOR[1]+DH/2+20],[DOOR[0]-DW/2-28,DOOR[1]-DH/2+26],[DOOR[0]-DW/2+8,DOOR[1]-DH/2-24],[DOOR[0]+DW/2-8,DOOR[1]-DH/2-24],[DOOR[0]+DW/2+28,DOOR[1]-DH/2+26],[DOOR[0]+DW/2+28,DOOR[1]+DH/2+20]],'#6a5450');
+  inkC(c,[[DOOR[0]-DW/2-28,DOOR[1]+DH/2+20],[DOOR[0]-DW/2-28,DOOR[1]-DH/2+26],[DOOR[0]-DW/2+8,DOOR[1]-DH/2-24],[DOOR[0]+DW/2-8,DOOR[1]-DH/2-24],[DOOR[0]+DW/2+28,DOOR[1]-DH/2+26],[DOOR[0]+DW/2+28,DOOR[1]+DH/2+20]],3,'#3a2830');
+  // the groove for the stone, cut into the rock along the ground, with a lit lip
+  fillS(c,[[DOOR[0]-DW/2-60,DOOR[1]+DH/2+10],[DOOR[0]+DW/2+470,DOOR[1]+DH/2+10],[DOOR[0]+DW/2+460,DOOR[1]+DH/2+38],[DOOR[0]-DW/2-50,DOOR[1]+DH/2+38]],'#5a4842');
+  c.fillStyle='rgba(255,230,200,.5)'; c.fillRect(DOOR[0]-DW/2-60,DOOR[1]+DH/2+36,DW+520,3);
+  // the great round stone, rolled aside to the right: a thick disc - its lit rim toward the sun, a worn face, chisel marks, a shadow on the rock behind
+  const SC=[DOOR[0]+DW/2+190,DOOR[1]+DH/2-150];
+  c.fillStyle='rgba(50,34,50,.4)'; c.beginPath(); c.ellipse(SC[0]-30,SC[1]+10,182,176,0,0,7); c.fill();
+  c.fillStyle='#7a6658'; c.beginPath(); c.arc(SC[0]+16,SC[1],175,0,7); c.fill(); c.lineWidth=5; c.strokeStyle='#4a3438'; c.stroke();
+  g=c.createRadialGradient(SC[0]+50,SC[1]-60,20,SC[0],SC[1],185); g.addColorStop(0,'#e6d6c0'); g.addColorStop(1,'#9a8674'); c.fillStyle=g; c.beginPath(); c.arc(SC[0],SC[1],175,0,7); c.fill(); c.stroke();
+  c.lineWidth=3; c.strokeStyle='rgba(80,60,60,.5)'; c.beginPath(); c.arc(SC[0],SC[1],140,0,7); c.stroke();
+  for(let k=0;k<14;k++){ const a=hash(k+50)*6.28, r0=30+hash(k+51)*90; ink(c,[[SC[0]+Math.cos(a)*r0,SC[1]+Math.sin(a)*r0],[SC[0]+Math.cos(a+.15)*(r0+20+hash(k+52)*20),SC[1]+Math.sin(a+.15)*(r0+20+hash(k+52)*20)]],2,'rgba(80,60,60,.35)',[.3,.3]); }
+  c.strokeStyle='rgba(255,240,214,.75)'; c.lineWidth=5; c.beginPath(); c.arc(SC[0],SC[1],172,-1.6,.5); c.stroke();
+  // the garden: an uneven grass line, grass, a path of packed earth to the door
+  g=c.createLinearGradient(0,900,0,H); g.addColorStop(0,'#7a9a5a'); g.addColorStop(1,'#3e6a36'); c.fillStyle=g; c.beginPath(); c.moveTo(0,930); for(let x=0;x<=W;x+=30) c.lineTo(x,930-30*Math.sin(x/260)*(x<300||x>1650?1:.3)+(hash(x)-.5)*10); c.lineTo(W,H); c.lineTo(0,H); c.fill();
+  fillS(c,[[860,950],[1060,950],[1180,1080],[740,1080]],'#b89a74'); fillS(c,[[880,955],[1040,955],[1100,1030],[820,1030]],'rgba(255,230,190,.25)');
+  for(let k=0;k<1400;k++){ const x=hash(k)*W, y=900+Math.pow(hash(k+.5),.7)*180, l=8+(y-900)/180*22; if(x>760+(y-950)*-.9&&x<1160+(y-950)*.9&&y>950) continue; c.strokeStyle=hash(k+.7)<.5?'rgba(190,210,120,.6)':'rgba(30,70,30,.5)'; c.lineWidth=1.5+(y-900)/180*1.5; c.beginPath(); c.moveTo(x,y); c.lineTo(x+(hash(k+.9)-.5)*6,y-l); c.stroke(); }
+  // an old olive tree on the left: a gnarled twisting trunk splitting in two, silver-green leaf clouds lit from the right
+  { const strand=(pts,w,col)=>ink(c,pts,w,col,[.02,.5]);
+    for(const [dx,w,col] of [[0,58,'#3a2a22'],[0,50,'#6a5440'],[10,26,'#8a7058'],[-12,10,'rgba(40,30,24,.6)']]){ strand([[176+dx,1015],[160+dx,930],[188+dx,840],[158+dx,760],[180+dx,680],[196+dx,610]],w,col); }
+    for(const [pts,w] of [[[[190,640],[150,580],[96,540],[60,500]],22],[[[192,620],[230,560],[280,520],[330,500]],20],[[[180,700],[120,660],[70,640]],14]]){ ink(c,pts,w+6,'#3a2a22',[.05,.7]); ink(c,pts,w,'#6a5440',[.05,.7]); ink(c,pts.map(p=>[p[0]+3,p[1]-3]),w*.35,'#8a7058',[.1,.7]); }
+    c.fillStyle='rgba(30,20,16,.5)'; c.beginPath(); c.ellipse(172,820,9,16,.2,0,7); c.fill();
+    const CL=[[60,470,95,50],[170,440,110,58],[290,460,100,50],[110,540,90,44],[240,540,96,46],[330,520,70,36]];
+    for(const [x,y,w,h] of CL){ for(let q=0;q<26;q++){ const a=hash(x+q)*6.28, rr=Math.sqrt(hash(y+q)), lx=x+Math.cos(a)*w*rr, ly=y+Math.sin(a)*h*rr; c.fillStyle=ly<y-h*.2?'#b4c49a':lx>x+w*.3?'#a0b48a':'#6e8a62'; c.save(); c.translate(lx,ly); c.rotate(hash(q+x)*3); c.beginPath(); c.ellipse(0,0,16,6,0,0,7); c.fill(); c.restore(); } } }
+  // white lilies in clumps along the front, with long leaves
+  for(let k=0;k<11;k++){ const x=360+k*120+hash(k)*70, y=1010+hash(k+.3)*45, n=1+Math.floor(hash(k+.6)*3); if(x>720&&x<1200) continue;
+    for(let q=0;q<4;q++){ const a=-Math.PI/2+(q-1.5)*.5; ink(c,[[x,y+50],[x+Math.cos(a)*30,y+20+Math.sin(a)*24],[x+Math.cos(a)*60,y+Math.sin(a)*40]],6,q%2?'#3e7a3a':'#5a9a4a',[.05,.6]); }
+    for(let f=0;f<n;f++){ const fx=x+(f-(n-1)/2)*34, fy=y-14-f*10; ink(c,[[x,y+50],[fx,fy+10]],3.5,'#3a6a34',[.05,.2]);
+      for(let p=0;p<6;p++){ const a=-Math.PI/2+(p-2.5)*.42; const P=[[fx,fy],[fx+Math.cos(a-.25)*20,fy+Math.sin(a-.25)*20],[fx+Math.cos(a)*38,fy+Math.sin(a)*38],[fx+Math.cos(a+.25)*20,fy+Math.sin(a+.25)*20]]; fillS(c,P,p<3?'#fffaf0':'#ece4ec'); inkC(c,P,2,'#8a7a8a'); }
+      c.fillStyle='#e8b830'; c.beginPath(); c.arc(fx,fy-4,5,0,7); c.fill(); } } }
 function renderA(t){ X.drawImage(PA,0,0);
   const k=ease(t/3.4), pulse=.08*Math.sin(t*3);
   // the open doorway full of light, folded linen glimpsed on the ledge inside

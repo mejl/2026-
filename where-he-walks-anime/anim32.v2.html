@@ -1,0 +1,110 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="light2d.js"></script><script>
+// ===== shot 30 (verse 2): "From the house of Judah to the ends of the earth" (song 137.67-145.28; 183 frames) =====
+// A) the garden tomb at dawn: a rock face with a carved doorway, the great round stone rolled aside, golden light pouring out across the
+//    grass and lilies, morning mist; the camera pushes toward the doorway until the light fills the frame.
+// B) the Earth from space: from Jerusalem a glow runs out over the land - points of light come on across the continents and golden arcs
+//    reach to the far edges of the world - while the globe slowly turns.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=183, CUT=96;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// ---------- A: the tomb ----------
+const DOOR=[960,600], DW=190, DH=300;
+const PA=mkLayer(); { const c=PA.getContext('2d');
+  let g=c.createLinearGradient(0,0,0,700); g.addColorStop(0,'#6a7ac0'); g.addColorStop(.45,'#f0a8a0'); g.addColorStop(.8,'#ffd89a'); g.addColorStop(1,'#fff0c8'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  glow(c,1500,520,700,'rgba(255,226,170,A)',.6);
+  c.save(); c.filter='blur(4px)'; for(let k=0;k<9;k++){ const y=80+hash(k)*260, x=hash(k+.3)*W, w=300+hash(k+.5)*400, h=16+hash(k+.7)*22; c.fillStyle=`rgba(255,${200+Math.round(30*hash(k+.2))},190,.6)`; c.beginPath(); c.ellipse(x,y,w/2,h,0,0,7); c.fill(); } c.restore();
+  // far hills in the dawn haze
+  c.fillStyle='#c8a0b0'; c.beginPath(); c.moveTo(0,640); for(let x=0;x<=W;x+=40) c.lineTo(x,620-40*Math.sin(x/320)-18*Math.sin(x/120)); c.lineTo(W,H); c.lineTo(0,H); c.fill();
+  // the rock face: a big rounded outcrop, warm grey stone with cracks, moss and hanging plants
+  const ROCK=[[330,1080],[300,760],[360,520],[480,380],[700,300],[960,270],[1240,300],[1460,390],[1600,560],[1640,780],[1620,1080]];
+  g=c.createLinearGradient(0,280,0,1080); g.addColorStop(0,'#c8b4a0'); g.addColorStop(1,'#8a7464'); fillS(c,ROCK,g);
+  inside(c,ROCK,()=>{ fillS(c,[[1150,250],[1700,250],[1700,1080],[1300,1080],[1350,700]],'rgba(80,60,70,.35)'); fillS(c,[[300,300],[700,280],[560,600],[420,1080],[280,1080]],'rgba(255,236,210,.18)');
+    for(let k=0;k<18;k++){ const x=380+hash(k)*1200, y=330+hash(k+.4)*700; ink(c,[[x,y],[x+(hash(k+.6)-.5)*60,y+30+hash(k+.2)*50],[x+(hash(k+.8)-.5)*80,y+80+hash(k+.1)*60]],3,'rgba(70,50,50,.45)',[.2,.4]); }
+    for(let k=0;k<50;k++){ c.fillStyle=`rgba(${60+Math.round(40*hash(k))},${100+Math.round(30*hash(k+.2))},60,.6)`; const x=380+hash(k+.5)*1200, y=300+hash(k+.7)*80+(Math.abs(hash(k+.5)-.5))*220; for(let q=0;q<4;q++){ c.beginPath(); c.arc(x+q*9-14,y+(q%2)*5,7+4*hash(k+q),0,7); c.fill(); } }
+    fillS(c,[[300,1080],[330,700],[420,480],[520,400],[480,700],[440,1080]],'rgba(60,40,50,.28)'); });
+  inkC(c,ROCK,4,'#4a3438');
+  // the carved doorway (its light is drawn per frame), a groove for the stone along the ground
+  fillS(c,[[DOOR[0]-DW/2-24,DOOR[1]+DH/2+20],[DOOR[0]-DW/2-24,DOOR[1]-DH/2+30],[DOOR[0]-DW/2+10,DOOR[1]-DH/2-20],[DOOR[0]+DW/2-10,DOOR[1]-DH/2-20],[DOOR[0]+DW/2+24,DOOR[1]-DH/2+30],[DOOR[0]+DW/2+24,DOOR[1]+DH/2+20]],'#6a5450');
+  c.fillStyle='#5a4842'; c.fillRect(DOOR[0]-DW/2-60,DOOR[1]+DH/2+10,DW+520,26);
+  // the great round stone, rolled aside to the right
+  const SC=[DOOR[0]+DW/2+190,DOOR[1]+DH/2-150]; g=c.createRadialGradient(SC[0]-60,SC[1]-60,20,SC[0],SC[1],185); g.addColorStop(0,'#d8c8b4'); g.addColorStop(1,'#8a7868'); c.fillStyle=g; c.beginPath(); c.arc(SC[0],SC[1],175,0,7); c.fill(); c.lineWidth=5; c.strokeStyle='#4a3438'; c.stroke();
+  c.lineWidth=3; c.strokeStyle='rgba(80,60,60,.5)'; c.beginPath(); c.arc(SC[0],SC[1],140,0,7); c.stroke(); for(let k=0;k<6;k++){ ink(c,[[SC[0]+Math.cos(k)*60,SC[1]+Math.sin(k)*60],[SC[0]+Math.cos(k+.3)*120,SC[1]+Math.sin(k+.3)*120]],2.5,'rgba(80,60,60,.4)',[.3,.3]); }
+  // the garden: grass, an olive tree on the left, white lilies in front
+  g=c.createLinearGradient(0,900,0,H); g.addColorStop(0,'#7a9a5a'); g.addColorStop(1,'#3e6a36'); c.fillStyle=g; c.beginPath(); c.moveTo(0,930); c.quadraticCurveTo(960,880,1920,940); c.lineTo(1920,1080); c.lineTo(0,1080); c.fill();
+  for(let k=0;k<1400;k++){ const x=hash(k)*W, y=900+Math.pow(hash(k+.5),.7)*180, l=8+(y-900)/180*22; c.strokeStyle=hash(k+.7)<.5?'rgba(190,210,120,.6)':'rgba(30,70,30,.5)'; c.lineWidth=1.5+(y-900)/180*1.5; c.beginPath(); c.moveTo(x,y); c.lineTo(x+(hash(k+.9)-.5)*6,y-l); c.stroke(); }
+  c.fillStyle='#5a4430'; c.beginPath(); c.moveTo(150,1000); c.quadraticCurveTo(200,800,140,620); c.lineTo(190,610); c.quadraticCurveTo(250,800,215,1000); c.fill();
+  for(let k=0;k<7;k++){ c.fillStyle=k%2?'#7a9a6a':'#9ab884'; c.beginPath(); c.ellipse(120+hash(k)*170,520+hash(k+.4)*160,90,40,(hash(k+.7)-.5)*.5,0,7); c.fill(); }
+  for(let k=0;k<9;k++){ const x=380+k*160+hash(k)*60, y=1000+hash(k+.3)*50; ink(c,[[x,y+60],[x+6,y]],5,'#3a6a34',[.05,.3]);
+    for(let p=0;p<6;p++){ const a=-Math.PI/2+(p-2.5)*.42; const P=[[x+6,y],[x+6+Math.cos(a-.25)*22,y+Math.sin(a-.25)*22],[x+6+Math.cos(a)*42,y+Math.sin(a)*42],[x+6+Math.cos(a+.25)*22,y+Math.sin(a+.25)*22]]; fillS(c,P,'#fffaf0'); inkC(c,P,2,'#8a7a8a'); }
+    c.fillStyle='#e8b830'; c.beginPath(); c.arc(x+6,y-4,6,0,7); c.fill(); } }
+function renderA(t){ X.drawImage(PA,0,0);
+  const k=ease(t/3.4), pulse=.08*Math.sin(t*3);
+  // the open doorway full of light, folded linen glimpsed on the ledge inside
+  const g=X.createLinearGradient(0,DOOR[1]-DH/2,0,DOOR[1]+DH/2); g.addColorStop(0,'#fff6dc'); g.addColorStop(1,'#ffd890'); X.fillStyle=g; X.fillRect(DOOR[0]-DW/2,DOOR[1]-DH/2,DW,DH);
+  X.fillStyle='rgba(240,226,200,.9)'; X.fillRect(DOOR[0]-DW/2+20,DOOR[1]+DH/2-70,DW*.55,26); X.strokeStyle='rgba(180,150,120,.7)'; X.lineWidth=2; X.strokeRect(DOOR[0]-DW/2+20,DOOR[1]+DH/2-70,DW*.55,26);
+  glow(X,DOOR[0],DOOR[1],300+300*k,'rgba(255,226,160,A)',.3+.35*k+pulse);
+  // rays fanning out of the doorway across the garden
+  X.save(); X.globalCompositeOperation='lighter'; for(let r=0;r<11;r++){ const a=Math.PI/2+(r-5)*.22+.02*Math.sin(t+r), l=1400; X.fillStyle=`rgba(255,226,170,${.05+.06*k})`; X.beginPath(); X.moveTo(DOOR[0]+(r-5)*16,DOOR[1]); X.lineTo(DOOR[0]+Math.cos(a-.05)*l,DOOR[1]+Math.sin(a-.05)*l*.6+200); X.lineTo(DOOR[0]+Math.cos(a+.05)*l,DOOR[1]+Math.sin(a+.05)*l*.6+200); X.closePath(); X.fill(); } X.restore();
+  // morning mist drifting low over the grass
+  X.save(); X.globalAlpha=.35; for(let m=0;m<6;m++){ const x=((m*420+t*30)%(W+600))-300, y=930+m%3*30; const mg=X.createRadialGradient(x,y,0,x,y,260); mg.addColorStop(0,'rgba(255,245,235,.8)'); mg.addColorStop(1,'rgba(255,245,235,0)'); X.fillStyle=mg; X.fillRect(x-260,y-120,520,240); } X.restore();
+  // motes and two small birds
+  X.save(); X.globalCompositeOperation='lighter'; for(let q=0;q<50;q++){ const ph=(t*.2+hash(q))%1, x=DOOR[0]+(hash(q+.3)-.5)*900, y=DOOR[1]+300-ph*700; X.fillStyle=`rgba(255,236,190,${.6*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.5+hash(q+.5)*2.5,0,7); X.fill(); } X.restore(); }
+// ---------- B: the globe ----------
+const D2R=Math.PI/180;
+const LAND=[ // coarse coastlines (lat, lon)
+ [[37,-6],[35,10],[32,32],[30,33],[22,37],[12,44],[11,51],[2,45],[-10,40],[-25,35],[-34,26],[-35,18],[-28,15],[-17,12],[-6,12],[4,9],[5,-4],[5,-8],[10,-15],[15,-17],[21,-17],[28,-13],[33,-8]],
+ [[30,33],[30,48],[25,57],[23,60],[17,55],[13,45],[20,40],[28,35]],
+ [[36,-9],[43,-9],[47,-2],[49,-5],[54,8],[58,10],[62,5],[70,20],[71,30],[68,42],[60,48],[47,40],[45,30],[41,29],[40,22],[37,23],[39,16],[38,15],[44,12],[42,3],[40,0],[36,-5]],
+ [[41,29],[45,40],[60,48],[70,60],[73,80],[75,110],[70,140],[65,170],[60,160],[52,140],[40,130],[35,120],[23,117],[20,108],[10,105],[1,104],[8,98],[16,97],[22,90],[15,80],[8,77],[20,72],[25,66],[25,57],[30,48],[37,36]],
+ [[-12,130],[-11,142],[-20,149],[-28,153],[-38,147],[-35,137],[-34,118],[-22,114],[-14,127]],
+ [[50,-5],[53,-3],[58,-5],[57,-2],[52,1],[50,1]],
+ [[-12,49],[-16,50],[-25,47],[-24,44],[-16,44]],
+ [[60,-45],[70,-25],[76,-20],[82,-30],[80,-60],[70,-55]],
+ [[10,-61],[8,-77],[-5,-81],[-18,-70],[-40,-73],[-54,-68],[-40,-62],[-23,-41],[-7,-35],[5,-50]],
+ [[20,-105],[30,-115],[48,-125],[60,-140],[70,-160],[70,-100],[60,-65],[45,-60],[30,-80],[25,-80],[18,-95]] ];
+const JER=[31.8,35.2];
+function inPoly(lat,lon,P){ let ins=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [ai,bi]=P[i],[aj,bj]=P[j]; if(((ai>lat)!==(aj>lat))&&(lon<(bj-bi)*(lat-ai)/(aj-ai)+bi)) ins=!ins; } return ins; }
+const CITY=[]; for(let k=0;CITY.length<520&&k<20000;k++){ const lat=-50+hash(k)*125, lon=-130+hash(k+.5)*290; if(LAND.some(P=>inPoly(lat,lon,P))) CITY.push([lat,lon,hash(k+.9)]); }
+const angDist=(a,b)=>{ const s=Math.sin(a[0]*D2R)*Math.sin(b[0]*D2R)+Math.cos(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.cos((a[1]-b[1])*D2R); return Math.acos(clamp(s,-1,1))/D2R; };
+CITY.forEach(c=>c.d=angDist(c,JER));
+const ARCS=[[51,0],[40,-74],[-33,151],[35,139],[-26,28],[19,73],[-23,-46],[55,37],[1,103],[64,-21],[-1,37],[30,-90]];
+function renderB(t){ const R=400, C=[960,560], lon0=lerp(42,18,ease(t/3.6)), lat0=22, front=Math.pow(clamp(t/3.4),1.3)*165;
+  const proj=(lat,lon)=>{ const la=lat*D2R, dl=(lon-lon0)*D2R, la0=lat0*D2R, cosc=Math.sin(la0)*Math.sin(la)+Math.cos(la0)*Math.cos(la)*Math.cos(dl);
+    let x=Math.cos(la)*Math.sin(dl), y=Math.cos(la0)*Math.sin(la)-Math.sin(la0)*Math.cos(la)*Math.cos(dl); if(cosc<0){ const l=Math.hypot(x,y)||1; x/=l; y/=l; } return [C[0]+x*R,C[1]-y*R,cosc]; };
+  // space and stars
+  X.fillStyle='#05061a'; X.fillRect(0,0,W,H); for(let k=0;k<300;k++){ X.fillStyle=`rgba(255,255,240,${.2+.6*hash(k+.4)*(.7+.3*Math.sin(t*3+k))})`; X.beginPath(); X.arc(hash(k)*W,hash(k+.6)*H,.6+hash(k+.8)*1.4,0,7); X.fill(); }
+  glow(X,C[0],C[1],R*1.35,'rgba(120,170,255,A)',.35);
+  // the ocean, with the dawn light on the right limb
+  let g=X.createRadialGradient(C[0]-R*.35,C[1]-R*.35,R*.1,C[0],C[1],R); g.addColorStop(0,'#3a7ad8'); g.addColorStop(.75,'#1e4aa0'); g.addColorStop(1,'#10285e'); X.fillStyle=g; X.beginPath(); X.arc(C[0],C[1],R,0,7); X.fill();
+  X.save(); X.beginPath(); X.arc(C[0],C[1],R,0,7); X.clip();
+    LAND.forEach((P,i)=>{ const S=P.map(p=>proj(p[0],p[1])); if(S.every(s=>s[2]<0)) return; X.beginPath(); S.forEach((s,j)=>j?X.lineTo(s[0],s[1]):X.moveTo(s[0],s[1])); X.closePath(); X.fillStyle=['#6a9a4a','#c8a868','#7aa85a','#8aa858','#c8a060','#7aa85a','#7aa85a','#e8eef4','#5a9a4a','#7aa85a'][i]; X.fill(); X.lineWidth=2; X.strokeStyle='rgba(20,40,30,.5)'; X.stroke(); });
+    // clouds
+    for(let k=0;k<14;k++){ const s=proj(-40+hash(k)*100,lon0-70+hash(k+.3)*140+t*3); if(s[2]<0) continue; X.save(); X.filter='blur(6px)'; X.fillStyle=`rgba(255,255,255,${.22*s[2]})`; X.beginPath(); X.ellipse(s[0],s[1],50+40*hash(k+.5),12+8*hash(k+.7),hash(k+.9),0,7); X.fill(); X.restore(); }
+    // the night side shading, then His light spreading over the land
+    g=X.createLinearGradient(C[0]-R,0,C[0]+R,0); g.addColorStop(0,'rgba(5,6,30,.55)'); g.addColorStop(.5,'rgba(5,6,30,.15)'); g.addColorStop(1,'rgba(255,220,180,.1)'); X.fillStyle=g; X.fillRect(C[0]-R,C[1]-R,2*R,2*R);
+    X.globalCompositeOperation='lighter';
+    const jp=proj(...JER); glow(X,jp[0],jp[1],60+180*ease(t/1.5),'rgba(255,226,160,A)',.8);
+    CITY.forEach(c=>{ if(c.d>front) return; const s=proj(c[0],c[1]); if(s[2]<.05) return; const a=clamp((front-c.d)/18)*s[2]; X.fillStyle=`rgba(255,${210+Math.round(40*c[2])},150,${.85*a})`; X.beginPath(); X.arc(s[0],s[1],1.6+2*c[2],0,7); X.fill(); if(c[2]>.7) glow(X,s[0],s[1],10,'rgba(255,220,150,A)',.25*a); });
+    // golden arcs from Jerusalem to the far ends of the earth
+    ARCS.forEach((e,k)=>{ const st=.6+k*.18, u=ease((t-st)/1.2); if(u<=0) return; const N=40, pts=[]; for(let i=0;i<=N*u;i++){ const f=i/N, la=lerp(JER[0],e[0],f), lo=lerp(JER[1],e[1],f), s=proj(la,lo), lift=1+.12*Math.sin(Math.PI*f); if(s[2]<0) break; pts.push([C[0]+(s[0]-C[0])*lift,C[1]+(s[1]-C[1])*lift]); }
+      if(pts.length>1){ X.strokeStyle='rgba(255,220,150,.75)'; X.lineWidth=3; X.beginPath(); pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.stroke(); const h=pts[pts.length-1]; glow(X,h[0],h[1],20,'rgba(255,240,200,A)',.9); } });
+  X.restore();
+  // atmosphere rim and a sunrise glint on the right edge
+  X.strokeStyle='rgba(150,200,255,.6)'; X.lineWidth=6; X.beginPath(); X.arc(C[0],C[1],R+2,0,7); X.stroke();
+  glow(X,C[0]+R*.92,C[1]-R*.3,260,'rgba(255,236,200,A)',.55); }
+function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS;
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  if(A) renderA(t); else renderB(t);
+  const s=A?1+.22*Math.pow(ease(t/4),1.4):1.08-.08*ease(t/3.6), cx=A?DOOR[0]:960, cy=A?DOOR[1]:560;
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(cx,cy); O.scale(s,s); O.translate(-cx,-cy); O.drawImage(WK,0,0); O.restore();
+  // the light fills the frame at the end of A and fades away at the start of B
+  if(A){ const fl=ease((t-3.2)/.8); if(fl>0){ O.save(); O.globalAlpha=fl; O.fillStyle='#fff4dc'; O.fillRect(0,0,W,H); O.restore(); } }
+  else { // the light of the tomb draws back into the glow over Jerusalem: an iris opening from that point (no muddy cross-fade through grey)
+    const u=ease(t/.75); if(u<1){ const lon0=lerp(42,18,ease(t/3.6)), D=Math.PI/180, la=JER[0]*D, dl=(JER[1]-lon0)*D, la0=22*D, jp=[960+Math.cos(la)*Math.sin(dl)*400,560-(Math.cos(la0)*Math.sin(la)-Math.sin(la0)*Math.cos(la)*Math.cos(dl))*400], c=[960+(jp[0]-960)*s,560+(jp[1]-560)*s], R=lerp(0,2400,Math.pow(u,1.3)), soft=120+260*u;
+      O.save(); const g=O.createRadialGradient(c[0],c[1],Math.max(0,R-soft),c[0],c[1],R+10); g.addColorStop(0,'rgba(255,244,220,0)'); g.addColorStop(1,'rgba(255,244,220,1)');
+      O.fillStyle=g; O.fillRect(0,0,W,H);
+      O.globalCompositeOperation='lighter'; const rg=O.createRadialGradient(c[0],c[1],Math.max(0,R-soft*1.2),c[0],c[1],R); rg.addColorStop(0,'rgba(255,200,120,0)'); rg.addColorStop(.7,`rgba(255,200,120,${.45*(1-u)})`); rg.addColorStop(1,'rgba(255,200,120,0)'); O.fillStyle=rg; O.fillRect(0,0,W,H); O.restore(); glow(O,c[0],c[1],260*(1-u)+80,'rgba(255,248,230,A)',.9*(1-u)); } }
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
