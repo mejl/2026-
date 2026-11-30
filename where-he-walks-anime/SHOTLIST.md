@@ -79,7 +79,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 44 | 213.27-217.33 | DONE: Flowers along the street; a rainbow over the rooftops. | |
 | 45 | 217.33-225.44 | DONE: Long tracking shot along the crowd following Him toward the light. | |
 | 46 | 225.44-229.50 | DONE: The young person helps another sad person up: the light is passed on. | |
-| 47 | 229.50-233.56 | "Yeah, Yeshua loves you": close-ups of His face, then theirs. | |
+| 47 | 229.50-233.56 | DONE: "Yeah, Yeshua loves you": close-ups of His face, then theirs. | |
 | 48 | 233.56-237.62 | Wide: everyone walks into the sunrise. | |
 
 ## Outro (237.62 - 254.36)
