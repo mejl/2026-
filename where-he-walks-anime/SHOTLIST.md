@@ -73,7 +73,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 38 | 188.92-192.97 | DONE: The young person laughs and spins, arms open. | new pose |
 | 39 | 192.97-197.03 | DONE: Close-up of Jesus, smiling ("Yeah, you know it's true"). | face (have) |
 | 40 | 197.03-201.09 | DONE: People of all ages embrace. | |
-| 41 | 201.09-205.15 | Callbacks: the woman, the old man and the kids, all smiling. | |
+| 41 | 201.09-205.15 | DONE: Callbacks: the woman, the old man and the kids, all smiling. | |
 | 42 | 205.15-209.21 | The "JESUS CHRIST LOVES YOU" sign shines in the sunrise. | end hall (have) |
 | 43 | 209.21-213.27 | "Every step you move": feet dancing and walking (callback). | feet |
 | 44 | 213.27-217.33 | Flowers along the street; a rainbow over the rooftops. | |
