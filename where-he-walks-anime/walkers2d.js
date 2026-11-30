@@ -130,7 +130,7 @@ function backWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy, K=o.look, h=K.h||1, wd=K.
   // arms swinging (from behind: the hand rises and falls a little)
   const arm=sd=>{ const s=-sd*sn, sh=[sd*.18,1.36], hd=[sd*.22,.84+.06*Math.max(0,s)-.02*Math.max(0,-s)], el=[sd*.23,1.1];
     part(tubeM([sh,el,hd],[.09,.08,.07]),RB?'#efe6d4':K.top[1]); const hp=T(hd[0],hd[1]-.035); X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); X.beginPath(); X.ellipse(hp[0],hp[1],lw(.035),lw(.045),0,0,7); X.fill(); X.stroke(); };
-  arm(-1); arm(1);
+  if(o.skipArm!==-1) arm(-1); if(o.skipArm!==1) arm(1);
   // the body from behind
   const hem=RB?.06:SK?.34:K.kind==='coat'?.62:.8, sw=.02*Math.sin(TAU*ph*2);
   if(SK) part([[-.15,.98],[.15,.98],[.21+sw,hem],[-.21+sw,hem]],K.bottom[0],[[[.03,1.0],[.3,1.0],[.3,.2],[.06+sw,.2]],K.bottom[1]]);
