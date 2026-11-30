@@ -38,3 +38,42 @@ function handBack(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#ecbd9e', 
   for(const k of [0,1,2,3]){ const b=F[k][0]; ink(X,[[b[0]-5.4,b[1]*.6-.2],[b[0]-1.2,b[1]]],cw*.7,'rgba(150,90,75,.3)',[.3,.3]); }       // tendons
   if(o.light){ X.save(); X.globalCompositeOperation='lighter'; ink(X,[[1,-3.0],[5,-3.8],[8.4,-3.3]],.8,o.light,[.3,.3]); X.restore(); }
   X.restore(); }
+// ===== a hand seen from the palm side, fingers up (for hands raised toward the viewer): each finger is three phalanges that bend
+// toward the viewer in 3D, so a fist reads correctly (knuckles end-on, the middle phalanges folded down over the palm, the thumb across them).
+// curl: 0 open (fingers a little spread) .. 1 fist. Hand space: wrist at the origin, fingers toward -y, thumb on the -x side, units ~1 cm.
+function _capsule(a,b,ra,rb,dir){ let ux=b[0]-a[0], uy=b[1]-a[1], l=Math.hypot(ux,uy); if(l<.02){ ux=dir[0]; uy=dir[1]; l=1; } ux/=l; uy/=l; const nx=-uy, ny=ux, an=Math.atan2(ny,nx);
+  const P=new Path2D(); P.moveTo(a[0]+nx*ra,a[1]+ny*ra); P.lineTo(b[0]+nx*rb,b[1]+ny*rb); P.arc(b[0],b[1],rb,an,an+Math.PI,true); P.lineTo(a[0]-nx*ra,a[1]-ny*ra); P.arc(a[0],a[1],ra,an+Math.PI,an+2*Math.PI,true); P.closePath(); return P; }
+const HANDF={ palm:[[-3.0,.4],[-4.0,-1.6],[-4.5,-4.2],[-4.3,-6.4],[-4.0,-8.4],[-3.2,-9.4],[-1.0,-9.9],[1.0,-9.7],[2.9,-9.0],[4.1,-7.6],[4.3,-5.0],[4.0,-2.2],[3.1,.4]],
+  F:[{b:[-2.9,-9.0],a:-.13,L:[4.0,2.4,2.0],w:[1.95,1.82,1.66,1.42]},{b:[-.95,-9.4],a:-.02,L:[4.4,2.8,2.1],w:[2.05,1.9,1.72,1.48]},{b:[.98,-9.2],a:.08,L:[4.1,2.6,2.0],w:[1.92,1.78,1.62,1.4]},{b:[2.8,-8.4],a:.2,L:[3.2,2.0,1.8],w:[1.66,1.52,1.4,1.2]}],
+  TH:{b:[-3.6,-4.2],L:[2.6,2.9,2.5],w:[2.7,2.25,2.0,1.72],open:[-2.25,-1.98,-1.8],fist:[-1.05,-.12,.25],dzo:[0,.3,.3],dzf:[2.6,1.8,.6]} };
+function handFront(X,x,y,s,o={}){ const c=clamp(o.curl||0), flip=!!o.flip, col=o.col||'#e8b896', shade=o.shade||'#c08a6e', line=o.line||'#2a1c28', ol=(o.px||4)/s, cl='rgba(120,66,56,.5)';
+  X.save(); X.translate(x,y); X.rotate(o.tilt||0); X.scale(flip?-s:s,s); X.lineJoin='round'; X.lineCap='round';
+  const parts=[]; const bendO=[.06,.08,.05], bendF=[1.42,1.78,1.1];
+  HANDF.F.forEach((f,i)=>{ const phi=f.a*(1.5-.9*c); let p=[f.b[0],f.b[1],0], Th=0;
+    for(let k=0;k<3;k++){ Th+=lerp(bendO[k],bendF[k],Math.pow(c,1+.25*k)); const d=[Math.sin(phi)*Math.cos(Th),-Math.cos(phi)*Math.cos(Th),Math.sin(Th)], q=[p[0]+d[0]*f.L[k],p[1]+d[1]*f.L[k],p[2]+d[2]*f.L[k]];
+      parts.push({a:p,b:q,ra:f.w[k]/2,rb:f.w[k+1]/2,z:(p[2]+q[2])/2+(k===2?.05:0),dir:[Math.sin(phi),-Math.cos(phi)],fin:i,k,Th}); p=q; } });
+  { const T=HANDF.TH; let p=[T.b[0],T.b[1],0]; for(let k=0;k<3;k++){ const an=lerp(T.open[k],T.fist[k],c), dz=lerp(T.dzo[k],T.dzf[k],c), sl=Math.sqrt(Math.max(.05,T.L[k]*T.L[k]-dz*dz)), q=[p[0]+Math.cos(an)*sl,p[1]+Math.sin(an)*sl,p[2]+dz];
+      parts.push({a:p,b:q,ra:T.w[k]/2,rb:T.w[k+1]/2,z:(p[2]+q[2])/2+(k?.3:0),dir:[Math.cos(an),Math.sin(an)],thumb:true,k}); p=q; } }
+  parts.forEach(p=>p.P=_capsule(p.a,p.b,p.ra,p.rb,p.dir));
+  const PP=new Path2D(); cr(HANDF.palm,true).forEach((q,i)=>i?PP.lineTo(q[0],q[1]):PP.moveTo(q[0],q[1])); PP.closePath();
+  const flat=parts.filter(p=>p.z<.9), front=parts.filter(p=>p.z>=.9).sort((a,b)=>a.z-b.z);
+  // the flat hand (palm + the parts still lying in its plane) as one silhouette: outline everything, then fill everything
+  X.lineWidth=2*ol; X.strokeStyle=line; X.stroke(PP); flat.forEach(p=>X.stroke(p.P));
+  // each shape: skin, then the same hand-space shading (the heel and the pinky side a little darker; the light is behind the hands, above),
+  // so where shapes overlap they match and the hand reads as one surface
+  const g1=X.createLinearGradient(0,0,0,-14); g1.addColorStop(0,shade); g1.addColorStop(.45,'rgba(0,0,0,0)'); const g2=X.createLinearGradient(-5,0,5,0); g2.addColorStop(.55,'rgba(0,0,0,0)'); g2.addColorStop(1,shade);
+  const skin=P=>{ X.fillStyle=col; X.fill(P); X.save(); X.clip(P); X.fillStyle=g1; X.fillRect(-9,-22,18,24); X.globalAlpha=.6; X.fillStyle=g2; X.fillRect(-9,-22,18,24); X.restore(); };
+  skin(PP); flat.forEach(p=>skin(p.P));
+  X.save(); X.clip(PP);
+    // palm lines: the life line round the ball of the thumb, the head line, the heart line
+    const crease=(P,w)=>{ X.strokeStyle=cl; X.lineWidth=w*ol; X.beginPath(); cr(P,false,10).forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])); X.stroke(); };
+    crease([[-3.6,-7.4],[-2.2,-5.6],[-1.6,-3.4],[-1.6,-1.0]],.9); crease([[-3.6,-7.3],[-1.0,-6.6],[1.6,-6.0],[2.8,-5.4]],.8); crease([[4.0,-7.2],[2.2,-7.7],[0,-8.0],[-1.6,-8.6]],.8);
+    // the finger creases at the joints of the flat fingers
+    flat.forEach(p=>{ if(p.thumb||p.k===0) return; const n=[-p.dir[1],p.dir[0]]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(p.a[0]+n[0]*p.ra*.55,p.a[1]+n[1]*p.ra*.55); X.lineTo(p.a[0]-n[0]*p.ra*.55,p.a[1]-n[1]*p.ra*.55); X.stroke(); });
+  X.restore();
+  // parts that have come forward (curled fingers, the thumb crossing over): each with its own outline, nearest last
+  front.forEach(p=>{ X.lineWidth=2*ol; X.strokeStyle=line; X.stroke(p.P); X.fillStyle=col; X.fill(p.P);
+    X.save(); X.clip(p.P); const facing=Math.abs(Math.cos(p.Th||0)); if(!p.thumb){ X.fillStyle=`rgba(150,90,70,${.25*(1-facing)+.1})`; X.fill(p.P); }
+      const g2=X.createLinearGradient(p.a[0],p.a[1]-p.ra,p.a[0],p.a[1]+p.ra*2.5); g2.addColorStop(0,'rgba(255,240,225,.25)'); g2.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=g2; X.fill(p.P); X.restore();
+    if(!p.thumb&&p.k===1){ const m=[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(m[0]-p.ra*.5,m[1]); X.lineTo(m[0]+p.ra*.5,m[1]); X.stroke(); } });
+  X.restore(); }
