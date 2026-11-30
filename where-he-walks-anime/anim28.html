@@ -53,7 +53,7 @@ function basket(c,x,y,s){ const r=s*.34; c.fillStyle='#a8743a'; c.strokeStyle='#
 // ---------- part A: the loaf ----------
 const PA=mkLayer(); { const c=PA.getContext('2d'); c.filter='blur(16px)'; c.drawImage(PB,-300,-260,W*1.35,H*1.35); c.filter='none'; c.fillStyle='rgba(255,200,140,.18)'; c.fillRect(0,0,W,H); }
 const BC=[960,470], BR=[235,150];
-const JAG=[]; for(let k=0;k<=12;k++){ const u=k/12; JAG.push([(k%2?1:-1)*(6+14*hash(k+.3))+(hash(k+.6)-.5)*14, -BR[1]*1.05+u*BR[1]*2.1]); }
+const JAG=[]; for(let k=0;k<=16;k++){ const u=k/16; JAG.push([10*Math.sin(u*9.4+1)+7*Math.sin(u*23)+(hash(k+.6)-.5)*6, -BR[1]*1.02+u*BR[1]*2.04]); }   // a soft, wavy tear (not a zigzag)
 function half(c,sd,sp){ // sd -1 left, +1 right; sp: how far apart (0..1)
   const ox=BC[0]+sd*sp*170, oy=BC[1]-sp*30, rot=sd*sp*.22; c.save(); c.translate(ox,oy); c.rotate(rot);
   const P=[]; for(let k=0;k<=20;k++){ const a=Math.PI/2+sd*(-Math.PI/2)+(-sd)*(k/20)*Math.PI*-1; }
@@ -65,18 +65,24 @@ function half(c,sd,sp){ // sd -1 left, +1 right; sp: how far apart (0..1)
     // scoring and floury highlights on the crust
     for(const yy of [-60,0,60]) ink(c,[[sd*30,yy-20],[sd*120,yy],[sd*200,yy+10]],5,'rgba(120,60,20,.45)',[.3,.3]);
     c.fillStyle='rgba(255,245,220,.35)'; c.beginPath(); c.ellipse(sd*90,-80,70,22,sd*.2,0,7); c.fill();
-    // the broken face: soft crumb along the break, lit from inside
-    if(sp>0){ ink(c,JAG.map(p=>[p[0]+sd*10,p[1]]),24+30*sp,'#f6e2b8',[.05,.05]); for(let k=0;k<14;k++){ const p=JAG[k%13]; c.fillStyle='rgba(200,160,100,.5)'; c.beginPath(); c.arc(p[0]+sd*(8+hash(k)*20),p[1]+hash(k+.4)*20,3+hash(k+.7)*4,0,7); c.fill(); } }
+    // the broken face: a band of pale, airy crumb along the tear, widening as the halves turn apart, lit from inside
+    if(sp>0){ const w=26+60*sp, F=JAG.map(p=>[p[0],p[1]]).concat(JAG.slice().reverse().map(p=>[p[0]+sd*w*(1-Math.pow(Math.abs(p[1])/BR[1],2))*.9+sd*6,p[1]]));
+      fillS(c,F,'#f8e8c4'); inside(c,F,()=>{ const g2=c.createLinearGradient(0,0,sd*w,0); g2.addColorStop(0,'rgba(255,250,230,.9)'); g2.addColorStop(1,'rgba(230,190,130,.5)'); c.fillStyle=g2; c.fillRect(Math.min(0,sd*w)-20,-BR[1],Math.abs(w)+40,BR[1]*2);
+        for(let k=0;k<26;k++){ const y=(hash(k+.2)-.5)*BR[1]*1.7, x=sd*(6+hash(k+.5)*w*.8*(1-Math.pow(Math.abs(y)/BR[1],2))); c.fillStyle='rgba(210,170,110,.55)'; c.beginPath(); c.ellipse(x,y,2.5+hash(k+.8)*4,1.5+hash(k+.9)*2.5,0,0,7); c.fill(); } });
+      ink(c,F.slice(JAG.length),3,'rgba(150,90,40,.55)',[.05,.05]); }
   c.restore();
   c.lineWidth=5; c.strokeStyle='#5a2e10'; pathOf(c,shape); c.stroke();
   c.restore(); return {ox,oy,rot}; }
 function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), sp=ease((th-.3)/.95);
   // sleeves from the lower corners, His hands gripping the two halves (thumbs on top, fingers round the sides)
   const Lh=half(c,-1,sp), Rh=half(c,1,sp);
-  for(const sd of [-1,1]){ const h=sd<0?Lh:Rh, wr=[h.ox+sd*(BR[0]-20)*Math.cos(h.rot),h.oy+70+sd*h.rot*120];
+  for(const sd of [-1,1]){ const h=sd<0?Lh:Rh, wr=[h.ox+sd*(BR[0]-40)*Math.cos(h.rot)-Math.sin(h.rot)*60,h.oy+70+sd*h.rot*(BR[0]-40)];
     const far=[sd<0?-160:W+160,H+120], dx=wr[0]-far[0], dy=wr[1]-far[1], l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l, at=(f,w)=>[lerp(far[0],wr[0],f)+nx*w,lerp(far[1],wr[1],f)+ny*w];
-    const sl=[at(0,-150),at(.85,-95),at(1.02,-80),at(1.04,70),at(.85,110),at(0,170)]; fillS(c,sl,'#f3ead6'); inside(c,sl,()=>{ fillS(c,[at(0,-sd*20),at(1.1,-sd*10),at(1.1,sd*200),at(0,sd*200)],'#cfc3dc'); for(let k=0;k<3;k++) ink(c,[at(.3+k*.2,-120),at(.4+k*.2,60)],4,'rgba(96,80,120,.5)',[.3,.3]); }); inkC(c,sl,5,INK);
-    handBack(c,wr[0]-sd*10,wr[1]-10,19,sd<0?-.55:.55,{flip:sd>0,col:SK,shade:SKS,line:INK,px:4.5,fw:2.35,curl:.55}); }
+    const sl=[at(0,-150),at(.8,-80),at(1.0,-58),at(1.02,52),at(.8,92),at(0,170)]; fillS(c,sl,'#f3ead6'); inside(c,sl,()=>{ fillS(c,[at(0,-sd*20),at(1.1,-sd*10),at(1.1,sd*200),at(0,sd*200)],'#cfc3dc'); for(let k=0;k<3;k++) ink(c,[at(.3+k*.2,-120),at(.4+k*.2,60)],4,'rgba(96,80,120,.5)',[.3,.3]); }); inkC(c,sl,5,INK);
+    handBack(c,wr[0]-sd*2,wr[1]-4,15.5,sd<0?-1.05:1.05,{flip:sd>0,col:SK,shade:SKS,line:INK,px:3.8,fw:2.4,curl:.62}); }
+  // strands of soft crumb stretching across the gap as the halves pull apart, snapping one by one
+  if(sp>0&&sp<.75){ for(let k=0;k<7;k++){ const snap=.25+k*.07; if(sp>snap) continue; const y=BC[1]-90+k*30+(hash(k)-.5)*10, gx=Lh.ox+18+Math.sin(k)*4, gx2=Rh.ox-18, sag=6+10*hash(k+.4), wv=(1-sp/snap);
+      c.strokeStyle='#f4e0b6'; c.lineWidth=3+4*wv; c.lineCap='round'; c.beginPath(); c.moveTo(gx,y); c.quadraticCurveTo((gx+gx2)/2,y+sag,gx2,y+(hash(k+.7)-.5)*8); c.stroke(); c.strokeStyle='rgba(170,120,60,.4)'; c.lineWidth=1.2; c.stroke(); } }
   // crumbs falling from the break
   if(sp>0) for(let k=0;k<24;k++){ const t0=.4+hash(k)*1.2, a=th-t0; if(a<0||a>1.2) continue; const x=BC[0]+(hash(k+.3)-.5)*70*sp, y=BC[1]+(hash(k+.5)-.5)*200+a*a*900; c.fillStyle='#e8c88a'; c.strokeStyle='#7a4a1a'; c.lineWidth=1.5; c.beginPath(); c.arc(x,y,3+hash(k+.8)*5,0,7); c.fill(); c.stroke(); }
   inkOuter(L,1.6,'#3a2418');
