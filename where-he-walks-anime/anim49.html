@@ -10,7 +10,7 @@ const BGA=mkLayer(), BGB=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); d
   let b=BGA.getContext('2d'); b.filter='blur(16px)'; b.drawImage(T,-700,-700,W*1.5,H*1.5); b=BGB.getContext('2d'); b.filter='blur(18px)'; b.drawImage(T,-100,-200,W*1.4,H*1.4); }
 let cache=null, ck=-1;
 function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), S=250, HX=1000, HY=520, nod=Math.sin(clamp((th-.9)/.6)*Math.PI), sm=ease(th/1.2);
-  const v=drawHead(c,{cx:HX,cy:HY+5*nod,S,yaw:.3,pitch:.06+.06*nod,beard:true,kind:true,lookX:-.55,lookY:.55,smile:.7+.3*sm,open:.1*sm,smileEye:.6+.25*sm,eyeOpen:.86,shine:.8,warmSide:-1,blink:th>=1.6&&th<1.72,body:(vv,P)=>jesusBody(c,vv,P,S)});
+  const v=drawHead(c,{cx:HX,cy:HY+5*nod,S,yaw:.3,pitch:.06+.06*nod,beard:true,kind:true,neckK:.8,neckShade:.22,lookX:-.55,lookY:.55,smile:.7+.3*sm,open:.1*sm,smileEye:.6+.25*sm,eyeOpen:.86,shine:.8,warmSide:-1,blink:th>=1.6&&th<1.72,body:(vv,P)=>jesusBody(c,vv,P,S)});
   inkOuter(L,2.4,'#3a2418'); lightLayer(L,{ambient:'#f0e0e8',ambientK:.12,key:[HX+1.8*S,HY-.6*S,3*S,'rgba(255,224,176,1)',.45],rims:[{dx:3,dy:-1,col:'rgba(255,230,180,1)',a:.95},{dx:-3,dy:-2,col:'rgba(255,240,210,1)',a:.6}]});
   return {L,v,S}; }
 function drawB(th){ const L=mkLayer(), c=L.getContext('2d'), S=240, HX=900, HY=560, sm=ease(th/1.0);

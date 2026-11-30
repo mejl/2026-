@@ -64,7 +64,10 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   tips.forEach((tp,i)=>{ const x0=tp[0]*.78; leafP([x0-.22,.3,-.45],[x0+.22,.3,-.45],[tp[0],tp[1],tp[2]],tp[3]*.4,i%2?PAL.hairS:'#2a160c'); }); }
   // neck
   const nkK=o.neckK||1, nk=[P(-.42*nkK,.9,.05),P(-.46*nkK,1.9,0),P(.46*nkK,1.9,0),P(.42*nkK,.9,.05)].map(p=>[p[0],p[1]]);
-  fillS(X,nk,PAL.skin); inside(X,nk,()=>{ fillS(X,[[o.cx-S*2,o.cy+S*.7],[o.cx+S*2,o.cy+S*.7],[o.cx+S*2,o.cy+S*1.32],[o.cx-S*2,o.cy+S*1.2]],PAL.skinS2); });
+  fillS(X,nk,PAL.skin); inside(X,nk,()=>{ if(o.neckShade){ // close-ups: the shadow the jaw (and beard) casts on the neck, ending in a soft V at the front, and the tendon lines
+      const d=o.neckShade, q=(x,y)=>{ const p=P(x,y,.1); return [p[0],p[1]]; }; fillS(X,[q(-1,.8),q(1,.8),q(1,1.2+d*.5),q(.5,1.25+d*.8),q(0,1.3+d),q(-.5,1.25+d*.8),q(-1,1.2+d*.5)],PAL.skinS2);
+      ink(X,[q(-.18,1.4+d),q(-.1,1.75)],.012*S,'rgba(110,60,45,.5)',[.3,.3]); ink(X,[q(.18,1.4+d),q(.1,1.75)],.012*S,'rgba(110,60,45,.5)',[.3,.3]); ink(X,[q(-.05,1.82),q(.05,1.82)],.014*S,'rgba(110,60,45,.45)',[.3,.3]); }
+    else fillS(X,[[o.cx-S*2,o.cy+S*.7],[o.cx+S*2,o.cy+S*.7],[o.cx+S*2,o.cy+S*1.32],[o.cx-S*2,o.cy+S*1.2]],PAL.skinS2); });
   if(o.body) o.body(v,P);
   // face
   const F=faceShape(v); fillS(X,F,PAL.skin);

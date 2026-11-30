@@ -184,6 +184,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 30 Nov, 19:10-19:20 CET (block 2 of 2): shot 30 (2:17, the garden tomb into the Earth from space) - the cut from the tomb's cream light into black space was a plain cross-fade, so for half a second the whole frame was a muddy grey-beige. Now the light draws back into the glow over Jerusalem: an iris opens from that point on the globe with a warm gold rim at its edge, and space and the Earth appear inside it (183 frames, still `kf74.png`; old `anim32.v1.html` / `inter/s30.v1.mp4`). Full cut rebuilt (6104 frames, 21.5 MB); clip of this hour's two fixes `audit2-fixes.mp4`.
 
+- 30 Nov, 20:03-20:08 CET (block 1 of 2, faces): the two close-ups of Jesus (shots 39 and 47) - His neck was a flat beige block as wide as the face. New head-rig option `neckShade` (`char2d.js`, backup `char2d.v13pre.js`; off by default, so no other shot changes): the shadow the jaw and beard cast on the neck, down to a soft V, with faint tendon lines and the pit of the throat; with `neckK:.8` the neck is a little slimmer. Both shots re-rendered (98, 97 frames; still `kf75.png`). Looked at the notched shine band on His hair (the zigzag over the forehead): it is the anime convention for hair highlights, kept.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
