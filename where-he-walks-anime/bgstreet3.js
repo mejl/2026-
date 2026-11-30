@@ -6,7 +6,7 @@ const rgbA=(h,a='A')=>{ const c=hx(h); return `rgba(${c.join(',')},${a})`; };
 const mixc=(a,b,t,al=1)=>{ const A=hx(a),B=hx(b); return `rgba(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')},${al})`; };
 
 function bgStreet3(X,o={}){ SEED=o.seed||31;
-  const f=1500, hc=1.0, VX=1100, VY=500, CX=o.cx||0, LK=o.lightsK??1, wh=(a,c)=>{ const x=Math.sin(a*12.9898+c*78.233)*43758.5453; return x-Math.floor(x); }, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
+  const f=o.f||1500, hc=o.hc||1.0, VX=o.vx||1100, VY=o.vy||500, CX=o.cx||0, LK=o.lightsK??1, wh=(a,c)=>{ const x=Math.sin(a*12.9898+c*78.233)*43758.5453; return x-Math.floor(x); }, RW=3.0, KW=.2, KH=.13, PW=5.2, ZEND=50, ZN=1.0, GF=3.4, FH=3.0;
   const P=(x,y,z,m=1)=>[VX+f*(x-CX)/z, VY+f*(hc-m*y)/z];               // world (x right, y up, z forward, metres) -> screen; m=-1 mirrors in the wet ground
   const yg=z=>VY+f*hc/z;                                           // screen y of the ground at depth z
   const poly=(C,pts)=>{ C.beginPath(); pts.forEach((p,i)=>i?C.lineTo(p[0],p[1]):C.moveTo(p[0],p[1])); C.closePath(); };

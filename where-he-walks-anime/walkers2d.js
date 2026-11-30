@@ -116,3 +116,47 @@ const KID_BOY={h:1.0,line:'#1c1018',hem:-.02,hood:true,coat:{b:'#d8424a',s:'#a82
 const KID_SMALL={h:.82,line:'#10201a',hem:.04,coat:{b:'#4aa86a',s:'#2e7a4a',d:'#1e5a36',l:'#8ad89a'},legs:{b:'#4a3a2a',s:'#32261a'},shoe:'#3a6ad8',trim:'#f0e070',
   look:{pal:{skin:'#c8865c',skinS:'#9e6044',skinS2:'#7e4a34',line:'#3a1e14'}},
   head:{hair:'short',noBangs:false,hairCol:{base:'#16120e',shadow:'#0a0806',light:'#4a3a2a'},iris:['#0e0a06','#2a1a0c','#6a4a2a']}};
+// ===== people seen from behind, walking away (for high wide shots): simple shapes that read at 150-300 px tall =====
+// look: {kind:'robe'|'coat'|'hoodie'|'skirt', top:[b,s], bottom:[b,s], shoe, skin, hair:{col:[b,s], style:'long'|'short'|'messy'|'beanie'|'pony'}, h, w, hat}
+function backWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy, K=o.look, h=K.h||1, wd=K.w||1, ph=((o.phase||0)%1+1)%1, TAU=Math.PI*2, sn=Math.sin(TAU*ph), bob=.012*Math.abs(Math.cos(TAU*ph));
+  const T=(x,y)=>[ox+x*wd*u,oy-(y*h+(y>.5?bob:0))*u], L=pts=>pts.map(p=>T(p[0],p[1])), lw=a=>a*u, LINE=K.line||'#141020';
+  const part=(pts,col,sh,w=.004)=>{ fillS(X,L(pts),col); if(sh) inside(X,L(pts),()=>fillS(X,L(sh[0]),sh[1])); inkC(X,L(pts),lw(w),LINE); };
+  const RB=K.kind==='robe', SK=K.kind==='skirt';
+  // legs and feet: the foot stepping away sits a little higher on screen, the trailing heel lifts and shows its sole
+  for(const sd of [-1,1]){ const f=sd*sn, fy=.07+.06*Math.max(0,f), lift=.05*Math.max(0,-f), x=sd*.085;
+    if(!RB){ part([[x-.065,.86],[x+.065,.86],[x+.05,fy+.05],[x-.05,fy+.05]],sd<0?K.bottom[1]:K.bottom[0],[[[x+.0,.9],[x+.1,.9],[x+.1,0],[x+.02,0]],K.bottom[1]]); }
+    const fp=T(x,fy+lift*.5); X.fillStyle=K.shoe; X.strokeStyle=LINE; X.lineWidth=lw(.004); X.beginPath(); X.ellipse(fp[0],fp[1],lw(.055),lw(.04+.02*(lift>0?1:0)),0,0,7); X.fill(); X.stroke();
+    if(lift>0.01){ X.fillStyle='rgba(30,20,30,.7)'; X.beginPath(); X.ellipse(fp[0],fp[1]+lw(.01),lw(.04),lw(.022),0,0,7); X.fill(); } }
+  // arms swinging (from behind: the hand rises and falls a little)
+  const arm=sd=>{ const s=-sd*sn, sh=[sd*.18,1.36], hd=[sd*.22,.84+.06*Math.max(0,s)-.02*Math.max(0,-s)], el=[sd*.23,1.1];
+    part(tubeM([sh,el,hd],[.09,.08,.07]),RB?'#efe6d4':K.top[1]); const hp=T(hd[0],hd[1]-.035); X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); X.beginPath(); X.ellipse(hp[0],hp[1],lw(.035),lw(.045),0,0,7); X.fill(); X.stroke(); };
+  arm(-1); arm(1);
+  // the body from behind
+  const hem=RB?.06:SK?.34:K.kind==='coat'?.62:.8, sw=.02*Math.sin(TAU*ph*2);
+  if(SK) part([[-.15,.98],[.15,.98],[.21+sw,hem],[-.21+sw,hem]],K.bottom[0],[[[.03,1.0],[.3,1.0],[.3,.2],[.06+sw,.2]],K.bottom[1]]);
+  part([[-.17,1.38],[-.2,1.3],[-.17,1.0],[RB?-.25:-.18,hem+.02],[RB?-.24+sw:-.18,hem],[RB?.24+sw:.18,hem],[RB?.25:.18,hem+.02],[.17,1.0],[.2,1.3],[.17,1.38],[0,1.42]],RB?'#f3ead6':K.top[0],
+    [[[.02,1.5],[.4,1.5],[.4,0],[.05,0],[.03,.9]],RB?'#cfc3dc':K.top[1]]);
+  if(RB){ // the mantle over the shoulders and down the back, blue stripes near its lower edge, a sash glimpse at the waist
+    part([[-.21,1.36],[-.2,1.0],[-.16,.62],[.16,.62],[.2,1.0],[.21,1.36],[0,1.42]],'#fdfbf6',[[[.03,1.5],[.3,1.5],[.3,.5],[.05,.5]],'#d9d3ea']);
+    for(const y of [.7,.74]) part([[-.165,y],[.165,y],[.165,y+.016],[-.165,y+.016]],'#2d5fd8',null,.002);
+    for(const x of [-.06,.06]) ink(X,L([[x,1.3],[x*1.3,.65]]),lw(.004),'rgba(150,140,190,.6)',[.2,.2]); }
+  if(K.kind==='hoodie') part([[-.13,1.4],[-.15,1.3],[-.08,1.2],[.08,1.2],[.15,1.3],[.13,1.4],[0,1.43]],K.top[1]);   // the hood hanging on the back
+  // head from behind
+  const hc=[0,1.56], r=.11, H_=K.hair, hp=T(hc[0],hc[1]);
+  X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); for(const sd of [-1,1]){ X.beginPath(); X.ellipse(hp[0]+sd*lw(r*.95),hp[1]+lw(.01),lw(.025),lw(.035),0,0,7); X.fill(); X.stroke(); }   // ears
+  if(H_.style==='long'||H_.style==='pony'){ const ln=H_.style==='long'?(K.hairLen||1.12):1.32; part([[-.12,1.6],[-.13,1.45],[-.12,ln+.06],[-.06,ln],[.0,ln-.02],[.06,ln],[.12,ln+.06],[.13,1.45],[.12,1.6]],H_.col[0],[[[.02,1.7],[.2,1.7],[.2,1.0],[.04,1.0]],H_.col[1]]); }
+  X.fillStyle=H_.col[0]; X.beginPath(); X.ellipse(hp[0],hp[1],lw(r*1.05),lw(r*1.12),0,0,7); X.fill(); X.lineWidth=lw(.004); X.stroke();
+  inside(X,[[hp[0]-lw(.2),hp[1]-lw(.2)],[hp[0]+lw(.2),hp[1]-lw(.2)],[hp[0]+lw(.2),hp[1]+lw(.2)],[hp[0]-lw(.2),hp[1]+lw(.2)]],()=>{ X.fillStyle=H_.col[1]; X.beginPath(); X.ellipse(hp[0]+lw(.05),hp[1]+lw(.02),lw(r*.8),lw(r*1.05),0,0,7); X.fill(); });
+  for(let k=-2;k<=2;k++) ink(X,[T(k*.03,1.66),T(k*.045,1.5)],lw(.004),'rgba(0,0,0,.3)',[.3,.3]);
+  if(H_.style==='messy') for(let k=-3;k<=3;k++){ const a=T(k*.035,1.64), b=T(k*.05+.01,1.5+.02*(k%2)); ink(X,[a,b,[b[0]+lw(.01),b[1]+lw(.03)]],lw(.03),H_.col[0],[.05,.6]); }
+  if(H_.style==='pony'){ part([[-.02,1.56],[.03,1.56],[.05,1.38],[0,1.32],[-.04,1.38]],H_.col[0]); }
+  if(H_.style==='beanie'||K.hat){ const hcol=K.hat||['#2f6a78','#1f4a56']; part([[-.12,1.58],[-.115,1.66],[-.06,1.71],[.06,1.71],[.115,1.66],[.12,1.58]],hcol[0],[[[.02,1.8],[.2,1.8],[.2,1.5],[.04,1.5]],hcol[1]]); part([[-.125,1.57],[.125,1.57],[.125,1.6],[-.125,1.6]],hcol[1]); }
+}
+const BACK_JESUS={kind:'robe',top:['#f3ead6','#cfc3dc'],bottom:['#f3ead6','#cfc3dc'],shoe:'#8a5a2a',skin:'#e0aa86',hair:{col:['#4a2a16','#2c160a'],style:'long'},hairLen:1.08,h:1.06};
+const BACK_YOUNG={kind:'hoodie',top:['#34406a','#1f2646'],bottom:['#3c4770','#283050'],shoe:'#ecebf4',skin:'#e8b896',hair:{col:['#262a44','#151830'],style:'messy'},h:.98};
+const BACK_OLD={kind:'coat',top:['#5a5242','#3c3628'],bottom:['#4a4a58','#3a3a46'],shoe:'#5a3a24',skin:'#d8a07c',hair:{col:['#b8b4c0','#86828e'],style:'beanie'},h:.95};
+const BACK_WOMAN={kind:'skirt',top:['#b8566a','#8a3a52'],bottom:['#3a3e6e','#282b52'],shoe:'#4a1c2a',skin:'#f0c4a4',hair:{col:['#4a2416','#2c130b'],style:'long'},h:.94,w:.92};
+const BACK_GIRL={kind:'coat',top:['#f2c230','#c8901c'],bottom:['#3a3a6a','#262650'],shoe:'#d8343a',skin:'#f4caa8',hair:{col:['#5a2e18','#381a0c'],style:'pony'},h:.68,w:.85};
+const BACK_BOY={kind:'hoodie',top:['#d8424a','#a82a3a'],bottom:['#3a4a78','#283458'],shoe:'#f0f0f4',skin:'#d8a07a',hair:{col:['#1c1a2a','#0e0c18'],style:'messy'},h:.72,w:.85};
+const BACK_SMALL={kind:'coat',top:['#4aa86a','#2e7a4a'],bottom:['#4a3a2a','#32261a'],shoe:'#3a6ad8',skin:'#c8865c',hair:{col:['#16120e','#0a0806'],style:'short'},h:.6,w:.82};
+const BACK_MOURN={kind:'coat',top:['#3c4262','#2a2e48'],bottom:['#2a2a3a','#1e1e2c'],shoe:'#1e1a26',skin:'#f2c8aa',hair:{col:['#231e2e','#120f1a'],style:'long'},h:.96,hat:null};

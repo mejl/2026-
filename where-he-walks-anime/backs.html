@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="light2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#3a3470'; X.fillRect(0,0,1920,1080); X.fillStyle='#2a2450'; X.fillRect(0,960,1920,120);
+const L=[BACK_JESUS,BACK_YOUNG,BACK_OLD,BACK_WOMAN,BACK_GIRL,BACK_BOY,BACK_SMALL,BACK_MOURN];
+L.forEach((k,i)=>backWalk(X,{u:420,ox:130+i*235,oy:960,phase:i*.13,look:k}));
+L.forEach((k,i)=>backWalk(X,{u:200,ox:130+i*235,oy:400,phase:.5+i*.13,look:k}));
+window.READY=true;
+</script>

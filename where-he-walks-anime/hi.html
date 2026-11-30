@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d');
+const S=bgStreet3(X,{cx:0,hc:3.6,vy:300,vx:960,f:1400,lightsK:1.8,noRain:true,noRings:true,sky:['#0c1440','#22306e','#5a5aa0','#a888b8'],clearing:true,puddles:[[-.6,9,1.4,1.0],[1.0,15,.8,1.0]]});
+window.READY=true;
+</script>
