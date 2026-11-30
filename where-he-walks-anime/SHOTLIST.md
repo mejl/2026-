@@ -55,7 +55,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 28 | 129.55-133.61 | DONE: "Hosanna in the highest, peace on the land": joyful faces wave palms. | crowd close-ups |
 | 29 | 133.61-137.67 | DONE: "Shalom in the promise, nail marks in His hand": His open palm with the scar, gently lit (not graphic); then an empty cross on a hill at dusk. | hand, hill silhouette |
 | 30 | 137.67-145.28 | DONE: "From the house of Judah to the ends of the earth": the empty tomb at dawn with the stone rolled away; then light spreading across the globe. | tomb BG, globe |
-| 31 | 145.28-154.41 | "Yeshua the King, yeah, He knows what you're worth": back in the city, He gently wipes the young person's tear; close-up of their eyes, smiling. | kneeling and close-up (have) |
+| 31 | 145.28-154.41 | DONE: "Yeshua the King, yeah, He knows what you're worth": back in the city, He gently wipes the young person's tear; close-up of their eyes, smiling. | kneeling and close-up (have) |
 
 ## Bridge (154.41 - 184.86): dawn
 | # | time | shot | needs |

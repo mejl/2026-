@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="hands2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 31 (end of verse 2): "Yeshua the King, yeah, He knows what you're worth" (song 145.28-154.41; 219 frames) =====
+// back in the city, after the rain: A) close on the young person's face, a tear on the cheek, looking up at Him (off-screen right);
+// His hand comes in and the backs of His fingers gently wipe the tear away; they close their eyes, then open them with a soft smile.
+// B) an extreme close-up of their eyes, smiling, His warm light shining in them.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=219, CUT=130;
+const PLATE=mkLayer(); { const c=PLATE.getContext('2d'); bgNeon(c,{seed:21,sx:1500,noRain:true}); c.save(); c.globalCompositeOperation='soft-light'; c.fillStyle='rgba(255,170,90,.4)'; c.fillRect(0,0,W,H); c.restore(); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const SK='#e0aa86', SKS='#b57d66', INK='#3a2a40';
+const TAPP=.5, TTOUCH=1.25, TWIPE=2.1, TBACK=3.3;
+function expr(th,B){ if(B){ const k=ease(th/1.2); let eo=1; if(th>=2.1&&th<2.18) eo=.4; else if(th>=2.18&&th<2.3) eo=0; else if(th>=2.3&&th<2.38) eo=.4;
+    return {yaw:-.42,pitch:.06,lookX:.75,lookY:-.4,eyeH:1.08,sadK:.1,smile:.6+.25*k,open:.1,smileEye:.4+.15*k,eyeOpen:eo,blink:eo===0,shine:1}; }
+  const shut=ease((th-TTOUCH-.1)/.35)*(1-ease((th-TWIPE-.5)/.45)), soft=ease((th-TWIPE-.4)/1.2);
+  return {yaw:-.5,pitch:.1-.05*soft,lookX:.75,lookY:-.45+.1*soft,eyeH:1.12-.04*soft,sadK:.85-.7*soft,smile:.1+.4*soft,open:.1*(1-soft)+.04,smileEye:.1+.45*soft,eyeOpen:1-.92*shut,blink:shut>.97,shine:1}; }
+let cache=null, ck=-1;
+function drawChar(th,B){ const Y=mkLayer(), YC=Y.getContext('2d'), S=B?540:205, HX=B?900:860, HY=B?545:530, g=B?1:ease((th-TTOUCH)/2);
+  const BV=mkView(HX,HY-.22*S,S,-.28,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+  const v=drawHead(YC,Object.assign({cx:HX,cy:HY,S,warmSide:1,faceShadow:1,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,
+    hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(YC,vv,BP,S)},expr(th,B)));
+  inkOuter(Y,B?3:2.2,'#0b0a1c');
+  lightLayer(Y,{ambient:'#8a84c8',ambientK:.4-.12*g,shade:[HX+.6*S,HY,'rgba(16,16,60,1)',.5-.2*g],key:[HX+2.2*S,HY-.5*S,3.2*S+.6*S*g,'rgba(255,208,150,1)',.5+.3*g],
+    rims:[{dx:-5,dy:0,col:'rgba(255,214,160,1)',a:.85+.15*g,mask:[[HX-.4*S,0,HX+.8*S,0],[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]]},{dx:4,dy:-1,col:'rgba(140,170,255,1)',a:.55-.25*g,mask:[[HX-.4*S,0,HX+.6*S,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
+  // His hand (A only): comes in from the right, the backs of the curled fingers wipe the cheek below the near eye, then draws back
+  let H_=null, touch=null; if(!B&&th>TAPP-.1){ H_=mkLayer(); const hc=H_.getContext('2d'); const cheek=v.P(V3(.55,.62,.72));
+    const inn=ease((th-TAPP)/(TTOUCH-TAPP)), wipe=ease((th-TTOUCH)/(TWIPE-TTOUCH)), out=ease((th-TBACK)/.9);
+    const x=cheek[0]+.92*S+lerp(520,0,inn)+lerp(0,.04*S,wipe)+lerp(0,1100,out), y=cheek[1]-.02*S+lerp(160,0,inn)+lerp(-.14*S,.16*S,wipe)+lerp(0,420,out);
+    const far=[W+300,y+.9*S], dx=x-far[0], dy=y-far[1], l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l, at=(f,w)=>[lerp(far[0],x,f)+nx*w*S,lerp(far[1],y,f)+ny*w*S];
+    const sl=[at(0,-.5),at(.8,-.36),at(1.02,-.3),at(1.04,.26),at(.85,.5),at(0,.6)]; fillS(hc,sl,'#f3ead6'); inside(hc,sl,()=>{ fillS(hc,[at(0,.1),at(1.1,.05),at(1.1,.8),at(0,.8)],'#cfc3dc'); }); inkC(hc,sl,.018*S,INK);
+    handBack(hc,x-.05*S,y,S/14.5,.12+.12*wipe,{flip:true,col:SK,shade:SKS,line:INK,px:.016*S,fw:2.35,curl:.55});
+    inkOuter(H_,1.6,'#2a1c30'); lightLayer(H_,{ambient:'#e8d8f0',ambientK:.12,key:[x+.6*S,y-.6*S,600,'rgba(255,226,180,1)',.45],rims:[{dx:-3,dy:0,col:'rgba(255,236,200,1)',a:.6}]}); touch=wipe>0&&out<1?cheek:null; }
+  return {Y,v,H_,touch}; }
+// the tear on the near cheek until His fingers wipe it away (then a little sparkle where it was)
+const TEARPATH=[[.4,.3,.86],[.47,.52,.82],[.5,.72,.72],[.46,.92,.6]];
+function tear(v,t){ const P=TEARPATH.map(p=>{ const q=v.P(V3(...p)); return [q[0],q[1]]; }), path=cr(P,false,14), S=v.S, gone=ease((t-TTOUCH-.2)/.5); if(gone>=1) return;
+  const u=clamp(t/1.0), n=path.length-1, idx=Math.max(2,Math.min(n,Math.floor((.45+.55*u)*n)));
+  X.save(); X.globalAlpha=(1-gone)*.85; ink(X,path.slice(0,idx+1),.022*S,'rgba(190,225,255,.6)',[.05,.2]); ink(X,path.slice(0,idx+1),.008*S,'rgba(255,255,255,.85)',[.05,.2]);
+  const p=path[idx]; X.fillStyle='rgba(205,232,255,.92)'; X.beginPath(); X.ellipse(p[0],p[1],.026*S,.04*S,-.2,0,7); X.fill(); X.restore(); }
+function renderFrame(i){ const B=i>=CUT, t=(B?i-CUT:i)/FPS, th=Math.floor((B?i-CUT:i)/2)*2/FPS, key=(B?'B':'A')+th;
+  if(ck!==key){ cache=drawChar(th,B); ck=key; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  if(B){ X.save(); X.filter='blur(8px)'; X.drawImage(PLATE,-200,-150,W*1.3,H*1.3); X.restore(); } else X.drawImage(PLATE,-40-20*t/5,-27,W*1.05,H*1.05);
+  const g=B?1:ease((t-TTOUCH)/2); glow(X,1750,420,700,'rgba(255,205,140,A)',.5+.3*g); glow(X,1900,380,380,'rgba(255,240,210,A)',.5+.35*g);
+  X.drawImage(cache.Y,0,0);
+  if(!B){ tear(cache.v,t); if(cache.H_) X.drawImage(cache.H_,0,0);
+    const sp=t-TTOUCH-.5; if(sp>0&&sp<1.2){ const c=cache.v.P(V3(.5,.6,.76)); star4(X,c[0],c[1],14+10*Math.sin(sp*6),Math.sin(Math.PI*sp/1.2)*.9); glow(X,c[0],c[1],60,'rgba(255,240,210,A)',.4*Math.sin(Math.PI*sp/1.2)); } }
+  else { // His light shining in their eyes: a slow warm sparkle drifting across
+    for(const sd of [-1,1]){ const e=cache.v.P(V3(.4*sd,.12,.82)); star4(X,e[0]+.05*540,e[1]-.05*540,22+8*Math.sin(t*3+sd),.6+.3*Math.sin(t*2+sd)); } }
+  // motes in the warm light
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<40;k++){ const ph=(t*.15+hash(k))%1, x=800+hash(k+.3)*1100, y=1100-ph*1200; X.fillStyle=`rgba(255,226,170,${.5*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.5+hash(k+.5)*2.5,0,7); X.fill(); } X.restore();
+  const s=B?1+.05*ease(t/3.7):1+.06*ease(t/5.4), cx=B?900:880, cy=B?560:520; O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(cx,cy); O.scale(s,s); O.translate(-cx,-cy); O.drawImage(WK,0,0); O.restore();
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
