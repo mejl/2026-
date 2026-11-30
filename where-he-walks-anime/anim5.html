@@ -22,7 +22,7 @@ function drawHands(th){ const L=mkLayer(), c=L.getContext('2d');
     for(const [a,b] of [[[1700,520],[1480,640]],[[1800,600],[1560,760]],[[1900,700],[1650,860]]]) ink(c,[a,[(a[0]+b[0])/2+20,(a[1]+b[1])/2],b],3,'rgba(96,80,120,.55)',[.2,.3]); });
   inkC(c,SLV,4,'#3a2a40');
   // His hand, palm up and open toward them; fingers close a little, the thumb folds over after the touch
-  handPalm(c,...HW,HS,-.05,{flip:true,curl:.12+.3*close,thumb:0,px:2.6,fw:1.85,light:'rgba(255,236,200,.6)'});
+  handPalm(c,...HW,HS,-.05,{flip:true,curl:.12+.3*close,noThumb:true,px:2.6,fw:1.85,light:'rgba(255,236,200,.6)'});
   // their hand from the wet hoodie cuff
   const p=theirPose(th);
   handBack(c,p.x,p.y,24.5,p.ang,{curl:p.curl,px:2.6,fw:1.75,light:'rgba(255,214,160,.5)'});
@@ -31,7 +31,8 @@ function drawHands(th){ const L=mkLayer(), c=L.getContext('2d');
   fillS(c,SL,'#2e3758'); inside(c,SL,()=>{ fillS(c,[[-40,640],[cx-150,660],[cx,640],[cx,720],[-40,800]],'#1d2340'); for(let k=0;k<6;k++){ const xx=cx-16-k*13; ink(c,[[xx,548+k*1.5],[xx-4,600],[xx,662-k*1.5]],2,'rgba(10,12,30,.55)',[.05,.05]); }
     ink(c,[[cx-90,520],[cx-30,548]],3.5,'rgba(150,170,240,.55)',[.3,.3]); }); inkC(c,SL,4,'#0c0e20');
   // His thumb folding over their fingers (drawn last, on top)
-  if(close>0) handPalm(c,...HW,HS,-.05,{flip:true,thumb:close,thumbOnly:true,px:2.6,fw:1.85});
+  // His one thumb, drawn on top: upright at first, folding over their fingers after the touch (it used to be drawn twice)
+  handPalm(c,...HW,HS,-.05,{flip:true,thumb:close,thumbOnly:true,px:2.6,fw:1.85});
   inkOuter(L,1.4,'#1a1426');
   lightLayer(L,{ambient:'#7d78c8',ambientK:.32,key:[CONTACT[0],CONTACT[1],520,'rgba(255,214,160,1)',.35+.4*close],rims:[{dx:-3,dy:0,col:'rgba(255,220,170,1)',a:.7},{dx:3,dy:-2,col:'rgba(140,170,255,1)',a:.35,mask:[[0,0,900,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
   return L; }

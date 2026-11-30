@@ -12,13 +12,14 @@ function handPalm(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#e0aa86', 
   const F=HANDG.F.map((f,i)=>curlF(f,c*(.8+.1*i))), th=HANDG.th.map((p,i)=>i===0?p:[p[0]+tc*(i*1.6),p[1]+tc*(i*2.4)]);
   const fw=o.fw||2.5, ol=o.px?o.px/s:.4, tw=fw*1.12;
   if(!o.thumbOnly){
-    for(const f of F) ink(X,f,fw+2*ol,line,[.02,.28]); ink(X,th,tw+2*ol,line,[.02,.3]); fillS(X,HANDG.palm,line); X.lineWidth=2*ol; X.strokeStyle=line; pathOf(X,cr(HANDG.palm,true)); X.stroke();
-    for(const f of F) ink(X,f,fw,col,[.02,.28]); ink(X,th,tw,col,[.02,.3]); fillS(X,HANDG.palm,col);
+    for(const f of F) ink(X,f,fw+2*ol,line,[.02,.28]); if(!o.noThumb) ink(X,th,tw+2*ol,line,[.02,.3]); fillS(X,HANDG.palm,line); X.lineWidth=2*ol; X.strokeStyle=line; pathOf(X,cr(HANDG.palm,true)); X.stroke();
+    for(const f of F) ink(X,f,fw,col,[.02,.28]); if(!o.noThumb) ink(X,th,tw,col,[.02,.3]); fillS(X,HANDG.palm,col);
     inside(X,HANDG.palm,()=>fillS(X,[[0,1.2],[5,2.2],[9.4,1.6],[9.6,5],[0,5]],shade));
     const cw=o.px?ol*.7:.5; ink(X,[[2.6,-1.2],[5.4,-.2],[8.2,-.6]],cw*1.1,'rgba(110,60,45,.55)',[.3,.3]); ink(X,[[1.6,1.4],[4.4,1.0],[7.2,1.8]],cw,'rgba(110,60,45,.4)',[.3,.3]);   // palm creases
     for(const f of F){ const a=f[1]; ink(X,[[a[0]-fw*.16,a[1]-fw*.34],[a[0]+fw*.12,a[1]+fw*.34]],cw*.9,'rgba(110,60,45,.4)',[.3,.3]); }
     if(o.light){ X.save(); X.globalCompositeOperation='lighter'; ink(X,[[3,-3.4],[6.5,-3.9],[8.6,-3.4]],.9,o.light,[.3,.3]); X.restore(); } }
-  else { ink(X,th,tw+2*ol,line,[.02,.3]); ink(X,th,tw,col,[.02,.3]); }
+  else { // the thumb alone, drawn over other things: its outline stops at the palm so it grows out of the hand without a seam
+    X.save(); const pp=new Path2D(); pp.rect(-60,-60,120,120); cr(HANDG.palm,true).forEach((q,i)=>i?pp.lineTo(q[0],q[1]):pp.moveTo(q[0],q[1])); pp.closePath(); X.clip(pp,'evenodd'); ink(X,th,tw+2*ol,line,[.02,.3]); X.restore(); ink(X,th,tw,col,[.02,.3]); }
   X.restore(); }
 // the back of a hand: the same silhouette, knuckles, nails, the thumb tucked under; sleeve cuff drawn separately
 function handBack(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#ecbd9e', shade=o.shade||'#c08a70', line=o.line||'#2a1c28', c=o.curl||0;
