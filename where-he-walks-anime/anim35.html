@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script src="skyline2d.js"></script><script>
+// ===== shot 33 (bridge): "Light of the world, every chain He breaks" (song 158.47-162.03; 86 frames) =====
+// close on the young person's hands, held up together in their hoodie sleeves against the blurred sunrise: dark, ghostly chains appear
+// round the wrists and hang heavy below; cracks of light run through the links; the chains burst into fragments and sparks; the fists open,
+// free, the palms toward the light, and motes rise.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=86, DUR=NF/FPS, TAPP=.15, TCRACK=1.0, TBREAK=1.75;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const SKN='#e8b896', SKNS='#c08a6e', INK='#2a1c28';
+const BG=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'), L=makeSkyline(7), st=[]; drawSky(c,.86,[1460,640],0,st); drawSkyline(c,L,.86,[1460,640],0); const b=BG.getContext('2d'); b.filter='blur(14px)'; b.drawImage(T,-300,-500,W*1.4,H*1.4); b.filter='none'; b.fillStyle='rgba(255,220,180,.12)'; b.fillRect(0,0,W,H); }
+const WL=[860,720], WR=[1060,720], HS=27;
+// the chain: two shackles (rings round the wrists), a short chain between them, a long chain hanging down out of frame
+const LINKS=[]; { for(let k=0;k<3;k++){ const f=(k+1)/4; LINKS.push({x:lerp(WL[0],WR[0],f),y:WL[1]+40+Math.sin(f*Math.PI)*28,side:k%2,s:1}); }
+  for(let k=0;k<5;k++) LINKS.push({x:960+Math.sin(k*.6)*6,y:WL[1]+110+k*82,side:k%2,s:1.1+k*.05}); }
+function linkPath(c,l,grow){ const r=52*l.s*grow; c.beginPath(); if(l.side) c.ellipse(l.x,l.y,r*.32,r*.75,0,0,7); else c.ellipse(l.x,l.y,r*.75,r*.42,0,0,7); }
+function drawChains(c,t){ const a=ease((t-TAPP)/.6), crack=ease((t-TCRACK)/.6); if(a<=0) return;
+  c.save(); c.globalAlpha=a*.92;
+  // a dark smoky aura round the chains
+  c.filter='blur(14px)'; c.fillStyle='rgba(30,10,40,.55)'; for(const l of LINKS){ c.beginPath(); c.arc(l.x,l.y,50*l.s,0,7); c.fill(); } for(const w of [WL,WR]){ c.beginPath(); c.arc(w[0],w[1]+20,90,0,7); c.fill(); } c.filter='none';
+  // the shackles round the wrists
+  for(const w of [WL,WR]){ c.lineWidth=40; c.strokeStyle='#241a2e'; c.beginPath(); c.ellipse(w[0],w[1]+22,96,28,0,0,7); c.stroke(); c.lineWidth=8; c.strokeStyle='#a090c0'; c.beginPath(); c.ellipse(w[0],w[1]+14,96,26,0,Math.PI*1.05,Math.PI*1.95); c.stroke(); }
+  for(const l of LINKS){ linkPath(c,l,1); c.lineWidth=24*l.s; c.strokeStyle='#120a1a'; c.stroke(); c.lineWidth=17*l.s; c.strokeStyle='#3a2a4e'; c.stroke(); c.lineWidth=4*l.s; c.strokeStyle='#a090c0'; c.stroke(); }
+  // cracks of light running through the iron
+  if(crack>0){ c.globalCompositeOperation='lighter'; c.strokeStyle=`rgba(255,220,150,${crack})`; c.lineWidth=3; c.shadowColor='rgba(255,210,140,1)'; c.shadowBlur=16;
+    const targets=[...LINKS.map(l=>[l.x,l.y,30*l.s]),[WL[0],WL[1]+22,70],[WR[0],WR[1]+22,70]];
+    targets.forEach(([x,y,r],k)=>{ const n=Math.ceil(crack*5); c.beginPath(); let px=x-r*.6, py=y-r*.2*(k%2?1:-1); c.moveTo(px,py); for(let s=0;s<n;s++){ px+=r*.25; py+=(hash(k*9+s)-.5)*r*.6; c.lineTo(px,py); } c.stroke(); });
+    c.shadowBlur=0; }
+  c.restore(); }
+// the burst: each link breaks into fragments that fly out and fade, sparks, a flash
+const FRAG=[]; [...LINKS.map(l=>[l.x,l.y,l.s]),[WL[0],WL[1]+22,1.6],[WR[0],WR[1]+22,1.6]].forEach(([x,y,s],k)=>{ for(let f=0;f<6;f++){ const a=hash(k*17+f)*Math.PI*2, v=300+hash(k*17+f+.5)*600; FRAG.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-200,rot:hash(k+f)*6,vr:(hash(k*3+f)-.5)*14,s:(10+hash(k+f*7)*16)*s}); } });
+function drawBurst(c,t){ const a=t-TBREAK; if(a<0||a>1.4) return; const fade=1-a/1.4;
+  c.save(); for(const f of FRAG){ const x=f.x+f.vx*a, y=f.y+f.vy*a+500*a*a; c.save(); c.translate(x,y); c.rotate(f.rot+f.vr*a); c.globalAlpha=fade; c.fillStyle='#3a2a46'; c.beginPath(); c.moveTo(-f.s,-f.s*.3); c.lineTo(f.s*.6,-f.s*.5); c.lineTo(f.s,f.s*.4); c.lineTo(-f.s*.4,f.s*.5); c.closePath(); c.fill();
+    c.globalCompositeOperation='lighter'; c.strokeStyle=`rgba(255,220,150,${fade})`; c.lineWidth=2.5; c.stroke(); c.restore(); }
+  c.globalCompositeOperation='lighter'; for(let k=0;k<90;k++){ const an=hash(k+.3)*Math.PI*2, v=200+hash(k+.6)*900, x=960+Math.cos(an)*v*a, y=760+Math.sin(an)*v*a+200*a*a; c.fillStyle=`rgba(255,${220+Math.round(30*hash(k))},170,${fade})`; c.beginPath(); c.arc(x,y,2+3*hash(k+.9),0,7); c.fill(); }
+  c.restore(); }
+let cache=null, ck=-1;
+function drawHands(th){ const L=mkLayer(), c=L.getContext('2d'), open=ease((th-TBREAK-.15)/.7), strain=th>TCRACK&&th<TBREAK?Math.sin(th*40)*3:0, lift=open*60;
+  // the hoodie sleeves rising from the bottom of the frame to the wrists
+  for(const [w,sd] of [[WL,-1],[WR,1]]){ const wx=w[0]+strain*sd, wy=w[1]-lift; const S_=[[wx-150*1-sd*60,H+40],[wx-92,wy+36],[wx-78,wy+20],[wx+78,wy+20],[wx+92,wy+36],[wx+150-sd*60+sd*120,H+40]];
+    fillS(c,S_,'#34406a'); inside(c,S_,()=>{ fillS(c,[[wx+sd*10,wy],[wx+300*sd,wy],[wx+300*sd,H],[wx+sd*40,H]],'#1f2646'); for(let k=0;k<6;k++) ink(c,[[wx-70+k*28,wy+26],[wx-72+k*28,wy+70]],3,'rgba(10,12,30,.45)',[.1,.1]); }); inkC(c,S_,5,'#0f0f20'); }
+  // the hands: fists at first, then opening, palms toward us and the light
+  handPalm(c,WL[0]-strain,WL[1]-lift,HS,-Math.PI/2-.12*open,{col:SKN,shade:SKNS,line:INK,px:5,fw:2.45,curl:lerp(.9,.05,open),thumb:lerp(.6,0,open)});
+  handPalm(c,WR[0]+strain,WR[1]-lift,HS,Math.PI/2+.12*open,{flip:true,col:SKN,shade:SKNS,line:INK,px:5,fw:2.45,curl:lerp(.9,.05,open),thumb:lerp(.6,0,open)});
+  inkOuter(L,1.6,'#0b0a1c');
+  const g=ease((th-TBREAK)/.8); lightLayer(L,{ambient:'#e0c8d8',ambientK:.18,key:[960,200,900+300*g,'rgba(255,220,170,1)',.3+.35*g],rims:[{dx:0,dy:-3,col:'rgba(255,236,200,1)',a:.6+.3*g}]});
+  return L; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawHands(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(BG,0,0); const dark=ease((t-TAPP)/.6)*(1-ease((t-TBREAK)/.4)); X.fillStyle=`rgba(10,6,30,${.45*dark})`; X.fillRect(0,0,W,H);   // the light dims while the chains hold
+  const g=ease((t-TBREAK)/.8); glow(X,960,260,900,'rgba(255,226,170,A)',.25+.45*g);
+  X.drawImage(cache,0,0);
+  if(t<TBREAK) drawChains(X,t);
+  drawBurst(X,t);
+  // the flash of the break
+  const fl=Math.exp(-Math.pow((t-TBREAK)/.12,2)); if(fl>.01){ glow(X,960,760,900,'rgba(255,244,214,A)',fl); }
+  // motes rising from the open hands
+  if(t>TBREAK){ X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<50;k++){ const ph=((t-TBREAK)*.4+hash(k))%1, x=760+hash(k+.3)*400+Math.sin(t*2+k)*20, y=700-ph*700; X.fillStyle=`rgba(255,230,180,${.7*Math.sin(Math.PI*ph)*g})`; X.beginPath(); X.arc(x,y,1.5+hash(k+.5)*2.5,0,7); X.fill(); } X.restore(); }
+  const shake=t>TBREAK&&t<TBREAK+.3?(1-(t-TBREAK)/.3)*8:0, s=1+.05*ease(t/DUR);
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960+Math.sin(t*90)*shake,600+Math.cos(t*80)*shake); O.scale(s,s); O.translate(-960,-600); O.drawImage(WK,0,0); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
