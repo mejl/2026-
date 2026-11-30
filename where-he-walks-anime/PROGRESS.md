@@ -144,6 +144,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
   - The woman's wave (`people2d.js`: `windowWoman(...,{wave:{k,w}})`): a real arm from her shoulder - the upper arm out to the side, the elbow, the forearm up in the cardigan sleeve with a cuff, an open hand (palm toward us) that swings with the wave; used in shots 19 and 41 (the old sausage arm is gone).
   - `rerender.sh` re-renders all 28 shots that draw these characters (03-06, 08, 10a, 10b, 12-20, 22, 23, 26, 27, 31, 34, 37-41, 45), checking that each keeps its exact frame count.
 
+- 30 Nov, 12:03-12:16 CET: the re-render after the fix is complete - all 28 shots passed (each kept its exact frame count), shot 45 added; the full cut `where-he-walks-anime-so-far.mp4` now runs 0-225.46 s (shots 01-45), in sync, 24.2 MB at crf 34, sent to the user. Checked frames from the group shots (children, women, the hugs, Jesus on the shore): the new hair holds up in every one.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -155,7 +157,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 45 (song 217.33-225.44, round(225.44*24) - 5216 = 195 frames, 8.1 s): a long tracking shot along the crowd following Him toward the light (side view: the camera trucks along beside the crowd walking left to right - the children, the women, the old man, townspeople - and catches up with Him and the young person at the front, the sunlit end of the street ahead; use the 3/4 walkers `townWalk`/`youngWalk`/`jesusWalk` in profile-ish view against a daylight street). Then shot 46 (the young person helps another sad person up - the light is passed on).
+1. Shot 46 (song 225.44-229.50, round(229.50*24) - 5411 = 97 frames): the young person helps another sad person up - the light is passed on (a new sad figure sitting on the kerb like the young person once did; the young person kneels and holds out a hand, the light passing from their hand). Then shots 47 (close-ups of His face, then theirs), 48 (everyone walks into the sunrise), 49-51 (outro and credits).
    Note: the full cut is rebuilt at crf 34 (21.1 MB); if it passes 28 MB, send only the new shots.
    Later: the crane shots 01 and 11 could be redone with `skyline2d.js` for a consistent painted look.
    Note: the full cut is now 25.7 MB at crf 28; from the next rebuild use crf 30 (or send only the new shots) to stay under 30 MB.
