@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="people2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="people2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script src="crowd2d.js"></script><script>
 // ===== shot 14: "Every word of the Torah, living in the light" (song 65.63-69.18, 3.55 s; "Torah" .6, "living" 1.62, "light" 2.68) =====
 // inside a stone synagogue: He stands at the reading place with an open scroll, reading; light falls in shafts from the high windows;
 // listeners on the stone bench; on "light" He lifts His eyes from the scroll to them, smiling, and the light on Him grows.
@@ -8,23 +8,45 @@ const FPS=24, DUR=3.55, JX=720, JY=1500, JU=640;
 const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 // ---- plate: limestone walls in ashlar blocks, a colonnade, high arched windows, a stone bench along the wall, the floor
 const PLATE=mkLayer(); { const c=PLATE.getContext('2d');
-  let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#5a4232'); g.addColorStop(.6,'#8a6a4e'); g.addColorStop(1,'#4a3628'); c.fillStyle=g; c.fillRect(0,0,W,H);
-  for(let r=0;r<14;r++){ const y=r*72, off=(r%2)*90; for(let x=-off;x<W;x+=180){ const v=hash(r*31+x*.37); c.fillStyle=`rgba(${v<.5?'255,226,180':'40,24,16'},${.05+v*.07})`; c.fillRect(x+3,y+3,174,66); c.strokeStyle='rgba(40,24,16,.35)'; c.lineWidth=3; c.strokeRect(x+2,y+2,176,68); } }
-  // high arched windows (bright), deep reveals
-  for(const wx of [260,620,980]){ c.fillStyle='#2a1c14'; c.beginPath(); c.moveTo(wx-46,250); c.lineTo(wx-46,140); c.arc(wx,140,46,Math.PI,0); c.lineTo(wx+46,250); c.closePath(); c.fill();
-    c.fillStyle='#fff4dc'; c.beginPath(); c.moveTo(wx-30,244); c.lineTo(wx-30,146); c.arc(wx,146,30,Math.PI,0); c.lineTo(wx+30,244); c.closePath(); c.fill(); glow(c,wx,190,140,'rgba(255,236,190,A)',.6); }
-  // columns with simple capitals, in the middle distance
-  for(const cx of [1320,1700]){ g=c.createLinearGradient(cx-55,0,cx+55,0); g.addColorStop(0,'#6a503c'); g.addColorStop(.35,'#c8a47c'); g.addColorStop(1,'#4a3628'); c.fillStyle=g; c.fillRect(cx-55,120,110,800);
-    c.fillStyle='#b89470'; c.fillRect(cx-78,100,156,34); c.fillRect(cx-70,134,140,16); c.fillRect(cx-76,900,152,40); c.strokeStyle='rgba(40,24,16,.5)'; c.lineWidth=3; c.strokeRect(cx-78,100,156,34); }
-  // stone bench along the back wall, the floor
-  c.fillStyle='#7a5c44'; c.fillRect(0,760,W,70); c.fillStyle='#a07c5c'; c.fillRect(0,760,W,14); c.fillStyle='#4a3628'; c.fillRect(0,830,W,30);
-  g=c.createLinearGradient(0,860,0,H); g.addColorStop(0,'#6a4e3a'); g.addColorStop(1,'#2e2018'); c.fillStyle=g; c.fillRect(0,860,W,220);
-  for(let k=0;k<8;k++){ c.strokeStyle='rgba(30,18,12,.35)'; c.lineWidth=2; c.beginPath(); c.moveTo(0,880+k*28+k*k*2); c.lineTo(W,880+k*28+k*k*2); c.stroke(); } }
+  // the room in perspective: the back wall, a coffered wooden ceiling running back, the side wall on the right with the colonnade, tiered stone benches
+  let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#4a3628'); g.addColorStop(.55,'#8e6e50'); g.addColorStop(1,'#4a3628'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  // the back wall in ashlar blocks, each block with a lit top edge and a shaded bottom edge, a few chipped corners
+  for(let r=0;r<12;r++){ const y=60+r*62, off=(r%2)*84; for(let x=-off;x<W;x+=168){ const v=hash(r*31+x*.37); c.fillStyle=`rgba(${v<.5?'255,226,180':'40,24,16'},${.05+v*.08})`; c.fillRect(x+3,y+3,162,56);
+      c.fillStyle='rgba(255,230,190,.16)'; c.fillRect(x+3,y+3,162,4); c.fillStyle='rgba(30,18,12,.25)'; c.fillRect(x+3,y+55,162,4); c.strokeStyle='rgba(40,24,16,.4)'; c.lineWidth=2.5; c.strokeRect(x+2,y+2,164,58);
+      if(v>.85){ c.fillStyle='rgba(40,24,16,.3)'; c.beginPath(); c.moveTo(x+3,y+3); c.lineTo(x+22,y+3); c.lineTo(x+3,y+18); c.fill(); } } }
+  // a carved frieze band along the top of the wall: a vine scroll
+  c.fillStyle='#a8865e'; c.fillRect(0,40,W,34); c.fillStyle='rgba(40,24,16,.4)'; c.fillRect(0,72,W,4); c.strokeStyle='#5a4030'; c.lineWidth=3; c.beginPath(); for(let x=0;x<=W;x+=6) c.lineTo(x,57+9*Math.sin(x/28)); c.stroke();
+  for(let x=14;x<W;x+=56){ c.fillStyle='#6a4c34'; c.beginPath(); c.ellipse(x,57+9*Math.sin(x/28)-(x%112<56?10:-10),7,4,.5,0,7); c.fill(); }
+  // a coffered wooden ceiling running back toward the vanishing point (above the frieze)
+  c.fillStyle='#3a2a1e'; c.fillRect(0,0,W,40); c.strokeStyle='#241810'; c.lineWidth=5; for(let k=0;k<12;k++){ c.beginPath(); c.moveTo(k*175,0); c.lineTo(k*175+(k*175-960)*.08,40); c.stroke(); }
+  // high arched windows with deep stone reveals (a lit sill and a shaded inner jamb), lattice bars, the bright sky beyond
+  for(const wx of [260,620,980]){ c.fillStyle='#2a1c14'; c.beginPath(); c.moveTo(wx-50,258); c.lineTo(wx-50,146); c.arc(wx,146,50,Math.PI,0); c.lineTo(wx+50,258); c.closePath(); c.fill();
+    c.fillStyle='#5a4030'; c.beginPath(); c.moveTo(wx+20,250); c.lineTo(wx+20,152); c.arc(wx,152,34,-.6,0); c.lineTo(wx+34,250); c.closePath(); c.fill();
+    const wg=c.createLinearGradient(0,112,0,250); wg.addColorStop(0,'#fffaf0'); wg.addColorStop(1,'#ffe6b8'); c.fillStyle=wg; c.beginPath(); c.moveTo(wx-32,248); c.lineTo(wx-32,152); c.arc(wx,152,32,Math.PI,0); c.lineTo(wx+18,248); c.closePath(); c.fill();
+    c.strokeStyle='rgba(60,40,28,.75)'; c.lineWidth=3; c.beginPath(); c.moveTo(wx-7,120); c.lineTo(wx-7,248); c.moveTo(wx-32,200); c.lineTo(wx+18,200); c.stroke();
+    c.fillStyle='#c8a47c'; c.fillRect(wx-58,256,116,12); c.fillStyle='rgba(255,236,200,.7)'; c.fillRect(wx-58,256,116,3); glow(c,wx,190,150,'rgba(255,236,190,A)',.6); }
+  // a lamp stand on the back wall between the windows
+  for(const lx of [440,800]){ c.fillStyle='#8a6a2a'; c.fillRect(lx-3,300,6,70); c.beginPath(); c.ellipse(lx,300,20,6,0,0,7); c.fill(); c.fillStyle='#ffd88a'; c.beginPath(); c.ellipse(lx,290,5,10,0,0,7); c.fill(); glow(c,lx,288,70,'rgba(255,200,120,A)',.5); }
+  // columns with capitals and bases, stone drums visible, a cast shadow on the wall beside each
+  for(const cx of [1320,1700]){ c.fillStyle='rgba(30,18,12,.3)'; c.fillRect(cx+50,130,70,790);
+    g=c.createLinearGradient(cx-55,0,cx+55,0); g.addColorStop(0,'#6a503c'); g.addColorStop(.32,'#d4b088'); g.addColorStop(.6,'#a8845e'); g.addColorStop(1,'#4a3628'); c.fillStyle=g; c.fillRect(cx-55,120,110,800);
+    c.strokeStyle='rgba(40,24,16,.35)'; c.lineWidth=2; for(let y=240;y<900;y+=130){ c.beginPath(); c.moveTo(cx-55,y); c.quadraticCurveTo(cx,y+8,cx+55,y); c.stroke(); }
+    for(const f of [-.3,0,.3]){ c.strokeStyle='rgba(60,40,28,.25)'; c.lineWidth=3; c.beginPath(); c.moveTo(cx+f*90,150); c.lineTo(cx+f*90,900); c.stroke(); }
+    c.fillStyle='#c8a47c'; c.fillRect(cx-80,96,160,36); c.fillStyle='#a8865e'; c.fillRect(cx-70,132,140,16); c.fillStyle='#b89470'; c.fillRect(cx-80,896,160,44); c.fillStyle='rgba(255,236,200,.5)'; c.fillRect(cx-80,96,160,4); c.strokeStyle='rgba(40,24,16,.6)'; c.lineWidth=3; c.strokeRect(cx-80,96,160,36); c.strokeRect(cx-80,896,160,44); }
+  // two tiers of stone benches along the back wall: a lit top edge, a dark riser, the step below
+  for(const [y,h] of [[700,60],[760,70]]){ c.fillStyle='#8a6a4e'; c.fillRect(0,y,W,h); c.fillStyle='#b8946c'; c.fillRect(0,y,W,12); c.fillStyle='rgba(30,18,12,.35)'; c.fillRect(0,y+h-14,W,14);
+    for(let x=0;x<W;x+=240){ c.strokeStyle='rgba(40,24,16,.35)'; c.lineWidth=2; c.beginPath(); c.moveTo(x+(y%2)*120,y+12); c.lineTo(x+(y%2)*120,y+h); c.stroke(); } }
+  c.fillStyle='#4a3628'; c.fillRect(0,830,W,30);
+  // the floor: stone flags in perspective toward the vanishing point
+  g=c.createLinearGradient(0,860,0,H); g.addColorStop(0,'#74563e'); g.addColorStop(1,'#2e2018'); c.fillStyle=g; c.fillRect(0,860,W,220);
+  c.strokeStyle='rgba(30,18,12,.4)'; c.lineWidth=2; for(let k=0;k<8;k++){ const y=860+k*24+k*k*3; c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+  for(let k=-14;k<=14;k++){ c.beginPath(); c.moveTo(960+k*60,860); c.lineTo(960+k*260,H); c.stroke(); }
+  // a patch of window light on the floor
+  c.save(); c.globalCompositeOperation='lighter'; c.fillStyle='rgba(255,226,170,.12)'; for(const fx of [520,860]){ c.beginPath(); c.moveTo(fx,900); c.lineTo(fx+160,900); c.lineTo(fx+260,1080); c.lineTo(fx+40,1080); c.closePath(); c.fill(); } c.restore(); }
 // listeners on the bench (drawn once, dim, rim-lit by the window light)
 const LIST=mkLayer(); { const c=LIST.getContext('2d');
-  fisherman(c,{cx:1480,cy:610,S:62,look:LOOK_FISH1,yaw:.5,head:{lookX:-.8,lookY:.1,pitch:.05}}); fisherman(c,{cx:1640,cy:620,S:60,look:LOOK_FISH2,yaw:.6,head:{lookX:-.9,lookY:.15}});
-  windowWoman(c,{cx:1170,cy:640,S:56,head:{yaw:.55,lookX:-.8,lookY:.2,pitch:0}});
-  c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,830,W,300); c.restore();
+  // townspeople sitting cross-legged on the upper bench, turned toward Him (seated figures of crowd2d.js); a few more behind on the left, in shade
+  for(const [x,k,f] of [[1180,7,-1],[1420,22,-1],[1650,3,-1],[1880,41,-1]]) townsfolkSit(c,x,766,280,{k,face:f,t:0,sun:400,noReach:true,headK:1.25});
   lightLayer(LIST,{ambient:'#6a4a3a',ambientK:.5,rims:[{dx:-2,dy:-1,col:'rgba(255,220,170,1)',a:.6}]}); }
 // the scroll and His arms holding it (drawn in His body space after the robe and mantle)
 function scrollArms(open,tilt){ return (T,u,X)=>{ const L=pts=>pts.map(p=>T(p[0],p[1])), lw=a=>a*u, INK='#3a2a40';
