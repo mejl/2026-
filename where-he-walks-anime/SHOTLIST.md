@@ -60,7 +60,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 ## Bridge (154.41 - 184.86): dawn
 | # | time | shot | needs |
 |---|------|------|-------|
-| 32 | 154.41-158.47 | "Darkness fades when the morning breaks": the sky above the city lightens; first sun on the towers (time-lapse). | city aerial at dawn |
+| 32 | 154.41-158.47 | DONE: "Darkness fades when the morning breaks": the sky above the city lightens; first sun on the towers (time-lapse). | city aerial at dawn |
 | 33 | 158.47-162.03 | "Light of the world, every chain He breaks": unseen chains on the young person's wrists appear, then shatter into light. | FX |
 | 34 | 162.03-166.08 | "Yeshua HaMashiach, eternal and true": He stands at the end of the street against the sunrise, His mantle moving in the wind. | sunrise street |
 | 35 | 166.08-175.22 | "Always right beside you, carrying you through": side by side at sunrise; their two long shadows on the pavement. | street at sunrise |

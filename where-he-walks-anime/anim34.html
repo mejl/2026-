@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="skyline2d.js"></script><script>
+// ===== shot 32 (bridge): "Darkness fades when the morning breaks" (song 154.41-158.47; 97 frames) =====
+// a time-lapse across the rooftops of the city: night thins to violet, then pink and gold; the stars fade, clouds race across, the lit
+// windows go out one by one and the glass begins to catch the sky; the sun rises behind the towers on the right and its light slides down
+// from the tops of the buildings; a flock of birds lifts off; a slow push-in.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=document.createElement('canvas'); WK.width=W; WK.height=H; const X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const CITY=makeSkyline(7), STARS=[]; for(let k=0;k<220;k++) STARS.push([hash(k)*W,hash(k+.5)*640,.3+.6*hash(k+.8)]);
+function renderFrame(i){ const t=i/FPS, k=ease(t/DUR)*.98+.02, sun=[1460,lerp(900,640,ease((t-1.2)/(DUR-1.2)))];
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  drawSky(X,k,sun,t,STARS);
+  // clouds racing across in time-lapse, lit from below as the sun comes
+  for(let c=0;c<12;c++){ const y=90+hash(c)*420, sp=120+hash(c+.3)*160, x=((hash(c+.5)*2600-t*sp)%2600+2600)%2600-400, w=260+hash(c+.7)*420, h=18+hash(c+.9)*22;
+    const base=skyCol(k,1), lit=Math.max(0,(k-.3)/.7); X.fillStyle=`rgba(${Math.round(base[0]*.7+60*lit)},${Math.round(base[1]*.7+40*lit)},${Math.round(base[2]*.8)},.55)`; X.beginPath(); X.ellipse(x,y,w/2,h,0,0,7); X.fill();
+    X.fillStyle=`rgba(255,${190+Math.round(40*lit)},150,${.5*lit})`; X.beginPath(); X.ellipse(x+w*.05,y+h*.5,w*.42,h*.35,0,0,7); X.fill(); }
+  // a low haze over the far city
+  { const g=X.createLinearGradient(0,600,0,880); const hz=skyCol(k,3); g.addColorStop(0,_rgb(hz,0)); g.addColorStop(1,_rgb(hz,.45)); X.fillStyle=g; X.fillRect(0,600,W,280); }
+  drawSkyline(X,CITY,k,sun,t);
+  // the sun's glare over the rooftops once it clears them
+  if(k>.6) glow(X,sun[0],sun[1],700,'rgba(255,220,160,A)',.35*(k-.6)/.4);
+  // birds lifting off the rooftops near the end
+  for(let b=0;b<14;b++){ const st=2.4+hash(b)*.6, a=t-st; if(a<0) continue; const x=700+hash(b+.3)*500+a*(180+60*hash(b+.6)), y=760-a*(120+80*hash(b+.9))-Math.sin(a*2+b)*10, f=Math.sin(t*16+b*2);
+    X.strokeStyle='#1a1430'; X.lineWidth=3; X.beginPath(); X.moveTo(x-14,y-6*f); X.quadraticCurveTo(x-6,y-8*f-3,x,y); X.quadraticCurveTo(x+6,y-8*f-3,x+14,y-6*f); X.stroke(); }
+  const s=1+.05*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(1300,700); O.scale(s,s); O.translate(-1300,-700); O.drawImage(WK,0,0); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
