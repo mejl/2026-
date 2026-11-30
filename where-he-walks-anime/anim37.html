@@ -13,8 +13,9 @@ const SUN=[S.VX,S.VY-70];
 // both figures from behind; He has His arm round their shoulders (His near arm drawn across their back)
 function pair(c,jx,jy,ju,yx,yy,yu,ph){ backWalk(c,{u:yu,ox:yx,oy:yy,phase:ph+.5,look:BACK_YOUNG});
   backWalk(c,{u:ju,ox:jx,oy:jy,phase:ph,look:BACK_JESUS,skipArm:-1});
-  const sh=[jx-.18*ju,jy-1.42*ju*1.06], hd=[yx-.12*yu,yy-1.36*yu*.98], el=[lerp(sh[0],hd[0],.5),lerp(sh[1],hd[1],.5)-.06*ju];
-  ink(c,[sh,el,hd],.11*ju,'#3a2a40',[.05,.1]); ink(c,[sh,el,hd],.09*ju,'#efe6d4',[.05,.1]); c.fillStyle='#e0aa86'; c.strokeStyle='#3a2a40'; c.lineWidth=2; c.beginPath(); c.ellipse(hd[0],hd[1]+.02*yu,.045*yu,.055*yu,0,0,7); c.fill(); c.stroke(); }
+  // His near arm from His shoulder, sloping down across their upper back (below the head, over the hood), the hand on their far shoulder
+  const sh=[jx-.17*ju,jy-1.38*ju*1.06], hd=[yx-.15*yu,yy-1.2*yu*.98], el=[lerp(sh[0],hd[0],.45),lerp(sh[1],hd[1],.45)+.03*ju];
+  ink(c,[sh,el,hd],.115*ju,'#3a2a40',[.02,.12]); ink(c,[sh,el,hd],.095*ju,'#efe6d4',[.02,.12]); ink(c,[[sh[0],sh[1]+.03*ju],[el[0],el[1]+.035*ju],[hd[0]+.04*yu,hd[1]+.02*yu]],.025*ju,'rgba(150,130,170,.6)',[.2,.3]); c.fillStyle='#e0aa86'; c.strokeStyle='#3a2a40'; c.lineWidth=2; c.beginPath(); c.ellipse(hd[0],hd[1]+.02*yu,.045*yu,.055*yu,0,0,7); c.fill(); c.stroke(); }
 let cache=null, ck=-1;
 function drawA(th){ const z=lerp(4.2,7.2,th/5), ph=th/1.016, jx=.33, yx=-.3, jb=S.P(jx,0,z), yb=S.P(yx,0,z-.05), ju=S.f/z, yu=S.f/(z-.05);
   const L=mkLayer(), c=L.getContext('2d'); pair(c,jb[0],jb[1],ju,yb[0],yb[1],yu,ph); inkOuter(L,1.2,'#2a1c30');

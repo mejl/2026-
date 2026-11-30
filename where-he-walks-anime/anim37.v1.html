@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 35 (bridge): "Always right beside you, carrying you through" (song 166.08-175.22; 219 frames) =====
+// A) from behind, low: the two walk side by side down the street toward the rising sun, His arm round the young person's shoulders;
+//    their long shadows stretch back toward us over the wet road. B) close on the pavement: their two shadows walking together,
+//    joined at the shoulder, sliding over the paving slabs, the gold light and the little flowers in the cracks.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=219, CUT=120;
+const S=bgStreet3(X,{cx:0,lightsK:.4,noRain:true,noRings:true,noStars:true,sky:['#7a9ad0','#e0b0b0','#ffd09a','#fff4d0'],clearing:true,puddles:[[-.4,4.6,1.6,1.0],[1.1,9,.8,1.0]]});
+const PLATE=mkLayer(); PLATE.getContext('2d').drawImage(WK,0,0);
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const SUN=[S.VX,S.VY-70];
+// both figures from behind; He has His arm round their shoulders (His near arm drawn across their back)
+function pair(c,jx,jy,ju,yx,yy,yu,ph){ backWalk(c,{u:yu,ox:yx,oy:yy,phase:ph+.5,look:BACK_YOUNG});
+  backWalk(c,{u:ju,ox:jx,oy:jy,phase:ph,look:BACK_JESUS,skipArm:-1});
+  const sh=[jx-.18*ju,jy-1.42*ju*1.06], hd=[yx-.12*yu,yy-1.36*yu*.98], el=[lerp(sh[0],hd[0],.5),lerp(sh[1],hd[1],.5)-.06*ju];
+  ink(c,[sh,el,hd],.11*ju,'#3a2a40',[.05,.1]); ink(c,[sh,el,hd],.09*ju,'#efe6d4',[.05,.1]); c.fillStyle='#e0aa86'; c.strokeStyle='#3a2a40'; c.lineWidth=2; c.beginPath(); c.ellipse(hd[0],hd[1]+.02*yu,.045*yu,.055*yu,0,0,7); c.fill(); c.stroke(); }
+let cache=null, ck=-1;
+function drawA(th){ const z=lerp(4.2,7.2,th/5), ph=th/1.016, jx=.33, yx=-.3, jb=S.P(jx,0,z), yb=S.P(yx,0,z-.05), ju=S.f/z, yu=S.f/(z-.05);
+  const L=mkLayer(), c=L.getContext('2d'); pair(c,jb[0],jb[1],ju,yb[0],yb[1],yu,ph); inkOuter(L,1.2,'#2a1c30');
+  lightLayer(L,{ambient:'#9a8ac0',ambientK:.32,key:[jb[0],jb[1]-1.2*ju,1.4*ju,'rgba(255,224,176,1)',.15],rims:[{dx:0,dy:-2,col:'rgba(255,230,180,1)',a:1},{dx:2,dy:0,col:'rgba(255,226,170,1)',a:.8},{dx:-2,dy:0,col:'rgba(255,226,170,1)',a:.8}]});
+  // their shadows: the silhouette flipped at the ground and stretched back toward us
+  const SH=mkLayer(), sc=SH.getContext('2d'); sc.save(); sc.translate(0,jb[1]); sc.scale(1,-2.4); sc.translate(0,-jb[1]); pair(sc,jb[0],jb[1],ju,yb[0],yb[1],yu,ph); sc.restore();
+  sc.globalCompositeOperation='source-in'; sc.fillStyle='#1e1640'; sc.fillRect(0,0,W,H);
+  return {L,SH,jb,ju,z}; }
+// B: the pavement seen close, scrolling toward us as they walk; their shadows across it
+function drawB(th){ const ph=th/1.016, u=520;
+  const SH=mkLayer(), sc=SH.getContext('2d'); sc.save(); sc.translate(960,-40); sc.scale(1.05,-1.25); sc.translate(-960,40); pair(sc,1060,-40,u,800,-40,u*.98,ph); sc.restore(); sc.globalCompositeOperation='source-in'; sc.fillStyle='#1e1640'; sc.fillRect(0,0,W,H);
+  return {SH}; }
+function pavement(t){ const sp=180, off=(t*sp)%160; const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#f0c090'); g.addColorStop(1,'#b08070'); X.fillStyle=g; X.fillRect(0,0,W,H);
+  for(let r=-1;r<9;r++){ const y=r*160+off, o=(r%2)*120; for(let k=-1;k<9;k++){ const x=k*240+o; const v=hash(r*31+k*7+Math.floor(t*sp/160)*31); X.fillStyle=`rgba(${150+Math.round(40*v)},${110+Math.round(30*v)},${110+Math.round(20*v)},.35)`; X.fillRect(x+4,y+4,232,152); }
+    X.fillStyle='rgba(90,60,70,.5)'; X.fillRect(0,y,W,5); for(let k=-1;k<9;k++) X.fillRect(k*240+o,y,5,160); }
+  // little flowers in the cracks sliding past
+  for(let k=0;k<7;k++){ const x=120+k*270+hash(k)*80, y=((k*330+t*sp)%(H+200))-100; for(let p=0;p<6;p++){ const a=p/6*6.283; X.fillStyle=k%2?'#fffaf2':'#ffd84a'; X.beginPath(); X.ellipse(x+Math.cos(a)*12,y+Math.sin(a)*9,9,5,a,0,7); X.fill(); }
+    X.fillStyle='#ffc634'; X.beginPath(); X.arc(x,y,6,0,7); X.fill(); X.strokeStyle='#4c9a52'; X.lineWidth=4; X.beginPath(); X.moveTo(x-20,y+10); X.lineTo(x-34,y+20); X.stroke(); } }
+function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS, th=Math.floor((A?i:i-CUT)/2)*2/FPS, key=(A?'A':'B')+th;
+  if(ck!==key){ cache=A?drawA(th):drawB(th); ck=key; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  if(A){ X.drawImage(PLATE,0,0); const sun=SUN;
+    glow(X,sun[0],sun[1],900,'rgba(255,200,130,A)',.6); glow(X,sun[0],sun[1],240,'rgba(255,244,214,A)',.85); X.fillStyle='#fffbe8'; X.beginPath(); X.arc(sun[0],sun[1],50,0,7); X.fill();
+    X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,S.VY,0,H); g.addColorStop(0,'rgba(255,214,150,.55)'); g.addColorStop(1,'rgba(255,214,150,.06)'); X.fillStyle=g; X.beginPath(); X.moveTo(sun[0]-30,S.VY); X.lineTo(sun[0]+30,S.VY); X.lineTo(W*.85,H); X.lineTo(W*.15,H); X.closePath(); X.fill(); X.restore();
+    X.save(); X.globalAlpha=.55; X.filter='blur(4px)'; X.drawImage(cache.SH,0,0); X.restore();
+    glow(X,cache.jb[0],cache.jb[1]-1.0*cache.ju,1.5*cache.ju,'rgba(255,230,180,A)',.35); X.drawImage(cache.L,0,0); }
+  else { pavement(t); X.save(); X.globalAlpha=.6; X.filter='blur(3px)'; X.drawImage(cache.SH,0,0); X.restore();
+    X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(255,220,160,.35)'); g.addColorStop(1,'rgba(255,220,160,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); X.restore(); }
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<50;k++){ const ph=(t*.12+hash(k))%1, x=hash(k+.3)*W, y=950-ph*800; X.fillStyle=`rgba(255,236,190,${.45*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.4+hash(k+.5)*2.2,0,7); X.fill(); } X.restore();
+  const s=A?1+.06*ease(t/5):1.02, cy=A?560:540; O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,cy); O.scale(s,s); O.translate(-960,-cy); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,190,120,.28)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
