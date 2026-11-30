@@ -34,7 +34,7 @@ function seatedHug(X,o){ const u=o.u, sx=o.sx, sy=o.sy; const T=(x,y)=>[sx+x*u,s
   const fo=o.far||[.09,.05];                                         // the far side of the body sits up-right (toward the vanishing point)
   const F=(pts,k=1)=>pts.map(p=>T(p[0]+fo[0]*k,p[1]+fo[1]*k));
   const lw=a=>a*u, LINE='#0f0f20';
-  const JN={b:'#3c4770',s:'#283050',d:'#1b2038',l:'#5d6c9c'}, HD={b:'#2e3758',s:'#1e2442',d:'#151933',l:'#4a5788'}, SK={b:'#ecebf4',s:'#a9a7c4',d:'#7d7b9e'};
+  const JN=o.jn||{b:'#3c4770',s:'#283050',d:'#1b2038',l:'#5d6c9c'}, HD=o.hd||{b:'#2e3758',s:'#1e2442',d:'#151933',l:'#4a5788'}, SK=o.sk||{b:'#ecebf4',s:'#a9a7c4',d:'#7d7b9e'};
   const part=(pts,col,shadow,inner,w=.0042)=>{ fillS(X,pts,col); if(shadow) inside(X,pts,()=>shadow.forEach(([sh,c])=>fillS(X,sh,c))); if(inner) inside(X,pts,inner); inkC(X,pts,lw(w),LINE); };
 
   // ---- far leg: only the knee and shin show, right of the near ones
