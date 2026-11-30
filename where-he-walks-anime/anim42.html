@@ -1,0 +1,60 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="mourn2d.js"></script><script src="hands2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 40 (final chorus): people of all ages embrace (song 197.03-201.09; 97 frames) =====
+// in the sunlit street: in the middle the old man holds the young person close, their head on his shoulder; behind on the left the woman
+// from the window and the woman from the corner hold each other cheek to cheek; on the right the two children hug; eyes shut, smiling,
+// rocking a little; petals of light drift down.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const BG=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); bgStreet3(c,{cx:0,lightsK:.25,noRain:true,noRings:true,noStars:true,sky:['#5a9ae0','#9ac4f0','#e8e0d0','#fff4e0'],clearing:true,puddles:[[-.6,4.2,1.8,1.2]]});
+  const b=BG.getContext('2d'); b.filter='blur(10px)'; b.drawImage(T,-200,-160,W*1.2,H*1.2); b.filter='none'; b.save(); b.globalCompositeOperation='soft-light'; b.fillStyle='rgba(255,220,160,.5)'; b.fillRect(0,0,W,H); b.restore(); }
+const joy=(th,k)=>({happyEyes:true,smile:.9,open:.06+.06*Math.abs(Math.sin(th*2+k)),smileEye:.7,sadK:0,shine:1});
+// an arm round the other's back: a sleeve from the shoulder across, ending in the back of a hand resting on them
+function hugArm(c,sh,hd,w,col,line,skin,ang,flip){ const el=[lerp(sh[0],hd[0],.5),lerp(sh[1],hd[1],.5)+w*.4];
+  ink(c,[sh,el,hd],w*1.12,line,[.05,.1]); ink(c,[sh,el,hd],w,col,[.05,.1]);
+  handBack(c,hd[0],hd[1],w/9,ang,{flip,col:skin,shade:shadeHex(skin,.8),line,px:Math.max(2,w*.04),fw:2.4,curl:.35}); }
+function rocked(c,cx,cy,a,fn){ c.save(); c.translate(cx,cy); c.rotate(a); c.translate(-cx,-cy); fn(); c.restore(); }
+let cache=null, ck=-1;
+function drawAll(th){ const L=mkLayer(), c=L.getContext('2d'), rock=Math.sin(th*2.2)*.035, sq=1+.015*Math.sin(th*4.4);
+  // the two women, behind on the left
+  rocked(c,450,560,-rock*.8,()=>{
+    withLook(LOOK_MOURN,()=>{ const S=98, HX=545, HY=440, BV=mkView(HX,HY-.22*S,S,-.25,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+      drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.4,pitch:.05,chinK:.86,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.78,body:(vv,P)=>mournBody(c,BP,S)},joy(th,1))); });
+    windowWoman(c,{cx:380,cy:445,S:100,head:Object.assign({yaw:.42,pitch:.05,lookX:.5},joy(th,2))});
+    hugArm(c,[440,620],[595,600],46,'#b8566a','#3a1424',LOOK_WOMAN.pal.skin,-.3,false); });
+  // the old man and the young person in the middle
+  rocked(c,960,760,rock,()=>{
+    const S=150;
+    { const HX=1080, HY=560, BV=mkView(HX,HY-.22*S,S,-.3,0), BP=(x,y,z)=>BV.P(V3(x,y,z)); c.save(); c.translate(HX,HY); c.rotate(-.12); c.translate(-HX,-HY);
+      drawHead(c,Object.assign({cx:HX,cy:HY,S:S*sq,yaw:-.42,pitch:.08,warmSide:1,faceShadow:.4,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,
+        hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(c,vv,BP,S)},joy(th,3))); c.restore(); }
+    oldMan(c,{cx:800,cy:540,S:S*1.02,head:Object.assign({yaw:.45,pitch:.06,lookX:.5},joy(th,4))});
+    // his arm round their back, their arm round his
+    hugArm(c,[900,760],[1180,720],70,'#5a5242','#1c180e',LOOK_OLD.pal.skin,-.2,false);
+    hugArm(c,[1010,780],[770,760],62,'#34406a','#0f0f20','#e8b896',Math.PI+.2,true); });
+  // the two children on the right
+  rocked(c,1600,900,-rock*1.2,()=>{
+    withLook(KID_GIRL.look,()=>{ const S=96, HX=1520, HY=700;
+      drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:.4,chinK:.74,eyeK:1.35,eyeH:1.2,iris:['#1c0e08','#6a3a18','#d0904a'],fem:true,kind:true,neckK:.72,
+        body:(v,P)=>{ const pt=(x,y)=>{ const p=P(x*.7,(y-2)*.72+1.55,0); return [p[0],p[1]]; }; const B=[pt(-1.5,2.2),pt(1.5,2.2),pt(1.9,4.2),pt(2.2,6.2),pt(-2.2,6.2),pt(-1.9,4.2)];
+          fillS(c,B,'#f2c230'); inside(c,B,()=>fillS(c,[pt(.4,2),pt(2.4,2),pt(2.5,6.3),pt(.8,6.3)],'#c8901c')); inkC(c,B,.02*S,'#2a1810'); fillS(c,[pt(-.5,2.15),pt(0,2.7),pt(.5,2.15)],PAL.skin); }},joy(th,5),{smile:1,open:.25})); });
+    withLook(KID_BOY.look,()=>{ const S=98, HX=1720, HY=700, BV=mkView(HX,HY-.22*S,S,-.3,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+      drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.4,chinK:.74,eyeK:1.32,eyeH:1.18,hair:'messy',hairCol:KID_BOY.head.hairCol,iris:['#101018','#3a2a1a','#8a6a4a'],kind:true,neckK:.72,
+        body:(vv,P)=>hoodieBody2(c,vv,BP,S,{base:'#d8424a',shade:'#a82a3a',deep:'#7a1a2a',light:'#ff7a72',lining:'#5a1420'})},joy(th,6),{smile:1,open:.3})); });
+    hugArm(c,[1580,880],[1760,860],40,'#f2c230','#2a1810',KID_GIRL.look.pal.skin,-.2,false); });
+  inkOuter(L,1.8,'#1a1020');
+  lightLayer(L,{ambient:'#fff0dc',ambientK:.12,key:[1500,-100,1700,'rgba(255,236,200,1)',.35],rims:[{dx:3,dy:-3,col:'rgba(255,246,220,1)',a:.9}]});
+  return L; }
+const PET=[]; for(let k=0;k<120;k++) PET.push({x:hash(k)*2200-140,y0:hash(k+.3)*1400,v:50+hash(k+.5)*80,s:6+hash(k+.7)*10,ph:hash(k+.9)*6,col:['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]});
+function petals(c,t,near){ for(let k=0;k<PET.length;k++){ const p=PET[k]; if(near!==(k%12===0)) continue; const sc=near?3:1, y=((p.y0+t*p.v)%1400)-160, x=p.x+Math.sin(t*1.2+p.ph)*40*sc;
+  c.save(); c.translate(x,y); c.rotate(t*1.5+p.ph); c.scale(1,Math.abs(Math.cos(t*2+p.ph))*.7+.3); c.fillStyle=p.col; c.globalAlpha=near?.5:.92; c.beginPath(); c.ellipse(0,0,p.s*sc,p.s*.55*sc,0,0,7); c.fill(); c.restore(); } }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawAll(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(BG,0,0); glow(X,1500,-60,1200,'rgba(255,240,210,A)',.55);
+  petals(X,t,false); X.drawImage(cache,0,0); X.save(); X.filter='blur(5px)'; petals(X,t,true); X.restore();
+  const s=1.06+.04*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,600); O.scale(s,s); O.translate(-960,-600); O.drawImage(WK,0,0); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
