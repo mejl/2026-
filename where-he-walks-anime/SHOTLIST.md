@@ -44,7 +44,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 21 | 99.62-103.68 | DONE: "HOPE" fully lit; the neon turns warm; flowers push up through cracks in the pavement. | FX |
 | 22 | 103.68-107.74 | DONE: Children run and laugh in the street. | kids |
 | 23 | 107.74-112.30 | DONE: He lays a hand on a crying woman's shoulder; she looks up. | woman close-up |
-| 24 | 112.30-115.86 | "Every step you move": many feet now, every step glowing (callback to 09). | feet |
+| 24 | 112.30-115.86 | DONE: "Every step you move": many feet now, every step glowing (callback to 09). | feet |
 | 25 | 115.86-121.44 | High wide shot: the crowd walks toward the warm open door at the end of the street. | street wide |
 
 ## Verse 2 (121.44 - 154.41): memories

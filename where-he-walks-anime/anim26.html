@@ -1,0 +1,93 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="feet2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script src="jesusfeet2d.js"></script><script>
+// ===== shot 24 (chorus 2): "Every step you move" - many feet now (song 112.30-115.86; 86 frames) =====
+// a callback to shot 09: the same ground-level tracking shot, but the rain is gone and the road is full of feet walking together -
+// His sandals in the middle, the young person's sneakers, the old man's brown shoes, the woman's flats under her skirt hem, and in front
+// two children hopping along in red and blue shoes. Every footfall rings out in light, the rings overlap until the whole road glows;
+// small flowers stand in the cracks and slide past.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=86, DUR=NF/FPS, PB=1.016, V=.55/PB;
+const SKY=mkLayer(); { const p=SKY.getContext('2d'); bgNeon(p,{seed:63,sx:600,noRain:true}); p.save(); p.globalCompositeOperation='soft-light'; p.fillStyle='rgba(255,170,90,.5)'; p.fillRect(0,0,W,H); p.restore(); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// foot offset from the body (metres) through one cycle: planted and sliding back for 60%, then swinging forward with a lift
+function leg(ph,A){ ph=((ph%1)+1)%1;
+  if(ph<.6){ const u=ph/.6, x=A-2*A*u, ang=u<.2?.28*(1-u/.2):u>.7?-.5*((u-.7)/.3):0, lift=u>.7?.035*((u-.7)/.3):0; return {x,lift,ang}; }
+  const s=(ph-.6)/.4, x=-A+2*A*ease(s), ang=lerp(-.5,.28,ease(s)), lift=.035*(1-s)+.055*Math.sin(Math.PI*s); return {x,lift,ang}; }
+// the walkers, far to near: x on screen, G ground line, s px per cm, P cycle (two steps), ph phase; A = stride so the planted foot keeps pace with the camera
+const WALK=[ {who:'woman',x:330, G:452,s:5.4,P:1.62,ph:.35},
+             {who:'old',  x:1580,G:492,s:6.1,P:1.7, ph:.7},
+             {who:'young',x:640, G:562,s:7.3,P:2*PB,ph:.52},
+             {who:'jesus',x:1130,G:648,s:8.6,P:2*PB,ph:0},
+             {who:'girl', x:560, G:800,s:9.0,P:.9, ph:.2,hop:1},
+             {who:'boy',  x:1470,G:890,s:9.8,P:.95,ph:.65,hop:1} ];
+WALK.forEach(w=>{ w.A=.3*V*w.P; w.PX=w.s*100; });
+// a slim leg (tights / a child's leggings): ankle to off the top of the frame
+function slimLeg(c,ank,top,s,col,shade,line,th_=1){ const dx=top[0]-ank[0], dy=top[1]-ank[1], l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l, w0=3.6*s*th_, w1=5.2*s*th_;
+  const P=[[ank[0]-nx*w0,ank[1]-ny*w0+s],[ank[0]+nx*w0,ank[1]+ny*w0+s],[top[0]+nx*w1,top[1]+ny*w1],[top[0]-nx*w1,top[1]-ny*w1]];
+  fillS(c,P,col); inside(c,P,()=>fillS(c,[P[1],[ank[0],ank[1]],[top[0],top[1]],P[2]],shade)); inkC(c,P,Math.max(1.6,.28*s),line); }
+// a hem that sways with the step (skirt / raincoat): a band across the top of the legs, its lower edge rippling
+function hemBand(c,x,G,s,bottom,width,col,shade,line,ph,amp){ const R=(u,y)=>[x+u*width*s*100,G-y*s*100], N=8, edge=[];
+  for(let k=0;k<=N;k++){ const u=k/N-.5; edge.push(R(u*1.0+.03*Math.sin(ph*6.28+k),bottom+amp*Math.sin(u*9+ph*6.28)+(Math.abs(u)>.4?.015:0))); }
+  const P=[R(-.38,2.0),R(.38,2.0),...edge.slice().reverse()]; P.reverse();
+  fillS(c,P,col); inside(c,P,()=>{ fillS(c,[R(.1,2.2),R(.8,2.2),R(.8,bottom-.1),R(.18,bottom-.1)],shade); for(let k=0;k<4;k++){ const u=-.35+k*.22; ink(c,[R(u,bottom+.4),R(u+.02*Math.sin(ph*6.28+k),bottom+.02)],Math.max(1.2,.25*s),'rgba(10,8,24,.45)',[.3,.1]); } });
+  inkC(c,P,Math.max(1.6,.3*s),line); }
+function drawWalker(th,w){ if(w.who==='jesus') return drawJesus(th,w);
+  const L=mkLayer(), c=L.getContext('2d'), s=w.s, kid=w.hop?1:0, fs=kid?.72:1;
+  const LOOK={young:{col:['#3c4770','#2e3758'],sh:['#262c4a','#1d2340'],shoe:['#ecebf4','#c9c7dc'],line:'#0c0e20'},
+              old:{col:['#4a4a58','#3a3a46'],sh:['#2e2e3a','#24242e'],shoe:['#6a4a32','#54382a'],shoeS:'#4a3020',stripe:'#5a3a24',sole:'#2a1c14',line:'#14120e'},
+              woman:{col:['#2e2840','#262038'],sh:['#1e1a2c','#181424'],shoe:['#5a1c2e','#481624'],shoeS:'#3a1220',stripe:'#6a2a3a',sole:'#2a1018',line:'#1a0e18'},
+              girl:{col:['#3a3a6a','#30305a'],sh:['#262650','#1e1e44'],shoe:['#e2343c','#c02a32'],shoeS:'#a8242c',stripe:'#ffffff',line:'#2a1810'},
+              boy:{col:['#3a4a78','#2e3c66'],sh:['#283458','#202a4a'],shoe:['#3a6ad8','#2e58b8'],shoeS:'#2a4aa0',stripe:'#ffd24a',line:'#1c1018'}}[w.who];
+  for(const side of [1,0]){ const g=leg(th/w.P+.5*side+w.ph,w.A); let hop=0; if(kid) hop=.025*Math.max(0,Math.sin((th/w.P+w.ph)*Math.PI*4));
+    const ax=w.x+g.x*100*s, ay=w.G-(kid?8.5:10.3)*s*fs-(g.lift+hop)*100*s, kx=w.x+(g.x*.35+.04)*100*s;
+    // children: the leg only up to the coat / hoodie hem (their knees bend a little), so they read short beside the adults
+    if(w.who==='girl') slimLeg(c,[ax,ay],[kx-.01*s*100,w.G-.62*s*100],s*fs,LOOK.col[side],LOOK.sh[side],LOOK.line,1.35);
+    else if(w.who==='boy') jeansLeg(c,[ax,ay],[kx,w.G-.7*s*100],s*fs*.95,{col:LOOK.col[side],shade:LOOK.sh[side],px:Math.max(1.6,.22*s),line:LOOK.line});
+    else if(w.who==='woman') slimLeg(c,[ax,ay],[kx,-60],s*fs,LOOK.col[side],LOOK.sh[side],LOOK.line);
+    else jeansLeg(c,[ax,ay],[kx,-60],s,{col:LOOK.col[side],shade:LOOK.sh[side],px:Math.max(1.6,.22*s),line:LOOK.line});
+    sideFoot(c,ax,ay,s*fs,g.ang,{kind:'sneaker',px:Math.max(1.6,.24*s),shoe:LOOK.shoe[side],shoeS:LOOK.shoeS,stripe:LOOK.stripe,sole:LOOK.sole,line:LOOK.line}); }
+  const ph=th/w.P+w.ph;
+  if(w.who==='woman') hemBand(c,w.x+.02*s*100,w.G,s,.36,.62,'#3a3e6e','#282b52','#1a0e18',ph,.012);
+  if(w.who==='girl') hemBand(c,w.x+.03*s*100,w.G,s,.4,.3,'#f2c230','#c8901c','#2a1810',ph,.012);
+  if(w.who==='boy') hemBand(c,w.x+.02*s*100,w.G,s,.5,.32,'#d8424a','#a82a3a','#1c1018',ph,.006);
+  inkOuter(L,1.2,'#0b0a1c');
+  lightLayer(L,{ambient:'#8a84c8',ambientK:.3,key:[WALK[3].x,WALK[3].G-200,1100,'rgba(255,214,160,1)',.45],rims:[{dx:-3,dy:0,col:'rgba(255,220,170,1)',a:.7}]});
+  return L; }
+// small flowers standing in the cracks of the road (world x in metres along each row's ground)
+const FLW=[]; for(let k=0;k<16;k++){ const row=Math.floor(hash(k+.2)*3); FLW.push({wx:k*.62+hash(k)*.4, G:[520,720,1010][row], s:[6,8.5,11.5][row], kind:hash(k+.5)<.5?'d':(hash(k+.7)<.5?'y':'b')}); }
+function miniFlower(c,x,G,s,kind,sw){ const h=s*(7+3*hash(x)), tip=[x+sw*s*.8,G-h];
+  for(const sd of [-1,1]){ const P=[[x,G],[x+sd*s*1.6,G-s*1.9],[x+sd*s*2.9,G-s*1.4],[x+sd*s*1.2,G-s*.4]]; fillS(c,P,'#4c9a52'); inkC(c,P,Math.max(1,s*.16),'#143a1c'); }
+  ink(c,[[x,G],[x+sw*s*.3,G-h*.5],tip],Math.max(2.2,s*.5),'#143a1c',[0,.2]); ink(c,[[x,G],[x+sw*s*.3,G-h*.5],tip],Math.max(1.3,s*.3),'#5fae5c',[0,.25]);
+  const col=kind==='d'?['#fffaf2','#7a5a6a']:kind==='y'?['#ffd84a','#7a4c10']:['#9cc0ff','#24357a'], n=kind==='b'?5:9, r=s*(kind==='b'?1.1:1.7);
+  for(let k=0;k<n;k++){ const a=k/n*6.283, P=[[tip[0],tip[1]],[tip[0]+Math.cos(a-.3)*r*.6,tip[1]+Math.sin(a-.3)*r*.35],[tip[0]+Math.cos(a)*r,tip[1]+Math.sin(a)*r*.55],[tip[0]+Math.cos(a+.3)*r*.6,tip[1]+Math.sin(a+.3)*r*.35]]; fillS(c,P,col[0]); inkC(c,P,Math.max(.8,s*.1),col[1]); }
+  c.fillStyle='#ffc634'; c.beginPath(); c.ellipse(tip[0],tip[1],r*.3,r*.2,0,0,7); c.fill(); }
+let cache=null, ck=-1;
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, camX=V*t;
+  if(ck!==th){ cache=WALK.map(w=>drawWalker(th,w)); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  // the wet road: the warm lit street mirrored in it, sliding past at the speed of the far row
+  { const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#3a2a5a'); g.addColorStop(1,'#16102e'); X.fillStyle=g; X.fillRect(0,0,W,H);
+    const off=-(camX*WALK[1].PX*.9)%W; X.save(); X.globalAlpha=.5; X.filter='blur(6px)'; X.translate(0,H); X.scale(1,-1); X.drawImage(SKY,off,-200,W,H*1.3); X.drawImage(SKY,off+W,-200,W,H*1.3); X.restore(); }
+  X.save(); for(let k=0;k<900;k++){ const y=hash(k+.5)*H, pxm=lerp(500,1150,clamp((y-400)/680)), x=((hash(k)*30-camX)*pxm%(W+100)+W+100)%(W+100)-50; X.fillStyle=hash(k+.7)<.5?'rgba(190,160,240,.12)':'rgba(5,3,20,.2)'; X.fillRect(x,y,2.5,1.5); } X.restore();
+  // rings of light where every foot lands (they stay where they were struck), growing brighter as more people walk
+  X.save(); X.globalCompositeOperation='lighter';
+  WALK.forEach((w,wi)=>{ for(const side of [0,1]){ for(let k=-3;k<12;k++){ const ts=(k-w.ph-.5*side)*w.P; const age=t-ts; if(age<0||age>1.5) continue;
+    const wx=V*ts+(w.A)/1, x=w.x+(wx-camX)*w.PX+(w.A*w.PX)*0, y=w.G+2, a=1-age/1.5, rx=(w.hop?.6:1)*w.s*(5+60*Math.pow(age/1.5,.7)), ry=rx*.28;
+    X.strokeStyle=`rgba(255,214,140,${.95*a})`; X.lineWidth=Math.max(1.5,(.9*a+.2)*w.s); X.beginPath(); X.ellipse(x,y,rx,ry,0,0,7); X.stroke();
+    X.lineWidth=Math.max(1,.2*w.s); X.strokeStyle=`rgba(255,255,240,${.5*a})`; X.beginPath(); X.ellipse(x,y,rx*.66,ry*.66,0,0,7); X.stroke();
+    if(age<.6){ const gg=X.createRadialGradient(x,y,0,x,y,w.s*18); gg.addColorStop(0,`rgba(255,214,150,${.55*(1-age/.6)})`); gg.addColorStop(1,'rgba(255,220,160,0)'); X.fillStyle=gg; X.fillRect(x-w.s*18,y-w.s*18,w.s*36,w.s*36); } } } });
+  X.restore();
+  // the whole road warming as the rings pile up
+  glow(X,W/2,760,1200,'rgba(255,200,130,A)',.12+.1*ease(t/DUR));
+  // flowers in the cracks, sliding past with their row
+  FLW.forEach((f,k)=>{ const pxm=f.s*100*.92, x=((f.wx*pxm-camX*pxm)%(W+300)+W+300)%(W+300)-150; miniFlower(X,x,f.G,f.s*.95,f.kind,Math.sin(t*2+k)*.5); });
+  // each walker: its reflection close to the contact, then the walker
+  WALK.forEach((w,wi)=>{ const Lr=cache[wi], g=w.G, T=mkLayer(), tc=T.getContext('2d'); tc.save(); tc.filter='blur(1.8px)'; tc.translate(0,2*g); tc.scale(1,-1); tc.drawImage(Lr,0,0); tc.restore();
+    tc.globalCompositeOperation='destination-in'; const fg=tc.createLinearGradient(0,g,0,g+w.s*26); fg.addColorStop(0,'rgba(0,0,0,.5)'); fg.addColorStop(.35,'rgba(0,0,0,.2)'); fg.addColorStop(1,'rgba(0,0,0,0)'); tc.fillStyle=fg; tc.fillRect(0,0,W,H); X.drawImage(T,0,0);
+    if(w.who==='jesus') glow(X,w.x,w.G-60,520,'rgba(255,214,160,A)',.22);
+    X.drawImage(Lr,0,0); });
+  // light motes rising
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<60;k++){ const ph=(t*.25+hash(k))%1, x=hash(k+.3)*W+Math.sin(t*1.3+k)*15, y=1080-ph*1100; X.fillStyle=`rgba(255,226,170,${.55*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.4+hash(k+.5)*2.4,0,7); X.fill(); } X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0); grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
