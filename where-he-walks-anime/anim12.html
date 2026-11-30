@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="people2d.js"></script><script src="light2d.js"></script><script src="bggalilee.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="jesus3.js"></script><script src="people2d.js"></script><script src="light2d.js"></script><script src="hands2d.js"></script><script src="bggalilee.js"></script><script>
 // ===== shot 13: "Son of David from the shores of Galilee" (song 61.57-65.63, 4.06 s) =====
 // two fishermen sit in their boat on the shore mending a net; He calls from the left (His shoulder and open hand in the soft-focus foreground);
 // they stop, look up at Him; the younger one smiles and starts to rise.
@@ -11,14 +11,41 @@ let cache=null, ck=-1;
 function drawMen(th){ const L=mkLayer(), c=L.getContext('2d'), up=ease((th-1.0)/.6), up2=ease((th-1.25)/.6), rise=ease((th-2.4)/1.2);
   fisherman(c,{cx:1330,cy:470-30*rise,S:118,look:LOOK_FISH2,yaw:lerp(-.15,.4,up2),head:{pitch:lerp(-.38,.02,up2),lookX:lerp(.1,-.8,up2),lookY:lerp(.9,-.2,up2),smile:.55*up2,smileEye:.4*up2,eyeH:.9+.1*up2}});
   fisherman(c,{cx:980,cy:500,S:126,look:LOOK_FISH1,yaw:lerp(-.05,.45,up),head:{pitch:lerp(-.42,0,up),lookX:lerp(0,-.85,up),lookY:lerp(.95,-.25,up),smile:.25*up,eyeH:.9+.12*up,blink:th>=2.9&&th<3.0}});
-  // the boat: the near gunwale and hull in front of them, the net draped over it and over their laps, hands working the net
-  const HULL=[[560,GW-20],[1720,GW-40],[1790,GW+20],[1760,1130],[560,1130],[510,GW+30]]; fillS(c,HULL,'#7a5440');
-  inside(c,HULL,()=>{ fillS(c,[[500,GW-30],[1800,GW-50],[1800,GW+12],[500,GW+30]],'#a07858'); for(let k=0;k<7;k++) ink(c,[[520,GW+50+k*45],[1150,GW+62+k*45],[1790,GW+44+k*45]],3,'rgba(50,30,20,.45)',[.05,.05]); fillS(c,[[1300,GW-60],[1800,GW-60],[1800,1130],[1200,1130]],'rgba(60,36,40,.3)'); for(const x of [700,1500]) fillS(c,[[x,GW+10],[x+22,GW+10],[x+22,1130],[x,1130]],'rgba(50,30,20,.35)'); });
-  inkC(c,HULL,3,'#2a1810');
-  for(const [hx,hy,ph] of [[930,GW-14,0],[1060,GW-20,1.3],[1290,GW-26,2.1],[1420,GW-30,3.4]]){ const k=up*(hx<1200?1:0)+up2*(hx>1200?1:0), wob=Math.sin(th*7+ph)*6*(1-k);   // hands knotting the net, stilled as they look up
-    c.fillStyle=hx<1200?LOOK_FISH1.pal.skin:LOOK_FISH2.pal.skin; c.strokeStyle='#3a1e14'; c.lineWidth=2.5; c.beginPath(); c.ellipse(hx,hy+wob,21,13,-.15,0,7); c.fill(); c.stroke(); for(let f=0;f<3;f++){ c.beginPath(); c.moveTo(hx-12+f*9,hy+wob-9); c.lineTo(hx-10+f*9,hy+wob+2); c.lineWidth=1.4; c.strokeStyle='rgba(90,40,30,.6)'; c.stroke(); } }
-  c.strokeStyle='rgba(235,216,186,.85)'; c.lineWidth=2; for(let k=0;k<26;k++){ const x=840+k*28; c.beginPath(); c.moveTo(x,GW-30); c.quadraticCurveTo(x+12,GW+40,x-6,GW+150); c.stroke(); } for(let k=0;k<7;k++){ c.beginPath(); c.moveTo(830,GW-20+k*24); c.quadraticCurveTo(1150,GW+10+k*24,1560,GW-34+k*24); c.stroke(); }
-  c.fillStyle='#e8d8b8'; for(let k=0;k<6;k++){ c.beginPath(); c.arc(860+k*130,GW+140,9,0,7); c.fill(); }   // net floats
+  // the boat, drawn up on the sand: a long wooden hull seen from the side, its sheer rising to a tall stem at the bow (right) and a lower stern
+  // (left); lapped planks following the curve, a thick gunwale with a lit top, a rib or two; the net hangs over the side in a deep fold
+  const sheer=x=>{ const u=(x-470)/1440; return GW-30-120*Math.pow(Math.max(0,u-.55)/.45,2.2)-30*Math.pow(Math.max(0,.18-u)/.18,2); };   // top of the gunwale
+  const keel=x=>{ const u=(x-470)/1440; return 1150-90*Math.pow(Math.max(0,u-.6)/.4,1.6)-60*Math.pow(Math.max(0,.15-u)/.15,1.5); };
+  const HP=[]; for(let x=470;x<=1910;x+=20) HP.push([x,sheer(x)]); for(let x=1910;x>=470;x-=20) HP.push([x,keel(x)]);
+  fillS(c,HP,'#86603f');
+  inside(c,HP,()=>{
+    // lapped planks: each strake a band following the sheer, a dark lower edge and a thin lit upper edge
+    for(let k=1;k<9;k++){ const P=[]; for(let x=470;x<=1910;x+=30) P.push([x,lerp(sheer(x),keel(x),k/9)]); ink(c,P,4.5,'rgba(48,28,18,.55)',[0,0]); ink(c,P.map(p=>[p[0],p[1]+4]),2,'rgba(255,214,170,.28)',[0,0]); }
+    // the shade side: the hull curves away under the waterline; warm sunlight on the bow from the right
+    fillS(c,[[400,900],[2000,860],[2000,1200],[400,1200]],'rgba(40,22,26,.32)'); fillS(c,[[1560,500],[2000,500],[2000,1200],[1680,1200]],'rgba(255,200,150,.16)');
+    // wear: a few knots and scuffs in the wood
+    for(let k=0;k<14;k++){ const x=520+hash(k+70)*1300, y=lerp(sheer(x),keel(x),.2+.6*hash(k+71)); c.fillStyle='rgba(50,28,18,.45)'; c.beginPath(); c.ellipse(x,y,6+6*hash(k+72),3,0,0,7); c.fill(); } });
+  inkC(c,HP,3.5,'#2a1810');
+  // the gunwale: a thick rail along the top, lit on its top face; the stem post rising at the bow
+  { const T=[], B=[]; for(let x=470;x<=1880;x+=20){ T.push([x,sheer(x)-8]); B.push([x,sheer(x)+16]); } const R=T.concat(B.reverse()); fillS(c,R,'#a87c54'); inkC(c,R,3,'#2a1810'); ink(c,T.map(p=>[p[0],p[1]+3]),3,'rgba(255,226,186,.7)',[.02,.02]); }
+  { const S=[[1860,sheer(1860)+10],[1880,sheer(1880)-40],[1905,sheer(1905)-70],[1925,sheer(1905)-66],[1912,sheer(1880)-20],[1900,keel(1900)]]; fillS(c,S,'#7a5638'); inkC(c,S,3,'#2a1810'); }
+  // the net: piled over the gunwale between the two men and hanging down the side in a deep fold, cork floats along its top line
+  const NX0=800, NX1=1600, top=x=>sheer(x)-4, bot=x=>{ const u=(x-NX0)/(NX1-NX0); return sheer(x)+70+150*Math.sin(Math.PI*u)+18*Math.sin(u*9); };
+  const NP=[]; for(let x=NX0;x<=NX1;x+=20) NP.push([x,top(x)]); for(let x=NX1;x>=NX0;x-=20) NP.push([x,bot(x)]);
+  c.save(); pathOf(c,cr(NP,true,4)); c.clip(); c.fillStyle='rgba(120,92,60,.25)'; c.fillRect(NX0,GW-200,NX1-NX0,500);
+    c.strokeStyle='rgba(238,222,192,.9)'; c.lineWidth=1.8;
+    for(let k=-20;k<40;k++){ c.beginPath(); for(let q=0;q<=20;q++){ const x=NX0+k*26+q*14, u=clamp((x-NX0)/(NX1-NX0)), y=top(x)+q*14*(1+.6*Math.sin(Math.PI*u)); q?c.lineTo(x,y):c.moveTo(x,y); } c.stroke();
+      c.beginPath(); for(let q=0;q<=20;q++){ const x=NX0+k*26-q*14+280, u=clamp((x-NX0)/(NX1-NX0)), y=top(x)+q*14*(1+.6*Math.sin(Math.PI*u)); q?c.lineTo(x,y):c.moveTo(x,y); } c.stroke(); }
+  c.restore();
+  ink(c,NP.slice(NP.length/2|0),2.5,'rgba(200,180,150,.9)',[.05,.05]);
+  for(let k=0;k<7;k++){ const x=NX0+40+k*115, y=top(x)-2; c.fillStyle='#d8b880'; c.beginPath(); c.ellipse(x,y,14,9,0,0,7); c.fill(); c.strokeStyle='#5a3a20'; c.lineWidth=2; c.stroke(); c.fillStyle='rgba(255,240,210,.6)'; c.beginPath(); c.ellipse(x-3,y-3,6,3,0,0,7); c.fill(); }
+  // their hands on the net at the gunwale: forearms in their sleeves coming forward over the rail, fists holding the cords (still as they look up)
+  for(const [hx,ph,LK,side] of [[930,0,LOOK_FISH1,-1],[1070,1.3,LOOK_FISH1,1],[1290,2.1,LOOK_FISH2,-1],[1430,3.4,LOOK_FISH2,1]]){ const k=hx<1200?up:up2, wob=Math.sin(th*7+ph)*6*(1-k), hy=sheer(hx)-6+wob;
+    const sh=[hx+side*78,hy-52], el=[hx+side*40,hy-24], sl=LK.tunic;   // short foreshortened forearms: from the elbow at the body's side to the wrist on the rail
+    for(const [w,col] of [[42,'#2a1810'],[36,sl[0]]]) ink(c,[sh,el,[hx+side*4,hy-10]],w,col,[.02,.05]);
+    ink(c,[[sh[0]-side*4,sh[1]+12],[el[0],el[1]+8],[hx+side*6,hy-2]],9,sl[1],[.2,.3]);
+    c.fillStyle=sl[1]; c.beginPath(); c.ellipse(hx+side*6,hy-10,21,15,-side*.5,0,7); c.fill(); c.strokeStyle='#2a1810'; c.lineWidth=2.5; c.stroke();   // the cuff
+    ink(c,[[hx-16,hy+26],[hx+18,hy-10]],3,'rgba(238,222,192,.95)',[.05,.05]);   // the cord in the fist
+    handBack(c,hx+side*4,hy+2,5.2,side<0?2.1:-2.1,{flip:side>0,curl:.8,col:LK.pal.skin,shade:LK.pal.skinS,line:'#3a1e14',px:2.4,fw:2.3}); }
   inkOuter(L,1.4,'#2a1810');
   lightLayer(L,{ambient:'#f0d6c4',ambientK:.12,key:[1500,380,900,'rgba(255,220,170,1)',.3],rims:[{dx:3,dy:-1,col:'rgba(255,236,196,1)',a:.75}]});
   // Him in the foreground at the left, out of focus: shoulder, hair and the open hand held out to them
