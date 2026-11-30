@@ -75,7 +75,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 40 | 197.03-201.09 | DONE: People of all ages embrace. | |
 | 41 | 201.09-205.15 | DONE: Callbacks: the woman, the old man and the kids, all smiling. | |
 | 42 | 205.15-209.21 | DONE: The "JESUS CHRIST LOVES YOU" sign shines in the sunrise. | end hall (have) |
-| 43 | 209.21-213.27 | "Every step you move": feet dancing and walking (callback). | feet |
+| 43 | 209.21-213.27 | DONE: "Every step you move": feet dancing and walking (callback). | feet |
 | 44 | 213.27-217.33 | Flowers along the street; a rainbow over the rooftops. | |
 | 45 | 217.33-225.44 | Long tracking shot along the crowd following Him toward the light. | |
 | 46 | 225.44-229.50 | The young person helps another sad person up: the light is passed on. | |

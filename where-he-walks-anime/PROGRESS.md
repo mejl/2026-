@@ -135,6 +135,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 30 Nov, 10:03-10:05 CET (block 1 of 2): shot 42 done ("JESUS CHRIST LOVES YOU" in the sunrise, song 205.15-209.21, 97 frames; `anim44.html`, still `kf54.png`). A low angle close on the sign box over the end of the street, the street's walls leaning in either side, wires across: the morning sun comes up behind the sign's upper right corner with rays and light spilling over its top edge; a ripple of brightness runs letter by letter along "JESUS CHRIST" and then "LOVES YOU", and the neon warms from blue and pink to gold; birds cross the sky, petals of light drift; a slow push-in. Honest note: a graphic, simple shot (flat box, flat walls) - it works as a title-like beat rather than as a painted background.
 
+- 30 Nov, 10:05-10:11 CET (block 2 of 2): shot 43 done ("every step you move", dancing feet, song 209.21-213.27, 97 frames; `anim45.html`, still `kf55.png`). The callback to shots 09 and 24, now in full morning sun on warm, dry ground (the shot 24 page in a daylight version): the same feet - His sandals under the robe, the sneakers, the old man's shoes, the woman's flats, the children's red and blue shoes - now dance: bigger lifts and a hop on every step, the children skipping; every footfall rings out in gold and a little flower springs up where it landed and stays as the camera moves on. The full cut now runs 0-213.25 s (shots 01-43). Honest note: as in shot 24, the upper half of the frame is mostly cloth; the ground is a plain warm colour without paving detail.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -146,7 +148,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 43 (song 209.21-213.27, round(213.27*24) - 5021 = 97 frames): "Every step you move" - feet dancing and walking (a callback to 09/24, now in full daylight on dry warm pavement: the feet from shot 24 dancing - hops, a twirl, the children skipping - every step leaving gold light and little flowers springing up). Then shot 44 (flowers along the street; a rainbow over the rooftops).
+1. Shot 44 (song 213.27-217.33, round(217.33*24) - 5118 = 98 frames): flowers along the street; a rainbow over the rooftops (the street in daylight from a raised angle, flowers in window boxes and along the kerbs, a rainbow arching over the rooftops at the end). Then shot 45 (a long tracking shot along the crowd following Him toward the light, 8.1 s).
    Note: the full cut is rebuilt at crf 34 (21.1 MB); if it passes 28 MB, send only the new shots.
    Later: the crane shots 01 and 11 could be redone with `skyline2d.js` for a consistent painted look.
    Note: the full cut is now 25.7 MB at crf 28; from the next rebuild use crf 30 (or send only the new shots) to stay under 30 MB.
