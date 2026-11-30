@@ -8,10 +8,11 @@ function makeCity(seed,w,h,o={}){ const R=q=>{ const x=Math.sin((q+seed*13.37)*1
   const base=o.base||h*.62;            // where the farthest row stands
   const LAY=[{s:.3,y:base,hmin:40,hmax:230,wmin:26,wmax:80},{s:.42,y:base+h*.05,hmin:60,hmax:330,wmin:36,wmax:110},{s:.58,y:base+h*.12,hmin:90,hmax:470,wmin:50,wmax:150},
              {s:.8,y:base+h*.22,hmin:130,hmax:560,wmin:80,wmax:220},{s:1.1,y:base+h*.36,hmin:160,hmax:640,wmin:140,wmax:330}];
+  if(o.rowY) o.rowY.forEach((y,i)=>LAY[i].y=y);
   const rows=LAY.map((L,li)=>{ const B=[]; let x=-40-r()*60;
     while(x<w+40){ const bw=L.wmin+r()*(L.wmax-L.wmin), tall=r()<.1?1.7:1, bh=(L.hmin+Math.pow(r(),1.5)*(L.hmax-L.hmin))*tall;
       const style=r(), roof=r();
-      B.push({x,w:bw,top:L.y-bh,bot:L.y+h*.2,li,s:L.s,
+      B.push({x,w:bw,top:L.y-bh,bot:L.y+(o.botK??.2)*h,li,s:L.s,
         style:style<.55?'grid':style<.75?'band':style<.88?'strip':'dark', lit:.12+Math.pow(r(),1.3)*.5,
         roof:bh>L.hmax*.8&&roof<.35&&bw<L.wmax*.7?'spire':roof<.5?'step':roof<.62?'slant':'flat',
         tank:r()<.35, ac:Math.floor(r()*3), rail:r()<.4, ant:r()<.3, bill:li>=2&&r()<.12, neon:li>=3&&r()<.3, side:r()<.5?-1:1, k:r(), id:li*1000+B.length});
@@ -36,23 +37,13 @@ function cityWindows(S){ const out=[];
 // paint the plate. o.dark: 0..1 how many lit windows are switched off (the sad city); o.winOn(win) overrides per window; o.sky: gradient stops
 function paintCity(X,S,o={}){ const {w,h,rows,LAY}=S; const GL=_C(w,h), gl=GL.getContext('2d');
   // sky: deep night, warmer and redder toward the city
-  const SK=o.sky||['#05071e','#141244','#3a2462','#6a3a78']; let g=X.createLinearGradient(0,0,0,LAY[0].y); g.addColorStop(0,SK[0]); g.addColorStop(.45,SK[1]); g.addColorStop(.8,SK[2]); g.addColorStop(1,SK[3]); X.fillStyle=g; X.fillRect(0,0,w,h);
+  const SK=o.sky||['#05071e','#141244','#3a2462','#6a3a78']; let g; if(!o.noSky){ g=X.createLinearGradient(0,0,0,LAY[0].y); g.addColorStop(0,SK[0]); g.addColorStop(.45,SK[1]); g.addColorStop(.8,SK[2]); g.addColorStop(1,SK[3]); X.fillStyle=g; X.fillRect(0,0,w,h); }
   // rain clouds: dark masses lit from below by the city
-  if(!o.noClouds){ const CL=_C(w,h), c=CL.getContext('2d');
-    for(let k=0;k<12;k++){ const cx=S.R(500+k)*w*1.2-w*.1, cy=LAY[0].y*(.1+.6*S.R(520+k)), cw=320+S.R(540+k)*560, ch=50+S.R(560+k)*60, glowK=Math.pow(cy/LAY[0].y,1.3);
-      const puffs=[]; for(let m=0;m<10;m++){ const u=m/9; puffs.push([cx+(u-.5)*cw+S.R(600+k*9+m)*30, cy-Math.sin(u*Math.PI)*ch*.55+S.R(700+k*9+m)*14, ch*(.45+.55*Math.sin(u*Math.PI))*(.8+.4*S.R(800+k*9+m))]); }
-      const fill=(cc,dy,col)=>{ cc.fillStyle=col; cc.beginPath(); puffs.forEach(([x,y,r])=>{ cc.moveTo(x+r*1.4,y+dy); cc.ellipse(x,y+dy,r*1.4,r,0,0,7); }); cc.fill(); cc.fillRect(cx-cw*.45,cy+dy-ch*.1,cw*.9,ch*.42); };
-      const T=_C(w,h), t=T.getContext('2d'); fill(t,0,`rgb(${Math.round(26+18*glowK)},${Math.round(22+10*glowK)},${Math.round(62+16*glowK)})`);
-      // the underside catches the city's glow: the cloud minus itself moved up leaves a lit rim along the bottom
-      const U=_C(w,h), u=U.getContext('2d'); fill(u,0,`rgba(${Math.round(110+80*glowK)},${Math.round(60+30*glowK)},${Math.round(120+20*glowK)},${.55+.35*glowK})`); u.globalCompositeOperation='destination-out'; fill(u,-ch*.22,'#000'); t.drawImage(U,0,0);
-      // a cooler top edge from the moonless sky
-      const V=_C(w,h), v=V.getContext('2d'); fill(v,0,'rgba(90,90,160,.35)'); v.globalCompositeOperation='destination-out'; fill(v,ch*.12,'#000'); t.drawImage(V,0,0);
-      c.globalAlpha=.92; c.drawImage(T,0,0); c.globalAlpha=1; }
-    X.save(); X.filter='blur(4px)'; X.drawImage(CL,0,0); X.restore(); }
+  if(!o.noClouds&&!o.noSky) for(let k=0;k<12;k++){ const cx=S.R(500+k)*w*1.2-w*.1, cy=LAY[0].y*(.1+.6*S.R(520+k)), cw=320+S.R(540+k)*560, ch=50+S.R(560+k)*60, sp=cloudSprite(S,k,cw,ch,Math.pow(cy/LAY[0].y,1.3)); X.globalAlpha=.92; X.drawImage(sp,cx-sp.width/2,cy-sp.height/2); X.globalAlpha=1; }
   // the glow of the city on the low sky
-  g=X.createLinearGradient(0,LAY[0].y-420,0,LAY[0].y); g.addColorStop(0,'rgba(200,90,150,0)'); g.addColorStop(1,'rgba(210,100,150,.4)'); X.fillStyle=g; X.fillRect(0,LAY[0].y-420,w,420);
+  if(!o.noSky){ g=X.createLinearGradient(0,LAY[0].y-420,0,LAY[0].y); g.addColorStop(0,'rgba(200,90,150,0)'); g.addColorStop(1,'rgba(210,100,150,.4)'); X.fillStyle=g; X.fillRect(0,LAY[0].y-420,w,420); }
   const wins=o.wins||cityWindows(S);
-  rows.forEach((row,li)=>{ const L=LAY[li], haze=[.62,.46,.3,.14,0][li], s=L.s;
+  rows.forEach((row,li)=>{ if(o.onlyRow!=null&&li!==o.onlyRow) return; const L=LAY[li], haze=[.62,.46,.3,.14,0][li], s=L.s;
     const face=_mx('#120e30','#4a3c84',haze), sideC=_mx('#0a0820','#3a2e6c',haze), rim=`rgba(${li<2?'200,170,240':'230,170,230'},${.25+.2*li/4})`;
     row.forEach(b=>{ const {x,top,bot}=b, bw=b.w, sw=bw*.12;
       X.save();
@@ -90,7 +81,7 @@ function paintCity(X,S,o={}){ const {w,h,rows,LAY}=S; const GL=_C(w,h), gl=GL.ge
     });
     // windows of this row
     wins.forEach(wd=>{ if(wd.li!==li) return; const on=o.winOn?o.winOn(wd):wd.lit; const b=wd.b; if(wd.y>b.bot) return;
-      if(on){ const c=wd.col; const gw=X.createLinearGradient(0,wd.y,0,wd.y+wd.h); gw.addColorStop(0,c[1]); gw.addColorStop(1,c[0]); X.fillStyle=gw; X.globalAlpha=(1-haze*.55)*(wd.band&&li>=3?.55:1); X.fillRect(wd.x,wd.y,wd.w,wd.h);
+      if(on){ const c=o.colOf?o.colOf(wd):wd.col; const gw=X.createLinearGradient(0,wd.y,0,wd.y+wd.h); gw.addColorStop(0,c[1]); gw.addColorStop(1,c[0]); X.fillStyle=gw; X.globalAlpha=(1-haze*.55)*(wd.band&&li>=3?.55:1); X.fillRect(wd.x,wd.y,wd.w,wd.h);
         if(wd.band){ X.globalAlpha=1; X.fillStyle='rgba(20,14,50,.55)'; for(let q=wd.x+14*s;q<wd.x+wd.w;q+=22*s) X.fillRect(q,wd.y,Math.max(1,2*s),wd.h); }
         if(wd.curtain&&!wd.band){ X.fillStyle='rgba(60,30,60,.35)'; X.fillRect(wd.x,wd.y,wd.w*.45,wd.h); } X.globalAlpha=1;
         gl.fillStyle=c[0]; gl.globalAlpha=.55*(1-haze*.5); gl.fillRect(wd.x-wd.w*.3,wd.y-wd.h*.2,wd.w*1.6,wd.h*1.4); gl.globalAlpha=1; }
@@ -102,10 +93,18 @@ function paintCity(X,S,o={}){ const {w,h,rows,LAY}=S; const GL=_C(w,h), gl=GL.ge
     // this row's window and neon glow, bloomed now so the nearer rows cover it
     X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(5px)'; X.globalAlpha=.65; X.drawImage(GL,0,0); X.filter='blur(18px)'; X.globalAlpha=.4; X.drawImage(GL,0,0); X.restore(); gl.clearRect(0,0,w,h);
     // glowing mist from the streets at the foot of this row (it silhouettes the next row against it)
-    const mg=X.createLinearGradient(0,L.y-(150-20*li)*1.2,0,L.y+20); mg.addColorStop(0,'rgba(190,100,170,0)'); mg.addColorStop(.7,`rgba(200,110,170,${.32-.06*li})`); mg.addColorStop(1,`rgba(230,140,180,${.42-.08*li})`); X.fillStyle=mg; if(li<4) X.fillRect(0,L.y-(150-20*li)*1.2,w,(150-20*li)*1.2+20);
+    const mg=X.createLinearGradient(0,L.y-(150-20*li)*1.2,0,L.y+20); const MC=o.mist||[200,110,170]; mg.addColorStop(0,`rgba(${MC},0)`); mg.addColorStop(.7,`rgba(${MC},${.32-.06*li})`); mg.addColorStop(1,`rgba(${MC.map(v=>Math.min(255,v+30))},${.42-.08*li})`); X.fillStyle=mg; if(li<4) X.fillRect(0,L.y-(150-20*li)*1.2,w,(150-20*li)*1.2+20);
   });
   // a faint painted grain
-  for(let i=0;i<9000;i++){ const x=S.R(9000+i)*w, y=S.R(19000+i)*h; X.fillStyle=S.R(29000+i)<.5?'rgba(255,240,255,.035)':'rgba(0,0,20,.05)'; X.fillRect(x,y,2,2); }
+  if(!o.noSky) for(let i=0;i<9000;i++){ const x=S.R(9000+i)*w, y=S.R(19000+i)*h; X.fillStyle=S.R(29000+i)<.5?'rgba(255,240,255,.035)':'rgba(0,0,20,.05)'; X.fillRect(x,y,2,2); }
   return wins; }
 // red aviation beacons on the antennas, blinking
 function cityBeacons(X,S,t){ S.rows.forEach(row=>row.forEach(b=>{ if(!b.beacon) return; const on=((t*.8+b.k)%1)<.45; if(!on) return; const s=b.s; X.fillStyle='#ff4a4a'; X.beginPath(); X.arc(b.beacon[0],b.beacon[1],2.4*s+1,0,7); X.fill(); glow(X,b.beacon[0],b.beacon[1],16*s+6,'rgba(255,70,70,A)',.7); })); }
+// one rain cloud as a sprite: a dark mass of puffs, its underside lit by the city below, a cooler top edge
+function cloudSprite(S,k,cw,ch,glowK){ const SW=Math.ceil(cw*1.5+ch*3), SH=Math.ceil(ch*3.2), cx=SW/2, cy=SH*.58, C=_C(SW,SH), c=C.getContext('2d');
+  const puffs=[]; for(let m=0;m<10;m++){ const u=m/9; puffs.push([cx+(u-.5)*cw+S.R(600+k*9+m)*30, cy-Math.sin(u*Math.PI)*ch*.55+S.R(700+k*9+m)*14, ch*(.45+.55*Math.sin(u*Math.PI))*(.8+.4*S.R(800+k*9+m))]); }
+  const fill=(cc,dy,col)=>{ cc.fillStyle=col; cc.beginPath(); puffs.forEach(([x,y,r])=>{ cc.moveTo(x+r*1.4,y+dy); cc.ellipse(x,y+dy,r*1.4,r,0,0,7); }); cc.fill(); cc.fillRect(cx-cw*.45,cy+dy-ch*.1,cw*.9,ch*.42); };
+  const T=_C(SW,SH), t=T.getContext('2d'); fill(t,0,`rgb(${Math.round(26+18*glowK)},${Math.round(22+10*glowK)},${Math.round(62+16*glowK)})`);
+  const U=_C(SW,SH), u=U.getContext('2d'); fill(u,0,`rgba(${Math.round(110+80*glowK)},${Math.round(60+30*glowK)},${Math.round(120+20*glowK)},${.55+.35*glowK})`); u.globalCompositeOperation='destination-out'; fill(u,-ch*.22,'#000'); t.drawImage(U,0,0);
+  const V=_C(SW,SH), v=V.getContext('2d'); fill(v,0,'rgba(90,90,160,.35)'); v.globalCompositeOperation='destination-out'; fill(v,ch*.12,'#000'); t.drawImage(V,0,0);
+  c.filter='blur(4px)'; c.drawImage(T,0,0); return C; }

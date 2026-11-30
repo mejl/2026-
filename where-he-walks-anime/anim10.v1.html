@@ -1,0 +1,72 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="bgneon.js"></script><script>
+// ===== shot 11: crane up over the city (song 46.85-57.51, 10.66 s) =====
+// the camera rises from their street to high above the night city: His light runs out along the streets block by block and the
+// windows come on behind it; then the camera tilts up into the sky, the clouds part around a warm glow, and the frame fills with light (into verse 1).
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const GLC=document.createElement('canvas'); GLC.width=1920; GLC.height=1080; const GL=GLC.getContext('2d'); GL.globalCompositeOperation='lighter';
+const FPS=24, DUR=10.66, F=1150, ORG=[0,80];
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)), mix=(a,b,t)=>{ const A=hx(a),B=hx(b); return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')})`; };
+// city: blocks between streets every 40 m (streets on x=k*40 and z=k*40), 1-4 buildings per block
+const B=[]; for(let i=-18;i<18;i++) for(let j=-3;j<40;j++){ const x0=i*40+5, z0=j*40+5, n=1+Math.floor(hash(i*31+j*7)*3.2);
+  for(let k=0;k<n;k++){ const sp=n===1?[0,30]:[k*30/n+(k?1:0),(k+1)*30/n-1]; const far=Math.hypot(i*40,j*40-80)/1100;
+    const h=(8+Math.pow(hash(i*13+j*17+k*5),2.2)*70)*(1+.8*Math.max(0,1-Math.hypot(i*40-200,j*40-700)/500))+(hash(i+j*3+k)<.04?90:0);
+    const deep=hash(i*5+j*11+k)<.5; B.push({x0:x0+(deep?0:sp[0]),x1:x0+(deep?30:sp[1]),z0:z0+(deep?sp[0]:0),z1:z0+(deep?sp[1]:30),h,col:['#221d56','#1c1a4e','#28205e','#1e1b52','#251f5a'][Math.floor(hash(i*3+j*5+k*7)*5)],
+      dist:Math.abs(x0+15-ORG[0])+Math.abs(z0+15-ORG[1]),seed:i*977+j*131+k*17}); } }
+let cam;
+function setCam(t){ const r=ease(t/6.6), tilt=ease((t-6.2)/3.0);
+  const h=lerp(14,560,Math.pow(r,1.15)), z=lerp(30,-300,r), pitch=lerp(-.08,-.62,ease(t/5.5))*(1-tilt)+.32*tilt;
+  cam={x:lerp(-3,-40,r),y:h,z,p:pitch,cp:Math.cos(pitch),sp:Math.sin(pitch)}; }
+function proj(x,y,z){ const dx=x-cam.x, dy=y-cam.y, dz=z-cam.z; const df=dy*cam.sp+dz*cam.cp, du=dy*cam.cp-dz*cam.sp; if(df<1) return null; return [W/2+F*dx/df, H/2-F*du/df, df]; }
+function poly(pts){ O.beginPath(); pts.forEach((p,i)=>i?O.lineTo(p[0],p[1]):O.moveTo(p[0],p[1])); O.closePath(); }
+const RAD=t=>lerp(0,1700,Math.pow(ease((t-.4)/6.4),1.1));
+function renderFrame(i){ const t=i/FPS; setCam(t); const rad=RAD(t), horizon=H/2+F*Math.tan(-cam.p)*-1;
+  O.setTransform(1,0,0,1,0,0); O.globalCompositeOperation='source-over'; O.globalAlpha=1; O.filter='none';
+  // sky (dawn glow grows as the light spreads), stars
+  const dawn=ease((t-5)/4.5); let g=O.createLinearGradient(0,horizon-900,0,horizon); g.addColorStop(0,mix('#05061e','#2a2a7a',dawn)); g.addColorStop(.6,mix('#1a1450','#8a5a9a',dawn)); g.addColorStop(1,mix('#5a2c7a','#ffb88a',dawn)); O.fillStyle=g; O.fillRect(0,0,W,H);
+  for(let k=0;k<180;k++){ const x=hash(k)*W, y=horizon-60-hash(k+.5)*1400; if(y<-5||y>H) continue; O.fillStyle=`rgba(255,248,230,${(.2+hash(k+.7)*.6)*(1-dawn*.8)})`; O.fillRect(x,y,1.6,1.6); }
+  // ground
+  g=O.createLinearGradient(0,horizon,0,H); g.addColorStop(0,'#3a2a6a'); g.addColorStop(1,'#0c0a24'); O.fillStyle=g; O.fillRect(0,Math.max(0,horizon),W,H);
+  // streets: dark strips; lit pieces glow warm once the light front has passed
+  O.save(); O.globalCompositeOperation='lighter';
+  for(let k=-14;k<=14;k++) for(let j=-3;j<34;j++){ for(const dir of [0,1]){
+    const a=dir?[k*40,j*40]:[j*40-560+0,k*40+80*0], seg=dir?[[k*40-4,j*40],[k*40+4,j*40],[k*40+4,j*40+40],[k*40-4,j*40+40]]:[[k*40,j*40-4],[k*40+40,j*40-4],[k*40+40,j*40+4],[k*40,j*40+4]];
+    const cx=(seg[0][0]+seg[2][0])/2, cz=(seg[0][1]+seg[2][1])/2, d=Math.abs(cx-ORG[0])+Math.abs(cz-ORG[1]); if(d>rad) continue;
+    const P=seg.map(p=>proj(p[0],0,p[1])); if(P.some(p=>!p)) continue; const front=Math.exp(-Math.pow((rad-d)/60,2)), a2=Math.min(1,.35+1.2*front)*(1-Math.min(.6,P[0][2]/3000))*Math.min(1,P[0][2]/120);
+    poly(P); O.fillStyle=`rgba(255,${Math.round(200+40*front)},${Math.round(130+80*front)},${a2})`; O.fill(); } }
+  O.restore();
+  // buildings, far to near; visible faces only; atmospheric haze with distance; windows as floor lines, warm once lit
+  const vis=B.map(b=>({b,d:Math.hypot((b.x0+b.x1)/2-cam.x,(b.z0+b.z1)/2-cam.z,b.h/2-cam.y)})).filter(o=>o.d<2600).sort((a,b)=>b.d-a.d);
+  for(const {b,d} of vis){ const lit=b.dist<rad, fog=Math.min(.55,d/3200), cx=(b.x0+b.x1)/2, cz=(b.z0+b.z1)/2;
+    const faces=[]; if(cam.z<b.z0) faces.push([[b.x0,b.z0],[b.x1,b.z0]]); if(cam.z>b.z1) faces.push([[b.x1,b.z1],[b.x0,b.z1]]); if(cam.x<b.x0) faces.push([[b.x0,b.z1],[b.x0,b.z0]]); if(cam.x>b.x1) faces.push([[b.x1,b.z0],[b.x1,b.z1]]);
+    for(const [p,q] of faces){ const A=proj(p[0],0,p[1]), Bq=proj(q[0],0,q[1]), C=proj(q[0],b.h,q[1]), D=proj(p[0],b.h,p[1]); if(!A||!Bq||!C||!D) continue;
+      const side=p[0]===q[0]; poly([A,Bq,C,D]); O.fillStyle=mix(side?b.col:mix(b.col,'#000000',.25).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,r,g2,bb)=>'#'+[r,g2,bb].map(v=>(+v).toString(16).padStart(2,'0')).join('')),'#3a3070',fog); O.fill();
+      const ph=Math.abs(A[1]-D[1]); if(ph>10){ const floors=Math.min(14,Math.floor(b.h/3.5)); O.lineWidth=Math.max(.6,Math.min(3,ph/floors*.35)); O.setLineDash([Math.max(1.5,Math.abs(Bq[0]-A[0])/14),Math.max(1.5,Math.abs(Bq[0]-A[0])/22)]);
+        for(let f=1;f<floors;f++){ const u=f/floors, a=[lerp(A[0],D[0],u),lerp(A[1],D[1],u)], c=[lerp(Bq[0],C[0],u),lerp(Bq[1],C[1],u)], on=hash(b.seed+f*.37)<(lit?.75:.2);
+          if(!on) continue; O.strokeStyle=lit?`rgba(255,${200+Math.floor(hash(b.seed+f)*40)},${130+Math.floor(hash(b.seed+f*2)*60)},${.85-fog*.5})`:`rgba(150,170,255,${.35-fog*.25})`; O.beginPath(); O.moveTo(...a); O.lineTo(...c); O.stroke(); }
+        O.setLineDash([]); } }
+    const T=[proj(b.x0,b.h,b.z0),proj(b.x1,b.h,b.z0),proj(b.x1,b.h,b.z1),proj(b.x0,b.h,b.z1)]; if(T.every(Boolean)){ poly(T); O.fillStyle=mix(mix(b.col,'#4a4290',.35).replace(/rgb\((\d+),(\d+),(\d+)\)/,(m,r,g2,bb)=>'#'+[r,g2,bb].map(v=>(+v).toString(16).padStart(2,'0')).join('')),'#463a80',fog); O.fill();
+      if(lit){ O.fillStyle=`rgba(255,200,140,${.12*(1-fog)})`; O.fill(); } } }
+  GL.clearRect(0,0,W,H); { const O=GL;
+  for(let k=-14;k<=14;k++) for(let j=-3;j<34;j++) for(const dir of [0,1]){ const seg=dir?[[k*40-5,j*40],[k*40+5,j*40],[k*40+5,j*40+40],[k*40-5,j*40+40]]:[[k*40,j*40-5],[k*40+40,j*40-5],[k*40+40,j*40+5],[k*40,j*40+5]];
+    const cx=(seg[0][0]+seg[2][0])/2, cz=(seg[0][1]+seg[2][1])/2, d=Math.abs(cx-ORG[0])+Math.abs(cz-ORG[1]); if(d>rad) continue; const P=seg.map(p=>proj(p[0],2,p[1])); if(P.some(p=>!p)) continue;
+    const front=Math.exp(-Math.pow((rad-d)/70,2)), al=(.22+.5*front)*Math.min(1,cam.y/120)*(1-Math.min(.7,P[0][2]/3500)); O.beginPath(); P.forEach((p,i)=>i?O.lineTo(p[0],p[1]):O.moveTo(p[0],p[1])); O.closePath(); O.fillStyle=`rgba(255,${205+Math.round(40*front)},${140+Math.round(80*front)},${al})`; O.fill(); } }
+  O.save(); O.globalCompositeOperation='lighter'; O.filter='blur(5px)'; O.drawImage(GLC,0,0); O.restore();
+  { const g5=O.createLinearGradient(0,horizon-120,0,horizon+80); g5.addColorStop(0,'rgba(150,110,200,0)'); g5.addColorStop(.6,`rgba(${Math.round(lerp(150,255,dawn))},${Math.round(lerp(110,200,dawn))},${Math.round(lerp(200,170,dawn))},.45)`); g5.addColorStop(1,'rgba(150,110,200,0)'); O.fillStyle=g5; O.fillRect(0,horizon-120,W,200); }
+  // His light at the origin: a bright point and a halo, growing small as we rise
+  { const p=proj(ORG[0],1.5,ORG[1]); if(p){ const s=clamp(F*3/p[2],.04,.5); O.save(); O.globalCompositeOperation='lighter'; let gg=O.createRadialGradient(p[0],p[1],0,p[0],p[1],40+320*s); gg.addColorStop(0,'rgba(255,250,230,.95)'); gg.addColorStop(.2,'rgba(255,214,150,.5)'); gg.addColorStop(1,'rgba(255,190,120,0)'); O.fillStyle=gg; O.fillRect(0,0,W,H); O.restore(); } }
+  // clouds: a bank across the sky that parts from the centre as the camera tilts up, a warm glow and rays behind
+  const cl=ease((t-6.3)/1.4), part=ease((t-7.3)/2.2); if(cl>0){ const cy=horizon-480; O.save(); O.globalAlpha=cl; O.globalCompositeOperation='lighter'; let gg=O.createRadialGradient(W/2,cy,0,W/2,cy,1000); gg.addColorStop(0,`rgba(255,236,200,${.1+.7*part})`); gg.addColorStop(1,'rgba(255,200,150,0)'); O.fillStyle=gg; O.fillRect(0,0,W,H);
+      for(let k=0;k<18;k++){ const a=-Math.PI/2+(k-8.5)*.13, l=1500*part; const g3=O.createLinearGradient(W/2,cy,W/2+Math.cos(a)*l,cy+Math.sin(a)*l); g3.addColorStop(0,`rgba(255,240,210,${.22*part})`); g3.addColorStop(1,'rgba(255,240,210,0)'); O.strokeStyle=g3; O.lineWidth=24+40*hash(k); O.beginPath(); O.moveTo(W/2,cy); O.lineTo(W/2+Math.cos(a)*l,cy+Math.sin(a)*l); O.stroke(); }
+      O.restore();
+      // cloud puffs: each cloud is a cluster of soft round puffs, dark undersides, edges lit by the glow; they slide apart from the centre
+      O.save(); O.globalAlpha=cl; O.filter='blur(10px)'; for(let k=0;k<14;k++){ const side=k%2?1:-1, base=(60+hash(k)*760)*side, x0=W/2+base+side*part*(520+380*hash(k+.3)), y0=cy-300+hash(k+.6)*560, r=120+hash(k+.9)*150, lk=.2+.65*part*Math.max(0,1-Math.abs(base)/900);
+        for(let m=0;m<7;m++){ const x=x0+(m-3)*r*.45+hash(k*7+m)*r*.3, y=y0-Math.sin((m/6)*Math.PI)*r*.35+hash(k*7+m+.5)*r*.2, rr=r*(.45+.35*Math.sin((m/6)*Math.PI));
+          const g4=O.createRadialGradient(x-side*rr*.25,y-rr*.35,rr*.1,x,y,rr); g4.addColorStop(0,mix('#5a4a8a','#ffe4c8',lk)); g4.addColorStop(.75,mix('#2e2660','#c890a8',lk*.8)); g4.addColorStop(1,mix('#241e52','#8a6090',lk*.6)); O.fillStyle=g4; O.beginPath(); O.arc(x,y,rr,0,7); O.fill(); } } O.restore(); }
+  // rain in the first seconds (we are still in the street), fading as we rise above it
+  const rk=1-ease(t/3); if(rk>0){ O.save(); for(let k=0;k<160;k++){ const v=40+hash(k+.1)*20, l=16+hash(k+.2)*26, x=hash(k+.3)*W, y=((hash(k+.4)*(H+120))+v*i)%(H+120)-60; O.strokeStyle=`rgba(225,230,255,${(.15+hash(k+.6)*.2)*rk})`; O.lineWidth=1.3; O.beginPath(); O.moveTo(x,y); O.lineTo(x-l*.1,y+l); O.stroke(); } O.restore(); }
+  // the frame fills with light at the end (cut into verse 1)
+  const wf=ease((t-9.4)/1.2); if(wf>0){ O.fillStyle=`rgba(255,244,226,${wf})`; O.fillRect(0,0,W,H); }
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
