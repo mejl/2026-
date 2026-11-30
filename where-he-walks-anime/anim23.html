@@ -17,7 +17,15 @@ const PUD=[[-1.7,2.1,.55,.25,1],[.55,3.7,.6,.3,2],[-.55,1.42,.3,.12,3]].map(([x,
 // ---------- the static plate ----------
 const PL=mkT(); { const c=PL.getContext('2d');
   const BG=mkLayer(); bgNeon(BG.getContext('2d'),{seed:77,sx:-600,noRain:true});
-  c.fillStyle='#0c0a2a'; c.fillRect(0,0,W,VH); c.drawImage(BG,-80,-60,W*1.1,1560); c.fillStyle='rgba(10,8,40,.45)'; c.fillRect(0,0,W,1560);
+  c.fillStyle='#0c0a2a'; c.fillRect(0,0,W,VH); c.filter='blur(5px)'; c.drawImage(BG,-80,-60,W*1.1,1560); c.filter='none'; c.fillStyle='rgba(10,8,40,.45)'; c.fillRect(0,0,W,1560);
+  // the street beyond fades down into the dark of the far pavement: no hard edge where the backdrop's own ground was
+  { const g0=c.createLinearGradient(0,360,0,1340); g0.addColorStop(0,'rgba(20,14,60,0)'); g0.addColorStop(.4,'rgba(20,14,60,.75)'); g0.addColorStop(1,'rgba(20,14,60,1)'); c.fillStyle=g0; c.fillRect(0,360,W,980); }
+  // the lights of the street further down: soft bokeh discs, a glow along the far kerb
+  { const LT=document.createElement('canvas'); LT.width=W; LT.height=VH; const l=LT.getContext('2d'); l.globalCompositeOperation='lighter';
+    for(let k=0;k<46;k++){ const x=hash(k+200)*1280, y=520+Math.pow(hash(k+201),.8)*780, r=18+hash(k+202)*58, col=[[255,170,220],[255,200,140],[150,190,255],[200,160,255]][Math.floor(hash(k+203)*4)], a=.1+.22*hash(k+204);
+      const g1=l.createRadialGradient(x,y,r*.2,x,y,r); g1.addColorStop(0,`rgba(${col},${a})`); g1.addColorStop(.85,`rgba(${col},${a*.8})`); g1.addColorStop(1,`rgba(${col},0)`); l.fillStyle=g1; l.beginPath(); l.arc(x,y,r,0,7); l.fill(); }
+    const g2=l.createLinearGradient(0,1250,0,1360); g2.addColorStop(0,'rgba(200,120,200,0)'); g2.addColorStop(.6,'rgba(200,120,200,.22)'); g2.addColorStop(1,'rgba(200,120,200,0)'); l.fillStyle=g2; l.fillRect(0,1250,1310,110);
+    c.filter='blur(3px)'; c.drawImage(LT,0,0); c.filter='none'; }
   // pavement slabs (wet), far rows fading into the blurred street
   const zs=[]; for(let z=1.05;z<=8.0;z+=.55) zs.push(z);
   for(let r=0;r<zs.length-1;r++){ const off=(r%2)*.275; for(let xi=-7;xi<5;xi++){ const x0=xi*.55+off, x1=x0+.55, z0=zs[r], z1=zs[r+1];

@@ -1,0 +1,128 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 21 (chorus 2): HOPE, fully lit (song 99.62-103.68, 4.06 s) =====
+// a callback to shot 02: the same "HOPE" sign on its wet wall, now with all four letters burning and the rain gone. The neon warms from
+// cold pink to gold, the street behind warms with it, and the camera tilts down the wall to the pavement: light seeps up through the cracks
+// and flowers push up through them, unfurl their leaves and open. Painted as one tall panorama (2300 px) that the camera tilts down.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d');
+const FPS=24, DUR=4.06, VH=2300;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const mkT=()=>{ const c=document.createElement('canvas'); c.width=W; c.height=VH; return c; };
+const WK=mkT(), X=WK.getContext('2d');
+// pavement in perspective below the wall (world: x across, z away from the camera, metres) -> panorama pixels
+const G=(x,z)=>[960+1300*x/z, 1250+1300/z];
+const SX=960, SY0=70, SW=220, LH=225, WALLX=1300;
+// puddles: irregular blobs on the ground (screen polygons)
+const PUD=[[-1.7,2.1,.55,.25,1],[.55,3.7,.6,.3,2],[-.55,1.42,.3,.12,3]].map(([x,z,rx,rz,sd])=>{ const P=[]; for(let k=0;k<9;k++){ const a=k/9*Math.PI*2, r=.75+.4*hash(sd*10+k); P.push(G(x+Math.cos(a)*rx*r,z+Math.sin(a)*rz*r)); } return P; });
+// ---------- the static plate ----------
+const PL=mkT(); { const c=PL.getContext('2d');
+  const BG=mkLayer(); bgNeon(BG.getContext('2d'),{seed:77,sx:-600,noRain:true});
+  c.fillStyle='#0c0a2a'; c.fillRect(0,0,W,VH); c.drawImage(BG,-80,-60,W*1.1,1560); c.fillStyle='rgba(10,8,40,.45)'; c.fillRect(0,0,W,1560);
+  // pavement slabs (wet), far rows fading into the blurred street
+  const zs=[]; for(let z=1.05;z<=8.0;z+=.55) zs.push(z);
+  for(let r=0;r<zs.length-1;r++){ const off=(r%2)*.275; for(let xi=-7;xi<5;xi++){ const x0=xi*.55+off, x1=x0+.55, z0=zs[r], z1=zs[r+1];
+    const P=[G(x0,z0),G(x1,z0),G(x1,z1),G(x0,z1)], v=hash(r*31+xi*7);
+    c.fillStyle=['#2a2452','#2e2858','#252049','#2b2350','#30295a'][Math.floor(v*5)]; pathOf(c,P); c.fill();
+    // a lighter wet edge along the far side of each slab, a chipped corner now and then
+    c.strokeStyle='rgba(170,150,255,.12)'; c.lineWidth=Math.max(1,5/z0); c.beginPath(); const e0=G(x0+.03,z1-.02), e1=G(x1-.03,z1-.02); c.moveTo(e0[0],e0[1]); c.lineTo(e1[0],e1[1]); c.stroke();
+    if(hash(r*7+xi*3+.4)<.3){ const q=[G(x0,z0),G(x0+.09,z0),G(x0,z0+.07)]; c.fillStyle='#1a1638'; pathOf(c,q); c.fill(); }
+    c.strokeStyle='#120e2a'; c.lineWidth=Math.max(1.2,7/z0); const a=G(x0,z0), b=G(x0,z1); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); } }
+  // joints across
+  c.strokeStyle='#120e2a'; for(const z of zs){ const a=G(-4,z), b=G(2.2,z); c.lineWidth=Math.max(1,9/z); c.beginPath(); c.moveTo(a[0],a[1]); c.lineTo(b[0],b[1]); c.stroke(); }
+  // a wet sheen: the far slabs mirror the glow of the street
+  let g=c.createLinearGradient(0,1380,0,VH); g.addColorStop(0,'rgba(150,120,230,.35)'); g.addColorStop(.35,'rgba(90,70,180,.12)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,1380,W,VH-1380);
+  // blend the far pavement into the blurred street
+  g=c.createLinearGradient(0,1330,0,1470); g.addColorStop(0,'rgba(20,14,60,1)'); g.addColorStop(1,'rgba(20,14,60,0)'); c.fillStyle=g; c.fillRect(0,1330,W,140);
+  // puddles: dark mirrors (their warm reflections are drawn per frame)
+  PUD.forEach(P=>{ const ys=P.map(p=>p[1]), y0=Math.min(...ys), y1=Math.max(...ys), g=c.createLinearGradient(0,y0,0,y1); g.addColorStop(0,'rgba(150,130,220,.5)'); g.addColorStop(1,'rgba(60,46,120,.5)'); fillS(c,P,g);
+    c.save(); pathOf(c,cr(P,true)); c.clip(); c.strokeStyle='rgba(30,22,70,.5)'; c.lineWidth=3; pathOf(c,cr(P,true)); c.stroke(); c.restore(); });
+  // the wall on the right, down to its foot on the pavement
+  const base=[]; for(let z=2.3;z<=7.2;z+=.1) base.push(G(1.8,z));
+  const WP=[[WALLX,0],[W,0],...base,[WALLX-15,1430]]; c.fillStyle='#16123a'; pathOf(c,WP); c.fill();
+  c.save(); pathOf(c,WP); c.clip(); c.strokeStyle='rgba(120,110,200,.13)'; c.lineWidth=2; for(let k=0;k<34;k++){ const x=1310+hash(k)*620; c.beginPath(); c.moveTo(x,0); c.lineTo(x+hash(k+.5)*10,VH); c.stroke(); }
+    c.strokeStyle='rgba(6,4,24,.5)'; for(let y=50;y<1430;y+=62){ c.beginPath(); c.moveTo(WALLX,y); c.lineTo(W,y); c.stroke(); }
+    g=c.createLinearGradient(WALLX,0,W,0); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.35)'); c.fillStyle=g; c.fillRect(WALLX,0,W-WALLX,VH); c.restore();
+  ink(c,[...base.slice().reverse()],4,'#0a0820',[.05,.05]);   // the line where the wall meets the pavement
+  c.fillStyle='#0a081e'; c.fillRect(WALLX-6,0,8,1432);
+  // brackets and the sign box
+  c.fillStyle='#0e0c26'; for(const y of [SY0+70,SY0+LH*4-10]) c.fillRect(SX+SW/2,y,WALLX-SX-SW/2,14);
+  c.fillStyle='#0e0b24'; c.fillRect(SX-SW/2,SY0,SW,LH*4+60); c.fillStyle='#2a1e2e'; c.fillRect(SX-SW/2+12,SY0+12,SW-24,LH*4+36); c.strokeStyle='#4a3a4a'; c.lineWidth=3; c.strokeRect(SX-SW/2+12,SY0+12,SW-24,LH*4+36); }
+// ---------- cracks in the slabs (world coordinates), each jagged, lit from below in turn ----------
+function crackPts(a,b,n,seed){ const P=[], dx=b[0]-a[0], dz=b[1]-a[1], l=Math.hypot(dx,dz), nx=-dz/l, nz=dx/l;
+  for(let i=0;i<=n;i++){ const f=i/n, j=i&&i<n?1:0, o=j*((i%2?1:-1)*(.012+.03*hash(seed+i))+(hash(seed+i+.5)-.5)*.03); P.push([lerp(a[0],b[0],f)+nx*o,lerp(a[1],b[1],f)+nz*o]); } return P; }
+// a crack drawn as a straight-segment polyline (no smoothing), tapering from its start
+function crackLine(c,P,w,col){ c.lineJoin='miter'; c.lineCap='round'; c.strokeStyle=col; for(let i=0;i<P.length-1;i++){ c.lineWidth=Math.max(.8,w*(1-.6*i/(P.length-1))); c.beginPath(); c.moveTo(P[i][0],P[i][1]); c.lineTo(P[i+1][0],P[i+1][1]); c.stroke(); } }
+const CRACKS=[ {w:crackPts([-1.25,1.15],[.15,2.5],18,3),t:1.55}, {w:crackPts([.55,1.08],[1.72,2.3],16,9),t:1.7}, {w:crackPts([1.74,2.35],[1.76,4.4],14,15),t:1.85},
+  {w:crackPts([-2.3,2.3],[-.9,3.5],13,21),t:1.95}, {w:crackPts([-.1,3.0],[1.1,4.3],12,27),t:2.05} ];
+// short branches off the main cracks (lit a little after their parent)
+[[0,.35,[-.35,.25]],[0,.7,[.3,-.2]],[1,.5,[-.25,.3]],[3,.5,[.3,.25]],[4,.4,[-.3,.25]]].forEach(([ci,f,d],k)=>{ const C=CRACKS[ci], p=C.w[Math.floor(f*(C.w.length-1))]; CRACKS.push({w:crackPts(p,[p[0]+d[0],p[1]+d[1]],6,40+k*7),t:C.t+f*.6,branch:true}); });
+const crackScr=CRACKS.map(c=>c.w.map(p=>G(p[0],p[1])));
+// flowers along the cracks: [crack, fraction, kind, start]
+const KINDS=['daisy','yellow','blue'];
+const FL=[]; CRACKS.forEach((c,ci)=>{ const n=c.w.length-1, cnt=c.branch?1:ci===2?5:4; for(let k=0;k<cnt;k++){ const f=(k+.5+(hash(ci*9+k)-.5)*.5)/cnt, i=Math.min(n-1,Math.floor(f*n)), fr=f*n-i;
+  const p=[lerp(c.w[i][0],c.w[i+1][0],fr),lerp(c.w[i][1],c.w[i+1][1],fr)]; FL.push({x:p[0],z:p[1],kind:KINDS[Math.floor(hash(ci*17+k*3)*3)],t0:c.t+.3+f*.6+hash(ci*5+k)*.2,seed:ci*13+k}); } });
+FL.forEach(f=>{ f.h=.65+.5*hash(f.seed+.77); });
+FL.slice().forEach((f,k)=>{ if(hash(k+.31)<.45) FL.push({x:f.x+(hash(k+.6)-.5)*.12,z:f.z+.03,kind:hash(k+.9)<.5?f.kind:KINDS[(KINDS.indexOf(f.kind)+1)%3],t0:f.t0+.15+hash(k+.2)*.25,seed:f.seed+50,h:.45+.35*hash(k+.4)}); });
+FL.sort((a,b)=>b.z-a.z);   // far first
+const FC={daisy:{p:'#fffaf2',s:'#efd3e0',l:'#7a5a6a',n:11,r:.17},yellow:{p:'#ffd84a',s:'#f0a428',l:'#7a4c10',n:7,r:.15},blue:{p:'#9cc0ff',s:'#5f80e0',l:'#24357a',n:5,r:.075}};
+function bloomHead(c,x,y,r,b,K,rot){ const n=K.n;
+  for(let k=0;k<n;k++){ const a=rot+k/n*Math.PI*2; let dx=lerp(0,Math.cos(a),b), dy=lerp(-1,Math.sin(a)*.62,b); const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
+    const L=r*(.45+.55*b), w=r*(K.n>8?.2:.34), nx=-dy, ny=dx, tx=x+dx*L, ty=y+dy*L;
+    const P=[[x,y],[x+dx*L*.5+nx*w,y+dy*L*.5+ny*w],[tx,ty],[x+dx*L*.5-nx*w,y+dy*L*.5-ny*w]];
+    fillS(c,P,K.p); inside(c,P,()=>fillS(c,[[x,y],[x+dx*L*.6+nx*w*1.2,y+dy*L*.6+ny*w*1.2],[x+dx*L*.6-nx*w*.1,y+dy*L*.6-ny*w*.1]],K.s)); inkC(c,P,Math.max(.9,r*.06),K.l); }
+  const cr_=r*(K.n>8?.3:.26)*(.6+.4*b); c.fillStyle=K===FC.blue?'#fff2b0':'#ffc634'; c.strokeStyle=K===FC.blue?'#7a6a20':'#7a4a10'; c.lineWidth=Math.max(.9,r*.06);
+  c.beginPath(); c.ellipse(x,y,cr_,cr_*.75,0,0,7); c.fill(); c.stroke(); c.fillStyle='rgba(200,110,20,.6)'; c.beginPath(); c.ellipse(x+cr_*.2,y+cr_*.2,cr_*.55,cr_*.4,0,0,7); c.fill();
+  c.fillStyle='rgba(255,255,230,.85)'; c.beginPath(); c.arc(x-cr_*.35,y-cr_*.3,cr_*.22,0,7); c.fill(); }
+function flower(c,f,th){ const g=clamp((th-f.t0)/1.15); if(g<=0) return; const p=G(f.x,f.z), s=1300/f.z*.27, K=FC[f.kind], sw=Math.sin(th*2.2+f.seed)*.5;
+  const gs=ease(g/.45), lf=ease((g-.18)/.4), bud=ease((g-.35)/.25), bl=ease((g-.55)/.45);
+  const hgt=s*(f.kind==='blue'?.7:1)*f.h*gs, lean=(hash(f.seed+.13)-.5)*.35, tip=[p[0]+(sw*.12+lean)*s*gs,p[1]-hgt];
+  for(const sd of [-1,1]){ if(lf<=0) break; const L=s*.36*lf, a=-Math.PI/2+sd*(.2+.95*lf), bx=p[0], by=p[1]-s*.05*gs;
+    const tx=bx+Math.cos(a)*L, ty=by+Math.sin(a)*L, nx=-Math.sin(a)*L*.26, ny=Math.cos(a)*L*.26, mx=(bx+tx)/2, my=(by+ty)/2;
+    const P=[[bx,by],[mx+nx,my+ny],[tx,ty],[mx-nx*.5,my-ny*.5]]; fillS(c,P,'#4c9a52'); inside(c,P,()=>fillS(c,[[bx,by],[tx,ty],[mx-nx,my-ny]],'#33733c')); inkC(c,P,Math.max(1,s*.014),'#143a1c');
+    ink(c,[[bx,by],[mx+nx*.2,my+ny*.2],[tx,ty]],Math.max(.8,s*.01),'rgba(20,60,30,.6)',[.2,.6]); }
+  if(f.h>.85&&lf>0){ const m=[lerp(p[0],tip[0],.45),p[1]-hgt*.45], sd=hash(f.seed+.5)<.5?-1:1, L=s*.17*lf, a=-Math.PI/2+sd*(.5+.6*lf), tx=m[0]+Math.cos(a)*L, ty=m[1]+Math.sin(a)*L, nx=-Math.sin(a)*L*.28, ny=Math.cos(a)*L*.28;
+    const P=[m,[(m[0]+tx)/2+nx,(m[1]+ty)/2+ny],[tx,ty],[(m[0]+tx)/2-nx*.5,(m[1]+ty)/2-ny*.5]]; fillS(c,P,'#56a65a'); inkC(c,P,Math.max(1,s*.012),'#143a1c'); }
+  const sp=[[p[0],p[1]],[lerp(p[0],tip[0],.3)+sw*s*.03,p[1]-hgt*.5],tip]; ink(c,sp,Math.max(2.4,s*.05),'#143a1c',[.0,.2]); ink(c,sp,Math.max(1.4,s*.032),'#5fae5c',[.0,.25]);
+  if(bud<=0) return; const r=s*K.r;
+  const heads=f.kind==='blue'?[[0,0],[-1.6,.8],[1.5,.9]]:[[0,0]];
+  heads.forEach(([hx,hy],j)=>{ const x=tip[0]+hx*r, y=tip[1]+hy*r, bj=clamp(bl*1.2-j*.15);
+    if(bj<.06){ const P=[[x-r*.3*bud,y],[x,y-r*.8*bud],[x+r*.3*bud,y]]; fillS(c,P,K.s); inkC(c,P,Math.max(.9,r*.06),K.l); }
+    else bloomHead(c,x,y,r,bj,K,f.seed*.7); });
+  if(bl>0) glow(c,tip[0],tip[1],r*3.2,'rgba(255,222,150,A)',.22*bl); }
+// ---------- per frame ----------
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  const warm=ease((t-.15)/1.1), pulse=Math.exp(-Math.pow((t-.55)/.18,2));
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PL,0,0);
+  // the whole street behind warms with the sign
+  X.save(); X.globalCompositeOperation='soft-light'; X.fillStyle=`rgba(255,170,80,${.55*warm})`; X.fillRect(0,0,W,VH); X.restore();
+  // the sign: cold pink neon -> warm gold, a bright surge as it turns
+  const col=[lerp(255,255,warm),lerp(96,196,warm),lerp(176,84,warm)], NEON=`rgb(${col.map(Math.round)})`, core=`rgb(255,${Math.round(lerp(232,248,warm))},${Math.round(lerp(244,220,warm))})`;
+  const GLW=`rgba(${col.map(Math.round).join(',')},A)`;
+  for(let k=0;k<4;k++) glow(X,SX,SY0+LH*(k+.5)+30,330,GLW,.3+.15*warm+.2*pulse);
+  X.save(); X.font='900 170px "Inter","Arial Black",sans-serif'; X.textAlign='center'; X.textBaseline='middle';
+  ['H','O','P','E'].forEach((ch,k)=>{ const y=SY0+LH*(k+.5)+30; X.shadowColor=NEON; X.shadowBlur=50+30*pulse; X.lineWidth=16; X.strokeStyle=NEON; X.strokeText(ch,SX,y); X.shadowBlur=16; X.lineWidth=5; X.strokeStyle=core; X.strokeText(ch,SX,y); });
+  X.restore();
+  // its light on the wet wall beside it and spilling down onto the pavement
+  for(let k=0;k<4;k++) glow(X,WALLX+60,SY0+LH*(k+.5)+30,420,GLW,.12+.08*warm);
+  X.save(); X.globalCompositeOperation='lighter'; const g=X.createRadialGradient(1000,1520,40,1000,1520,1150); g.addColorStop(0,`rgba(255,190,110,${.32*warm})`); g.addColorStop(1,'rgba(255,190,110,0)'); X.fillStyle=g; X.fillRect(0,0,W,VH); X.restore();
+  // warm reflections of the sign in the puddles
+  PUD.forEach((P,pi)=>{ const xs=P.map(p=>p[0]), ys=P.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+    X.save(); pathOf(X,cr(P,true)); X.clip(); X.globalCompositeOperation='lighter';
+    const gg=X.createLinearGradient(0,y0,0,y1); gg.addColorStop(0,`rgba(${col.map(Math.round).join(',')},${.1+.22*warm})`); gg.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=gg; X.fillRect(x0,y0,x1-x0,y1-y0);
+    for(let k=0;k<3;k++){ const yy=lerp(y0,y1,.3+k*.2)+Math.sin(t*3+k+pi)*2; X.strokeStyle=`rgba(255,232,190,${.18*warm})`; X.lineWidth=1.6; X.beginPath(); X.moveTo(lerp(x0,x1,.2+k*.08),yy); X.lineTo(lerp(x0,x1,.7-k*.05),yy); X.stroke(); } X.restore(); });
+  // the cracks: dark lines that fill with light from below, starting at one end
+  crackScr.forEach((P,ci)=>{ const z0=CRACKS[ci].w[0][1], wd=Math.max(1.4,(CRACKS[ci].branch?4:6)/z0); crackLine(X,P,wd*1.2,'#0a0618'); const f=ease((th-CRACKS[ci].t)/.6); if(f<=0) return;
+    const n=Math.max(2,Math.ceil(f*(P.length-1))+1), Q=P.slice(0,n); const last=P[n-1], prev=P[n-2], fr=f*(P.length-1)-(n-2); Q[n-1]=[lerp(prev[0],last[0],clamp(fr)),lerp(prev[1],last[1],clamp(fr))];
+    X.save(); X.globalCompositeOperation='lighter'; X.shadowColor='rgba(255,200,110,1)'; X.shadowBlur=14; crackLine(X,Q,wd,'rgba(255,196,110,.8)'); X.shadowBlur=0; crackLine(X,Q,wd*.4,'rgba(255,248,220,.95)'); X.restore(); });
+  // the flowers (on twos), far to near
+  FL.forEach(f=>flower(X,f,th));
+  // motes of light drifting up from the cracks
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<70;k++){ const ci=k%CRACKS.length, C=CRACKS[ci], st=C.t+.3+hash(k)*2.2, a=(t-st)/1.6; if(a<0||a>1) continue; const w=C.w[Math.floor(hash(k+.3)*(C.w.length-1))], p=G(w[0],w[1]), s=1300/w[1];
+    const x=p[0]+Math.sin(a*5+k)*s*.03, y=p[1]-a*s*.5; X.fillStyle=`rgba(255,226,160,${.8*Math.sin(Math.PI*a)})`; X.beginPath(); X.arc(x,y,Math.max(1.2,s*.006),0,7); X.fill(); } X.restore();
+  // camera: hold on the sign, then tilt down the wall to the pavement; a slight push-in at the end
+  const tilt=ease((t-.85)/1.75), camY=lerp(0,VH-H,tilt), z=1+.06*ease((t-2.4)/1.66);
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,600); O.scale(z,z); O.translate(-960,-600); O.drawImage(WK,0,-camY); O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
