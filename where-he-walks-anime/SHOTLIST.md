@@ -53,7 +53,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 | 26 | 121.44-125.50 | DONE: "Five loaves, two fish": hands breaking bread, baskets passed along a hillside crowd. | hillside crowd BG |
 | 27 | 125.50-129.55 | DONE: "Riding into Zion while the streets sing loud": He rides a donkey through the city gate; palm branches. | Jerusalem gate BG, donkey |
 | 28 | 129.55-133.61 | DONE: "Hosanna in the highest, peace on the land": joyful faces wave palms. | crowd close-ups |
-| 29 | 133.61-137.67 | "Shalom in the promise, nail marks in His hand": His open palm with the scar, gently lit (not graphic); then an empty cross on a hill at dusk. | hand, hill silhouette |
+| 29 | 133.61-137.67 | DONE: "Shalom in the promise, nail marks in His hand": His open palm with the scar, gently lit (not graphic); then an empty cross on a hill at dusk. | hand, hill silhouette |
 | 30 | 137.67-145.28 | "From the house of Judah to the ends of the earth": the empty tomb at dawn with the stone rolled away; then light spreading across the globe. | tomb BG, globe |
 | 31 | 145.28-154.41 | "Yeshua the King, yeah, He knows what you're worth": back in the city, He gently wipes the young person's tear; close-up of their eyes, smiling. | kneeling and close-up (have) |
 
