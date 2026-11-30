@@ -87,7 +87,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 |---|------|------|-------|
 | 49 | 237.62-242.70 | DONE: The empty street in daylight; "HOPE" glows; a single flower floats in a puddle. | street by day |
 | 50 | 242.70-249.29 | DONE: "Shalom": a slow tilt up into a soft sky; a dove. | sky |
-| 51 | 249.29-254.36 | Credit over the sky: "Lyrics: Gemini 4 Neon · Song: Suno V6 · Music video: Sonnet 5.5". Fade out. | text |
+| 51 | 249.29-254.36 | DONE: Credit over the sky: "Lyrics: Gemini 4 Neon · Song: Suno V6 · Music video: Sonnet 5.5". Fade out. | text |
 
 ## Reuse plan (to keep the quality up without redrawing everything)
 - `bgStreet3` gains a time-of-day setting (night rain, then after rain, dawn, sunrise and day) and a "lights on" mask, so shots 02, 03, 08, 10, 18-25, 31, 34, 35 and 37-49 reuse one street.

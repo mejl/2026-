@@ -13,7 +13,7 @@ const SUN=[560,300];
 const SKYL=mkC(W,LH); { const c=SKYL.getContext('2d'), g=c.createLinearGradient(0,0,0,LH); g.addColorStop(0,'#4f8ad6'); g.addColorStop(.35,'#86b8ec'); g.addColorStop(.66,'#cfe3f6'); g.addColorStop(.86,'#fff0dc'); g.addColorStop(1,'#ffe6c4'); c.fillStyle=g; c.fillRect(0,0,W,LH);
   glow(c,SUN[0],SUN[1],1300,'rgba(255,236,200,A)',.32); glow(c,SUN[0],SUN[1],380,'rgba(255,248,226,A)',.4); }
 // ---- anime cumulus: a union of bumps, cel-shaded in three tones (lit toward the sun), a cool shaded base ----
-function cloudSprite(w,h,seed,lx,ly){ const pad=40, C=mkC(w+2*pad,h+2*pad), R=q=>hash(seed*31.7+q);
+function cloudSprite(w,h,seed,lx,ly){ const pad=Math.ceil(h*.75)+20, C=mkC(w+2*pad,h+2*pad), R=q=>hash(seed*31.7+q);
   const B=[]; const n=5+Math.floor(R(.1)*3);
   for(let i=0;i<n;i++){ const u=i/(n-1), r=h*(.18+.3*Math.sin(Math.PI*u))*(.8+.4*R(i+.3)); B.push([pad+w*(.1+.8*u)+(R(i+.5)-.5)*w*.06, pad+h*.74-r*.8-h*.16*Math.sin(Math.PI*u)*(.5+.5*R(i+.7)), r]); }
   for(let i=0;i<3;i++){ const u=.3+.4*R(i+9.1), r=h*(.18+.12*R(i+9.3)); B.push([pad+w*u, pad+h*.32-r*.4*R(i+9.5), r]); }
