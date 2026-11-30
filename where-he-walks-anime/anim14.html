@@ -9,6 +9,10 @@ const FPS=24, DUR=4.06; const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453
 const calmK=t=>ease((t-1.15)/1.6);                 // 0 = storm, 1 = still
 const HZ=560, BX=980, BY=720;
 const waveY=(x,base,amp,t,s)=>base+amp*(Math.sin(x*.0032*s+t*1.7+base)+.38*Math.sin(x*.0071*s-t*2.3+base*2)+.12*Math.sin(x*.017*s+t*3.4));
+// storm waves: peaked crests and broad troughs (raised sine), blended with the round swell by how stormy it is
+const crestP=(x,base,t,s)=>Math.pow(.5+.5*Math.sin(x*.0032*s+t*1.7+base),2.6);
+let STORM=1;
+const waveS=(x,base,amp,t,s)=>{ const r=waveY(x,base,amp,t,s), p=base-amp*(crestP(x,base,t,s)*1.9-.45)+.3*amp*Math.sin(x*.0071*s-t*2.3+base*2); return lerp(r,p,STORM); };
 let cache=null, ck=-1;
 function drawBoat(th){ const L=mkLayer(), c=L.getContext('2d'), stretch=ease((th-.75)/.35), calm=calmK(th);
   // disciples cowering behind the gunwale, looking up at Him
@@ -36,22 +40,29 @@ function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, calm=calmK(t),
     glow(X,1520,170,240,'rgba(210,225,255,A)',.45*calm); X.fillStyle=`rgba(250,246,230,${calm})`; X.beginPath(); X.arc(1520,170,46,0,7); X.fill(); X.fillStyle=`rgba(200,200,215,${.35*calm})`; X.beginPath(); X.arc(1504,160,10,0,7); X.arc(1534,186,7,0,7); X.fill(); }
   // storm clouds: heavy rolling banks that part from the centre-right as it calms
   X.save(); X.filter='blur(8px)'; for(let k=0;k<26;k++){ const side=hash(k+.2)<.5?-1:1, x0=hash(k)*W, x=x0+side*calm*(500+500*hash(k+.4))+Math.sin(t*.8+k)*30*(1-calm), y=30+hash(k+.6)*380, r=140+hash(k+.8)*200;
-    const cg=X.createRadialGradient(x,y-r*.3,r*.1,x,y,r); cg.addColorStop(0,`rgba(${90+fl*120},${100+fl*120},${115+fl*120},${.95*(1-calm*.6)})`); cg.addColorStop(1,'rgba(20,26,36,0)'); X.fillStyle=cg; X.beginPath(); X.ellipse(x,y,r*1.5,r*.6,0,0,7); X.fill(); } X.restore();
+    const cg=X.createRadialGradient(x,y-r*.3,r*.1,x,y,r); cg.addColorStop(0,`rgba(${40+fl*150},${48+fl*150},${62+fl*150},${.97*(1-calm*.6)})`); cg.addColorStop(.6,`rgba(${70+fl*120},${80+fl*120},${96+fl*120},${.7*(1-calm*.6)})`); cg.addColorStop(1,'rgba(20,26,36,0)'); X.fillStyle=cg; X.beginPath(); X.ellipse(x,y,r*1.5,r*.6,0,0,7); X.fill(); } X.restore();
   // lightning bolt during the flashes
   if(fl>.3){ X.save(); X.strokeStyle=`rgba(235,240,255,${fl})`; X.lineWidth=4; X.shadowColor='#bcd0ff'; X.shadowBlur=30; X.beginPath(); let px=1400+hash(Math.floor(t*10))*300, py=0; X.moveTo(px,py); for(let k=0;k<9;k++){ px+=(hash(k+Math.floor(t*10))-.5)*90; py+=58; X.lineTo(px,py); } X.stroke(); X.restore(); }
   // the lake: far to near wave bands; foam on the steep crests; the moon path once it is still
-  for(let b=0;b<5;b++){ const base=HZ+10+Math.pow(b/4,1.5)*500, s=1+b*.35, a=amp*(8+b*24);
-    X.beginPath(); X.moveTo(0,H); for(let x=0;x<=W;x+=12) X.lineTo(x,waveY(x,base,a,t,s)); X.lineTo(W,H); X.closePath();
+  STORM=clamp(amp); for(let b=0;b<5;b++){ const base=HZ+10+Math.pow(b/4,1.5)*500, s=1+b*.35, a=amp*(12+b*40);
+    X.beginPath(); X.moveTo(0,H); for(let x=0;x<=W;x+=8) X.lineTo(x,waveS(x,base,a,t,s)); X.lineTo(W,H); X.closePath();
     const wg=X.createLinearGradient(0,base-a,0,base+120); wg.addColorStop(0,`rgb(${Math.round(lerp(40,46,calm)+fl*90)},${Math.round(lerp(62,58,calm)+fl*90)},${Math.round(lerp(72,104,calm)+fl*90)})`); wg.addColorStop(1,`rgb(${Math.round(lerp(14,16,calm))},${Math.round(lerp(24,22,calm))},${Math.round(lerp(32,46,calm))})`); X.fillStyle=wg; X.fill();
-    if(amp>.15){ X.strokeStyle=`rgba(220,235,245,${.55*amp})`; X.lineWidth=2+b*1.2; X.beginPath(); let on=false; for(let x=0;x<=W;x+=8){ const y=waveY(x,base,a,t,s), y2=waveY(x+8,base,a,t,s); if(y2<y-a*.012*8){ if(!on){ X.moveTo(x,y); on=true; } else X.lineTo(x,y); } else on=false; } X.stroke(); } }
+    if(amp>.15){ // white foam caps riding the peaks, broken into tufts, with flecks thrown up
+      X.save(); X.strokeStyle=`rgba(232,242,250,${.8*amp})`; X.lineCap='round';
+      for(let x=0;x<=W;x+=6){ const p=crestP(x,base,t,s); if(p<.72) continue; const y=waveS(x,base,a,t,s); X.lineWidth=(2+b*2.2)*(p-.6)*2.2; X.beginPath(); X.moveTo(x,y+1); X.lineTo(x+6,waveS(x+6,base,a,t,s)+1); X.stroke();
+        if(b>=2&&hash(Math.floor(x/6)+b*50)<.25*p){ X.fillStyle=`rgba(232,242,250,${.6*amp})`; X.beginPath(); X.arc(x+hash(x)*6,y-6-hash(x+1)*16*b*.5,1.5+b*.7,0,7); X.fill(); } }
+      X.restore();
+      // streaks of foam down the faces of the near waves
+      if(b>=3){ X.save(); X.strokeStyle=`rgba(210,226,238,${.25*amp})`; X.lineWidth=2; for(let k=0;k<30;k++){ const x0=hash(k+b*40)*W, y0=waveS(x0,base,a,t,s)+20+hash(k+b*41)*40; X.beginPath(); X.moveTo(x0,y0); X.quadraticCurveTo(x0+40,y0+10,x0+90,y0+4); X.stroke(); } X.restore(); } } }
   if(calm>0){ X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<140;k++){ const tt=hash(k+30), y=HZ+6+Math.pow(tt,1.5)*510, x=1520+(hash(k+31)-.5)*2*(20+Math.pow(tt,1.5)*260), w=5+tt*50; X.fillStyle=`rgba(220,230,255,${calm*(.3+.5*(1-tt))})`; X.fillRect(x-w/2,y,w,1.5+tt*2.5); } X.restore(); }
   // the boat, tossing with the waves until it is still
-  const ang=amp*(.09*Math.sin(t*2.3)+.04*Math.sin(t*3.7)), dy=amp*30*Math.sin(t*2.6);
+  const ang=amp*(.15*Math.sin(t*2.3)+.05*Math.sin(t*3.7)), dy=amp*48*Math.sin(t*2.6);
   X.save(); X.translate(BX,BY+dy); X.rotate(ang); X.translate(-BX,-BY); glow(X,860,520,260,'rgba(255,226,180,A)',.12+.3*calm); X.drawImage(cache,0,0); X.restore();
   // a wave rolling past in front of the hull, so the boat sits in the water
-  { const base=BY+62, ad=amp*36+3; X.beginPath(); X.moveTo(0,H); for(let xx=0;xx<=W;xx+=10) X.lineTo(xx,waveY(xx,base,ad,t+.7,1.6)); X.lineTo(W,H); X.closePath();
+  { const base=BY+62, ad=amp*70+3; X.beginPath(); X.moveTo(0,H); for(let xx=0;xx<=W;xx+=8) X.lineTo(xx,waveS(xx,base,ad,t+.7,1.6)); X.lineTo(W,H); X.closePath();
     const wg=X.createLinearGradient(0,base-ad,0,base+160); wg.addColorStop(0,`rgb(${Math.round(lerp(46,40,calm)+fl*90)},${Math.round(lerp(70,56,calm)+fl*90)},${Math.round(lerp(80,100,calm)+fl*90)})`); wg.addColorStop(1,`rgb(${Math.round(lerp(14,14,calm))},${Math.round(lerp(22,20,calm))},${Math.round(lerp(30,42,calm))})`); X.save(); X.globalAlpha=1-.88*calm; X.fillStyle=wg; X.fill(); X.restore();
-    X.strokeStyle=`rgba(225,238,248,${(.35+.4*amp)*(1-.7*calm)})`; X.lineWidth=3; X.beginPath(); for(let xx=0;xx<=W;xx+=10){ const y=waveY(xx,base,ad,t+.7,1.6); xx?X.lineTo(xx,y):X.moveTo(xx,y); } X.stroke(); }
+    X.strokeStyle=`rgba(225,238,248,${(.35+.4*amp)*(1-.7*calm)})`; X.lineWidth=3; X.beginPath(); for(let xx=0;xx<=W;xx+=8){ const y=waveS(xx,base,ad,t+.7,1.6); xx?X.lineTo(xx,y):X.moveTo(xx,y); } X.stroke();
+    if(amp>.15){ X.save(); X.lineCap='round'; for(let xx=0;xx<=W;xx+=6){ const p=crestP(xx,base,t+.7,1.6); if(p<.7) continue; const y=waveS(xx,base,ad,t+.7,1.6); X.strokeStyle=`rgba(236,245,252,${.85*amp})`; X.lineWidth=14*(p-.6); X.beginPath(); X.moveTo(xx,y+2); X.lineTo(xx+6,waveS(xx+6,base,ad,t+.7,1.6)+2); X.stroke(); if(hash(xx*.37+Math.floor(t*12))<.3*p){ X.fillStyle=`rgba(236,245,252,${.7*amp})`; X.beginPath(); X.arc(xx,y-10-hash(xx)*40,2+3*hash(xx+2),0,7); X.fill(); } } X.restore(); } }
   // spray at the bow in the storm
   if(amp>.2){ X.save(); for(let k=0;k<30;k++){ const ph=(t*1.8+hash(k))%1, x=640-ph*160*hash(k+.3), y=700-Math.sin(ph*Math.PI)*120*hash(k+.5); X.fillStyle=`rgba(220,235,245,${.6*(1-ph)*amp})`; X.beginPath(); X.arc(x,y+dy,3+4*hash(k+.7),0,7); X.fill(); } X.restore(); }
   // the calm spreading out from His hand: a ring of light running across the water
