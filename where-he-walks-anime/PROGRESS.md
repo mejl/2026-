@@ -150,6 +150,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 30 Nov, 13:03-13:07 CET (block 1 of 2): shot 47 done ("Yeah, Yeshua loves you", song 229.50-233.56, 97 frames; `anim49.html`, stills `kf59a.png` / `kf59.png`). A) His face in the sunrise, three-quarter, looking down at the young person beside Him with a warm smile that opens a little, a slow nod, a blink, a sparkle in His eyes; B) the reverse: the young person looking up at Him, eyes shining, a tear of joy rolling as they smile; petals drift past both, the blurred skyline behind. Both with the new hair.
 
+- 30 Nov, 13:07-13:11 CET (block 2 of 2): the final chorus is complete - shot 48 done ("everyone walks into the sunrise", song 233.56-237.62, 98 frames; `anim50.html`, still `kf60.png`). The high camera of shot 25 in full morning light (the street lifted into daylight, its lights off): He walks ahead with the young person and the whole street follows down the road toward the sun rising at its end, with rays; their long shadows stretch back toward us over the wet road; the light swells and fills the frame at the end (into the outro). The full cut now runs 0-237.63 s (shots 01-48), 25.3 MB at crf 34 - the last rebuilds will need crf 36 to stay under 30 MB. Honest note: at the front, He and the young person are lost in the glare - it reads as the crowd walking into the light rather than as Him leading.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
@@ -161,7 +163,7 @@ Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet 
 The frame reads as an anime scene with a clear story: a lonely young person on the kerb in the rain, Jesus walking toward them with His hand held out, the broken "HOPE" sign beside Him. Background: painted, correct perspective, wet reflections. Both characters now have readable anime poses. Still short of studio quality: line work is uniform (studio key animation varies the weight more), faces are simple at this distance, clothes have few folds compared with a studio drawing, the feet are blobs, and the motion test shows a walk that is gentle but too subtle.
 
 ## Next
-1. Shot 48 (song 233.56-237.62, round(237.62*24) - 5605 = 98 frames): wide - everyone walks into the sunrise (the back-view crowd of shot 25 at full morning, walking toward the sun at the end of the street, long shadows toward us, the light swelling). Then 49-51 (outro and credits). Then polish: hands in 07/33, the crane city 01/11.
+1. The outro: shot 49 (song 237.62-242.70, round(242.70*24) - 5703 = 122 frames): the empty street in daylight; "HOPE" glows; a single flower floats in a puddle. Then 50 (a slow tilt up into a soft sky; a dove, 6.6 s) and 51 (the credit over the sky: "Lyrics: Gemini 4 Neon · Song: Suno V6 · Music video: Sonnet 5.5"; fade out). Then polish: hands in 07/33, the crane city 01/11.
    Note: the full cut is rebuilt at crf 34 (21.1 MB); if it passes 28 MB, send only the new shots.
    Later: the crane shots 01 and 11 could be redone with `skyline2d.js` for a consistent painted look.
    Note: the full cut is now 25.7 MB at crf 28; from the next rebuild use crf 30 (or send only the new shots) to stay under 30 MB.

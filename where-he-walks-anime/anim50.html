@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 48 (final chorus): wide - everyone walks into the sunrise (song 233.56-237.62; 98 frames) =====
+// the high camera of shot 25, now in full morning: He walks ahead with the young person, and the whole street follows Him down the road
+// toward the sun rising at its end; their long shadows stretch back toward us; the light swells until it fills the frame (into the outro).
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=98, DUR=NF/FPS, SPD=.8;
+const S=bgStreet3(X,{cx:0,hc:3.6,vy:300,vx:960,f:1400,lightsK:.3,noRain:true,noRings:true,noStars:true,sky:['#6a9ad8','#c8b8d8','#ffd09a','#fff4d0'],clearing:true,puddles:[[-.6,9,1.4,1.0],[1.0,15,.8,1.0],[-1.2,20,.7,1.2]]});
+const PLATE=mkLayer(); { const c=PLATE.getContext('2d'); c.drawImage(WK,0,0); c.save(); c.globalCompositeOperation='screen'; c.fillStyle='rgba(150,130,120,.22)'; c.fillRect(0,0,W,H); c.restore();
+  c.save(); c.globalCompositeOperation='soft-light'; c.fillStyle='rgba(255,214,160,.6)'; c.fillRect(0,0,W,H); c.restore(); }
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const DOOR=S.P(0,1.0,50);
+// townspeople from a few palettes
+const COATS=[['#6a4a8a','#4a3266'],['#2e6a8a','#1e4a66'],['#8a5a3a','#66402a'],['#3a6a4a','#284a34'],['#9a3a4a','#702a36'],['#5a5a6a','#40404e'],['#c08a3a','#946628']];
+const HAIRS=[['#1c1612','#0c0806'],['#4a2a16','#2c160a'],['#6a6a72','#4a4a52'],['#2a1a10','#140c06'],['#8a5a2a','#5a3a1a']];
+const SKINS=['#f0c4a4','#d8a07c','#c8865c','#e8b896','#a86a4a'];
+function townsLook(k){ const kinds=['coat','hoodie','skirt','coat']; const kd=kinds[Math.floor(hash(k+.1)*4)];
+  return {kind:kd,top:COATS[Math.floor(hash(k+.2)*COATS.length)],bottom:kd==='skirt'?COATS[Math.floor(hash(k+.6)*COATS.length)]:['#2e2e3e','#22222e'],shoe:['#2a1a12','#ecebf4','#4a1c2a','#1e1e2a'][Math.floor(hash(k+.3)*4)],
+    skin:SKINS[Math.floor(hash(k+.4)*SKINS.length)],hair:{col:HAIRS[Math.floor(hash(k+.5)*HAIRS.length)],style:kd==='skirt'?'long':['short','messy','short','beanie'][Math.floor(hash(k+.7)*4)]},h:.92+.14*hash(k+.8),w:.95+.1*hash(k+.9),
+    hat:hash(k+.95)<.25?[['#8a3a3a','#5a2626'],['#3a3a6a','#26264a'],['#c8a040','#8a6a28']][Math.floor(hash(k+.99)*3)]:null}; }
+const CROWD=[ {look:BACK_JESUS,x:0,z:18.4,j:1}, {look:BACK_YOUNG,x:-.62,z:18.1},
+  {look:BACK_OLD,x:1.0,z:14.6}, {look:BACK_WOMAN,x:.25,z:14.1}, {look:BACK_MOURN,x:1.65,z:13.2}, {look:BACK_GIRL,x:-1.25,z:13.4}, {look:BACK_BOY,x:-.5,z:12.6}, {look:BACK_SMALL,x:.55,z:12.2} ];
+for(let k=0;k<10;k++) CROWD.push({look:townsLook(k*3.7+1),x:-2.3+(k+hash(k+4.4))*.46,z:9.0+hash(k+5.5)*4.6});
+CROWD.forEach((c,k)=>{ c.ph=hash(k+7.7); c.sp=SPD*(.95+.1*hash(k+8.8)); });
+let cache=null, ck=-1;
+function drawCrowd(th){ const GL=mkLayer(), g=GL.getContext('2d'), RL=mkLayer(), r=RL.getContext('2d'), J=CROWD[0], jz=J.z+J.sp*th, jb=S.P(J.x,0,jz), Ju=S.f/jz;
+  const list=CROWD.map(c=>({c,z:c.z+c.sp*th})).sort((a,b)=>b.z-a.z);
+  list.forEach(({c,z})=>{ const b=S.P(c.x,0,z), u=S.f/z, o={u,ox:b[0],oy:b[1],phase:th/1.016+c.ph,look:c.look};
+    backWalk(g,o); r.save(); r.translate(0,b[1]); r.scale(1,-2.2); r.translate(0,-b[1]); backWalk(r,o); r.restore(); });
+  r.globalCompositeOperation='source-in'; r.fillStyle='#3a2a50'; r.fillRect(0,0,W,H);
+  inkOuter(GL,1.0,'#0c0a18');
+  lightLayer(GL,{ambient:'#fff0dc',ambientK:.12,key:[jb[0],jb[1]-1.0*Ju,6*Ju,'rgba(255,214,150,1)',.42],rims:[{dx:0,dy:-2,col:'rgba(255,220,170,1)',a:.85},{dx:2,dy:0,col:'rgba(255,214,160,1)',a:.4},{dx:-2,dy:0,col:'rgba(255,214,160,1)',a:.4}]});
+  // His glow: He walks in His own light
+  const JL=mkLayer(), jc=JL.getContext('2d'); backWalk(jc,{u:Ju,ox:jb[0],oy:jb[1],phase:th/1.016+J.ph,look:J.look});
+  return {GL,RL,jb,Ju,jz}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, end=ease((t-(DUR-.9))/.9);
+  if(ck!==th){ cache=drawCrowd(th); ck=th; }
+  const {GL,RL,jb,Ju,jz}=cache;
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  // the doorway at the end of the street glows warmer and warmer; its light runs down the wet road toward us
+  const dk=.5+.5*ease(t/DUR), SUN=[DOOR[0],DOOR[1]-70-40*ease(t/DUR)];
+  glow(X,SUN[0],SUN[1],900,'rgba(255,200,130,A)',.55+.2*dk); glow(X,SUN[0],SUN[1],260,'rgba(255,246,220,A)',.9); X.fillStyle='#fffbe8'; X.beginPath(); X.arc(SUN[0],SUN[1],58,0,7); X.fill();
+  X.save(); X.globalCompositeOperation='lighter'; for(let r=0;r<16;r++){ const a=(r/16)*Math.PI*2+t*.05, l=1800; X.fillStyle=`rgba(255,230,180,${.05+.03*Math.sin(t*2+r)})`; X.beginPath(); X.moveTo(SUN[0],SUN[1]); X.lineTo(SUN[0]+Math.cos(a-.035)*l,SUN[1]+Math.sin(a-.035)*l); X.lineTo(SUN[0]+Math.cos(a+.035)*l,SUN[1]+Math.sin(a+.035)*l); X.closePath(); X.fill(); } X.restore();
+  X.save(); X.globalCompositeOperation='lighter'; const lg=X.createLinearGradient(0,DOOR[1],0,H); lg.addColorStop(0,`rgba(255,210,150,${.32*dk})`); lg.addColorStop(1,'rgba(255,210,150,0)'); X.fillStyle=lg;
+    X.beginPath(); X.moveTo(DOOR[0]-30,DOOR[1]+30); X.lineTo(DOOR[0]+30,DOOR[1]+30); X.lineTo(DOOR[0]+520,H); X.lineTo(DOOR[0]-520,H); X.closePath(); X.fill(); X.restore();
+  // His light on the walls and the road around Him
+  S.groundGlow(0,jz,5.5,'rgba(255,225,170,A)',.3);
+  // reflections of everyone in the wet road (soft, fading), then the crowd
+  X.save(); X.globalAlpha=.4; X.filter='blur(3px)'; X.drawImage(RL,0,0); X.restore();
+  glow(X,jb[0],jb[1]-1.0*Ju,1.6*Ju,'rgba(255,220,170,A)',.35);
+  X.drawImage(GL,0,0);
+  // motes of light drifting up over the crowd
+  X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<70;k++){ const ph=(t*.15+hash(k))%1, x=300+hash(k+.3)*1320+Math.sin(t+k)*20, y=1000-ph*800; X.fillStyle=`rgba(255,226,170,${.55*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.3+hash(k+.5)*2.2,0,7); X.fill(); } X.restore();
+  // camera: a slow push toward the door, then the light blooms into the next scene
+  const s=1+.12*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(DOOR[0],DOOR[1]+120); O.scale(s,s); O.translate(-DOOR[0],-DOOR[1]-120); O.drawImage(WK,0,0); O.restore();
+  if(end>0){ O.save(); O.globalCompositeOperation='lighter'; const bg=O.createRadialGradient(DOOR[0],DOOR[1]+120,0,DOOR[0],DOOR[1]+120,1400); bg.addColorStop(0,`rgba(255,236,200,${.9*end})`); bg.addColorStop(1,`rgba(255,220,170,${.55*end})`); O.fillStyle=bg; O.fillRect(0,0,W,H); O.restore(); }
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
