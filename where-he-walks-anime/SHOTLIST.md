@@ -50,7 +50,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 ## Verse 2 (121.44 - 154.41): memories
 | # | time | shot | needs |
 |---|------|------|-------|
-| 26 | 121.44-125.50 | "Five loaves, two fish": hands breaking bread, baskets passed along a hillside crowd. | hillside crowd BG |
+| 26 | 121.44-125.50 | DONE: "Five loaves, two fish": hands breaking bread, baskets passed along a hillside crowd. | hillside crowd BG |
 | 27 | 125.50-129.55 | "Riding into Zion while the streets sing loud": He rides a donkey through the city gate; palm branches. | Jerusalem gate BG, donkey |
 | 28 | 129.55-133.61 | "Hosanna in the highest, peace on the land": joyful faces wave palms. | crowd close-ups |
 | 29 | 133.61-137.67 | "Shalom in the promise, nail marks in His hand": His open palm with the scar, gently lit (not graphic); then an empty cross on a hill at dusk. | hand, hill silhouette |
