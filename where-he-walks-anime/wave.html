@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#2a2460'; X.fillRect(0,0,1920,1080);
+[[-1,1],[0,1],[1,1],[1,.5]].forEach(([w,k],i)=>windowWoman(X,{cx:260+i*470,cy:420,S:110,wave:{k,w},head:{smile:.9,sadK:0,open:.2}}));
+window.READY=true;
+</script>

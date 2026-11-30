@@ -6,10 +6,10 @@ function tubeM(pts,ws){ const n=pts.length, A=[], B=[]; for(let i=0;i<n;i++){ co
 function townWalk(X,o){ const who=o.who, u=o.u, ox=o.ox, oy=o.oy, ph=((o.phase||0)%1+1)%1, tB=(1-Math.cos(ph*Math.PI*2))/2, bob=.011*Math.sin(tB*Math.PI);
   const OLD=who==='old', stoop=OLD?.045:0;
   const T=(x,y)=>[ox+(x-stoop*clamp((y-.85)/.55))*u,oy-(y+bob*clamp(y/.6))*u], L=pts=>pts.map(p=>T(p[0],p[1])), lw=a=>a*u;
-  const look=OLD?LOOK_OLD:LOOK_WOMAN, SK=look.pal.skin, SKS=look.pal.skinS, SKL=look.pal.line;
+  const look=o.look||(OLD?LOOK_OLD:LOOK_WOMAN), SK=look.pal.skin, SKS=look.pal.skinS, SKL=look.pal.line;
   const C=OLD?{line:'#1c180e',top:{b:'#5a5242',s:'#3c3628',d:'#2c281e',l:'#7a7058'},leg:{b:'#3a3a46',s:'#26262f'},shoe:'#6a4a32'}
              :{line:'#3a1424',top:{b:'#b8566a',s:'#8a3a52',d:'#6a2a40',l:'#d47a8a'},leg:{b:'#2e2840',s:'#1e1a2c'},shoe:'#4a1c2a',skirt:{b:'#3a3e6e',s:'#282b52',d:'#1c1e3c',l:'#565ca0'}};
-  const LINE=C.line;
+  if(o.col) Object.assign(C,o.col); const LINE=C.line;
   const part=(pts,col,shadows,inner,w=.0036)=>{ fillS(X,pts,col); if(shadows) inside(X,pts,()=>shadows.forEach(([sh,c])=>fillS(X,sh,c))); if(inner) inside(X,pts,inner); inkC(X,pts,lw(w),LINE); };
   // legs: hip -> knee -> ankle (the old man takes shorter steps)
   const st=OLD?.78:1;
@@ -74,7 +74,7 @@ function townWalk(X,o){ const who=o.who, u=o.u, ox=o.ox, oy=o.oy, ph=((o.phase||
   const hx=ox-(stoop+.01)*u, hy=oy-((OLD?1.475:1.45)+bob)*u, hS=u*(OLD?.12:.112);
   const opt=Object.assign(OLD?{cx:hx,cy:hy,S:hS,yaw:-.3,pitch:.1,chinK:.95,eyeK:.82,eyeH:.85,iris:['#1a1612','#4a4038','#8a7a66'],age:1,kind:true,beard:true,hair:'short',noBangs:true,hairCol:{base:'#b8b4c0',shadow:'#86828e',light:'#e6e2ec'},lookX:-.6,lookY:.3,neckK:1.05,smile:.6,smileEye:.5,body}
                             :{cx:hx,cy:hy,S:hS,yaw:-.28,pitch:.02,chinK:.86,eyeK:1.1,eyeH:1.05,iris:['#1c0e08','#5a3418','#c48a52'],fem:true,kind:true,lookX:-.7,lookY:.3,neckK:.78,smile:.6,smileEye:.45,body},o.headOpt||{});
-  return withLook(look,()=>{ const v=drawHead(X,opt); if(OLD) drawBeanie(X,v,hS,0); return v; }); }
+  return withLook(look,()=>{ const v=drawHead(X,opt); if(OLD&&!o.noHat) drawBeanie(X,v,hS,0); return v; }); }
 // darken a #rrggbb colour by k (0..1)
 function shadeHex(h,k){ const n=parseInt(h.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255; return '#'+[r,g,b].map(c=>Math.round(c*k).toString(16).padStart(2,'0')).join(''); }
 // ===== children running (3/4, facing screen-left): a run cycle with a forward lean, bent pumping arms, knees lifting high =====

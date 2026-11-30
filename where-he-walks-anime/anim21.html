@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
 // ===== shot 19 (chorus 2): they follow (song 91.50-95.56): A) the old man lifts his beanie and stands up from under his awning, B) the woman leans out of her window and waves =====
 const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
 const FPS=24, CUT=49;
@@ -31,10 +31,7 @@ function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.15)/.9)
   lightLayer(L,{ambient:'#d8b8a8',ambientK:.18,key:[1400,420,700,'rgba(255,214,160,1)',.4],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.9}]});
   return L; }
 function drawB(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.1)/.5), wave=Math.sin(th*9)*.5;
-  windowWoman(c,{cx:720,cy:450,S:190,head:{pitch:0,lookX:.7,lookY:.55,sadK:0,smile:.85,smileEye:.6,eyeOpen:1,open:.2}});
-  const sh=[850,650], el=[1010,560-40*k], hd=[1080+30*wave*k,410-80*k]; ink(c,[sh,el,hd],70,'#3a1424',[.05,.05]); ink(c,[sh,el,hd],62,'#b8566a',[.05,.05]);
-  c.save(); c.translate(...hd); c.rotate(-.2+wave*.5*k); c.fillStyle=LOOK_WOMAN.pal.skin; c.strokeStyle='#4a2418'; c.lineWidth=3; c.beginPath(); c.ellipse(0,-30,34,46,0,0,7); c.fill(); c.stroke();
-  for(let f=0;f<4;f++){ c.beginPath(); c.moveTo(-22+f*15,-50); c.lineTo(-24+f*15,-86+Math.abs(f-1.5)*6); c.lineWidth=13; c.strokeStyle='#4a2418'; c.stroke(); c.lineWidth=10; c.strokeStyle=LOOK_WOMAN.pal.skin; c.stroke(); } c.restore();
+  windowWoman(c,{cx:720,cy:450,S:190,wave:{k,w:Math.sin(th*9)},head:{pitch:0,lookX:.7,lookY:.55,sadK:0,smile:.85,smileEye:.6,eyeOpen:1,open:.2}});
   c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
   inkOuter(L,1.6,'#1a0e1e');
   lightLayer(L,{ambient:'#e0c0b8',ambientK:.15,key:[900,560,700,'rgba(255,214,160,1)',.45],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.9},{dx:3,dy:0,col:'rgba(255,200,150,1)',a:.5}]});

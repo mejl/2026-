@@ -10,7 +10,21 @@ function windowWoman(X,o){ const S=o.S; return withLook(LOOK_WOMAN,()=>drawHead(
     fillS(X,B,'#b8566a'); inside(X,B,()=>{ fillS(X,[pt(.5,1.8),pt(2.8,1.8),pt(2.8,6.2),pt(.9,6.2),pt(1.0,3.4)],'#8a3a52'); fillS(X,[pt(-2,2.3),pt(-1.4,2.1),pt(-1.1,2.6),pt(-1.7,2.8)],'#d47a8a');
       fillS(X,[pt(-.62,1.9),pt(0,3.6),pt(.62,1.9)],'#f4ece2'); fillS(X,[pt(.05,1.95),pt(.62,1.9),pt(.1,3.4)],'#d6cad8'); fillS(X,[pt(-.4,1.9),pt(0,2.6),pt(.4,1.9)],PAL.skin); });
     inkC(X,B,.022*S,'#3a1424'); ink(X,[pt(-.62,1.95),pt(-.1,3.6),pt(-.05,6)],.02*S,'#3a1424',[.05,.05]); ink(X,[pt(.62,1.95),pt(.1,3.6),pt(.05,6)],.02*S,'#3a1424',[.05,.05]);
-    for(const y of [3.9,4.7,5.5]){ const b=pt(-.25,y); X.fillStyle='#f0e2c8'; X.beginPath(); X.arc(b[0],b[1],.06*S,0,7); X.fill(); } }},o.head||{}))); }
+    for(const y of [3.9,4.7,5.5]){ const b=pt(-.25,y); X.fillStyle='#f0e2c8'; X.beginPath(); X.arc(b[0],b[1],.06*S,0,7); X.fill(); }
+    if(o.wave) wavingArm(X,pt,S,o.wave.k,o.wave.w); }},o.head||{}))); }
+// her left arm raised and waving (screen-right side): shoulder at the bust edge, elbow out to the side, forearm up, an open hand
+// k: 0 arm down .. 1 raised; w: -1..1 the wave (forearm and hand swing about the elbow)
+function _tube(pts,ws){ const n=pts.length, A=[], B=[]; for(let i=0;i<n;i++){ const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)]; let dx=b[0]-a[0], dy=b[1]-a[1]; const l=Math.hypot(dx,dy)||1; dx/=l; dy/=l;
+  A.push([pts[i][0]-dy*ws[i]/2,pts[i][1]+dx*ws[i]/2]); B.push([pts[i][0]+dy*ws[i]/2,pts[i][1]-dx*ws[i]/2]); } return A.concat(B.reverse()); }
+function wavingArm(X,pt,S,k,w){ const sh=pt(1.75,2.45), el0=pt(2.3,4.4), el1=pt(3.25,2.15), el=[lerp(el0[0],el1[0],k),lerp(el0[1],el1[1],k)];
+  const fa=lerp(Math.PI*.5,-Math.PI*.5+.12*w,k), fl=1.45*S, wr=[el[0]+Math.cos(fa)*fl,el[1]+Math.sin(fa)*fl];
+  // the sleeve: upper arm and forearm, tapering, the cuff turned back at the wrist
+  const SL=_tube([sh,[lerp(sh[0],el[0],.5),lerp(sh[1],el[1],.5)],el,[lerp(el[0],wr[0],.5),lerp(el[1],wr[1],.5)],wr],[.62*S,.58*S,.52*S,.46*S,.42*S]);
+  fillS(X,SL,'#b8566a'); inside(X,SL,()=>{ fillS(X,_tube([[sh[0]+.12*S,sh[1]],[el[0]+.14*S,el[1]],[wr[0]+.12*S,wr[1]]],[.3*S,.28*S,.22*S]),'#8a3a52');
+    ink(X,[[el[0]-.18*S,el[1]+.05*S],[el[0]+.02*S,el[1]-.06*S],[el[0]+.18*S,el[1]+.04*S]],.025*S,'rgba(58,20,36,.55)',[.2,.3]); }); inkC(X,SL,.022*S,'#3a1424');
+  const cf=_tube([[lerp(el[0],wr[0],.86),lerp(el[1],wr[1],.86)],wr],[.48*S,.5*S]); fillS(X,cf,'#d47a8a'); inkC(X,cf,.02*S,'#3a1424');
+  // the open hand, palm toward us, fingers up, tilting with the wave
+  handPalm(X,wr[0],wr[1]+.04*S,S/13,fa+Math.PI+.1*w,{flip:true,col:PAL.skin,shade:PAL.skinS,line:'#4a2418',px:.018*S,fw:2.4,curl:.08,thumb:.1}); }
 // an old man sitting under an awning: grey short hair under a knitted beanie, grey stubble beard, a worn jacket with the collar up
 function oldMan(X,o){ const S=o.S; return withLook(LOOK_OLD,()=>{ const v=drawHead(X,Object.assign({cx:o.cx,cy:o.cy,S,yaw:-.4,pitch:.12,chinK:.95,eyeK:.82,eyeH:.85,iris:['#1a1612','#4a4038','#8a7a66'],age:1,kind:true,beard:true,hair:'short',noBangs:true,hairCol:{base:'#b8b4c0',shadow:'#86828e',light:'#e6e2ec'},
     lookX:.5,lookY:-.6,neckK:1.05,

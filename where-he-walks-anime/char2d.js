@@ -58,8 +58,8 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
   const leafP=(r0,r1,tip,bend,col)=>{ const a=v.P(V3(...r0)), b=v.P(V3(...r1)), t=v.P(V3(...tip)); const m1=[lerp(a[0],t[0],.55)+bend*S*.12,lerp(a[1],t[1],.55)], m2=[lerp(b[0],t[0],.55)+bend*S*.12,lerp(b[1],t[1],.55)];
     const q=[[a[0],a[1]],m1,[t[0],t[1]],m2,[b[0],b[1]]]; fillS(X,q,col); inkC(X,q,.018*S,PAL.hairLine); };
   if(o.hair==='short') drawHairShortBack(X,v,o);
-  if(o.hair==='messy') drawHairMessyBack(X,v,o);
-  if(o.hair!=='short'&&o.hair!=='messy'){   fillS(X,[P(-1.08,-.3,-.2),P(-1.12,.6,-.4),P(-1.0,1.5,-.5),P(-.4,1.6,-.7),P(.4,1.6,-.7),P(1.0,1.5,-.5),P(1.12,.6,-.4),P(1.08,-.3,-.2),P(.6,-1.1,-.3),P(-.6,-1.1,-.3)].map(p=>[p[0],p[1]]),PAL.hairS);
+  if(o.hair==='messy') drawHairMessy2Back(X,v,o); else if(o.hair==='messyOld') drawHairMessyBack(X,v,o); else if(o.hair!=='short'&&o.hair!=='v3') drawHairLongBack(X,v,o);
+  if(o.hair==='v3'){   fillS(X,[P(-1.08,-.3,-.2),P(-1.12,.6,-.4),P(-1.0,1.5,-.5),P(-.4,1.6,-.7),P(.4,1.6,-.7),P(1.0,1.5,-.5),P(1.12,.6,-.4),P(1.08,-.3,-.2),P(.6,-1.1,-.3),P(-.6,-1.1,-.3)].map(p=>[p[0],p[1]]),PAL.hairS);
   const tips=[[-1.28,1.95,-.35,-1],[-.95,2.12,-.5,-.6],[-.5,2.02,-.7,-.3],[0,2.1,-.8,0],[.5,2.02,-.7,.3],[.95,2.12,-.5,.6],[1.28,1.95,-.35,1]];
   tips.forEach((tp,i)=>{ const x0=tp[0]*.78; leafP([x0-.22,.3,-.45],[x0+.22,.3,-.45],[tp[0],tp[1],tp[2]],tp[3]*.4,i%2?PAL.hairS:'#2a160c'); }); }
   // neck
@@ -109,7 +109,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
     inkC(X,bp,.012*S,PAL.hairLine);
     const mu=[P(-.4,.85,.82),P(-.3,.765,.87),P(-.18,.695,.92),P(-.07,.668,.95),P(0,.683,.96),P(.07,.668,.95),P(.18,.695,.92),P(.3,.765,.87),P(.4,.85,.82),P(.33,.86,.85),P(.25,.8,.89),P(.14,.772,.92),P(0,.776,.95),P(-.14,.772,.92),P(-.25,.8,.89),P(-.33,.86,.85)].map(p=>[p[0],p[1]]);
     fillS(X,mu,PAL.hair); inside(X,mu,()=>fillS(X,[P(.02*far,.6,.95),P(.5*far,.6,.8),P(.5*far,.9,.8),P(.02*far,.9,.95)].map(p=>[p[0],p[1]]),PAL.hairS)); inkC(X,mu,.01*S,PAL.hairLine); }
-  if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy(X,v,o,S); else drawHairV3(X,v,o,S);
+  if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy2(X,v,o,S); else if(o.hair==='messyOld') drawHairMessy(X,v,o,S); else if(o.hair==='v3') drawHairV3(X,v,o,S); else drawHairLong(X,v,o,S);
   if(o.tear){ const sd=-far, a=P(.42*sd,.27,.84), b=P(.46*sd,.5,.8), c=P(.44*sd,.66,.78); ink(X,[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.035*S,'rgba(190,225,255,.85)',[.1,.4]); X.fillStyle='#fff'; X.beginPath(); X.arc(b[0]-S*.006,b[1],S*.008,0,7); X.fill(); }
   return v; }
 
@@ -180,3 +180,74 @@ function drawHairShort(X,v,o,S){ const far=Math.sign(o.yaw)||1, P=(x,y,z)=>v.P(V
 function drawHairShortBack(X,v,o){ const P=(x,y,z)=>v.P(V3(x,y,z)); const C=o.hairCol||{shadow:'#141626'};
   const bk=[[-.96,-.3,-.1],[-.96,.3,-.3],[-.58,.62,-.6],[0,.7,-.7],[.58,.62,-.6],[.96,.3,-.3],[.96,-.3,-.1],[.72,-1.12,-.2],[0,-1.34,-.1],[-.72,-1.12,-.2]].map(p=>{ const r=P(p[0],p[1],p[2]); return [r[0],r[1]]; });
   fillS(X,bk,C.shadow); inkC(X,bk,.02*v.S,'#0c0d16'); }
+
+// ================= hair v4 (30 Nov): built like studio anime hair - one solid mass with a clean silhouette, a few big pointed
+// locks, an underside shadow, a cel shadow on the side away from the light and one shine band; no loose strips or gaps =========
+// H2: a screen-aligned frame at the head centre (head units), for the silhouette; P3: the head's own 3D frame, for edges on the face
+function _hairFrames(v){ const c0=v.P(V3(0,0,-.05)), S=v.S; return { H2:(x,y)=>[c0[0]+x*S,c0[1]+y*S], P3:(x,y,z)=>{ const r=v.P(V3(x,y,z)); return [r[0],r[1]]; } }; }
+function _pathRaw(X,pts){ X.beginPath(); pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.closePath(); }
+// long hair behind the head and shoulders (drawn before the neck and body)
+function drawHairLongBack(X,v,o){ const {H2}=_hairFrames(v), L=o.hairLen??(o.fem?2.35:1.9), C=HC;
+  const P=[]; for(let a=180;a>=0;a-=10){ const r=a*Math.PI/180; P.push(H2(1.08*Math.cos(r),-.22-1.08*Math.sin(r))); }
+  P.push(H2(1.14,.5),H2(1.12,1.2),H2(1.06,L),H2(.7,L+.1),H2(.35,L-.05),H2(0,L+.08),H2(-.35,L-.05),H2(-.7,L+.1),H2(-1.06,L),H2(-1.12,1.2),H2(-1.14,.5));
+  fillS(X,P,C.shadow); inkC(X,P,.022*v.S,C.line); }
+function drawHairLong(X,v,o,S){ const {H2,P3}=_hairFrames(v), L=o.hairLen??(o.fem?2.35:1.9), C=HC, lr=o.lightRight?-1:1;   // lr: +1 light from screen-left
+  const arc=[]; for(let a=0;a<=180;a+=8){ const r=a*Math.PI/180; arc.push(H2(1.1*Math.cos(r),-.22-1.1*Math.sin(r))); }
+  const zf=x=>.95-.42*x*x;
+  const hairline=[[-.92,-.22],[-.8,-.42],[-.56,-.56],[-.28,-.64],[-.08,-.72],[0,-.84],[.08,-.72],[.28,-.64],[.56,-.56],[.8,-.42],[.92,-.22]].map(([x,y])=>P3(x,y,zf(x)+.02));
+  const innerL=[H2(-.7,1.38),P3(-.86,.72,.38),P3(-.93,.36,.4),P3(-.95,.02,.42)], innerR=[P3(.95,.02,.42),P3(.93,.36,.4),P3(.86,.72,.38),H2(.7,1.38)];
+  const tips=sd=>[H2(sd*.7,L-.3),H2(sd*.8,L-.02),H2(sd*.9,L-.16),H2(sd*1.0,L+.04),H2(sd*1.1,L-.1)];
+  const poly=[...arc, H2(-1.14,.4), H2(-1.13,1.1), ...tips(-1).reverse(), ...innerL, ...hairline, ...innerR, ...tips(1), H2(1.13,1.1), H2(1.14,.4)];
+  fillS(X,poly,C.base);
+  inside(X,poly,()=>{
+    // cel shadow on the side away from the light, its edge following the fall of the hair
+    fillS(X,[H2(lr*.28,-1.6),H2(lr*1.6,-1.6),H2(lr*1.6,L+.4),H2(lr*.95,L+.4),H2(lr*.98,.9),H2(lr*.82,-.1),H2(lr*.5,-.85)],C.shadow);
+    // underside shade along the face opening and inside the locks
+    ink(X,[...innerL,...hairline,...innerR],.2*S,C.shadow,[.02,.02]); ink(X,[...innerL.slice(1),...hairline,...innerR.slice(0,-1)],.07*S,C.deep||C.shadow,[.02,.02]);
+    // a few long flow lines: from the part over the crown, and down each lock
+    for(const sd of [-1,1]){ for(let k=0;k<3;k++){ const q=[H2(sd*.04,-1.24),H2(sd*(.42+.14*k),-1.2+.05*k),H2(sd*(.86+.06*k),-.75+.06*k),H2(sd*(1.02+.03*k),-.15)]; ink(X,q,.014*S,C.line,[.25,.5]); }
+      for(let k=0;k<3;k++){ const x=sd*(.84+.1*k); ink(X,[H2(x+sd*.06,.1),H2(x,.9),H2(x-sd*.02,L-.15-.1*k)],.013*S,C.line,[.3,.4]); } }
+    // the shine band across the crown (broken at the part), stronger on the lit side
+    for(const sd of [-1,1]){ const lit=sd===-lr?1:.55, B=[]; for(let a=96;a<=150;a+=6){ const r=(sd<0?a:180-a)*Math.PI/180; B.push(H2(.86*Math.cos(r),-.22-.86*Math.sin(r))); }
+      const B2=[]; for(let a=150;a>=96;a-=6){ const r=(sd<0?a:180-a)*Math.PI/180, j=(a/6)%2?.06:0; B2.push(H2((.74-j)*Math.cos(r),-.22-(.74-j)*Math.sin(r))); }
+      X.globalAlpha=.9*lit; fillS(X,[...B,...B2],C.light); X.globalAlpha=1; ink(X,B.slice(1,-1).map(p=>[p[0],p[1]+.03*S]),.02*S,C.shine||C.light,[.3,.3]); } });
+  // ink: a heavier outer silhouette, a lighter edge round the face
+  ink(X,[H2(-1.14,.4),...arc.slice().reverse(),H2(1.14,.4)].reverse(),.03*S,C.line,[.02,.02]);
+  for(const sd of [-1,1]) ink(X,[H2(sd*1.14,.4),H2(sd*1.13,1.1),...tips(sd).slice().reverse()],.026*S,C.line,[.02,.4]);
+  ink(X,[...innerL,...hairline,...innerR],.02*S,C.line,[.05,.05]);
+  for(const sd of [-1,1]) ink(X,tips(sd),.018*S,C.line,[.1,.1]);
+  // the centre part and two fine wisps
+  ink(X,[H2(0,-1.3),P3(0,-.84,.97)],.016*S,C.line,[.2,.1]);
+  for(const sd of [-1,1]) ink(X,[P3(sd*.04,-.84,.97),P3(sd*.16,-.68,.97),P3(sd*.24,-.5,.95)],.01*S,C.line,[.1,.7]); }
+
+// short messy hair (the young person): a spiky silhouette, five big pointed bangs over the brows, side locks over the ears
+function drawHairMessy2Back(X,v,o){ const {H2}=_hairFrames(v), C=o.hairCol, S=v.S;
+  const P=[]; for(let a=200;a>=-20;a-=10){ const r=a*Math.PI/180; P.push(H2(1.07*Math.cos(r),-.25-1.07*Math.sin(r))); }
+  P.push(H2(.92,.2),H2(.7,.66),H2(.5,.46),H2(.28,.8),H2(.04,.52),H2(-.2,.78),H2(-.45,.48),H2(-.68,.68),H2(-.92,.2));
+  _pathRaw(X,P); X.fillStyle=C.shadow; X.fill(); X.lineJoin='miter'; X.lineWidth=.024*S; X.strokeStyle=C.deep||'#0c0e1e'; X.stroke(); }
+function drawHairMessy2(X,v,o,S){ const {H2,P3}=_hairFrames(v), C=o.hairCol, lr=o.lightRight?-1:1, LINE='#0b0c18';
+  // the crown: valleys and swept spikes round the top of the head
+  const crown=[], SP=[[172,1.2],[150,1.3],[127,1.27],[104,1.33],[81,1.3],[58,1.32],[35,1.26],[12,1.2]];
+  const pol=(a,r)=>{ const q=a*Math.PI/180; return H2(r*Math.cos(q),-.25-r*Math.sin(q)); };
+  crown.push(pol(186,1.04)); SP.forEach(([a,r],i)=>{ crown.push(pol(a+8,1.06)); crown.push(pol(a-5,r-.04)); }); crown.push(pol(-2,1.05));
+  const zf=x=>.96-.42*x*x;
+  const bangs=[[.88,-.42],[.74,-.2],[.56,-.56],[.4,-.1],[.22,-.6],[.04,.04],[-.14,-.58],[-.32,-.08],[-.5,-.55],[-.68,-.22],[-.88,-.42]].map(([x,y])=>P3(x,y,zf(x)+.03));
+  const sideR=[H2(1.1,-.12),H2(1.22,.08),H2(1.07,.06),H2(1.05,.36),H2(.97,.14),P3(.93,.08,.42),P3(.93,-.2,.48)], sideL=[P3(-.93,-.2,.48),P3(-.93,.08,.42),H2(-.97,.14),H2(-1.05,.36),H2(-1.07,.06),H2(-1.22,.08),H2(-1.1,-.12)];
+  const poly=[...crown, ...sideR, ...bangs, ...sideL];
+  _pathRaw(X,poly); X.fillStyle=C.base; X.fill();
+  X.save(); _pathRaw(X,poly); X.clip();
+    // cel shadow on the side away from the light, with a jagged edge
+    _pathRaw(X,[H2(lr*.32,-1.8),H2(lr*1.8,-1.8),H2(lr*1.8,.8),H2(lr*.7,.8),H2(lr*.55,.1),H2(lr*.66,-.35),H2(lr*.4,-.62),H2(lr*.5,-1.0),H2(lr*.24,-1.3)]); X.fillStyle=C.shadow; X.fill();
+    // underside shade along the bangs and side locks
+    ink(X,[...sideR.slice(5),...bangs,...sideL.slice(0,2)],.17*S,C.shadow,[.02,.02]); ink(X,bangs,.06*S,C.deep||C.shadow,[.02,.02]);
+    // clump separations: from each notch up toward the crown, and from the whorl out to the spikes
+    [2,4,6,8].forEach(i=>{ const n=bangs[i], up=[n[0]+(n[0]-H2(0,0)[0])*.12, n[1]-.55*S]; ink(X,[n,[lerp(n[0],up[0],.5),lerp(n[1],up[1],.5)],up],.016*S,LINE,[.05,.7]); });
+    const wh=H2(.18,-1.0); SP.forEach(([a,r],i)=>{ if(i%2) return; const e=pol(a+8,1.05); ink(X,[wh,[lerp(wh[0],e[0],.6),lerp(wh[1],e[1],.6)-.04*S],e],.013*S,LINE,[.6,.2]); });
+    // the shine: a notched band round the crown, broken into three pieces
+    for(const [a0,a1] of [[148,122],[114,84],[76,52]]){ const lit=((a0+a1)/2>90)===(lr>0)?1:.6, B=[], B2=[]; for(let a=a0;a>=a1;a-=4){ B.push(pol(a,.96)); } for(let a=a1;a<=a0;a+=4){ const j=Math.abs((a-a1)/(a0-a1)-.5)<.32?((a/4)%2?.2:.06):.08; B2.push(pol(a,.94-j)); }
+      X.globalAlpha=.95*lit; _pathRaw(X,[...B,...B2]); X.fillStyle=C.light; X.fill(); X.globalAlpha=1; }
+  X.restore();
+  // ink: the silhouette heavier, the bangs edge and side locks lighter
+  X.lineJoin='miter'; X.miterLimit=4; X.strokeStyle=LINE; X.lineWidth=.028*S; X.beginPath(); crown.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); sideR.slice(0,4).forEach(p=>X.lineTo(p[0],p[1])); X.stroke();
+  X.beginPath(); sideL.slice(3).forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.lineTo(crown[0][0],crown[0][1]); X.stroke();
+  X.lineWidth=.02*S; X.beginPath(); [...sideR.slice(3),...bangs,...sideL.slice(0,4)].forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.stroke(); X.lineJoin='round'; }

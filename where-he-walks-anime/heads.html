@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script>
+const X=document.getElementById('c').getContext('2d'); X.fillStyle='#8a86b8'; X.fillRect(0,0,1920,1080);
+const S=110, ys=[-.4,0,.4];
+ys.forEach((yaw,i)=>{ const cx=180+i*330, cy=230;
+  drawHead(X,{cx,cy,S,yaw,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},smile:.3}); });
+ys.forEach((yaw,i)=>{ const cx=180+i*330, cy=720; withLook(LOOK_WOMAN,()=>drawHead(X,{cx,cy,S,yaw,fem:true,kind:true,chinK:.86,eyeK:1.1,iris:['#1c0e08','#5a3418','#c48a52'],neckK:.78,smile:.4})); });
+ys.forEach((yaw,i)=>{ const cx=1150+i*330, cy=470; drawHead(X,{cx,cy,S,yaw,beard:true,kind:true,smile:.5}); });
+window.READY=true;
+</script>

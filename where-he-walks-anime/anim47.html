@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="people2d.js"></script><script src="jesus3.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="mourn2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 45 (final chorus): a long tracking shot along the crowd following Him toward the light (song 217.33-225.44; 195 frames) =====
+// the whole street walks toward us into the morning light: the camera travels along the crowd from the back rows on the right - the
+// children skipping, a mother, the old man, the women - and arrives at the front where He walks with the young person, faces lit warm.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=195, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const T0=mkLayer(); const S=bgStreet3(T0.getContext('2d'),{cx:.2,lightsK:.2,noRain:true,noRings:true,noStars:true,sky:['#5a9ae0','#8ac0f0','#d8e8f8','#fff4e0'],clearing:true,puddles:[[-.6,6,1.4,1.0]]});
+const PLATE=mkLayer(); { const c=PLATE.getContext('2d'); c.drawImage(T0,0,0); c.save(); c.globalCompositeOperation='screen'; c.fillStyle='rgba(150,130,120,.22)'; c.fillRect(0,0,W,H); c.restore();
+  c.save(); c.globalCompositeOperation='soft-light'; c.fillStyle='rgba(255,214,160,.6)'; c.fillRect(0,0,W,H); c.restore();
+  // flowers along both kerbs
+  for(let z=40;z>2.2;z*=.95) for(const sd of [-1,1]) for(let q=0;q<3;q++){ const p=S.P(sd*(S.RW+.15+.25*hash(z*7+q+sd)),0,z+q*.3*hash(z+q)), s=S.f/z*.03, col=['#fffaf2','#ffd84a','#ff7a9a','#9cc0ff'][Math.floor(hash(z*3+q+sd*5)*4)];
+    ink(c,[[p[0],p[1]],[p[0],p[1]-s*8]],Math.max(1.2,s*.4),'#3e7a3a',[0,.2]); c.fillStyle=col; c.beginPath(); c.arc(p[0],p[1]-s*8,s*1.6,0,7); c.fill(); c.fillStyle='#ffc634'; c.beginPath(); c.arc(p[0],p[1]-s*8,s*.6,0,7); c.fill(); } }
+const LOOK_T1={ pal:{skin:'#c88a62',skinS:'#9a6248',skinS2:'#7a4a38',line:'#3a1e14'}, hc:{base:'#1c120c',shadow:'#0e0806',deep:'#060402',light:'#4a3020',shine:'#6a4a30',line:'#060402'} };
+const LOOK_T2={ pal:{skin:'#d8a07c',skinS:'#ad7660',skinS2:'#8e5a48',line:'#3a1e14'} };
+// the crowd: [kind, world x, depth behind the leader, phase, options]
+const CROWD=[
+  ['jesus',-.35,0,0],['young',-1.12,.2,0],
+  ['woman',.55,1.0,.3,{}],['mourn',-.3,1.9,.62,{look:LOOK_MOURN,col:{top:{b:'#3c4262',s:'#2a2e48',d:'#1e2236',l:'#5a6290'},skirt:{b:'#2a2a3a',s:'#1e1e2c',d:'#14141e',l:'#44445a'},shoe:'#1e1a26'}}],
+  ['old',1.35,1.6,.55,{}],['kid',.25,2.5,.2,KID_GIRL],['kid',1.05,3.0,.7,KID_BOY],['kid',2.0,2.3,.45,KID_SMALL],
+  ['old',-1.45,3.4,.15,{look:LOOK_T2,noHat:true,col:{top:{b:'#2e6a8a',s:'#1e4a66',d:'#163a52',l:'#5a90b0'},leg:{b:'#4a3a2a',s:'#32261a'}}}],
+  ['woman',2.3,3.9,.8,{look:LOOK_T1,col:{top:{b:'#6a8a4a',s:'#4a6a34',d:'#3a5228',l:'#9ab878'},skirt:{b:'#c8a040',s:'#9a7a28',d:'#7a5e1a',l:'#e8c870'}}}],
+  ['old',.9,4.4,.35,{look:LOOK_T1,noHat:true,col:{top:{b:'#9a3a4a',s:'#702a36',d:'#5a1e2a',l:'#c86a7a'}}}] ];
+let cache=null, ck=-1;
+function drawCrowd(th){ const a=th/DUR, Jz=lerp(9.2,6.6,a), base=S.P(-.35,0,Jz), Ju=S.f/Jz, ph=th/1.016, items=[];
+  CROWD.forEach(([kind,x,dz,p0,o],k)=>{ const z=Jz+dz, b=S.P(x,0,z), u=S.f/z, L=mkLayer(), c=L.getContext('2d'), phase=ph+p0;
+    const look={lookX:-.2+.4*hash(k),lookY:.1,smile:.7,smileEye:.5,blink:((th*.7+k*.29)%1)<.04};
+    if(kind==='jesus'){ jesusWalk(c,{u,ox:b[0],oy:b[1],phase,reach:.2,headOpt:{lookX:-.3,lookY:.2,smile:.6}}); inkOuter(L,1.1,'#6a4c6a'); }
+    else if(kind==='young'){ youngWalk(c,{u,ox:b[0],oy:b[1],phase,headOpt:{yaw:-.05,lookX:.6,lookY:-.3,smile:.85,smileEye:.6,open:.12}}); inkOuter(L,1.2,'#0b0a1c'); }
+    else if(kind==='kid') { kidRun(c,{u,ox:b[0],oy:b[1],phase:th*1.3+p0,kid:o,headOpt:{open:.3,smile:1,happyEyes:((th+k*.4)%1.6)<.35,lookX:-.2}}); inkOuter(L,1.1,'#1a1020'); }
+    else if(kind==='mourn'){ townWalk(c,Object.assign({who:'woman',u,ox:b[0],oy:b[1],phase,headOpt:Object.assign({},look,{iris:['#140c10','#4a2a30','#a87a80']})},o)); inkOuter(L,1.1,'#1a1020'); }
+    else { townWalk(c,Object.assign({who:kind,u,ox:b[0],oy:b[1],phase,headOpt:look},o)); inkOuter(L,1.1,'#1a1020'); }
+    lightLayer(L,{ambient:'#fff0dc',ambientK:.12,key:[b[0],b[1]-1.4*u,2*u,'rgba(255,230,190,1)',.35],rims:[{dx:2,dy:-2,col:'rgba(255,240,210,1)',a:.75}]});
+    items.push({L,z,by:b[1]}); });
+  items.sort((p,q)=>q.z-p.z); return {items,base,Ju,Jz}; }
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS;
+  if(ck!==th){ cache=drawCrowd(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.drawImage(PLATE,0,0);
+  S.groundGlow(-.35,cache.Jz,4,'rgba(255,230,180,A)',.35);
+  cache.items.forEach(it=>{ S.reflect(it.L,it.by,.35,t*2.5); X.drawImage(it.L,0,0); });
+  glow(X,cache.base[0],cache.base[1]-1.0*cache.Ju,1.6*cache.Ju,'rgba(255,236,200,A)',.25);
+  // petals drifting
+  for(let k=0;k<70;k++){ const y=((hash(k+.3)*1400+t*(60+hash(k+.5)*60))%1400)-160, x=hash(k)*2100-100+Math.sin(t*1.2+k)*30; X.save(); X.translate(x,y); X.rotate(t*1.5+k); X.fillStyle=['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]; X.globalAlpha=.9; X.beginPath(); X.ellipse(0,0,8,4.5,0,0,7); X.fill(); X.restore(); }
+  // camera: travelling along the crowd from the back rows on the right to Him at the front
+  const u=ease(t/DUR), Jz=cache.Jz, st=S.P(1.5,.9,Jz+2.7), s=lerp(1.95,1.3,u);
+  let fx=lerp(st[0],cache.base[0]+40,u), fy=lerp(st[1],cache.base[1]-1.05*cache.Ju,u); fx=clamp(fx,960/s,W-960/s); fy=clamp(fy,540/s,H-540/s);
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,540); O.scale(s,s); O.translate(-fx,-fy); O.drawImage(WK,0,0); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
