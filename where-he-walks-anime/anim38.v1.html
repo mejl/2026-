@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="skyline2d.js"></script><script>
+// ===== shot 36 (bridge, instrumental build): the city glowing street by street in the sunrise (song 175.22-184.86; 232 frames) =====
+// over the rooftops at sunrise the camera rises (each layer of buildings sliding down at its own pace); a wave of gold light runs across the
+// city from the sun's side - windows flash, light pours up out of the streets between the buildings in columns; a great flock of birds
+// lifts off the rooftops and wheels toward the sun; the light builds and builds and at the end floods the frame (into the final chorus).
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=document.createElement('canvas'); WK.width=W; WK.height=H; const X=WK.getContext('2d');
+const FPS=24, NF=232, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const CITY=makeSkyline(11), STARS=[];
+// street gaps: x positions between neighbouring buildings of the two nearer layers, where light will pour up
+const GAPS=[]; [2,3].forEach(d=>{ const row=CITY.filter(b=>!b.baseRow&&b.d===d).sort((a,b)=>a.x-b.x); for(let i=0;i<row.length-1;i++){ const x=row[i].x+row[i].w; if(x>-50&&x<W+50&&hash(i+d*50)<.55) GAPS.push({x,d,w:14+hash(i+d)*30,base:d===2?900:1010}); } });
+const BIRDS=[]; for(let b=0;b<70;b++) BIRDS.push({x0:200+hash(b)*1500,y0:640+hash(b+.3)*260,t0:2.4+hash(b+.6)*2.2,vx:60+hash(b+.9)*140,vy:120+hash(b+.2)*120,ph:hash(b+.4)*6});
+function renderFrame(i){ const t=i/FPS, rise=ease(t/DUR)*360, k=.8+.2*ease(t/6), sun=[1460,lerp(660,560,ease(t/DUR))-rise*.25], front=W+200-ease((t-1.2)/5.5)*(W+600), peak=ease((t-7.4)/2.2);
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.save(); drawSky(X,k,sun,t,STARS);
+  // clouds lit gold from below
+  for(let c=0;c<10;c++){ const y=120+hash(c)*380, x=((hash(c+.5)*2600-t*60)%2600+2600)%2600-400, w=300+hash(c+.7)*420, h=18+hash(c+.9)*20; X.fillStyle='rgba(240,190,180,.5)'; X.beginPath(); X.ellipse(x,y,w/2,h,0,0,7); X.fill(); X.fillStyle='rgba(255,226,160,.6)'; X.beginPath(); X.ellipse(x+w*.05,y+h*.5,w*.42,h*.35,0,0,7); X.fill(); }
+  X.restore();
+  { const g=X.createLinearGradient(0,560,0,900); const hz=skyCol(k,3); g.addColorStop(0,_rgb(hz,0)); g.addColorStop(1,_rgb(hz,.4)); X.fillStyle=g; X.fillRect(0,560,W,H-560); }
+  // the city, layer by layer with parallax as the camera rises; the wave of light washing over each layer
+  for(let d=0;d<4;d++){ const off=rise*(.45+.18*d); X.save(); X.translate(0,off);
+    drawSkyline(X,CITY.filter(b=>b.d===d),k,sun,t);
+    // the gold wave: building faces flare as the front passes, then keep a warm glow
+    X.globalCompositeOperation='lighter';
+    for(const b of CITY){ if(b.baseRow||b.d!==d) continue; const dx=(b.x+b.w/2)-front, pulse=Math.exp(-dx*dx/(2*160*160)), after=dx>0?Math.min(1,dx/400):0, a=.45*pulse+.14*after*(1-.15*d);
+      if(a<.01) continue; const g=X.createLinearGradient(0,b.top,0,b.top+(b.bot-b.top)*.8); g.addColorStop(0,`rgba(255,214,140,${a})`); g.addColorStop(1,'rgba(255,214,140,0)'); X.fillStyle=g; X.fillRect(b.x,b.top,b.w,(b.bot-b.top)*.8); }
+    // light pouring up out of the streets between the buildings once the wave has passed
+    for(const gp of GAPS){ if(gp.d!==d) continue; const a=clamp((gp.x-front)/300); if(a<=0) continue; const g=X.createLinearGradient(0,gp.base,0,gp.base-700); g.addColorStop(0,`rgba(255,226,160,${.55*a})`); g.addColorStop(1,'rgba(255,226,160,0)');
+      X.fillStyle=g; X.beginPath(); X.moveTo(gp.x-gp.w/2,gp.base); X.lineTo(gp.x+gp.w/2,gp.base); X.lineTo(gp.x+gp.w*1.6,gp.base-700); X.lineTo(gp.x-gp.w*1.6,gp.base-700); X.closePath(); X.fill(); }
+    X.restore(); }
+  // the sun's glare grows to the peak
+  glow(X,sun[0],sun[1],700+700*peak,'rgba(255,214,150,A)',.4+.5*peak); glow(X,sun[0],sun[1],200+300*peak,'rgba(255,248,226,A)',.7+.3*peak);
+  X.save(); X.globalCompositeOperation='lighter'; for(let r=0;r<16;r++){ const a=(r/16)*Math.PI*2+t*.04, l=2000; X.fillStyle=`rgba(255,230,180,${(.04+.06*peak)*(.7+.3*Math.sin(t*2+r))})`; X.beginPath(); X.moveTo(sun[0],sun[1]); X.lineTo(sun[0]+Math.cos(a-.035)*l,sun[1]+Math.sin(a-.035)*l); X.lineTo(sun[0]+Math.cos(a+.035)*l,sun[1]+Math.sin(a+.035)*l); X.closePath(); X.fill(); } X.restore();
+  // the flock lifting off the rooftops and wheeling toward the sun
+  for(const b of BIRDS){ const a=t-b.t0; if(a<0) continue; const x=b.x0+b.vx*a+Math.sin(a*1.2+b.ph)*60, y=b.y0+rise*.8-b.vy*a-a*a*12+Math.cos(a*1.2+b.ph)*20, f=Math.sin(t*15+b.ph*3), s=8+6*Math.min(1,a/2);
+    if(y<-30||x>W+30) continue; X.strokeStyle=peak>.5?`rgba(60,40,60,${1-peak*.6})`:'#2a1a34'; X.lineWidth=2.6; X.beginPath(); X.moveTo(x-s,y-s*.45*f); X.quadraticCurveTo(x-s*.4,y-s*.6*f-2,x,y); X.quadraticCurveTo(x+s*.4,y-s*.6*f-2,x+s,y-s*.45*f); X.stroke(); }
+  // motes
+  X.save(); X.globalCompositeOperation='lighter'; for(let m=0;m<70;m++){ const ph=(t*.1+hash(m))%1, x=hash(m+.3)*W, y=H-ph*H; X.fillStyle=`rgba(255,236,190,${.5*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.4+hash(m+.5)*2.4,0,7); X.fill(); } X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0);
+  // the light floods the frame at the very end
+  const fl=ease((t-(DUR-1.1))/1.1); if(fl>0){ O.save(); O.globalAlpha=fl*.92; O.fillStyle='#fff6e0'; O.fillRect(0,0,W,H); O.restore(); }
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

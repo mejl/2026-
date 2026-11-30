@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="skyline2d.js"></script><script>
+<script src="lib2d.js"></script><script src="light2d.js"></script><script src="skyline2d.js"></script><script src="city2d.js"></script><script>
 // ===== shot 36 (bridge, instrumental build): the city glowing street by street in the sunrise (song 175.22-184.86; 232 frames) =====
 // over the rooftops at sunrise the camera rises (each layer of buildings sliding down at its own pace); a wave of gold light runs across the
 // city from the sun's side - windows flash, light pours up out of the streets between the buildings in columns; a great flock of birds
@@ -7,9 +7,15 @@
 const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=document.createElement('canvas'); WK.width=W; WK.height=H; const X=WK.getContext('2d');
 const FPS=24, NF=232, DUR=NF/FPS;
 const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
-const CITY=makeSkyline(11), STARS=[];
-// street gaps: x positions between neighbouring buildings of the two nearer layers, where light will pour up
-const GAPS=[]; [2,3].forEach(d=>{ const row=CITY.filter(b=>!b.baseRow&&b.d===d).sort((a,b)=>a.x-b.x); for(let i=0;i<row.length-1;i++){ const x=row[i].x+row[i].w; if(x>-50&&x<W+50&&hash(i+d*50)<.55) GAPS.push({x,d,w:14+hash(i+d)*30,base:d===2?900:1010}); } });
+// the painted city (city2d), in morning colours: five rows, each its own layer for the parallax
+const CK=1.35, CW=Math.round(W*CK), CH=Math.round(H*CK), CITY2=makeCity(13,CW,CH,{base:CH*.56}), WINS=cityWindows(CITY2), hw=wd=>{ const x=Math.sin(wd.x*12.9898+wd.y*78.233)*43758.5453; return x-Math.floor(x); };
+const ROWS=[]; for(let li=0;li<5;li++){ const D=_C(CW,CH);
+  paintCity(D.getContext('2d'),CITY2,{noSky:true,onlyRow:li,wins:WINS,mist:[255,200,150],winOn:wd=>(wd.lit&&hw(wd)<.06)||hw(wd)>.88,colOf:wd=>(wd.lit&&hw(wd)<.06)?wd.col:(hw(wd)>.95?['#ffd8b8','#fff2e0']:['#9a8cb8','#c4b4d4'])});
+  const c=D.getContext('2d'); c.globalCompositeOperation='source-atop'; c.fillStyle=`rgba(255,196,160,${.24-.03*li})`; c.fillRect(0,0,CW,CH);
+  const g=c.createLinearGradient(0,CITY2.LAY[li].y-700,0,CITY2.LAY[li].y); g.addColorStop(0,`rgba(255,210,150,${.35-.04*li})`); g.addColorStop(1,'rgba(255,210,150,0)'); c.fillStyle=g; c.fillRect(0,0,CW,CH); ROWS.push(D); }
+const STARS=[];
+// street gaps: between neighbouring buildings of the nearer rows, where light will pour up
+const GAPS=[]; [3,4].forEach(li=>{ const row=CITY2.rows[li].slice().sort((a,b)=>a.x-b.x); for(let i=0;i<row.length-1;i++){ const x=(row[i].x+row[i].w)/CK; if(x>-50&&x<W+50&&hash(i+li*50)<.3) GAPS.push({x,d:li,w:14+hash(i+li)*28,base:CITY2.LAY[li].y/CK}); } });
 const BIRDS=[]; for(let b=0;b<70;b++) BIRDS.push({x0:200+hash(b)*1500,y0:640+hash(b+.3)*260,t0:2.4+hash(b+.6)*2.2,vx:60+hash(b+.9)*140,vy:120+hash(b+.2)*120,ph:hash(b+.4)*6});
 function renderFrame(i){ const t=i/FPS, rise=ease(t/DUR)*360, k=.8+.2*ease(t/6), sun=[1460,lerp(660,560,ease(t/DUR))-rise*.25], front=W+200-ease((t-1.2)/5.5)*(W+600), peak=ease((t-7.4)/2.2);
   X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
@@ -19,15 +25,15 @@ function renderFrame(i){ const t=i/FPS, rise=ease(t/DUR)*360, k=.8+.2*ease(t/6),
   X.restore();
   { const g=X.createLinearGradient(0,560,0,900); const hz=skyCol(k,3); g.addColorStop(0,_rgb(hz,0)); g.addColorStop(1,_rgb(hz,.4)); X.fillStyle=g; X.fillRect(0,560,W,H-560); }
   // the city, layer by layer with parallax as the camera rises; the wave of light washing over each layer
-  for(let d=0;d<4;d++){ const off=rise*(.45+.18*d); X.save(); X.translate(0,off);
-    drawSkyline(X,CITY.filter(b=>b.d===d),k,sun,t);
+  for(let d=0;d<5;d++){ const off=rise*(.45+.14*d); X.save(); X.translate(0,off);
+    X.drawImage(ROWS[d],0,0,W,H);
     // the gold wave: building faces flare as the front passes, then keep a warm glow
     X.globalCompositeOperation='lighter';
-    for(const b of CITY){ if(b.baseRow||b.d!==d) continue; const dx=(b.x+b.w/2)-front, pulse=Math.exp(-dx*dx/(2*160*160)), after=dx>0?Math.min(1,dx/400):0, a=.45*pulse+.14*after*(1-.15*d);
-      if(a<.01) continue; const g=X.createLinearGradient(0,b.top,0,b.top+(b.bot-b.top)*.8); g.addColorStop(0,`rgba(255,214,140,${a})`); g.addColorStop(1,'rgba(255,214,140,0)'); X.fillStyle=g; X.fillRect(b.x,b.top,b.w,(b.bot-b.top)*.8); }
+    for(const b of CITY2.rows[d]){ const bx=b.x/CK, bw=b.w/CK, bt=b.top/CK, bb=Math.min(b.bot,CITY2.LAY[d].y+40)/CK; const dx=(bx+bw/2)-front, pulse=Math.exp(-dx*dx/(2*160*160)), after=dx>0?Math.min(1,dx/400):0, a=.4*pulse+.12*after*(1-.12*d);
+      if(a<.01) continue; const g=X.createLinearGradient(0,bt,0,bt+(bb-bt)*.8); g.addColorStop(0,`rgba(255,214,140,${a})`); g.addColorStop(1,'rgba(255,214,140,0)'); X.fillStyle=g; X.fillRect(bx,bt,bw,(bb-bt)*.8); }
     // light pouring up out of the streets between the buildings once the wave has passed
-    for(const gp of GAPS){ if(gp.d!==d) continue; const a=clamp((gp.x-front)/300); if(a<=0) continue; const g=X.createLinearGradient(0,gp.base,0,gp.base-700); g.addColorStop(0,`rgba(255,226,160,${.55*a})`); g.addColorStop(1,'rgba(255,226,160,0)');
-      X.fillStyle=g; X.beginPath(); X.moveTo(gp.x-gp.w/2,gp.base); X.lineTo(gp.x+gp.w/2,gp.base); X.lineTo(gp.x+gp.w*1.6,gp.base-700); X.lineTo(gp.x-gp.w*1.6,gp.base-700); X.closePath(); X.fill(); }
+    for(const gp of GAPS){ if(gp.d!==d) continue; const a=clamp((gp.x-front)/300); if(a<=0) continue; const g=X.createLinearGradient(0,gp.base,0,gp.base-520); g.addColorStop(0,`rgba(255,226,160,${.3*a})`); g.addColorStop(1,'rgba(255,226,160,0)');
+      X.fillStyle=g; X.beginPath(); X.moveTo(gp.x-gp.w/2,gp.base); X.lineTo(gp.x+gp.w/2,gp.base); X.lineTo(gp.x+gp.w*1.15,gp.base-520); X.lineTo(gp.x-gp.w*1.15,gp.base-520); X.filter='blur(6px)'; X.closePath(); X.fill(); X.filter='none'; }
     X.restore(); }
   // the sun's glare grows to the peak
   glow(X,sun[0],sun[1],700+700*peak,'rgba(255,214,150,A)',.4+.5*peak); glow(X,sun[0],sun[1],200+300*peak,'rgba(255,248,226,A)',.7+.3*peak);
