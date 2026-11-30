@@ -182,6 +182,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 30 Nov, 19:03-19:10 CET (block 1 of 2, audit 2): the frames between the last audit's samples checked (one frame at every odd second, 125 frames). One real error fixed: shot 35 (2:42-2:51, the two walking away from behind) - His arm round the young person went from His shoulder straight across the back of their head, like a bar through it, its end resting on their ear - now it slopes down from His shoulder across their upper back over the hood and the hand rests on their far shoulder (it also fixes their shared shadow in part B, drawn from the same figures); 219 frames, still `kf73.png`, old `anim37.v1.html` / `inter/s35.v1.mp4`. Checked and fine: the crowd walk of shot 45 (the figure behind the young person is the old man walking behind), all faces, hands, the outro.
 
+- 30 Nov, 19:10-19:20 CET (block 2 of 2): shot 30 (2:17, the garden tomb into the Earth from space) - the cut from the tomb's cream light into black space was a plain cross-fade, so for half a second the whole frame was a muddy grey-beige. Now the light draws back into the glow over Jerusalem: an iris opens from that point on the globe with a warm gold rim at its edge, and space and the Earth appear inside it (183 frames, still `kf74.png`; old `anim32.v1.html` / `inter/s30.v1.mp4`). Full cut rebuilt (6104 frames, 21.5 MB); clip of this hour's two fixes `audit2-fixes.mp4`.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
