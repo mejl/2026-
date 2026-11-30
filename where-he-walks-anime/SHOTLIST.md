@@ -69,7 +69,7 @@ Status: DONE, KEY (key frame drawn), or blank (to do). Times are song seconds (s
 ## Final chorus (184.86 - 237.62): joy
 | # | time | shot | needs |
 |---|------|------|-------|
-| 37 | 184.86-188.92 | The crowd in the sunlit street looks up; petals of light drift down. | |
+| 37 | 184.86-188.92 | DONE: The crowd in the sunlit street looks up; petals of light drift down. | |
 | 38 | 188.92-192.97 | The young person laughs and spins, arms open. | new pose |
 | 39 | 192.97-197.03 | Close-up of Jesus, smiling ("Yeah, you know it's true"). | face (have) |
 | 40 | 197.03-201.09 | People of all ages embrace. | |
