@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="light2d.js"></script><script>
+// ===== shot 42 (final chorus): the "JESUS CHRIST LOVES YOU" sign shines in the sunrise (song 205.15-209.21; 97 frames) =====
+// a low angle close on the sign over the end of the street: the morning sun comes up behind it, a ripple of brightness runs along the letters,
+// the neon warms toward gold, the light flares through and round the box; birds cross the sky; petals of light drift; a slow push-in.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const BX=960, BY=470, BW=1340, BH=430;
+// the plate: sunrise sky, the top of the end building and the street walls rising either side (seen from below), wires
+const PL=mkLayer(); { const c=PL.getContext('2d'); let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#4a7ad0'); g.addColorStop(.45,'#a8b0e0'); g.addColorStop(.75,'#ffc8a0'); g.addColorStop(1,'#ffe0b0'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.save(); c.filter='blur(4px)'; for(let k=0;k<9;k++){ const y=60+hash(k)*300, x=hash(k+.3)*W, w=300+hash(k+.5)*400, h=16+hash(k+.7)*22; c.fillStyle='rgba(255,220,200,.6)'; c.beginPath(); c.ellipse(x,y,w/2,h,0,0,7); c.fill(); } c.restore();
+  // the walls of the street leaning in from both sides (low angle)
+  for(const sd of [-1,1]){ const P=sd<0?[[0,0],[300,0],[380,H],[0,H]]:[[W,0],[W-300,0],[W-380,H],[W,H]]; c.fillStyle=sd<0?'#5a4a7a':'#4a3e6a'; c.beginPath(); P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill();
+    for(let k=0;k<9;k++) for(let j=0;j<3;j++){ const y=k*120+30, x=sd<0?40+j*80+y*.08:W-110-j*80-y*.08; c.fillStyle=hash(k*3+j+(sd>0?50:0))<.5?'rgba(255,214,170,.5)':'rgba(170,190,240,.4)'; c.fillRect(x,y,50,70); } }
+  // wires across
+  c.strokeStyle='#2a2240'; c.lineWidth=3; for(const [y0,y1,sag] of [[120,170,60],[200,150,40]]){ c.beginPath(); c.moveTo(0,y0); c.quadraticCurveTo(W/2,Math.max(y0,y1)+sag,W,y1); c.stroke(); } }
+const LETTERS=[{txt:'JESUS CHRIST',y:BY-80,size:118,col:[150,190,255]},{txt:'LOVES YOU',y:BY+90,size:128,col:[255,120,200]}];
+function sign(c,t){ const warm=ease((t-1.2)/1.6);
+  // supports and the box
+  c.fillStyle='#1c1630'; c.fillRect(BX-BW/2+80,BY+BH/2,26,500); c.fillRect(BX+BW/2-106,BY+BH/2,26,500);
+  c.fillStyle='#14102a'; c.fillRect(BX-BW/2,BY-BH/2,BW,BH); c.fillStyle='#231c3e'; c.fillRect(BX-BW/2+18,BY-BH/2+18,BW-36,BH-36); c.strokeStyle='#3a3060'; c.lineWidth=5; c.strokeRect(BX-BW/2+18,BY-BH/2+18,BW-36,BH-36);
+  c.fillStyle='rgba(255,226,170,.85)'; c.fillRect(BX-BW/2,BY-BH/2-4,BW,6);   // the sunlit top edge
+  // the neon, letter by letter: a ripple of brightness runs along, then everything warms toward gold
+  c.save(); c.textBaseline='middle'; c.textAlign='left';
+  LETTERS.forEach((L,li)=>{ c.font=`900 ${L.size}px "Inter","Arial Black",sans-serif`; const wTot=c.measureText(L.txt).width; let x=BX-wTot/2;
+    for(let k=0;k<L.txt.length;k++){ const ch=L.txt[k], w=c.measureText(ch).width; if(ch===' '){ x+=w; continue; }
+      const ripple=Math.exp(-Math.pow((t*6-(k+li*6))/1.4,2)), col=L.col.map((v,j)=>Math.round(lerp(v,[255,214,140][j],warm))), N=`rgb(${col})`;
+      c.shadowColor=N; c.shadowBlur=36+40*ripple; c.lineWidth=14; c.strokeStyle=N; c.strokeText(ch,x,L.y); c.shadowBlur=14; c.lineWidth=5; c.strokeStyle=`rgba(255,${248-10*(1-warm)},${236},${.85+.15*ripple})`; c.strokeText(ch,x,L.y);
+      if(ripple>.05) glow(c,x+w/2,L.y,L.size*1.2,`rgba(${col.join(',')},A)`,.4*ripple); x+=w; } });
+  c.restore();
+  glow(c,BX,BY,BW*.7,`rgba(255,${Math.round(lerp(160,214,warm))},${Math.round(lerp(220,160,warm))},A)`,.25+.15*warm); }
+const BIRDS=[]; for(let b=0;b<9;b++) BIRDS.push({y:150+hash(b)*240,v:220+hash(b+.3)*120,x0:-200-hash(b+.6)*500,ph:hash(b+.9)*6});
+function renderFrame(i){ const t=i/FPS, sunUp=ease(t/DUR), sun=[BX+BW/2-120,BY-BH/2+40-140*sunUp];
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(PL,0,0);
+  // the sun behind the sign's upper right corner
+  glow(X,sun[0],sun[1],900,'rgba(255,200,130,A)',.6); glow(X,sun[0],sun[1],240,'rgba(255,246,220,A)',.95); X.fillStyle='#fffbe8'; X.beginPath(); X.arc(sun[0],sun[1],60,0,7); X.fill();
+  X.save(); X.globalCompositeOperation='lighter'; for(let r=0;r<18;r++){ const a=(r/18)*Math.PI*2+t*.05, l=1800; X.fillStyle=`rgba(255,230,180,${.06+.03*Math.sin(t*2+r)})`; X.beginPath(); X.moveTo(sun[0],sun[1]); X.lineTo(sun[0]+Math.cos(a-.035)*l,sun[1]+Math.sin(a-.035)*l); X.lineTo(sun[0]+Math.cos(a+.035)*l,sun[1]+Math.sin(a+.035)*l); X.closePath(); X.fill(); } X.restore();
+  sign(X,t);
+  // light spilling over the sign's top edge where the sun is behind it
+  X.save(); X.globalCompositeOperation='lighter'; const g=X.createRadialGradient(sun[0],BY-BH/2,0,sun[0],BY-BH/2,420); g.addColorStop(0,`rgba(255,240,200,${.55+.3*sunUp})`); g.addColorStop(1,'rgba(255,240,200,0)'); X.fillStyle=g; X.fillRect(sun[0]-420,BY-BH/2-420,840,840); X.restore();
+  // birds and petals
+  for(const b of BIRDS){ const x=b.x0+t*b.v, y=b.y+Math.sin(t*2+b.ph)*12, f=Math.sin(t*15+b.ph*3); X.strokeStyle='#2a2040'; X.lineWidth=3.5; X.beginPath(); X.moveTo(x-22,y-9*f); X.quadraticCurveTo(x-9,y-12*f-4,x,y); X.quadraticCurveTo(x+9,y-12*f-4,x+22,y-9*f); X.stroke(); }
+  for(let k=0;k<60;k++){ const y=((hash(k+.3)*1400+t*(60+hash(k+.5)*60))%1400)-160, x=hash(k)*2100-100+Math.sin(t*1.2+k)*30; X.save(); X.translate(x,y); X.rotate(t*1.5+k); X.fillStyle=['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]; X.globalAlpha=.9; X.beginPath(); X.ellipse(0,0,9,5,0,0,7); X.fill(); X.restore(); }
+  const s=1+.08*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(BX,BY); O.scale(s,s); O.translate(-BX,-BY); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,200,140,.25)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
