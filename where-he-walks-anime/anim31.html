@@ -16,13 +16,14 @@ const HX=900, HY=900, HS=34, HANG=-Math.PI/2-.12;   // the wrist on screen, px p
 function toScreen(px,py){ return [HX+(Math.cos(HANG)*px-Math.sin(HANG)*py)*HS, HY+(Math.sin(HANG)*px+Math.cos(HANG)*py)*HS]; }
 function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), open=ease((th-.15)/1.1);
   // the sleeve rising from the bottom of the frame to the wrist
+  // His hand first (palm toward us, drawn from the palm side), its wrist going down into the sleeve
+  handFront(c,HX+10,HY+34,HS,{curl:.42*(1-open),thumbCurl:.12*(1-open),tilt:-.12,col:SK,shade:'#cc967c',line:INK,px:5});
   const sl=[[HX-260,H+40],[HX-150,HY+40],[HX-120,HY-20],[HX+150,HY+10],[HX+190,HY+80],[HX+300,H+40]]; fillS(c,sl,'#f3ead6'); inside(c,sl,()=>{ fillS(c,[[HX+20,HY-40],[HX+400,HY-40],[HX+400,H+60],[HX+120,H+60]],'#cfc3dc'); ink(c,[[HX-60,HY+60],[HX-90,H]],5,'rgba(96,80,120,.5)',[.3,.3]); ink(c,[[HX+80,HY+70],[HX+110,H]],5,'rgba(96,80,120,.5)',[.3,.3]); }); inkC(c,sl,5,INK);
-  handPalm(c,HX,HY,HS,HANG,{col:SK,shade:SKS,line:INK,px:5,fw:2.45,curl:.55*(1-open),thumb:.15*(1-open)});
   inkOuter(L,1.8,'#3a2418');
   lightLayer(L,{ambient:'#ffe0d0',ambientK:.12,key:[1400,500,1100,'rgba(255,220,170,1)',.4],rims:[{dx:4,dy:-2,col:'rgba(255,236,200,1)',a:.85}]});
   return {L,open}; }
 // the healed mark in the palm: small, soft, gently glowing
-function mark(X,open,t){ if(open<.2) return; const p=toScreen(5.0,.3), a=clamp((open-.2)/.6);
+function mark(X,open,t){ if(open<.2) return; const hx=.3, hy=-5.0, ca=Math.cos(-.12), sa=Math.sin(-.12), p=[HX+10+(hx*ca-hy*sa)*HS, HY+34+(hx*sa+hy*ca)*HS], a=clamp((open-.2)/.6);
   X.save(); X.globalAlpha=a;
   const g=X.createRadialGradient(p[0],p[1],0,p[0],p[1],26); g.addColorStop(0,'rgba(170,90,80,.55)'); g.addColorStop(.6,'rgba(170,90,80,.3)'); g.addColorStop(1,'rgba(170,90,80,0)'); X.fillStyle=g; X.beginPath(); X.ellipse(p[0],p[1],26,20,HANG,0,7); X.fill();
   X.strokeStyle='rgba(140,70,62,.55)'; X.lineWidth=2.5; X.beginPath(); X.ellipse(p[0],p[1],9,7,HANG+.4,0,7); X.stroke();

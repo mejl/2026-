@@ -51,12 +51,12 @@ function handFront(X,x,y,s,o={}){ const c=clamp(o.curl||0), flip=!!o.flip, col=o
   const parts=[]; const bendO=[.06,.08,.05], bendF=[1.42,1.78,1.1];
   HANDF.F.forEach((f,i)=>{ const phi=f.a*(1.5-.9*c); let p=[f.b[0],f.b[1],0], Th=0;
     for(let k=0;k<3;k++){ Th+=lerp(bendO[k],bendF[k],Math.pow(c,1+.25*k)); const d=[Math.sin(phi)*Math.cos(Th),-Math.cos(phi)*Math.cos(Th),Math.sin(Th)], q=[p[0]+d[0]*f.L[k],p[1]+d[1]*f.L[k],p[2]+d[2]*f.L[k]];
-      parts.push({a:p,b:q,ra:f.w[k]/2,rb:f.w[k+1]/2,z:(p[2]+q[2])/2+(k===2?.05:0),dir:[Math.sin(phi),-Math.cos(phi)],fin:i,k,Th}); p=q; } });
-  { const T=HANDF.TH; let p=[T.b[0],T.b[1],0]; for(let k=0;k<3;k++){ const an=lerp(T.open[k],T.fist[k],c), dz=lerp(T.dzo[k],T.dzf[k],c), sl=Math.sqrt(Math.max(.05,T.L[k]*T.L[k]-dz*dz)), q=[p[0]+Math.cos(an)*sl,p[1]+Math.sin(an)*sl,p[2]+dz];
+      parts.push({a:p,b:q,ra:f.w[k]/2,rb:f.w[k+1]/2,z:(p[2]+q[2])/2,dir:[Math.sin(phi),-Math.cos(phi)],fin:i,k,Th}); p=q; } });
+  { const T=HANDF.TH, tcu=clamp(o.thumbCurl??c); let p=[T.b[0],T.b[1],0]; for(let k=0;k<3;k++){ const an=lerp(T.open[k],T.fist[k],tcu), dz=lerp(T.dzo[k],T.dzf[k],tcu), sl=Math.sqrt(Math.max(.05,T.L[k]*T.L[k]-dz*dz)), q=[p[0]+Math.cos(an)*sl,p[1]+Math.sin(an)*sl,p[2]+dz];
       parts.push({a:p,b:q,ra:T.w[k]/2,rb:T.w[k+1]/2,z:(p[2]+q[2])/2+(k?.3:0),dir:[Math.cos(an),Math.sin(an)],thumb:true,k}); p=q; } }
   parts.forEach(p=>p.P=_capsule(p.a,p.b,p.ra,p.rb,p.dir));
   const PP=new Path2D(); cr(HANDF.palm,true).forEach((q,i)=>i?PP.lineTo(q[0],q[1]):PP.moveTo(q[0],q[1])); PP.closePath();
-  const flat=parts.filter(p=>p.z<.9), front=parts.filter(p=>p.z>=.9).sort((a,b)=>a.z-b.z);
+  const flat=parts.filter(p=>p.z<1.5), front=parts.filter(p=>p.z>=1.5).sort((a,b)=>a.z-b.z);
   // the flat hand (palm + the parts still lying in its plane) as one silhouette: outline everything, then fill everything
   X.lineWidth=2*ol; X.strokeStyle=line; X.stroke(PP); flat.forEach(p=>X.stroke(p.P));
   // each shape: skin, then the same hand-space shading (the heel and the pinky side a little darker; the light is behind the hands, above),
@@ -71,9 +71,8 @@ function handFront(X,x,y,s,o={}){ const c=clamp(o.curl||0), flip=!!o.flip, col=o
     // the finger creases at the joints of the flat fingers
     flat.forEach(p=>{ if(p.thumb||p.k===0) return; const n=[-p.dir[1],p.dir[0]]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(p.a[0]+n[0]*p.ra*.55,p.a[1]+n[1]*p.ra*.55); X.lineTo(p.a[0]-n[0]*p.ra*.55,p.a[1]-n[1]*p.ra*.55); X.stroke(); });
   X.restore();
-  // parts that have come forward (curled fingers, the thumb crossing over): each with its own outline, nearest last
-  front.forEach(p=>{ X.lineWidth=2*ol; X.strokeStyle=line; X.stroke(p.P); X.fillStyle=col; X.fill(p.P);
-    X.save(); X.clip(p.P); const facing=Math.abs(Math.cos(p.Th||0)); if(!p.thumb){ X.fillStyle=`rgba(150,90,70,${.25*(1-facing)+.1})`; X.fill(p.P); }
-      const g2=X.createLinearGradient(p.a[0],p.a[1]-p.ra,p.a[0],p.a[1]+p.ra*2.5); g2.addColorStop(0,'rgba(255,240,225,.25)'); g2.addColorStop(1,'rgba(0,0,0,0)'); X.fillStyle=g2; X.fill(p.P); X.restore();
-    if(!p.thumb&&p.k===1){ const m=[(p.a[0]+p.b[0])/2,(p.a[1]+p.b[1])/2]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(m[0]-p.ra*.5,m[1]); X.lineTo(m[0]+p.ra*.5,m[1]); X.stroke(); } });
+  // parts that have come forward (curled fingers, the thumb crossing over): each finger as one shape with its own outline, nearest last
+  const groups={}; front.forEach(p=>{ const k=p.thumb?'T':p.fin; (groups[k]=groups[k]||{z:0,ps:[]}).ps.push(p); groups[k].z=Math.max(groups[k].z,p.z); });
+  Object.values(groups).sort((a,b)=>a.z-b.z).forEach(G=>{ X.lineWidth=2*ol; X.strokeStyle=line; G.ps.forEach(p=>X.stroke(p.P)); X.fillStyle=col; G.ps.forEach(p=>X.fill(p.P));
+    G.ps.forEach(p=>{ if(p.k===0) return; const n=[-p.dir[1],p.dir[0]]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(p.a[0]+n[0]*p.ra*.6,p.a[1]+n[1]*p.ra*.6); X.lineTo(p.a[0]-n[0]*p.ra*.6,p.a[1]-n[1]*p.ra*.6); X.stroke(); }); });
   X.restore(); }
