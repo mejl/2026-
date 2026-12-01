@@ -33,18 +33,18 @@ function drawBoat(th){ const L=mkLayer(), c=L.getContext('2d'), stretch=ease((th
 function flash(t){ let f=0; for(const [a,d] of [[.32,.12],[.78,.18],[1.02,.08]]) if(t>=a&&t<a+d) f=Math.max(f,1-(t-a)/d); return f*(1-calmK(t)); }
 function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, calm=calmK(t), amp=lerp(1,.04,calm), fl=flash(t);
   if(ck!==th){ cache=drawBoat(th); ck=th; }
-  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none'; X.clearRect(0,0,W,H);
   // sky: storm (dark teal-grey) clearing to a deep starry blue with the moon
-  let g=X.createLinearGradient(0,0,0,HZ); g.addColorStop(0,`rgb(${Math.round(lerp(18,10,calm))},${Math.round(lerp(26,18,calm))},${Math.round(lerp(36,58,calm))})`); g.addColorStop(1,`rgb(${Math.round(lerp(40,40,calm))},${Math.round(lerp(52,52,calm))},${Math.round(lerp(64,110,calm))})`); X.fillStyle=g; X.fillRect(0,0,W,HZ+2);
+  let g=X.createLinearGradient(0,0,0,HZ); g.addColorStop(0,`rgb(${Math.round(lerp(18,10,calm))},${Math.round(lerp(26,18,calm))},${Math.round(lerp(36,58,calm))})`); g.addColorStop(1,`rgb(${Math.round(lerp(40,40,calm))},${Math.round(lerp(52,52,calm))},${Math.round(lerp(64,110,calm))})`); X.fillStyle=g; X.fillRect(0,0,W,HZ+2); X.fillStyle=`rgb(${Math.round(lerp(40,40,calm))},${Math.round(lerp(52,52,calm))},${Math.round(lerp(64,110,calm))})`; X.fillRect(0,HZ,W,90);
   if(calm>0){ for(let k=0;k<200;k++){ const x=hash(k)*W, y=hash(k+.5)*HZ*.9; X.fillStyle=`rgba(255,250,235,${calm*(.25+hash(k+.7)*.65)})`; X.fillRect(x,y,1.7,1.7); }
     glow(X,1520,170,240,'rgba(210,225,255,A)',.45*calm); X.fillStyle=`rgba(250,246,230,${calm})`; X.beginPath(); X.arc(1520,170,46,0,7); X.fill(); X.fillStyle=`rgba(200,200,215,${.35*calm})`; X.beginPath(); X.arc(1504,160,10,0,7); X.arc(1534,186,7,0,7); X.fill(); }
   // storm clouds: heavy rolling banks that part from the centre-right as it calms
   X.save(); X.filter='blur(8px)'; for(let k=0;k<26;k++){ const side=hash(k+.2)<.5?-1:1, x0=hash(k)*W, x=x0+side*calm*(500+500*hash(k+.4))+Math.sin(t*.8+k)*30*(1-calm), y=30+hash(k+.6)*380, r=140+hash(k+.8)*200;
-    const cg=X.createRadialGradient(x,y-r*.3,r*.1,x,y,r); cg.addColorStop(0,`rgba(${40+fl*150},${48+fl*150},${62+fl*150},${.97*(1-calm*.6)})`); cg.addColorStop(.6,`rgba(${70+fl*120},${80+fl*120},${96+fl*120},${.7*(1-calm*.6)})`); cg.addColorStop(1,'rgba(20,26,36,0)'); X.fillStyle=cg; X.beginPath(); X.ellipse(x,y,r*1.5,r*.6,0,0,7); X.fill(); } X.restore();
+    const cg=X.createRadialGradient(x,y-r*.45,r*.05,x,y,r); cg.addColorStop(0,`rgba(${80+fl*140},${90+fl*140},${108+fl*130},${.95*(1-calm*.6)})`); cg.addColorStop(.5,`rgba(${46+fl*120},${54+fl*120},${70+fl*120},${.92*(1-calm*.6)})`); cg.addColorStop(.85,`rgba(${28+fl*90},${34+fl*90},${46+fl*90},${.75*(1-calm*.6)})`); cg.addColorStop(1,'rgba(20,26,36,0)'); X.fillStyle=cg; X.beginPath(); X.ellipse(x,y,r*1.5,r*.6,0,0,7); X.fill(); } X.restore();
   // lightning bolt during the flashes
   if(fl>.3){ X.save(); X.strokeStyle=`rgba(235,240,255,${fl})`; X.lineWidth=4; X.shadowColor='#bcd0ff'; X.shadowBlur=30; X.beginPath(); let px=1400+hash(Math.floor(t*10))*300, py=0; X.moveTo(px,py); for(let k=0;k<9;k++){ px+=(hash(k+Math.floor(t*10))-.5)*90; py+=58; X.lineTo(px,py); } X.stroke(); X.restore(); }
   // the lake: far to near wave bands; foam on the steep crests; the moon path once it is still
-  STORM=clamp(amp); for(let b=0;b<5;b++){ const base=HZ+10+Math.pow(b/4,1.5)*500, s=1+b*.35, a=amp*(12+b*40);
+  STORM=clamp(amp); for(let b=0;b<5;b++){ const base=HZ+14+Math.pow(b/4,1.5)*500, s=1+b*.35, a=amp*(14+b*54);
     X.beginPath(); X.moveTo(0,H); for(let x=0;x<=W;x+=8) X.lineTo(x,waveS(x,base,a,t,s)); X.lineTo(W,H); X.closePath();
     const wg=X.createLinearGradient(0,base-a,0,base+120); wg.addColorStop(0,`rgb(${Math.round(lerp(40,46,calm)+fl*90)},${Math.round(lerp(62,58,calm)+fl*90)},${Math.round(lerp(72,104,calm)+fl*90)})`); wg.addColorStop(1,`rgb(${Math.round(lerp(14,16,calm))},${Math.round(lerp(24,22,calm))},${Math.round(lerp(32,46,calm))})`); X.fillStyle=wg; X.fill();
     if(amp>.15){ // white foam caps riding the peaks, broken into tufts, with flecks thrown up
