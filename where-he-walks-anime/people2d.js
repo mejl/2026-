@@ -5,12 +5,12 @@ const LOOK_WOMAN={ pal:{skin:'#f0c4a4',skinS:'#c99382',skinS2:'#a8705f',skinL:'#
 const LOOK_OLD={ pal:{skin:'#d8a07c',skinS:'#ad7660',skinS2:'#8e5a48',line:'#3a1e14',hair:'#c8c4cc',hairS:'#8e8a98',hairL:'#eeeaf2',hairLine:'#4a4656'} };
 // a woman leaning at an open window, one hand on the sill, a cardigan over a blouse
 function windowWoman(X,o){ const S=o.S; return withLook(LOOK_WOMAN,()=>drawHead(X,Object.assign({cx:o.cx,cy:o.cy,S,yaw:.35,pitch:-.12,chinK:.86,eyeK:1.1,eyeH:1.05,iris:['#1c0e08','#5a3418','#c48a52'],fem:true,kind:true,lookX:.7,lookY:.5,neckK:.78,
-  body:(v,P)=>{ const pt=(x,y,z=0)=>{ const p=P(x*.8,(y-2)*.8+1.56,z); return [p[0],p[1]]; };
-    const B=[pt(-2.5,6),pt(-2.45,3.4),pt(-2.2,2.6),pt(-1.6,2.12),pt(-.55,1.92),pt(.55,1.92),pt(1.6,2.12),pt(2.2,2.6),pt(2.45,3.4),pt(2.5,6)];
-    fillS(X,B,'#b8566a'); inside(X,B,()=>{ fillS(X,[pt(.5,1.8),pt(2.8,1.8),pt(2.8,6.2),pt(.9,6.2),pt(1.0,3.4)],'#8a3a52'); fillS(X,[pt(-2,2.3),pt(-1.4,2.1),pt(-1.1,2.6),pt(-1.7,2.8)],'#d47a8a');
+  body:(v,P)=>{ const BY=o.bodyY||6; const pt=(x,y,z=0)=>{ const p=P(x*.8,(y-2)*.8+1.56,z); return [p[0],p[1]]; };
+    const B=[pt(-2.5+(BY-6)*.05,BY),pt(-2.45,3.4),pt(-2.2,2.6),pt(-1.6,2.12),pt(-.55,1.92),pt(.55,1.92),pt(1.6,2.12),pt(2.2,2.6),pt(2.45,3.4),pt(2.5-(BY-6)*.05,BY)];
+    fillS(X,B,'#b8566a'); inside(X,B,()=>{ fillS(X,[pt(.5,1.8),pt(2.8,1.8),pt(2.8,BY+.2),pt(.9,BY+.2),pt(1.0,3.4)],'#8a3a52'); fillS(X,[pt(-2,2.3),pt(-1.4,2.1),pt(-1.1,2.6),pt(-1.7,2.8)],'#d47a8a');
       fillS(X,[pt(-.62,1.9),pt(0,3.6),pt(.62,1.9)],'#f4ece2'); fillS(X,[pt(.05,1.95),pt(.62,1.9),pt(.1,3.4)],'#d6cad8'); fillS(X,[pt(-.4,1.9),pt(0,2.6),pt(.4,1.9)],PAL.skin); });
-    inkC(X,B,.022*S,'#3a1424'); ink(X,[pt(-.62,1.95),pt(-.1,3.6),pt(-.05,6)],.02*S,'#3a1424',[.05,.05]); ink(X,[pt(.62,1.95),pt(.1,3.6),pt(.05,6)],.02*S,'#3a1424',[.05,.05]);
-    for(const y of [3.9,4.7,5.5]){ const b=pt(-.25,y); X.fillStyle='#f0e2c8'; X.beginPath(); X.arc(b[0],b[1],.06*S,0,7); X.fill(); }
+    inkC(X,B,.022*S,'#3a1424'); ink(X,[pt(-.62,1.95),pt(-.1,3.6),pt(-.05,BY)],.02*S,'#3a1424',[.05,.05]); ink(X,[pt(.62,1.95),pt(.1,3.6),pt(.05,BY)],.02*S,'#3a1424',[.05,.05]);
+    for(let y=3.9;y<BY-.3;y+=.8){ const b=pt(-.25,y); X.fillStyle='#f0e2c8'; X.beginPath(); X.arc(b[0],b[1],.06*S,0,7); X.fill(); }
     if(o.wave) wavingArm(X,pt,S,o.wave.k,o.wave.w); }},o.head||{}))); }
 // her left arm raised and waving (screen-right side): shoulder at the bust edge, elbow out to the side, forearm up, an open hand
 // k: 0 arm down .. 1 raised; w: -1..1 the wave (forearm and hand swing about the elbow)

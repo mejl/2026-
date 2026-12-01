@@ -217,6 +217,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 03:10-03:20 CET (block 2 of 2): the old man tipping his beanie (shots 19 at 1:31 and 41 at 3:21) - his raised arm was a straight tube rising out of the top of his coat, ending in a small ball of a hand beside the cap. Redrawn in the shared `drawBeanie` (`people2d.js`, backup `people2d.v4.js`): the sleeve starts at the side of the shoulder with a seam, goes out and up to a bent elbow with fold creases and shade on its far side, the forearm rises to a knitted cuff, and a real hand (`handBack`) comes up from the cuff with its fingers over the cap's brim. In shot 41 his neck also gets the jaw shadow and a slimmer width. Both shots re-rendered (98, 98 frames; still `kf88.png`; old `anim43.v1.html`, `anim21.v2.html`). Preview cut rebuilt (6104 frames); clip `faces-cap.mp4` (shots 19, 37, 41).
 
+- 1 Dec, 04:03-04:08 CET (block 1 of 2): shot 40 (3:17, people of all ages embracing) - the woman from the window, on the left, floated: her body ended in a rounded bell well above the bottom of the frame with the street showing underneath, like a doll's bust. New option `bodyY` for `windowWoman` (`people2d.js`, backup `people2d.v5.js`; default unchanged so no other shot moves) - here her cardigan runs on off the bottom of the frame, with its buttons. Everyone in the shot also gets the jaw shadow on the neck (`neckShade`). 97 frames, still `kf89.png`; old `anim42.v1.html` / `inter/s40.v1.mp4`.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

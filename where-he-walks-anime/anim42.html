@@ -9,7 +9,7 @@ const FPS=24, NF=97, DUR=NF/FPS;
 const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
 const BG=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); bgStreet3(c,{cx:0,lightsK:.25,noRain:true,noRings:true,noStars:true,sky:['#5a9ae0','#9ac4f0','#e8e0d0','#fff4e0'],clearing:true,puddles:[[-.6,4.2,1.8,1.2]]});
   const b=BG.getContext('2d'); b.filter='blur(10px)'; b.drawImage(T,-200,-160,W*1.2,H*1.2); b.filter='none'; b.save(); b.globalCompositeOperation='soft-light'; b.fillStyle='rgba(255,220,160,.5)'; b.fillRect(0,0,W,H); b.restore(); }
-const joy=(th,k)=>({happyEyes:true,smile:.9,open:.06+.06*Math.abs(Math.sin(th*2+k)),smileEye:.7,sadK:0,shine:1});
+const joy=(th,k)=>({neckShade:.2,happyEyes:true,smile:.9,open:.06+.06*Math.abs(Math.sin(th*2+k)),smileEye:.7,sadK:0,shine:1});
 // an arm round the other's back: a sleeve from the shoulder across, ending in the back of a hand resting on them
 function hugArm(c,sh,hd,w,col,line,skin,ang,flip){ const el=[lerp(sh[0],hd[0],.5),lerp(sh[1],hd[1],.5)+w*.4];
   ink(c,[sh,el,hd],w*1.12,line,[.05,.1]); ink(c,[sh,el,hd],w,col,[.05,.1]);
@@ -21,7 +21,7 @@ function drawAll(th){ const L=mkLayer(), c=L.getContext('2d'), rock=Math.sin(th*
   rocked(c,450,560,-rock*.8,()=>{
     withLook(LOOK_MOURN,()=>{ const S=98, HX=545, HY=440, BV=mkView(HX,HY-.22*S,S,-.25,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
       drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.4,pitch:.05,chinK:.86,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.78,body:(vv,P)=>mournBody(c,BP,S)},joy(th,1))); });
-    windowWoman(c,{cx:380,cy:445,S:100,head:Object.assign({yaw:.42,pitch:.05,lookX:.5},joy(th,2))});
+    windowWoman(c,{cx:380,cy:445,S:100,bodyY:9.5,head:Object.assign({yaw:.42,pitch:.05,lookX:.5},joy(th,2))});
     hugArm(c,[440,620],[595,600],46,'#b8566a','#3a1424',LOOK_WOMAN.pal.skin,-.3,false); });
   // the old man and the young person in the middle
   rocked(c,960,760,rock,()=>{
