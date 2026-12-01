@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 2: close-up, "Jesus Christ loves you" (second line; song 18.38-22.68 s, 4.3 s) =====
+// words: "Jesus" 0.07 s, "Christ" 0.79 s, "loves" 1.41 s, "you" 2.13 s (clip time)
+// a tear rolls down the near cheek, a slow blink on "loves" spills a second tear, His light grows on the face,
+// and after "you" the face softens from sorrow into a tearful, comforted smile. Character on twos, tears/rain/camera on ones.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, DUR=4.3, S0=200, HX=860, HY=520;
+const PLATE=mkLayer(); bgNeon(PLATE.getContext('2d'),{seed:21,sx:1500,noRain:true});
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); };
+const ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const lightK=t=>ease((t-.6)/2.6);
+function expr(th){ const k2=ease((th-2.85)/.6);
+  let eo=1; if(th>=1.33&&th<1.42) eo=.45; else if(th>=1.42&&th<1.58) eo=0; else if(th>=1.58&&th<1.67) eo=.45;
+  return {yaw:-.5,pitch:.1-.04*k2,lookX:.75,lookY:-.45+.15*k2,eyeH:1.12-.04*k2,sadK:1-.75*k2,smile:.38*k2,open:.16*(1-k2)+.04,smileEye:.35*k2,eyeOpen:eo*(1-.08*k2),blink:eo===0}; }
+let cache=null, cacheKey=-1;
+function drawChar(th){ const Y=mkLayer(), YC=Y.getContext('2d'), S=S0, g=lightK(th);
+  const BV=mkView(HX,HY-.22*S,S,-.28,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+  const v=drawHead(YC,Object.assign({cx:HX,cy:HY,S,shine:1,warmSide:1,faceShadow:1,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,
+    hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(YC,vv,BP,S)},expr(th)));
+  inkOuter(Y,2.2,'#0b0a1c');
+  lightLayer(Y,{ambient:'#6f78c8',ambientK:.45-.1*g,shade:[1150,560,'rgba(16,16,60,1)',.55-.15*g],key:[1250,430,620+120*g,'rgba(255,205,150,1)',.5+.3*g],
+    rims:[{dx:-5,dy:0,col:'rgba(255,214,160,1)',a:.85+.15*g,mask:[[700,0,1000,0],[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,1)']]]},{dx:4,dy:-1,col:'rgba(140,170,255,1)',a:.6-.2*g,mask:[[700,0,1000,0],[[0,'rgba(0,0,0,1)'],[1,'rgba(0,0,0,0)']]]}]});
+  return {Y,v}; }
+// a tear: rolls from the lower lid of the near eye down the cheek to the jaw, leaving a glossy trail, then drips off
+const TEARPATH=[[-.4,.3,.86],[-.47,.52,.82],[-.48,.72,.74],[-.43,.92,.62],[-.36,1.04,.52]];
+function tear(v,t0,t1,t){ if(t<t0) return; const P=TEARPATH.map(p=>{ const q=v.P(V3(...p)); return [q[0],q[1]]; }), path=cr(P,false,14), n=path.length-1, S=v.S;
+  const u=clamp((t-t0)/(t1-t0)), s=u*u*(1.6-.6*u), idx=Math.min(n,Math.floor(s*n));
+  const fade=clamp(1-(t-t1)/1.6);
+  if(idx>1){ X.save(); X.globalAlpha=.85*fade; ink(X,path.slice(0,idx+1),.022*S,'rgba(190,225,255,.6)',[.05,.2]); ink(X,path.slice(0,idx+1),.008*S,'rgba(255,255,255,.85)',[.05,.2]); X.restore(); }
+  let p=path[idx]; if(t>t1){ const ft=t-t1; p=[path[n][0]-ft*S*.05,path[n][1]+ft*ft*S*9]; if(ft>.4) return; }
+  X.fillStyle='rgba(205,232,255,.92)'; X.beginPath(); X.ellipse(p[0],p[1],.026*S,.04*S,-.2,0,7); X.fill(); X.fillStyle='#fff'; X.beginPath(); X.arc(p[0]-.008*S,p[1]-.012*S,.009*S,0,7); X.fill(); }
+// drips from the wet fringe: a drop gathers at a clump tip and falls
+const TIPS=[[-.52,-.02],[-.05,.1],[.45,-.04]];
+function drip(v,k,t0,t){ const age=t-t0; if(age<0||age>.75) return; const [x,ty]=TIPS[k], q=v.P(V3(x*1.04+.03,ty+.04,1.0)), S=v.S;
+  let y=q[1]; if(age>.3){ const ft=age-.3; y+=ft*ft*S*14; } const r=.012*S+.01*S*clamp(age/.3);
+  X.fillStyle='rgba(205,230,255,.85)'; X.beginPath(); X.ellipse(q[0],y,r*.8,r*1.15,0,0,7); X.fill(); X.fillStyle='#fff'; X.beginPath(); X.arc(q[0]-r*.3,y-r*.35,r*.3,0,7); X.fill(); }
+
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, g=lightK(t);
+  if(cacheKey!==th){ cache=drawChar(th); cacheKey=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  // background drifts slowly (the bokeh slides as the camera creeps in)
+  X.drawImage(PLATE,-40-24*t/DUR,-27,W*1.05,H*1.05);
+  glow(X,1750,420,700,'rgba(255,205,140,A)',.55+.25*g); glow(X,1900,380,380,'rgba(255,240,210,A)',.5+.35*g);
+  X.drawImage(cache.Y,0,0);
+  tear(cache.v,.45,1.85,t); tear(cache.v,1.62,3.05,t); drip(cache.v,0,.9,t); drip(cache.v,2,2.3,t); drip(cache.v,1,3.3,t);
+  // fine rain behind the lens (on ones)
+  X.save(); X.lineWidth=1; for(let k=0;k<220;k++){ const vv=30+hash(k+.1)*14, l=14+hash(k+.2)*22, x0=hash(k+.3)*(W+80), y=((hash(k+.4)*(H+120))+vv*i)%(H+120)-60, x=x0-(y+60)*.1; let a=.1+hash(k+.6)*.16; if(x>1300) a+=.15*g;
+    X.strokeStyle=`rgba(210,220,255,${a})`; X.beginPath(); X.moveTo(x,y); X.lineTo(x-l*.1,y+l); X.stroke(); } X.restore();
+  // camera: a slow push-in on the face
+  const s=1+.06*ease(t/DUR); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(880,540); O.scale(s,s); O.translate(-880,-540); O.drawImage(WK,0,0); O.restore();
+  O.save(); O.strokeStyle='rgba(225,238,255,.55)'; for(let k=0;k<50;k++){ const vv=70+hash(k+7.1)*30, l=45+hash(k+7.2)*60, y=((hash(k+7.3)*(H+300))+vv*i)%(H+300)-150, x=hash(k+7.4)*(W+100)-y*.18; O.lineWidth=1.3+hash(k+7.5)*1.4; O.beginPath(); O.moveTo(x,y); O.lineTo(x-l*.18,y+l); O.stroke(); } O.restore();
+  grade(O);
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
