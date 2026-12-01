@@ -129,7 +129,15 @@ function backWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy, K=o.look, h=K.h||1, wd=K.
     if(lift>0.01){ X.fillStyle='rgba(30,20,30,.7)'; X.beginPath(); X.ellipse(fp[0],fp[1]+lw(.01),lw(.04),lw(.022),0,0,7); X.fill(); } }
   // arms swinging (from behind: the hand rises and falls a little)
   const arm=sd=>{ const s=-sd*sn, sh=[sd*.18,1.36], hd=[sd*.22,.84+.06*Math.max(0,s)-.02*Math.max(0,-s)], el=[sd*.23,1.1];
-    part(tubeM([sh,el,hd],[.09,.08,.07]),RB?'#efe6d4':K.top[1]); const hp=T(hd[0],hd[1]-.035); X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); X.beginPath(); X.ellipse(hp[0],hp[1],lw(.035),lw(.045),0,0,7); X.fill(); X.stroke(); };
+    backHand(hd,sd); part(tubeM([sh,el,hd],[.09,.08,.07]),RB?'#efe6d4':K.top[1]);
+    if(!RB){ const c0=T(hd[0]-.04,hd[1]+.035), c1=T(hd[0]+.04,hd[1]+.035); X.strokeStyle='rgba(0,0,0,.28)'; X.lineWidth=lw(.006); X.beginPath(); X.moveTo(c0[0],c0[1]); X.lineTo(c1[0],c1[1]); X.stroke(); } };
+  // the back of a relaxed hand hanging from the sleeve: fingers together and a little curled, the thumb a bump on the inner edge
+  const backHand=(hd,sd)=>{ const w=.028, P=[[hd[0]-w,hd[1]+.01],[hd[0]-w*1.12,hd[1]-.06],[hd[0]-w*.8,hd[1]-.112],[hd[0]+sd*.004,hd[1]-.127],[hd[0]+w*.8,hd[1]-.112],[hd[0]+w*1.12,hd[1]-.06],[hd[0]+w,hd[1]+.01]].map(p=>T(p[0],p[1]));
+    X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); X.lineJoin='round'; X.beginPath(); X.moveTo(P[0][0],P[0][1]); for(let k=1;k<P.length;k++){ const a=P[k-1], b=P[k]; X.quadraticCurveTo(a[0]+(b[0]-a[0])*.5+(k<4?-1:1)*lw(.006),a[1]+(b[1]-a[1])*.5,b[0],b[1]); } X.closePath(); X.fill(); X.stroke();
+    const tb=T(hd[0]-sd*w*1.05,hd[1]-.042); X.beginPath(); X.ellipse(tb[0],tb[1],lw(.013),lw(.026),0,0,7); X.fill(); X.stroke(); X.fillStyle=K.skin; X.beginPath(); X.ellipse(tb[0]+sd*lw(.008),tb[1],lw(.011),lw(.024),0,0,7); X.fill();
+    X.save(); X.beginPath(); X.moveTo(P[0][0],P[0][1]); for(const p of P) X.lineTo(p[0],p[1]); X.closePath(); X.clip(); X.fillStyle='rgba(120,60,60,.22)'; const q=T(hd[0]+sd*.012,hd[1]-.03); X.fillRect(q[0],q[1]-lw(.1),lw(.05)*(sd>0?1:-1),lw(.2)); X.restore();
+    X.strokeStyle='rgba(110,60,50,.55)'; X.lineWidth=lw(.003); const k0=T(hd[0]-w*.85,hd[1]-.07), k1=T(hd[0]+w*.85,hd[1]-.07); X.beginPath(); X.moveTo(k0[0],k0[1]); X.quadraticCurveTo((k0[0]+k1[0])/2,k0[1]+lw(.01),k1[0],k1[1]); X.stroke();
+    for(const f of [-.33,.33]){ const a=T(hd[0]+w*f*1.6,hd[1]-.078), b=T(hd[0]+w*f*1.4,hd[1]-.11); X.beginPath(); X.moveTo(a[0],a[1]); X.lineTo(b[0],b[1]); X.stroke(); } };
   if(o.skipArm!==-1) arm(-1); if(o.skipArm!==1) arm(1);
   // the body from behind
   const hem=RB?.06:SK?.34:K.kind==='coat'?.62:.8, sw=.02*Math.sin(TAU*ph*2);
@@ -144,11 +152,31 @@ function backWalk(X,o){ const u=o.u, ox=o.ox, oy=o.oy, K=o.look, h=K.h||1, wd=K.
   // head from behind
   const hc=[0,1.56], r=.11, H_=K.hair, hp=T(hc[0],hc[1]);
   X.fillStyle=K.skin; X.strokeStyle=LINE; X.lineWidth=lw(.004); for(const sd of [-1,1]){ X.beginPath(); X.ellipse(hp[0]+sd*lw(r*.95),hp[1]+lw(.01),lw(.025),lw(.035),0,0,7); X.fill(); X.stroke(); }   // ears
-  if(H_.style==='long'||H_.style==='pony'){ const ln=H_.style==='long'?(K.hairLen||1.12):1.32; part([[-.12,1.6],[-.13,1.45],[-.12,ln+.06],[-.06,ln],[.0,ln-.02],[.06,ln],[.12,ln+.06],[.13,1.45],[.12,1.6]],H_.col[0],[[[.02,1.7],[.2,1.7],[.2,1.0],[.04,1.0]],H_.col[1]]); }
-  X.fillStyle=H_.col[0]; X.beginPath(); X.ellipse(hp[0],hp[1],lw(r*1.05),lw(r*1.12),0,0,7); X.fill(); X.lineWidth=lw(.004); X.stroke();
+  if(H_.style==='pony'){ const ln=1.32; part([[-.12,1.6],[-.13,1.45],[-.12,ln+.06],[-.06,ln],[.0,ln-.02],[.06,ln],[.12,ln+.06],[.13,1.45],[.12,1.6]],H_.col[0],[[[.02,1.7],[.2,1.7],[.2,1.0],[.04,1.0]],H_.col[1]]); }
+  if(H_.style==='long'){ const ln=K.hairLen||1.12, sway=.012*Math.sin(TAU*ph), tips=[-.128,-.078,-.03,.02,.07,.122], P=[];
+    P.push(T(-.12,1.6),T(-.142,1.42),T(-.146+sway*.5,ln+.16));
+    tips.forEach((x,k)=>{ const ty=ln+.05*Math.abs(x)/.128-.035+.012*((k*7)%3-1); P.push(T(x+sway,ty)); if(k<tips.length-1){ const vx=(x+tips[k+1])/2+sway; P.push(T(vx,ty+.045)); } });
+    P.push(T(.146+sway*.5,ln+.16),T(.142,1.42),T(.12,1.6));
+    const hairPath=()=>{ X.beginPath(); X.moveTo(P[0][0],P[0][1]); X.quadraticCurveTo(P[1][0]-lw(.01),P[1][1],P[1][0],P[1][1]); X.lineTo(P[2][0],P[2][1]);
+      for(let k=3;k<P.length-3;k++){ const a=P[k-1], b=P[k], m=[(a[0]+b[0])/2,(a[1]+b[1])/2]; X.quadraticCurveTo(m[0]+(k%2?-1:1)*lw(.008),m[1],b[0],b[1]); }
+      X.lineTo(P[P.length-2][0],P[P.length-2][1]); X.quadraticCurveTo(P[P.length-2][0]+lw(.01),P[P.length-2][1],P[P.length-1][0],P[P.length-1][1]); X.closePath(); };
+    hairPath(); X.fillStyle=H_.col[0]; X.fill(); X.save(); hairPath(); X.clip(); const d0=T(.03,1.7), d1=T(.3,ln-.1); X.fillStyle=H_.col[1]; X.fillRect(d0[0],d0[1],d1[0]-d0[0],d1[1]-d0[1]);
+      X.strokeStyle='rgba(0,0,0,.28)'; X.lineWidth=lw(.004); for(let k=0;k<tips.length-1;k++){ const vx=(tips[k]+tips[k+1])/2, a=T(vx*.45,1.5), b=T(vx+sway*.8,ln+.1+.03*(k%2)); X.beginPath(); X.moveTo(a[0],a[1]); X.quadraticCurveTo(b[0]+lw(.01),(a[1]+b[1])/2,b[0],b[1]); X.stroke(); }
+      X.restore();
+    hairPath(); X.strokeStyle=LINE; X.lineWidth=lw(.004); X.stroke(); }
+  if(H_.style!=='messy'){ X.fillStyle=H_.col[0]; X.beginPath(); X.ellipse(hp[0],hp[1],lw(r*1.05),lw(r*1.12),0,0,7); X.fill(); X.lineWidth=lw(.004); if(H_.style==='long'){ X.beginPath(); X.ellipse(hp[0],hp[1],lw(r*1.05),lw(r*1.12),0,Math.PI*1.08,Math.PI*1.92); } X.stroke();
   inside(X,[[hp[0]-lw(.2),hp[1]-lw(.2)],[hp[0]+lw(.2),hp[1]-lw(.2)],[hp[0]+lw(.2),hp[1]+lw(.2)],[hp[0]-lw(.2),hp[1]+lw(.2)]],()=>{ X.fillStyle=H_.col[1]; X.beginPath(); X.ellipse(hp[0]+lw(.05),hp[1]+lw(.02),lw(r*.8),lw(r*1.05),0,0,7); X.fill(); });
-  for(let k=-2;k<=2;k++) ink(X,[T(k*.03,1.66),T(k*.045,1.5)],lw(.004),'rgba(0,0,0,.3)',[.3,.3]);
-  if(H_.style==='messy') for(let k=-3;k<=3;k++){ const a=T(k*.035,1.64), b=T(k*.05+.01,1.5+.02*(k%2)); ink(X,[a,b,[b[0]+lw(.01),b[1]+lw(.03)]],lw(.03),H_.col[0],[.05,.6]); }
+  for(let k=-2;k<=2;k++) ink(X,[T(k*.03,1.66),T(k*.045,1.5)],lw(.004),'rgba(0,0,0,.3)',[.3,.3]); }
+  if(H_.style==='messy'){ // a spiky silhouette all round, the nape spikes pointing down over the hood, clump lines and a cool sheen
+    const R=lw(r), N=11, pts=[]; for(let k=0;k<N;k++){ const th=-Math.PI/2+(k+.5)/N*TAU, sv=Math.sin(th), cv=Math.cos(th), j=1+.07*Math.abs(Math.sin(k*12.9898)*43758.5453%1);
+      const tv=th-.5/N*TAU, rv=R*(1.0+.04*sv); pts.push([hp[0]+Math.cos(tv)*rv*1.06,hp[1]+Math.sin(tv)*rv, 0]);
+      const rt=R*(1.04+.07*Math.abs(cv)+.14*Math.max(0,sv))*j, sw=.12; pts.push([hp[0]+Math.cos(th+sw)*rt*1.06,hp[1]+Math.sin(th+sw)*rt+R*.16*Math.max(0,sv)*Math.max(0,sv), 1]); }
+    const hairPath=()=>{ X.beginPath(); X.moveTo(pts[0][0],pts[0][1]); for(let k=1;k<=pts.length;k++){ const a=pts[k-1], b=pts[k%pts.length], m=[(a[0]+b[0])/2,(a[1]+b[1])/2], dx=m[0]-hp[0], dy=m[1]-hp[1], l=Math.hypot(dx,dy)||1;
+      X.quadraticCurveTo(m[0]-dx/l*R*.07,m[1]-dy/l*R*.07,b[0],b[1]); } X.closePath(); };
+    hairPath(); X.fillStyle=H_.col[0]; X.fill(); X.save(); hairPath(); X.clip(); X.fillStyle=H_.col[1]; X.beginPath(); X.ellipse(hp[0]+R*.75,hp[1]+R*.25,R*.95,R*1.4,0,0,7); X.fill();
+      X.strokeStyle='rgba(0,0,0,.35)'; X.lineWidth=lw(.004); for(let k=1;k<pts.length;k+=2){ const b=pts[k], a=[hp[0]+(b[0]-hp[0])*.3,hp[1]-R*.2+(b[1]-hp[1])*.3]; X.beginPath(); X.moveTo(a[0],a[1]); X.quadraticCurveTo((a[0]+b[0])/2+R*.06,(a[1]+b[1])/2,b[0]+(hp[0]-b[0])*.18,b[1]+(hp[1]-b[1])*.18); X.stroke(); }
+      X.strokeStyle='rgba(150,160,220,.35)'; X.lineWidth=lw(.01); X.beginPath(); X.ellipse(hp[0],hp[1]-R*.05,R*.72,R*.62,0,Math.PI*1.12,Math.PI*1.6); X.stroke(); X.restore();
+    hairPath(); X.strokeStyle=LINE; X.lineWidth=lw(.004); X.lineJoin='round'; X.stroke(); }
   if(H_.style==='pony'){ part([[-.02,1.56],[.03,1.56],[.05,1.38],[0,1.32],[-.04,1.38]],H_.col[0]); }
   if(H_.style==='beanie'||K.hat){ const hcol=K.hat||['#2f6a78','#1f4a56']; part([[-.12,1.58],[-.115,1.66],[-.06,1.71],[.06,1.71],[.115,1.66],[.12,1.58]],hcol[0],[[[.02,1.8],[.2,1.8],[.2,1.5],[.04,1.5]],hcol[1]]); part([[-.125,1.57],[.125,1.57],[.125,1.6],[-.125,1.6]],hcol[1]); }
 }

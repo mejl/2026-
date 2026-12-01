@@ -14,8 +14,20 @@ const SUN=[S.VX,S.VY-70];
 function pair(c,jx,jy,ju,yx,yy,yu,ph){ backWalk(c,{u:yu,ox:yx,oy:yy,phase:ph+.5,look:BACK_YOUNG});
   backWalk(c,{u:ju,ox:jx,oy:jy,phase:ph,look:BACK_JESUS,skipArm:-1});
   // His near arm from His shoulder, sloping down across their upper back (below the head, over the hood), the hand on their far shoulder
-  const sh=[jx-.17*ju,jy-1.38*ju*1.06], hd=[yx-.15*yu,yy-1.2*yu*.98], el=[lerp(sh[0],hd[0],.45),lerp(sh[1],hd[1],.45)+.03*ju];
-  ink(c,[sh,el,hd],.115*ju,'#3a2a40',[.02,.12]); ink(c,[sh,el,hd],.095*ju,'#efe6d4',[.02,.12]); ink(c,[[sh[0],sh[1]+.03*ju],[el[0],el[1]+.035*ju],[hd[0]+.04*yu,hd[1]+.02*yu]],.025*ju,'rgba(150,130,170,.6)',[.2,.3]); c.fillStyle='#e0aa86'; c.strokeStyle='#3a2a40'; c.lineWidth=2; c.beginPath(); c.ellipse(hd[0],hd[1]+.02*yu,.045*yu,.055*yu,0,0,7); c.fill(); c.stroke(); }
+  const sh=[jx-.17*ju,jy-1.38*ju*1.06], hd=[yx-.13*yu,yy-1.27*yu*.98], el=[lerp(sh[0],hd[0],.45),lerp(sh[1],hd[1],.45)+.035*ju];
+  ink(c,[sh,el,hd],.12*ju,'#3a2a40',[.02,.02]); ink(c,[sh,el,hd],.1*ju,'#efe6d4',[.02,.02]); ink(c,[[sh[0],sh[1]+.035*ju],[el[0],el[1]+.04*ju],[hd[0]+.03*yu,hd[1]+.03*yu]],.03*ju,'rgba(150,130,170,.6)',[.2,.3]);
+  // His hand resting on their far shoulder: the back of the hand on top, the fingers over the front (hidden), the thumb down their back
+  const dx=hd[0]-el[0], dy=hd[1]-el[1], dl=Math.hypot(dx,dy), d=[dx/dl,dy/dl], ang=Math.atan2(d[1],d[0]), hc=[hd[0]+d[0]*.04*ju,hd[1]+d[1]*.04*ju-.008*ju], q=.001*ju;
+  c.lineJoin='round'; c.strokeStyle='#3a2a40'; c.fillStyle='#e0aa86'; c.lineWidth=2.2;
+  c.save(); c.translate(hd[0]+d[0]*.012*ju,hd[1]+d[1]*.012*ju+.012*ju); c.rotate(.35); c.beginPath(); c.ellipse(0,.022*ju,.014*ju,.03*ju,0,0,7); c.fill(); c.stroke(); c.restore();   // the thumb
+  c.save(); c.translate(hc[0],hc[1]); c.rotate(ang); c.beginPath(); c.moveTo(-.035*ju,-.03*ju); c.quadraticCurveTo(.02*ju,-.042*ju,.05*ju,-.024*ju);
+  for(let k=0;k<4;k++){ const y0=-.024*ju+k*.016*ju; c.quadraticCurveTo(.064*ju,y0+.008*ju,.05*ju,y0+.016*ju); }
+  c.quadraticCurveTo(.0,.044*ju,-.035*ju,.03*ju); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='rgba(150,80,70,.3)'; c.beginPath(); c.ellipse(.045*ju,.008*ju,.012*ju,.03*ju,0,0,7); c.fill();   // the knuckles turning down over the shoulder
+  c.strokeStyle='rgba(120,60,50,.55)'; c.lineWidth=1.4; for(let k=1;k<4;k++){ const y0=-.024*ju+k*.016*ju; c.beginPath(); c.moveTo(.03*ju,y0); c.lineTo(.052*ju,y0); c.stroke(); } c.restore();
+  // the wide sleeve's opening at His wrist
+  c.save(); c.translate(hd[0]-d[0]*.012*ju,hd[1]-d[1]*.012*ju); c.rotate(ang); c.fillStyle='#efe6d4'; c.strokeStyle='#3a2a40'; c.lineWidth=2.2; c.beginPath(); c.ellipse(0,0,.022*ju,.066*ju,0,0,7); c.fill(); c.stroke();
+  c.fillStyle='#b8a8c4'; c.beginPath(); c.ellipse(.004*ju,0,.012*ju,.05*ju,0,0,7); c.fill(); c.restore(); }
 let cache=null, ck=-1;
 function drawA(th){ const z=lerp(4.2,7.2,th/5), ph=th/1.016, jx=.33, yx=-.3, jb=S.P(jx,0,z), yb=S.P(yx,0,z-.05), ju=S.f/z, yu=S.f/(z-.05);
   const L=mkLayer(), c=L.getContext('2d'); pair(c,jb[0],jb[1],ju,yb[0],yb[1],yu,ph); inkOuter(L,1.2,'#2a1c30');
