@@ -24,7 +24,7 @@ function handPalm(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#e0aa86', 
 // the back of a hand: the same silhouette, knuckles, nails, the thumb tucked under; sleeve cuff drawn separately
 function handBack(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#ecbd9e', shade=o.shade||'#c08a70', line=o.line||'#2a1c28', c=o.curl||0;
   X.save(); X.translate(x,y); X.rotate(ang); X.scale(flip?-s:s,s); X.lineJoin='round';
-  const F=HANDG.F.map((f,i)=>curlF(f,c*(.7+.15*i))), th=[[3.0,-2.6],[5.6,-4.4],[7.6,-5.2]];
+  const F=HANDG.F.map((f,i)=>{ const q=curlF(f,c*(.7+.15*i)); if(!o.fist) return q; const [b,m]=q; return [b,[b[0]+(m[0]-b[0])*.55,b[1]+(m[1]-b[1])*.55],[b[0]+(m[0]-b[0])*.62,b[1]+(m[1]-b[1])*.62]]; }), th=[[3.0,-2.6],[5.6,-4.4],[7.6,-5.2]];
   const fw=o.fw||2.45, ol=o.px?o.px/s:.38, tw=fw*1.12, cw=o.px?ol*.7:.45;
   ink(X,th,tw+2*ol,line,[.02,.3]); ink(X,th,tw,shade,[.02,.3]);                                  // thumb, tucked below and behind
   for(const f of F) ink(X,f,fw+2*ol,line,[.02,.25]); fillS(X,HANDG.palm,line); X.lineWidth=2*ol; X.strokeStyle=line; pathOf(X,cr(HANDG.palm,true)); X.stroke();
@@ -32,6 +32,7 @@ function handBack(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#ecbd9e', 
   inside(X,HANDG.palm,()=>{ fillS(X,[[0,1.6],[5,2.6],[9.6,2.0],[9.6,5],[0,5]],shade); });
   for(const f of F){ const [b,m,t]=f; ink(X,[[b[0]-.4,b[1]-fw*.28],[b[0]+.3,b[1]],[b[0]-.4,b[1]+fw*.28]],cw,'rgba(120,70,60,.4)',[.3,.3]);     // knuckle
     X.save(); X.globalCompositeOperation='lighter'; X.fillStyle='rgba(255,236,220,.18)'; X.beginPath(); X.ellipse(b[0]+.3,b[1],fw*.3,fw*.22,0,0,7); X.fill(); X.restore();   // knuckle catch-light
+    if(o.fist){ ink(X,[[t[0]-.3,t[1]-fw*.36],[t[0]+.25,t[1]],[t[0]-.3,t[1]+fw*.36]],cw*.9,'rgba(120,70,60,.45)',[.3,.3]); continue; }   // the fold where the finger turns under
     ink(X,[[m[0]-.2,m[1]-fw*.26],[m[0]+.15,m[1]+fw*.26]],cw*.85,'rgba(120,70,60,.35)',[.3,.3]);                                                    // finger joint
     const dx=t[0]-m[0], dy=t[1]-m[1], l=Math.hypot(dx,dy)||1, nx=t[0]-dx/l*1.3, ny=t[1]-dy/l*1.3;
     X.save(); X.translate(nx,ny); X.rotate(Math.atan2(dy,dx)); X.fillStyle='rgba(250,222,214,.95)'; X.beginPath(); X.ellipse(0,0,fw*.32,fw*.24,0,0,7); X.fill(); X.lineWidth=cw*.6; X.strokeStyle='rgba(120,70,60,.55)'; X.stroke(); X.restore(); }   // nails

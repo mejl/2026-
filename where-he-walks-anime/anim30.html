@@ -24,7 +24,7 @@ function wave(c,sh,S,side,sw,col,skin,line){ const el=[sh[0]+side*.62*S,sh[1]-.8
   fillS(c,DR,col); inside(c,DR,()=>fillS(c,[[el[0]-S,lerp(el[1],sh[1],.3)],[el[0]+side*2*S,lerp(el[1],sh[1],.3)],[el[0]+side*2*S,sh[1]+S],[el[0]-S,sh[1]+S]],shade)); inkC(c,DR,.04*S,line);
   ink(c,[[el[0]+side*.1*S,el[1]+.12*S],[lerp(el[0],sh[0],.5)+side*.3*S,lerp(el[1],sh[1],.5)+.1*S],[sh[0]+side*.2*S,sh[1]]],.035*S,'rgba(50,26,16,.35)',[.2,.4]);
   // the fist round the stem (a curled hand seen from the back, the knuckles toward us)
-  handBack(c,hd[0]-side*.02*S,hd[1]+.28*S,S/19,-Math.PI/2+side*.25,{flip:side<0,curl:.85,col:skin,shade:skS,line,px:.035*S,fw:2.5}); }
+  handBack(c,hd[0]-side*.02*S,hd[1]+.28*S,S/19,-Math.PI/2+side*.25,{flip:side<0,curl:.85,fist:true,col:skin,shade:skS,line,px:.035*S,fw:2.5}); }
 // singing faces: mouths open on the beat, now and then eyes shut with joy
 const sing=(t,k)=>({open:.35+.35*Math.abs(Math.sin(t*5.9+k)),smile:.95,happyEyes:((t*1.1+k*.37)%1)<.32,smileEye:.6,sadK:0});
 let boyHand=[0,0];
@@ -42,27 +42,37 @@ function drawAll(th){ const L=mkLayer(), c=L.getContext('2d');
           c.save(); c.clip(FA); c.fillStyle=PAL.skinS; c.beginPath(); c.moveTo(el[0]+sd*.3*S,el[1]); c.lineTo(hd[0]+sd*.3*S,hd[1]); c.lineTo(hd[0]+sd*.08*S,hd[1]); c.lineTo(el[0]+sd*.08*S,el[1]); c.fill(); c.restore();
           c.stroke(UA); c.fillStyle='#e8a040'; c.fill(UA); c.save(); c.clip(UA); c.fillStyle='#c07a28'; c.beginPath(); c.moveTo(sh[0]+sd*.35*S,sh[1]); c.lineTo(el[0]+sd*.35*S,el[1]); c.lineTo(el[0]+sd*.05*S,el[1]); c.lineTo(sh[0]+sd*.05*S,sh[1]); c.fill(); c.restore();
           { const ux=el[0]-sh[0], uy=el[1]-sh[1], l=Math.hypot(ux,uy), n=[-uy/l,ux/l], o=[lerp(sh[0],el[0],.72),lerp(sh[1],el[1],.72)]; c.strokeStyle='#5a3010'; c.lineWidth=.035*S; c.beginPath(); c.moveTo(o[0]+n[0]*.3*S,o[1]+n[1]*.3*S); c.lineTo(o[0]-n[0]*.3*S,o[1]-n[1]*.3*S); c.stroke(); }
-          if(sd>0) handBack(c,hd[0],hd[1]+.25*S,S/26,-Math.PI/2+.2,{curl:.85,col:PAL.skin,shade:PAL.skinS,line:PAL.line,px:.03*S,fw:2.5}); }
+          if(sd>0) handBack(c,hd[0],hd[1]+.25*S,S/26,-Math.PI/2+.2,{curl:.85,fist:true,col:PAL.skin,shade:PAL.skinS,line:PAL.line,px:.03*S,fw:2.5}); }
         const B=[pt(-1.4,2.2),pt(1.4,2.2),pt(1.7,4.2),pt(2.0,5.9),pt(-2.0,5.9),pt(-1.7,4.2)]; fillS(c,B,'#e8a040'); inside(c,B,()=>fillS(c,[pt(.4,2),pt(2.2,2),pt(2.3,6),pt(.8,6)],'#c07a28')); inkC(c,B,.02*S,'#5a3010');
         fillS(c,[pt(-.45,2.18),pt(0,2.6),pt(.45,2.18)],PAL.skin); }},sing(th,1.3),{smile:1,open:.4+.3*Math.abs(Math.sin(th*7))})));
     // the boy's small frond, held high in his right hand
-    frond(c,boyHand[0],boyHand[1],-Math.PI/2-.3+sw2*.5,2.4*S,.06*S,-.4+sw2*.4); handBack(c,boyHand[0],boyHand[1]+.25*S,S/26,-Math.PI/2-.2,{flip:true,curl:.85,col:LOOK_BOY.pal.skin,shade:LOOK_BOY.pal.skinS,line:'#3a1e14',px:.03*S,fw:2.5}); }
+    frond(c,boyHand[0],boyHand[1],-Math.PI/2-.3+sw2*.5,2.4*S,.06*S,-.4+sw2*.4); handBack(c,boyHand[0],boyHand[1]+.25*S,S/26,-Math.PI/2-.2,{flip:true,curl:.85,fist:true,col:LOOK_BOY.pal.skin,shade:LOOK_BOY.pal.skinS,line:'#3a1e14',px:.03*S,fw:2.5}); }
   // the father, singing, his hands up holding the boy's legs
   fisherman(c,{cx:FX,cy:FY,S:FS,look:LOOK_FATHER,yaw:-.2,head:Object.assign({pitch:-.2,lookX:-.6,lookY:-.6,eyeK:.95,eyeH:.95},sing(th,.4))});
   // the boy's legs over his father's shoulders: the tunic hem over his thighs, his knees at the shoulders, the shins hanging down the
   // father's chest, small sandalled feet, the father's hands holding him round the shins
-  for(const sd of [-1,1]){ const kick=.04*FS*Math.sin(th*6+sd*1.3), top=[FX+20+sd*.82*FS,FY+1.4*FS], ank=[FX+20+sd*.98*FS+kick,FY+2.5*FS];
-    const SH=_capsule(top,ank,.25*FS,.18*FS,[0,1]); c.lineWidth=.035*FS; c.strokeStyle='#3a1e14'; c.stroke(SH); c.fillStyle='#d49a72'; c.fill(SH);
-    c.save(); c.clip(SH); c.fillStyle='#ae7458'; c.fillRect(sd<0?top[0]-.4*FS:top[0]+.06*FS,top[1],.36*FS,FS*1.4); c.restore();
-    ink(c,[[top[0]-.12*FS,lerp(top[1],ank[1],.42)],[top[0]+.12*FS,lerp(top[1],ank[1],.44)]],.025*FS,'rgba(110,60,45,.5)',[.3,.3]);   // the knee
-    // the hem of his tunic over the top of the leg
-    const HM=[[top[0]-.34*FS,top[1]-.1*FS],[top[0]+.34*FS,top[1]-.1*FS],[top[0]+.36*FS,top[1]+.3*FS],[top[0],top[1]+.36*FS],[top[0]-.36*FS,top[1]+.3*FS]]; fillS(c,HM,'#e8a040'); inside(c,HM,()=>fillS(c,[[top[0]+sd*.05*FS,top[1]-.2*FS],[top[0]+sd*.6*FS,top[1]-.2*FS],[top[0]+sd*.6*FS,top[1]+.5*FS],[top[0]+sd*.05*FS,top[1]+.5*FS]],'#c07a28')); inkC(c,HM,.03*FS,'#5a3010');
+  for(const sd of [-1,1]){ const kick=.035*FS*Math.sin(th*6+sd*1.3), bx=FX+20, kn=[bx+sd*.88*FS,FY+1.64*FS], ank=[bx+sd*.95*FS+kick,FY+2.55*FS], LN='#3a1e14', SK='#d49a72', SKS='#ae7458';
+    // his thigh over his father's shoulder, coming toward us in the short tunic; the knee pokes out of the hem; the shin hangs down the chest
+    const TI=[bx+sd*.4*FS,FY+1.3*FS], TK=[bx+sd*.86*FS,FY+1.5*FS];
+    const TH=_capsule(TI,TK,.2*FS,.21*FS,[sd,0]); c.lineWidth=.03*FS; c.strokeStyle='#5a3010'; c.stroke(TH); c.fillStyle='#e8a040'; c.fill(TH);
+    c.save(); c.clip(TH); c.fillStyle='#c07a28'; c.beginPath(); c.moveTo(TI[0],TI[1]+.06*FS); c.lineTo(TK[0],TK[1]+.08*FS); c.lineTo(TK[0],TK[1]+.4*FS); c.lineTo(TI[0],TI[1]+.4*FS); c.fill();
+      ink(c,[[TI[0]+sd*.1*FS,TI[1]-.08*FS],[lerp(TI[0],TK[0],.6),lerp(TI[1],TK[1],.6)-.02*FS],[TK[0]-sd*.1*FS,TK[1]+.05*FS]],.02*FS,'rgba(120,64,20,.5)',[.2,.3]); c.restore();
+    c.fillStyle='#d88e34'; c.beginPath(); c.ellipse(TK[0]+sd*.02*FS,TK[1]+.02*FS,.2*FS,.19*FS,0,0,7); c.fill(); c.stroke(); c.fillStyle='#6a3a14'; c.beginPath(); c.ellipse(TK[0]+sd*.02*FS,TK[1]+.03*FS,.14*FS,.13*FS,0,0,7); c.fill();
+    const SH=_capsule(kn,ank,.15*FS,.12*FS,[0,1]); c.lineWidth=.03*FS; c.strokeStyle=LN; c.stroke(SH); c.fillStyle=SK; c.fill(SH);
+    c.save(); c.clip(SH); c.fillStyle=SKS; c.fillRect(sd<0?kn[0]-.3*FS:kn[0]+.05*FS,kn[1],.25*FS,FS*1.2); c.restore();
+    c.fillStyle=SK; c.beginPath(); c.ellipse(kn[0],kn[1],.155*FS,.14*FS,0,0,7); c.fill(); c.stroke(); c.fillStyle=SKS; c.beginPath(); c.ellipse(kn[0]+sd*.06*FS,kn[1]+.02*FS,.08*FS,.1*FS,0,0,7); c.fill();
+    ink(c,[[kn[0]-.07*FS,kn[1]+.05*FS],[kn[0],kn[1]+.08*FS],[kn[0]+.07*FS,kn[1]+.05*FS]],.02*FS,'rgba(110,60,45,.55)',[.3,.3]);
     // the sandal
-    const fx=ank[0]+sd*.05*FS, fy=ank[1]+.12*FS; c.fillStyle='#d49a72'; c.beginPath(); c.ellipse(fx,fy,.16*FS,.24*FS,sd*.15,0,7); c.fill(); c.lineWidth=.03*FS; c.strokeStyle='#3a1e14'; c.stroke();
-    c.fillStyle='#7a4a24'; c.beginPath(); c.ellipse(fx,fy+.19*FS,.18*FS,.07*FS,0,0,7); c.fill(); c.stroke();
-    for(const yy of [-.06,.08]){ c.strokeStyle='#6a3a1a'; c.lineWidth=.05*FS; c.beginPath(); c.moveTo(fx-.15*FS,fy+yy*FS); c.lineTo(fx+.15*FS,fy+yy*FS+.02*FS); c.stroke(); }
-    // the father's hand round the shin, fingers wrapping to the front
-    handBack(c,ank[0]+sd*.42*FS,lerp(top[1],ank[1],.62),FS/40,sd<0?0:Math.PI,{flip:sd<0,curl:.75,col:LOOK_FATHER.pal.skin,shade:LOOK_FATHER.pal.skinS,line:'#3a1e14',px:2.4,fw:2.5}); }
+    const fx=ank[0]+sd*.04*FS, fy=ank[1]+.1*FS; c.fillStyle=SK; c.beginPath(); c.ellipse(fx,fy,.14*FS,.21*FS,sd*.15,0,7); c.fill(); c.lineWidth=.03*FS; c.strokeStyle=LN; c.stroke();
+    c.fillStyle='#7a4a24'; c.beginPath(); c.ellipse(fx,fy+.17*FS,.16*FS,.06*FS,0,0,7); c.fill(); c.stroke();
+    for(const yy of [-.05,.07]){ c.strokeStyle='#6a3a1a'; c.lineWidth=.045*FS; c.beginPath(); c.moveTo(fx-.13*FS,fy+yy*FS); c.lineTo(fx+.13*FS,fy+yy*FS+.02*FS); c.stroke(); }
+    // the father's forearm coming up from his side and his hand round the shin, fingers wrapping to the front
+    const hy=lerp(kn[1],ank[1],.5), wr=[ank[0]+sd*.5*FS,hy+.06*FS], el=[wr[0]+sd*.42*FS,wr[1]+1.15*FS];
+    const FA=_capsule(el,wr,.24*FS,.15*FS,[0,-1]); c.lineWidth=.035*FS; c.strokeStyle=LN; c.stroke(FA); c.fillStyle=LOOK_FATHER.pal.skin; c.fill(FA);
+    c.save(); c.clip(FA); c.fillStyle=LOOK_FATHER.pal.skinS; c.beginPath(); c.moveTo(el[0]+sd*.3*FS,el[1]); c.lineTo(wr[0]+sd*.3*FS,wr[1]); c.lineTo(wr[0]+sd*.05*FS,wr[1]); c.lineTo(el[0]+sd*.08*FS,el[1]); c.fill(); c.restore();
+    const SL=_capsule([el[0]+sd*.04*FS,el[1]+.2*FS],[lerp(el[0],wr[0],.45),lerp(el[1],wr[1],.45)],.34*FS,.29*FS,[0,-1]); c.stroke(SL); c.fillStyle=LOOK_FATHER.tunic[0]; c.fill(SL);
+    c.save(); c.clip(SL); c.fillStyle=LOOK_FATHER.tunic[1]; c.fillRect(sd<0?el[0]-.6*FS:el[0]-.02*FS,el[1]-FS,.62*FS,2*FS); c.restore();
+    handBack(c,wr[0]-sd*.02*FS,wr[1],FS/27,sd<0?-.12:Math.PI+.12,{flip:sd<0,curl:.7,col:LOOK_FATHER.pal.skin,shade:LOOK_FATHER.pal.skinS,line:LN,px:2.6,fw:2.5}); }
   // the old woman (left, nearest), her veil, one hand raised with a frond
   { const S=165, cx=380, cy=560, sw=Math.sin(th*4.1)*.5; fisherman(c,{cx,cy,S,look:LOOK_OLDW,yaw:-.4,head:Object.assign({pitch:-.2,lookX:-.6,lookY:-.6,beard:false,fem:true,age:1,eyeK:.92,eyeH:.9,iris:['#1a1008','#4a3020','#9a7a5a']},sing(th,3.1))});
     wave(c,[cx+1.7*S,cy+1.6*S],S,1,sw,LOOK_OLDW.tunic[0],LOOK_OLDW.pal.skin,'#2a1810'); }
