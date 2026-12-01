@@ -96,6 +96,12 @@ const LAND=[ // coarse coastlines (lat, lon)
  [[10,-61],[8,-77],[-5,-81],[-18,-70],[-40,-73],[-54,-68],[-40,-62],[-23,-41],[-7,-35],[5,-50]],
  [[20,-105],[30,-115],[48,-125],[60,-140],[70,-160],[70,-100],[60,-65],[45,-60],[30,-80],[25,-80],[18,-95]] ];
 const JER=[31.8,35.2];
+// coastlines densified with a little irregularity (the coarse polygons read as straight-edged clip art); biome patches painted over the land
+const LANDD=LAND.map((P,pi)=>{ const out=[]; for(let i=0;i<P.length;i++){ const a=P[i], b=P[(i+1)%P.length], n=Math.max(2,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/2.0));
+  for(let k=0;k<n;k++){ const f=k/n, jj=k?1:0; out.push([lerp(a[0],b[0],f)+jj*(hash(pi*131+i*17+k*3.1)-.5)*1.8,lerp(a[1],b[1],f)+jj*(hash(pi*71+i*13+k*5.7)-.5)*1.8]); } } return out; });
+const BIOME=[[23,10,13,'#dcc07e'],[21,26,11,'#d8b874'],[26,-2,9,'#e0c486'],[23,47,8,'#dcbc7a'],[32,58,6,'#ccb07a'],[-23,22,5,'#c8b070'],[-25,133,10,'#d0a868'],[43,104,7,'#ccb47e'],[40,-112,6,'#c8a870'],
+  [0,21,9,'#3e7a36'],[-6,-60,12,'#3a7834'],[50,16,8,'#4e8a40'],[60,95,14,'#4a7e44'],[14,103,7,'#3e7a3a'],[46,-82,9,'#4e8640'],[55,-110,9,'#4a7e46'],[-2,113,6,'#3a7634'],
+  [13,8,6,'#a8b860'],[-12,30,7,'#8cac56'],[31,85,5,'#b8aa94'],[30,80,3,'#e8ecf0'],[68,105,10,'#9aa888'],[66,-100,9,'#a0ac90']];
 function inPoly(lat,lon,P){ let ins=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const [ai,bi]=P[i],[aj,bj]=P[j]; if(((ai>lat)!==(aj>lat))&&(lon<(bj-bi)*(lat-ai)/(aj-ai)+bi)) ins=!ins; } return ins; }
 const CITY=[]; for(let k=0;CITY.length<520&&k<20000;k++){ const lat=-50+hash(k)*125, lon=-130+hash(k+.5)*290; if(LAND.some(P=>inPoly(lat,lon,P))) CITY.push([lat,lon,hash(k+.9)]); }
 const angDist=(a,b)=>{ const s=Math.sin(a[0]*D2R)*Math.sin(b[0]*D2R)+Math.cos(a[0]*D2R)*Math.cos(b[0]*D2R)*Math.cos((a[1]-b[1])*D2R); return Math.acos(clamp(s,-1,1))/D2R; };
@@ -110,9 +116,20 @@ function renderB(t){ const R=400, C=[960,560], lon0=lerp(42,18,ease(t/3.6)), lat
   // the ocean, with the dawn light on the right limb
   let g=X.createRadialGradient(C[0]-R*.35,C[1]-R*.35,R*.1,C[0],C[1],R); g.addColorStop(0,'#3a7ad8'); g.addColorStop(.75,'#1e4aa0'); g.addColorStop(1,'#10285e'); X.fillStyle=g; X.beginPath(); X.arc(C[0],C[1],R,0,7); X.fill();
   X.save(); X.beginPath(); X.arc(C[0],C[1],R,0,7); X.clip();
-    LAND.forEach((P,i)=>{ const S=P.map(p=>proj(p[0],p[1])); if(S.every(s=>s[2]<0)) return; X.beginPath(); S.forEach((s,j)=>j?X.lineTo(s[0],s[1]):X.moveTo(s[0],s[1])); X.closePath(); X.fillStyle=['#6a9a4a','#c8a868','#7aa85a','#8aa858','#c8a060','#7aa85a','#7aa85a','#e8eef4','#5a9a4a','#7aa85a'][i]; X.fill(); X.lineWidth=2; X.strokeStyle='rgba(20,40,30,.5)'; X.stroke(); });
-    // clouds
-    for(let k=0;k<14;k++){ const s=proj(-40+hash(k)*100,lon0-70+hash(k+.3)*140+t*3); if(s[2]<0) continue; X.save(); X.filter='blur(6px)'; X.fillStyle=`rgba(255,255,255,${.22*s[2]})`; X.beginPath(); X.ellipse(s[0],s[1],50+40*hash(k+.5),12+8*hash(k+.7),hash(k+.9),0,7); X.fill(); X.restore(); }
+    // a sun glint on the ocean (the sun is off to the right)
+    glow(X,C[0]+R*.42,C[1]-R*.18,R*.55,'rgba(200,230,255,A)',.22);
+    const LP=new Path2D(); const polys=[];
+    LANDD.forEach((P,i)=>{ const S=P.map(p=>proj(p[0],p[1])); if(S.every(s=>s[2]<0)) return; polys.push([S,i]); S.forEach((s,j)=>j?LP.lineTo(s[0],s[1]):LP.moveTo(s[0],s[1])); LP.closePath(); });
+    // shallow water along the coasts
+    X.save(); X.filter='blur(5px)'; X.lineWidth=16; X.strokeStyle='rgba(110,190,240,.45)'; X.stroke(LP); X.restore();
+    X.lineWidth=3.4; X.strokeStyle='rgba(30,50,40,.5)'; X.stroke(LP);   // the coastline: stroked first, so the land fill covers the inner half and any shared inland borders
+    polys.forEach(([S,i])=>{ X.beginPath(); S.forEach((s,j)=>j?X.lineTo(s[0],s[1]):X.moveTo(s[0],s[1])); X.closePath(); X.fillStyle=i===7?'#eef3f8':'#7aa85a'; X.fill(); });
+    // biomes: deserts, forests, steppe, the Himalaya - soft patches clipped to the land
+    X.save(); X.clip(LP); X.filter='blur(9px)'; BIOME.forEach(([la,lo,r,col])=>{ const s=proj(la,lo); if(s[2]<.05) return; const e=proj(la+r,lo), rr=Math.max(4,Math.hypot(e[0]-s[0],e[1]-s[1])); X.globalAlpha=.85; X.fillStyle=col; X.beginPath(); X.arc(s[0],s[1],rr,0,7); X.fill(); }); X.restore(); X.globalAlpha=1;
+    X.save(); X.clip(LP); const lg=X.createRadialGradient(C[0]-R*.2,C[1]-R*.4,R*.1,C[0],C[1],R); lg.addColorStop(0,'rgba(255,250,220,.12)'); lg.addColorStop(1,'rgba(0,20,10,.18)'); X.fillStyle=lg; X.fillRect(C[0]-R,C[1]-R,2*R,2*R); X.restore();
+    // clouds: many soft wisps and streaks drifting slowly
+    for(let k=0;k<46;k++){ const s=proj(-55+hash(k)*120,lon0-80+hash(k+.3)*160+t*3); if(s[2]<.02) continue; X.save(); X.filter='blur(4px)'; X.fillStyle=`rgba(255,255,255,${(.22+.2*hash(k+.2))*s[2]})`; X.translate(s[0],s[1]); X.rotate(-.3+.6*hash(k+.9));
+      const w=(26+46*hash(k+.5))*(.4+.6*s[2]), h=5+7*hash(k+.7); X.beginPath(); X.ellipse(0,0,w,h,0,0,7); X.fill(); if(hash(k+.1)>.5){ X.beginPath(); X.ellipse(w*.5,h*1.4,w*.6,h*.7,0,0,7); X.fill(); } X.restore(); }
     // the night side shading, then His light spreading over the land
     g=X.createLinearGradient(C[0]-R,0,C[0]+R,0); g.addColorStop(0,'rgba(5,6,30,.55)'); g.addColorStop(.5,'rgba(5,6,30,.15)'); g.addColorStop(1,'rgba(255,220,180,.1)'); X.fillStyle=g; X.fillRect(C[0]-R,C[1]-R,2*R,2*R);
     X.globalCompositeOperation='lighter';
@@ -123,7 +140,7 @@ function renderB(t){ const R=400, C=[960,560], lon0=lerp(42,18,ease(t/3.6)), lat
       if(pts.length>1){ X.strokeStyle='rgba(255,220,150,.75)'; X.lineWidth=3; X.beginPath(); pts.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.stroke(); const h=pts[pts.length-1]; glow(X,h[0],h[1],20,'rgba(255,240,200,A)',.9); } });
   X.restore();
   // atmosphere rim and a sunrise glint on the right edge
-  X.strokeStyle='rgba(150,200,255,.6)'; X.lineWidth=6; X.beginPath(); X.arc(C[0],C[1],R+2,0,7); X.stroke();
+  { const ag=X.createRadialGradient(C[0],C[1],R*.93,C[0],C[1],R*1.07); ag.addColorStop(0,'rgba(140,200,255,0)'); ag.addColorStop(.45,'rgba(150,205,255,.55)'); ag.addColorStop(1,'rgba(120,170,255,0)'); X.fillStyle=ag; X.beginPath(); X.arc(C[0],C[1],R*1.07,0,7); X.fill(); }
   glow(X,C[0]+R*.92,C[1]-R*.3,260,'rgba(255,236,200,A)',.55); }
 function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS;
   X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
