@@ -2,7 +2,11 @@
 
 Written 1 Dec 2026 by the Claude that made this video (sessions 22 Nov - 1 Dec 2026). The user plans to continue around
 20 Dec 2026 with a newer Claude. Everything needed to rebuild and continue is in this folder. Read this file first, then
-`PROGRESS.md` (the day-by-day log), then `shots.csv`.
+**`AUDIT.md` (every known defect, shot by shot, with the worst grouped at the top - this is the to-do list)**, then `shots.csv`;
+`PROGRESS.md` is the day-by-day log if you need history.
+
+The user decided on 1 Dec: the video is not good enough to publish ("it looks too bad"), so nothing more was changed after the
+audit. Start by fixing AUDIT.md's group 1 (arms and hands) - it improves most of the film at once.
 
 ## 1. What this is
 
@@ -65,7 +69,7 @@ To avoid repeating that:
   quality gap. A proper hand/arm drawing library would lift the whole video.
 - Faces are clean but flat; little expression detail. His long hair is detailed only in the close-up (shot 39, `hairDetail`); all
   other shots use the plain version (round blob-like ends at the bottom), visible at mid size (e.g. shots 12, 17).
-- The full anatomy audit started 1 Dec: its findings are logged at the end of `PROGRESS.md` (read that).
+- The full audit is done: `AUDIT.md` (39 A, 54 B, 22 C findings over all 51 shots).
 
 ## 6. How to build
 
@@ -104,13 +108,15 @@ Requirements: python3 with `playwright` (Chromium), ffmpeg. In a Claude Code clo
 | `bgneon.js`, `bgstreet3.js`, `city2d.js`, `skyline2d.js`, `bggalilee.js`, `jeru2d.js` | backgrounds |
 | `lion2d.js` | the lion (shot 17) |
 | `render_all.sh`, `rr.sh`, `renderanim.py` | build scripts (see 6). `split4.sh`/`split1080.sh` are older single-machine versions of the split. |
+| `AUDIT.md` | every known defect per shot (the to-do list) |
 | `PROGRESS.md` | the full work log with honest quality notes |
+| `sheet.py` | `python3 sheet.py s16 0.5` - contact sheets of a shot's frames with song times, for checking |
 | `kfNN.png` | stills from along the way |
 | `where-he-walks-1080p.mp4` | the last committed 1080p master (check `PROGRESS.md` for its date) |
 
 ## 8. Suggested next steps
 
-1. Finish the anatomy audit (section 4) over all 52 shots and fix everything found; start with shots 13 and 16.
+1. Work through `AUDIT.md`, group by group (arms and hands first); re-check each fixed shot frame by frame (section 4).
 2. Build a better hand and arm drawing (shoulder-to-hand chain with proper hand shapes for holding, waving, resting) and use it everywhere.
 3. Apply `hairDetail` (or a better long-hair drawing) to every shot where His head is larger than ~40 px.
 4. Re-render, rebuild, send the user the four pieces, and ask them to point at anything that still looks wrong.
