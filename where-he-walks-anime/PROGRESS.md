@@ -223,6 +223,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 05:03-05:06 CET (block 1 of 2): the window woman and the old man in their close-ups (shots 10b at 0:43, 19 at 1:31, 41 at 3:21) brought up to the same finish as the group shots: the jaw (and beard) shadow on the neck, the old man's neck a little slimmer, a soft cel shade down one side of each face. All three re-rendered with their exact frame counts (97, 98, 98; old `anim9.v2.html`, `anim21.v3.html`, `anim43.v2.html`).
 
+- 1 Dec, 05:07-05:18 CET (block 2 of 2): checked the whole cut every 3 s. Worst find: the second half of shot 35 (2:50-2:55) looked like a brick wall with the two walkers' shadows hanging upside down on it (it was meant as the pavement seen from above, but nothing said "ground"). Repainted: the camera now looks down just behind them, the paving slabs recede in perspective toward the top of the frame, a kerb runs along the left, their feet walk at the top edge (jeans and trainers, the robe hem and sandals, back-lit) and the two shadows start from those feet and stretch back toward us, still joined at the shoulder; the shadows are warped into the same perspective row by row. Chevron-like crack marks removed, the sunlit strip softened. Shot 35 re-rendered (219 frames; old `anim37.v2.html`). Preview cut rebuilt (6104 frames); clip `shadows-fixed.mp4`; still `kf90.png`.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

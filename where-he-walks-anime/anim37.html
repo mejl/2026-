@@ -24,16 +24,43 @@ function drawA(th){ const z=lerp(4.2,7.2,th/5), ph=th/1.016, jx=.33, yx=-.3, jb=
   const SH=mkLayer(), sc=SH.getContext('2d'); sc.save(); sc.translate(0,jb[1]); sc.scale(1,-2.4); sc.translate(0,-jb[1]); pair(sc,jb[0],jb[1],ju,yb[0],yb[1],yu,ph); sc.restore();
   sc.globalCompositeOperation='source-in'; sc.fillStyle='#1e1640'; sc.fillRect(0,0,W,H);
   return {L,SH,jb,ju,z}; }
-// B: the pavement seen close, scrolling toward us as they walk; their shadows across it
-function drawB(th){ const ph=th/1.016, u=520;
-  const SH=mkLayer(), sc=SH.getContext('2d'); sc.save(); sc.translate(960,-40); sc.scale(1.05,-1.25); sc.translate(-960,40); pair(sc,1060,-40,u,800,-40,u*.98,ph); sc.restore(); sc.globalCompositeOperation='source-in'; sc.fillStyle='#1e1640'; sc.fillRect(0,0,W,H);
-  return {SH}; }
-function pavement(t){ const sp=180, off=(t*sp)%160; const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#f0c090'); g.addColorStop(1,'#b08070'); X.fillStyle=g; X.fillRect(0,0,W,H);
-  for(let r=-1;r<9;r++){ const y=r*160+off, o=(r%2)*120; for(let k=-1;k<9;k++){ const x=k*240+o; const v=hash(r*31+k*7+Math.floor(t*sp/160)*31); X.fillStyle=`rgba(${150+Math.round(40*v)},${110+Math.round(30*v)},${110+Math.round(20*v)},.35)`; X.fillRect(x+4,y+4,232,152); }
-    X.fillStyle='rgba(90,60,70,.5)'; X.fillRect(0,y,W,5); for(let k=-1;k<9;k++) X.fillRect(k*240+o,y,5,160); }
-  // little flowers in the cracks sliding past
-  for(let k=0;k<7;k++){ const x=120+k*270+hash(k)*80, y=((k*330+t*sp)%(H+200))-100; for(let p=0;p<6;p++){ const a=p/6*6.283; X.fillStyle=k%2?'#fffaf2':'#ffd84a'; X.beginPath(); X.ellipse(x+Math.cos(a)*12,y+Math.sin(a)*9,9,5,a,0,7); X.fill(); }
-    X.fillStyle='#ffc634'; X.beginPath(); X.arc(x,y,6,0,7); X.fill(); X.strokeStyle='#4c9a52'; X.lineWidth=4; X.beginPath(); X.moveTo(x-20,y+10); X.lineTo(x-34,y+20); X.stroke(); } }
+// B (repainted 1 Dec): the camera tilted down just behind them - the paving slabs recede toward the top of the frame, a kerb runs
+// along the left; their feet walk at the top edge and their two shadows stretch back toward us from those feet, joined at the shoulder.
+// (The old flat version read as a brick wall with upside-down shadows on it; kept as anim37.v2.html.)
+const YV=-1620, GD=2700, gsc=y=>(y-YV)/(H-YV), gzY=y=>GD*(1/gsc(y)-1), gyZ=z=>YV+(H-YV)/(1+z/GD), gs=z=>1/(1+z/GD);
+const FY=200, FZ=gzY(FY), FS=gsc(FY), GXJ=105, GXY=-150, SRCH=1500, SRC0=1440;
+// the figures' height at u=520, measured once (so the shadow's head lands just above the bottom edge)
+const FH=(()=>{ const T=document.createElement('canvas'); T.width=W; T.height=1400; const tc=T.getContext('2d'); pair(tc,960+GXJ,1300,520,960+GXY,1300,520*.98,0);
+  const d=tc.getImageData(0,0,W,1400).data; for(let y=0;y<1400;y++) for(let x=0;x<W;x+=3) if(d[(y*W+x)*4+3]>20) return 1300-y; return 900; })();
+function drawB(th){ const ph=th/1.016;
+  // shadows: drawn flat in ground units (x = 960+gx, y = SRC0-gz), feet at gz=FZ, then warped into the tilted view row by row
+  const SRC=document.createElement('canvas'); SRC.width=W; SRC.height=SRCH; const sc=SRC.getContext('2d'); const fy=SRC0-FZ, k=(FZ-30)/FH;
+  sc.save(); sc.translate(0,fy); sc.scale(1,-k); sc.translate(0,-fy); pair(sc,960+GXJ,fy,520,960+GXY,fy,520*.98,ph); sc.restore();
+  sc.globalCompositeOperation='source-in'; sc.fillStyle='#3a2448'; sc.fillRect(0,0,W,SRCH);
+  const SH=mkLayer(), sh=SH.getContext('2d'); for(let y=FY-24;y<H;y+=2){ const z0=gzY(y), z1=gzY(y+2), g=gsc(y+1), sy=SRC0-z0, hh=Math.max(.5,z0-z1); sh.drawImage(SRC,0,sy,W,hh,960-960*g,y,W*g,2.2); }
+  // the feet themselves at the top edge, seen from behind and a little above (squashed a touch), back-lit by the sun ahead
+  const L=mkLayer(), c=L.getContext('2d'); c.save(); c.translate(0,FY+32); c.scale(1,.86); c.translate(0,-FY-32); pair(c,960+GXJ*FS,FY+32,520*FS,960+GXY*FS,FY+40,520*FS*.98,ph); c.restore(); inkOuter(L,1.4,'#2a1c30');
+  lightLayer(L,{ambient:'#6a5890',ambientK:.5,key:[960,-200,700,'rgba(255,224,176,1)',.12],rims:[{dx:0,dy:-2,col:'rgba(255,232,186,1)',a:1},{dx:2,dy:0,col:'rgba(255,226,170,1)',a:.7},{dx:-2,dy:0,col:'rgba(255,226,170,1)',a:.7}]});
+  return {SH,L}; }
+function quad(x0,z0,x1,z1){ const a=gs(z0), b=gs(z1); X.beginPath(); X.moveTo(960+x0*a,gyZ(z0)); X.lineTo(960+x1*a,gyZ(z0)); X.lineTo(960+x1*b,gyZ(z1)); X.lineTo(960+x0*b,gyZ(z1)); X.closePath(); }
+function pavement(t){ const sp=260, SL=300, off=(t*sp)%SL, base=Math.floor(t*sp/SL), KX=-1010;
+  const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'#f6cf9c'); g.addColorStop(1,'#bf8f7c'); X.fillStyle=g; X.fillRect(0,0,W,H);
+  // the road beyond the kerb (darker, wet) and the kerb stones
+  X.fillStyle='#6a5470'; quad(-4000,-20,KX-70,2400); X.fill(); X.fillStyle='rgba(255,214,160,.18)'; quad(-1700,-20,KX-90,2400); X.fill();
+  for(let r=-1;r<9;r++){ const z0=r*SL-off, z1=z0+SL;
+    for(let k=-6;k<6;k++){ const x0=k*SL, x1=x0+SL; if(x1<=KX) continue; const v=hash((r+base)*31+k*7);
+      X.fillStyle=`rgba(${200+Math.round(30*v)},${140+Math.round(26*v)},${120+Math.round(18*v)},.45)`; quad(Math.max(x0,KX)+5,z0+5,x1-5,z1-5); X.fill();
+      if(v>.82){ X.fillStyle='rgba(150,100,96,.12)'; quad(x0+40,z0+60,x0+150,z0+130); X.fill(); } }
+    X.fillStyle='rgba(100,64,72,.55)'; quad(KX,z0-3,3000,z0+3); X.fill(); }
+  X.fillStyle='rgba(100,64,72,.55)'; for(let k=-3;k<6;k++) { quad(k*SL-3,-20,k*SL+3,2400); X.fill(); }
+  X.fillStyle='#d9b8a0'; quad(KX-70,-20,KX,2400); X.fill(); X.fillStyle='rgba(255,240,210,.55)'; quad(KX-70,-20,KX-52,2400); X.fill(); X.fillStyle='rgba(90,60,70,.6)'; quad(KX-4,-20,KX+4,2400); X.fill();
+  for(let r=-1;r<9;r++){ X.fillStyle='rgba(90,60,70,.5)'; const z=r*SL*.66-((t*sp)%(SL*.66)); quad(KX-70,z-2,KX,z+2); X.fill(); }
+  // a wet sheen down the middle where the sunlight lies on the slabs
+  X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(36px)'; const sg=X.createLinearGradient(0,0,0,H); sg.addColorStop(0,'rgba(255,214,160,.22)'); sg.addColorStop(1,'rgba(255,214,160,0)'); X.fillStyle=sg; quad(-500,-20,500,2400); X.fill(); X.restore();
+  // little flowers in the cracks sliding past (on the joints, sized by distance)
+  for(let k=0;k<9;k++){ const gx=Math.round(-3+hash(k)*8)*SL+(hash(k+.4)>.5?0:SL*.5), gz=((k*410+hash(k+.2)*300)-(t*sp))%(SL*8); const z=gz<-80?gz+SL*8:gz; if(gx<KX) continue; const s=gs(z), x=960+gx*s, y=gyZ(z);
+    for(let p=0;p<6;p++){ const a=p/6*6.283; X.fillStyle=k%2?'#fffaf2':'#ffd84a'; X.beginPath(); X.ellipse(x+Math.cos(a)*12*s,y+Math.sin(a)*7*s,9*s,4.5*s,a,0,7); X.fill(); }
+    X.fillStyle='#ffc634'; X.beginPath(); X.arc(x,y,5.5*s,0,7); X.fill(); X.strokeStyle='#4c9a52'; X.lineWidth=4*s; X.beginPath(); X.moveTo(x-18*s,y+6*s); X.lineTo(x-34*s,y+12*s); X.stroke(); } }
 function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS, th=Math.floor((A?i:i-CUT)/2)*2/FPS, key=(A?'A':'B')+th;
   if(ck!==key){ cache=A?drawA(th):drawB(th); ck=key; }
   X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
@@ -42,8 +69,8 @@ function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS, th=Math.floor((A?i:i-
     X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,S.VY,0,H); g.addColorStop(0,'rgba(255,214,150,.55)'); g.addColorStop(1,'rgba(255,214,150,.06)'); X.fillStyle=g; X.beginPath(); X.moveTo(sun[0]-30,S.VY); X.lineTo(sun[0]+30,S.VY); X.lineTo(W*.85,H); X.lineTo(W*.15,H); X.closePath(); X.fill(); X.restore();
     X.save(); X.globalAlpha=.55; X.filter='blur(4px)'; X.drawImage(cache.SH,0,0); X.restore();
     glow(X,cache.jb[0],cache.jb[1]-1.0*cache.ju,1.5*cache.ju,'rgba(255,230,180,A)',.35); X.drawImage(cache.L,0,0); }
-  else { pavement(t); X.save(); X.globalAlpha=.6; X.filter='blur(3px)'; X.drawImage(cache.SH,0,0); X.restore();
-    X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(255,220,160,.35)'); g.addColorStop(1,'rgba(255,220,160,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); X.restore(); }
+  else { pavement(t); X.save(); X.globalAlpha=.62; X.filter='blur(2.5px)'; X.drawImage(cache.SH,0,0); X.restore();
+    X.save(); X.globalCompositeOperation='lighter'; const g=X.createLinearGradient(0,0,0,H); g.addColorStop(0,'rgba(255,220,160,.35)'); g.addColorStop(1,'rgba(255,220,160,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); X.restore(); X.drawImage(cache.L,0,0); }
   X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<50;k++){ const ph=(t*.12+hash(k))%1, x=hash(k+.3)*W, y=950-ph*800; X.fillStyle=`rgba(255,236,190,${.45*Math.sin(Math.PI*ph)})`; X.beginPath(); X.arc(x,y,1.4+hash(k+.5)*2.2,0,7); X.fill(); } X.restore();
   const s=A?1+.06*ease(t/5):1.02, cy=A?560:540; O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,cy); O.scale(s,s); O.translate(-960,-cy); O.drawImage(WK,0,0); O.restore();
   O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,190,120,.28)'; O.fillRect(0,0,W,H); O.restore();
