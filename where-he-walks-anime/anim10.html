@@ -49,9 +49,33 @@ function renderFrame(i){ const t=i/FPS, c=craneC(t), tl=tiltC(t), y0=lerp(920,0,
       g.addColorStop(0,'rgba(255,200,130,0)'); g.addColorStop(edge*.5,`rgba(255,226,170,${.5*s})`); g.addColorStop(edge,`rgba(255,200,130,${.3*s})`); g.addColorStop(1-edge,`rgba(255,200,130,${.3*s})`); g.addColorStop(1-edge*.5,`rgba(255,226,170,${.5*s})`); g.addColorStop(1,'rgba(255,200,130,0)');
       O.fillStyle=g; O.filter=`blur(${6*s}px)`; O.fillRect(hx-reach,fy-30*s,2*reach,40*s); O.restore(); } }
   // their street at the foot of the nearest row: wet, mirroring the row above it, His light in the middle
-  if(foot4<H){ O.save(); O.beginPath(); O.rect(0,foot4,W,H-foot4); O.clip(); O.fillStyle='#120c2c'; O.fillRect(0,foot4,W,H-foot4);
-    O.globalAlpha=.2; O.filter='blur(4px)'; O.translate(0,2*foot4); O.scale(1,-.6); O.drawImage(ROW_D[4],0,off(4)-y0); if(R>1){ O.drawImage(TMP,0,0); } O.restore();
-    const g=O.createLinearGradient(0,foot4,0,foot4+60); g.addColorStop(0,R>200?'rgba(255,200,140,.5)':'rgba(220,130,190,.45)'); g.addColorStop(1,'rgba(0,0,0,0)'); O.fillStyle=g; O.fillRect(0,foot4,W,60); }
+  if(foot4<H){ const SW=26, CL=foot4+150, LN=foot4+292;
+    O.save(); O.beginPath(); O.rect(0,foot4,W,H-foot4); O.clip(); O.fillStyle='#120c2c'; O.fillRect(0,foot4,W,H-foot4);
+    // the wet road mirrors the row above it: a soft reflection, then a long vertical smear (the streaks of light on wet asphalt)
+    O.save(); O.globalAlpha=.42; O.filter='blur(2.5px)'; O.translate(0,2*foot4); O.scale(1,-.75); O.drawImage(ROW_D[4],0,off(4)-y0); if(R>1) O.drawImage(TMP,0,0); O.restore();
+    O.save(); O.globalAlpha=.2; O.globalCompositeOperation='lighter'; O.filter='blur(1.5px)'; O.translate(0,2*foot4); O.scale(1,-1.7); O.drawImage(ROW_D[4],0,off(4)-y0); if(R>1) O.drawImage(TMP,0,0); O.restore();
+    // the far sidewalk with its kerb, the lane markings (a dashed centre line, a solid edge line), all a little sheened
+    O.fillStyle='rgba(46,34,78,.92)'; O.fillRect(0,foot4,W,SW); O.fillStyle='rgba(120,96,160,.35)'; for(let x=0;x<W;x+=46) O.fillRect(x,foot4,2,SW);
+    O.fillStyle='rgba(210,180,240,.45)'; O.fillRect(0,foot4+SW,W,2); O.fillStyle='rgba(10,6,24,.7)'; O.fillRect(0,foot4+SW+2,W,5);
+    O.fillStyle='rgba(210,200,240,.32)'; for(let x=-40;x<W;x+=104) O.fillRect(x,CL,66,4); O.fillRect(0,LN,W,3);
+    // puddles: sharper, brighter mirrors of the street, rain rings spreading in them
+    for(const [px,py,rx,ry] of [[300,70,150,18],[760,120,110,14],[1180,60,170,20],[1560,140,130,16],[520,215,190,24],[1420,245,160,22]]){ const yy=foot4+py;
+      O.save(); O.beginPath(); O.ellipse(px,yy,rx,ry,0,0,7); O.clip(); O.fillStyle='#0a0620'; O.fillRect(px-rx,yy-ry,2*rx,2*ry);
+        O.save(); O.globalAlpha=.85; O.translate(0,2*foot4); O.scale(1,-1); O.drawImage(ROW_D[4],0,off(4)-y0); if(R>1) O.drawImage(TMP,0,0); O.restore();
+        O.strokeStyle='rgba(220,210,255,.5)'; O.lineWidth=1.2; for(let k=0;k<4;k++){ const ph=(t*1.4+hash(px+k*7.7))%1, cx=px+(hash(px*.3+k)-.5)*rx*1.3, cy=yy+(hash(py+k*3.1)-.5)*ry; O.globalAlpha=1-ph; O.beginPath(); O.ellipse(cx,cy,4+26*ph,1.5+6*ph,0,0,7); O.stroke(); } O.globalAlpha=1;
+      O.restore(); O.strokeStyle='rgba(200,180,240,.18)'; O.lineWidth=1.5; O.beginPath(); O.ellipse(px,yy,rx,ry,0,Math.PI*1.05,Math.PI*1.95); O.stroke(); }
+    // rain splashing on the road
+    O.strokeStyle='rgba(220,214,250,.4)'; O.lineWidth=1; for(let k=0;k<46;k++){ const ph=(t*1.9+hash(k*1.7))%1, x=hash(k*2.3)*W, y=foot4+SW+12+hash(k*3.9)*270; O.globalAlpha=(1-ph)*.9; O.beginPath(); O.ellipse(x,y,2+12*ph,.8+3*ph,0,0,7); O.stroke(); } O.globalAlpha=1;
+    // His light mirrored down the wet road in a long streak
+    { const a=ease(t/.8); O.save(); O.globalCompositeOperation='lighter'; O.filter='blur(6px)'; const g=O.createLinearGradient(0,foot4,0,foot4+330); g.addColorStop(0,`rgba(255,226,180,${.55*a})`); g.addColorStop(1,'rgba(255,226,180,0)'); O.fillStyle=g; O.fillRect(hx-26,foot4,52,330); O.restore(); }
+    const g=O.createLinearGradient(0,foot4,0,foot4+60); g.addColorStop(0,R>200?'rgba(255,200,140,.5)':'rgba(220,130,190,.45)'); g.addColorStop(1,'rgba(0,0,0,0)'); O.fillStyle=g; O.fillRect(0,foot4,W,60);
+    O.restore();
+    // street lamps along the far sidewalk: dark posts, a warm head, a pool of light on the road and its streak in the wet
+    for(let k=0;k<6;k++){ const x=150+k*330+(k%2)*24; if(Math.abs(x-hx)<90) continue; const by=foot4+SW*.6, top=by-128;
+      O.strokeStyle='#0a0618'; O.lineWidth=6; O.beginPath(); O.moveTo(x,by); O.lineTo(x,top); O.quadraticCurveTo(x,top-10,x+26,top-8); O.stroke(); O.strokeStyle='rgba(200,170,240,.3)'; O.lineWidth=1.5; O.beginPath(); O.moveTo(x+2,by); O.lineTo(x+2,top); O.stroke();
+      O.fillStyle='#1a1430'; O.beginPath(); O.ellipse(x+30,top-6,14,6,0,0,7); O.fill(); glow(O,x+30,top,70,'rgba(255,224,176,A)',.6); glow(O,x+30,top,18,'rgba(255,250,236,A)',.95);
+      if(foot4+60<H){ O.save(); O.globalCompositeOperation='lighter'; O.translate(x+30,foot4+70); O.scale(1,.22); const pg=O.createRadialGradient(0,0,0,0,0,230); pg.addColorStop(0,'rgba(255,214,160,.3)'); pg.addColorStop(1,'rgba(255,214,160,0)'); O.fillStyle=pg; O.fillRect(-230,-230,460,460); O.restore();
+        O.save(); O.globalCompositeOperation='lighter'; O.filter='blur(4px)'; const sg=O.createLinearGradient(0,foot4+SW,0,foot4+260); sg.addColorStop(0,'rgba(255,224,176,.3)'); sg.addColorStop(1,'rgba(255,224,176,0)'); O.fillStyle=sg; O.fillRect(x+22,foot4+SW,16,240); O.restore(); } } }
   if(R>1&&R<2600){ O.save(); O.beginPath(); O.rect(0,ROWY[0]-y0-500,W,H); O.clip(); O.globalCompositeOperation='lighter'; const g=O.createRadialGradient(hx,hy,Math.max(0,R-220),hx,hy,R); g.addColorStop(0,'rgba(255,214,150,0)'); g.addColorStop(.7,'rgba(255,214,150,.16)'); g.addColorStop(1,'rgba(255,214,150,0)'); O.fillStyle=g; O.fillRect(0,0,W,H); O.restore(); }
   // His light, a small bright figure of light in the street, and its glow on the street
   { const a=ease(t/.8); glow(O,hx,hy,420,'rgba(255,214,150,A)',.5*a); glow(O,hx,hy,120,'rgba(255,240,210,A)',.8*a); glow(O,hx,hy-20,40,'rgba(255,255,250,A)',.95*a);
