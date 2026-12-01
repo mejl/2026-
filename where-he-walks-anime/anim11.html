@@ -12,13 +12,16 @@ function drawJ(th){ const J=mkLayer(), JC=J.getContext('2d'); jesusWalk(JC,{u:JU
 function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, pan=-V*t;
   if(ck!==th){ cache=drawJ(th); ck=th; }
   X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
-  bgGalilee(X,{pan,wind:Math.sin(t*1.7)});
+  bgGalilee(X,{pan,wind:Math.sin(t*1.7),t});
   // glints twinkle on the sun path (on ones)
   X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<40;k++){ const tt=hash(k+5), y=566+Math.pow(tt,1.6)*290, x=1240+(hash(k+6)-.5)*2*(30+Math.pow(tt,1.6)*400), a=Math.max(0,Math.sin(t*9+k*2.3)); if(a>.6) star4(X,x,y,4+6*(1-tt),(a-.6)*2); } X.restore();
   // birds crossing far away
   X.save(); X.strokeStyle='rgba(90,60,90,.7)'; X.lineWidth=2; for(let k=0;k<5;k++){ const x=300+k*70+t*90+hash(k)*40, y=220+hash(k+1)*60+Math.sin(t*3+k)*6, f=Math.sin(t*14+k*1.7)*6; X.beginPath(); X.moveTo(x-10,y-f); X.quadraticCurveTo(x-4,y-4,x,y); X.quadraticCurveTo(x+4,y-4,x+10,y-f); X.stroke(); } X.restore();
   // contact shadow on the stony path, then Him
   X.save(); X.filter='blur(8px)'; X.fillStyle='rgba(60,40,40,.45)'; X.beginPath(); X.ellipse(JX-30,JY+4,140,18,0,0,7); X.fill(); X.restore();
+  // the sun is behind Him: His long shadow falls toward us down the beach (His silhouette flipped and stretched, soft)
+  { const S=mkLayer(), sc=S.getContext('2d'); sc.translate(JX,JY); sc.scale(1,-.5); sc.translate(-JX,-JY); sc.drawImage(cache,0,0); sc.setTransform(1,0,0,1,0,0); sc.globalCompositeOperation='source-in'; sc.fillStyle='rgb(80,52,72)'; sc.fillRect(0,0,W,H);
+    X.save(); X.globalAlpha=.6; X.filter='blur(4px)'; X.drawImage(S,0,0); X.restore(); }
   glow(X,JX,JY-1.3*JU,1.0*JU,'rgba(255,226,180,A)',.22);
   X.drawImage(cache,0,0);
   O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0);

@@ -27,9 +27,33 @@ function bgGalilee(X,o={}){ const pan=o.pan||0, HZ=o.hz??560, sun=o.sun??[1240,5
   const SH=o.shore??860;
   g=X.createLinearGradient(0,SH-40,0,H); g.addColorStop(0,'#c8a080'); g.addColorStop(.3,'#a88066'); g.addColorStop(1,'#6a4e46'); X.fillStyle=g;
   X.beginPath(); X.moveTo(0,H); for(let x=0;x<=W;x+=10){ const wx=x+pan*60; X.lineTo(x,SH-14*Math.sin(wx*.004)-8*Math.sin(wx*.013)); } X.lineTo(W,H); X.closePath(); X.fill();
-  X.fillStyle='rgba(255,240,210,.5)'; for(let x=0;x<=W;x+=10){ const wx=x+pan*60, y=SH-14*Math.sin(wx*.004)-8*Math.sin(wx*.013); X.fillRect(x,y-2,10,3); }   // wet edge catching the sun
-  for(let k=0;k<160;k++){ const x=wrap(hsh(k+60)*W*1.5-pan*(60+hsh(k+61)*30),W*1.5)-W*.25, y=SH+8+hsh(k+62)*(H-SH), r=3+hsh(k+63)*10*(y-SH)/(H-SH)+2;
-    X.fillStyle=hsh(k+64)<.5?'#d8b896':'#8a6a5a'; X.beginPath(); X.ellipse(x,y,r*1.4,r*.8,0,0,7); X.fill(); X.fillStyle='rgba(255,240,210,.45)'; X.beginPath(); X.ellipse(x-r*.3,y-r*.3,r*.6,r*.3,0,0,7); X.fill(); }
+  const tt=o.t||0, edge=x=>{ const wx=x+pan*60; return SH-14*Math.sin(wx*.004)-8*Math.sin(wx*.013); };
+  // the wet sand along the water: darker, a little glossy (it mirrors the sky), fading up the beach
+  X.save(); X.beginPath(); X.moveTo(0,H); for(let x=0;x<=W;x+=10) X.lineTo(x,edge(x)); X.lineTo(W,H); X.closePath(); X.clip();
+    for(let x=0;x<=W;x+=10){ const y=edge(x), wg=X.createLinearGradient(0,y,0,y+46); wg.addColorStop(0,'rgba(120,96,110,.55)'); wg.addColorStop(.5,'rgba(150,120,120,.3)'); wg.addColorStop(1,'rgba(150,120,120,0)'); X.fillStyle=wg; X.fillRect(x,y,10.5,46);
+      const sg=X.createLinearGradient(0,y,0,y+22); sg.addColorStop(0,'rgba(255,226,196,.35)'); sg.addColorStop(1,'rgba(255,226,196,0)'); X.fillStyle=sg; X.fillRect(x,y,10.5,22); }
+    // ripple marks in the sand (soft curved ridges, light on the side toward the sun, shade on the other)
+    for(let k=0;k<42;k++){ const y=SH+30+Math.pow(hsh(k+300),.9)*(H-SH-20), d=(y-SH)/(H-SH), x=wrap(hsh(k+301)*W*1.5-pan*(60+d*40),W*1.5)-W*.25, w=(60+140*hsh(k+302))*(.5+d), amp=2+5*d, fq=.035/(.5+d), ph=hsh(k+303)*6;
+      const rip=(dy,col,lw)=>{ X.lineWidth=lw; X.strokeStyle=col; X.beginPath(); for(let u=0;u<=w;u+=4){ const fade=Math.sin(Math.PI*u/w), yy=y+dy+amp*Math.sin(u*fq+ph)*fade; u?X.lineTo(x-w/2+u,yy):X.moveTo(x-w/2+u,yy); } X.stroke(); };
+      rip(0,'rgba(100,70,64,.3)',1.2+2*d); rip(-2-2*d,'rgba(255,232,200,.28)',1+1.4*d); }
+    // fine grain
+    for(let k=0;k<700;k++){ const y=SH+4+hsh(k+400)*(H-SH), d=(y-SH)/(H-SH), x=wrap(hsh(k+401)*W*1.5-pan*(60+d*40),W*1.5)-W*.25; X.fillStyle=hsh(k+402)<.5?'rgba(90,64,60,.3)':'rgba(255,236,210,.35)'; X.fillRect(x,y,1+1.6*d,1+1.6*d); }
+  X.restore();
+  // the lake lapping at the shore: a thin sheet of water running up the sand and back, its foam edge, a glossy line where it was
+  { const run=.5+.5*Math.sin(tt*1.6), reach=6+16*run;
+    X.save(); X.beginPath(); X.moveTo(0,0); for(let x=0;x<=W;x+=10) X.lineTo(x,edge(x)+reach+3*Math.sin((x+pan*60)*.02+tt*2)); X.lineTo(W,0); X.closePath(); X.clip();
+      for(let x=0;x<=W;x+=10){ const y=edge(x); X.fillStyle='rgba(170,190,220,.55)'; X.fillRect(x,y-2,10.5,reach+8); } X.restore();
+    X.strokeStyle='rgba(255,248,236,.85)'; X.lineWidth=2.2; X.lineJoin='round'; X.beginPath(); for(let x=0;x<=W;x+=10){ const y=edge(x)+reach+3*Math.sin((x+pan*60)*.02+tt*2); x?X.lineTo(x,y):X.moveTo(x,y); } X.stroke();
+    X.strokeStyle='rgba(255,248,236,.4)'; X.lineWidth=1.2; X.beginPath(); for(let x=0;x<=W;x+=10){ const y=edge(x)+22+2*Math.sin((x+pan*60)*.013); x?X.lineTo(x,y):X.moveTo(x,y); } X.stroke();
+    X.fillStyle='rgba(255,250,240,.7)'; for(let k=0;k<50;k++){ const x=wrap(hsh(k+500)*W*1.3-pan*60,W*1.3)-W*.15, y=edge(x)+reach+2+hsh(k+501)*4; X.beginPath(); X.ellipse(x,y,2+3*hsh(k+502),1.2,0,0,7); X.fill(); } }
+  // pebbles: rounded stones lit from the sun behind (a bright rim on top), darker below, each with a small cast shadow toward us
+  for(let k=0;k<110;k++){ const y=SH+14+Math.pow(hsh(k+62),1.1)*(H-SH), d=(y-SH)/(H-SH), x=wrap(hsh(k+60)*W*1.5-pan*(60+d*40),W*1.5)-W*.25, r=2.5+hsh(k+63)*9*d+2, base=['#b8967e','#8a6e64','#cfb296','#7a6268'][Math.floor(hsh(k+64)*4)];
+    X.fillStyle='rgba(70,46,46,.35)'; X.beginPath(); X.ellipse(x+r*.2,y+r*.75,r*1.5,r*.45,0,0,7); X.fill();
+    X.fillStyle=base; X.beginPath(); X.ellipse(x,y,r*1.4,r*.8,0,0,7); X.fill();
+    X.save(); X.beginPath(); X.ellipse(x,y,r*1.4,r*.8,0,0,7); X.clip(); X.fillStyle='rgba(60,40,50,.35)'; X.beginPath(); X.ellipse(x+r*.2,y+r*.5,r*1.5,r*.7,0,0,7); X.fill(); X.fillStyle='rgba(255,240,214,.6)'; X.beginPath(); X.ellipse(x,y-r*.75,r*1.2,r*.3,0,0,7); X.fill(); X.restore(); }
+  // clumps of beach grass back from the water
+  for(let k=0;k<26;k++){ const y=SH+40+Math.pow(hsh(k+600),.8)*(H-SH-60), d=(y-SH)/(H-SH), x=wrap(hsh(k+601)*W*1.5-pan*(60+d*40),W*1.5)-W*.25, h=(14+26*hsh(k+602))*(.5+d);
+    for(let j=0;j<7;j++){ const a=-Math.PI/2+(j-3)*.22+(o.wind||0)*.08, l=h*(.6+.5*hsh(k*7+j)); X.strokeStyle=j%2?'#6a7a44':'#8a8a50'; X.lineWidth=1.4+d; X.beginPath(); X.moveTo(x+(j-3)*1.5,y); X.quadraticCurveTo(x+(j-3)*2+Math.cos(a)*l*.5,y+Math.sin(a)*l*.6,x+Math.cos(a)*l,y+Math.sin(a)*l); X.stroke(); } }
   // a boat pulled up on the shore with a net over its side
   { const x=wrap(1320-pan*60,W+700)-350, y=SH+30, s=1.6; X.fillStyle='rgba(60,40,40,.35)'; X.beginPath(); X.ellipse(x,y+18*s,120*s,10*s,0,0,7); X.fill();
     X.fillStyle='#7a5440'; X.beginPath(); X.moveTo(x-120*s,y-24*s); X.quadraticCurveTo(x,y+26*s,x+120*s,y-30*s); X.lineTo(x+105*s,y+2*s); X.quadraticCurveTo(x,y+22*s,x-105*s,y); X.closePath(); X.fill();
