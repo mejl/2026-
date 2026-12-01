@@ -43,14 +43,18 @@ function drawChar(th){ const Y=mkLayer(), YC=Y.getContext('2d'), S=S0, g=lightK(
   const wr=[shoulder[0]+.5*S+ox,shoulder[1]-.38*S+oy], ang=2.5-.12*land;
   if(land>0){ // the forearm in its sleeve: a tube from off-screen upper right to the wrist, the wide cuff hanging below it
     const far=[W+260,wr[1]-1.5*S], dx=wr[0]-far[0], dy=wr[1]-far[1], l=Math.hypot(dx,dy), nx=-dy/l, ny=dx/l, at=(f,w)=>[lerp(far[0],wr[0],f)+nx*w*S,lerp(far[1],wr[1],f)+ny*w*S];
-    const sl=[at(0,-.55),at(.55,-.4),at(.97,-.3),at(1.04,-.22),at(1.06,.12),at(1.0,.46),at(.8,.66),at(.5,.68),at(0,.66)];
-    fillS(HC_,sl,'#f3ead6'); inside(HC_,sl,()=>{ fillS(HC_,[at(0,.12),at(.9,.08),at(1.1,.3),at(1.0,.8),at(0,.9)],'#cfc3dc'); fillS(HC_,[at(.7,.42),at(1.05,.3),at(1.0,.8),at(.7,.8)],'#ad9fc6');
-      for(let k=0;k<4;k++) ink(HC_,[at(.25+k*.18,-.3),at(.32+k*.18,.05),at(.3+k*.18,.4)],.014*S,'rgba(96,80,120,.6)',[.3,.3]); ink(HC_,[at(0,-.38),at(.95,-.24)],.012*S,'rgba(255,255,255,.8)',[.2,.2]); });
+    const sl=[at(0,-.66),at(.55,-.54),at(.99,-.46),at(1.01,0),at(.99,.46),at(.5,.54),at(0,.56)];
+    fillS(HC_,sl,'#f3ead6'); inside(HC_,sl,()=>{ fillS(HC_,[at(0,.04),at(.9,0),at(1.1,.2),at(1.0,.8),at(0,.9)],'#cfc3dc'); fillS(HC_,[at(.7,.3),at(1.05,.22),at(1.0,.8),at(.7,.8)],'#ad9fc6');
+      for(let k=0;k<4;k++) ink(HC_,[at(.25+k*.18,-.3),at(.32+k*.18,.05),at(.3+k*.18,.4)],.014*S,'rgba(96,80,120,.6)',[.3,.3]); ink(HC_,[at(0,-.5),at(.95,-.38)],.012*S,'rgba(255,255,255,.8)',[.2,.2]); });
     inkC(HC_,sl,.02*S,'#3a2a40');
-    handBack(HC_,wr[0]-.05*S,wr[1]+.02*S,S/11.5*(1+squeeze),ang,{col:'#e0aa86',shade:'#b57d66',line:'#3a2a40',px:.018*S,fw:2.35,curl:.3+.12*land});
-    // the open end of the sleeve round the wrist: a shadowed inside and a lit hem
-    const op=[at(1.0,-.24),at(1.05,-.05),at(1.04,.2),at(.99,.4),at(.97,.15),at(.98,-.06)]; fillS(HC_,op,'#8a7aa0'); inkC(HC_,op,.014*S,'#3a2a40');
-    ink(HC_,[at(1.03,-.24),at(1.07,.0),at(1.05,.26),at(1.0,.44)],.03*S,'#fbf6ea',[.1,.1]); }
+    // the wide bell opening of the sleeve across the arm: its dark inside, the wrist coming out of it, then the lit near lip over the wrist
+    const oc=at(1.0,0), on=Math.atan2(ny,nx), RA=.465*S, RB=.13*S;
+    HC_.save(); HC_.translate(oc[0],oc[1]); HC_.rotate(on); const ig=HC_.createLinearGradient(0,-RB,0,RB); ig.addColorStop(0,'#5a4a70'); ig.addColorStop(1,'#8a7aa0'); HC_.fillStyle=ig;
+      HC_.beginPath(); HC_.ellipse(0,0,RA,RB,0,0,7); HC_.fill(); HC_.lineWidth=.016*S; HC_.strokeStyle='#3a2a40'; HC_.stroke(); HC_.restore();
+    handBack(HC_,wr[0]-.02*S,wr[1]+.03*S,S/11.5*(1+squeeze),ang,{col:'#e0aa86',shade:'#b57d66',line:'#3a2a40',px:.018*S,fw:2.35,curl:.3+.12*land});
+    HC_.save(); HC_.translate(oc[0],oc[1]); HC_.rotate(on); HC_.lineCap='round';
+      HC_.strokeStyle='#3a2a40'; HC_.lineWidth=.06*S; HC_.beginPath(); HC_.ellipse(0,0,RA,RB,0,0,Math.PI); HC_.stroke();
+      HC_.strokeStyle='#fbf6ea'; HC_.lineWidth=.04*S; HC_.beginPath(); HC_.ellipse(0,0,RA,RB,0,.05,Math.PI-.05); HC_.stroke(); HC_.restore(); }
   inkOuter(H_,1.6,'#2a1c30');
   lightLayer(H_,{ambient:'#e8d8f0',ambientK:.12,key:[wr[0]+.4*S,wr[1]-.6*S,600,'rgba(255,226,180,1)',.45],rims:[{dx:-3,dy:0,col:'rgba(255,236,200,1)',a:.6}]});
   return {Y,v,H_,wr}; }

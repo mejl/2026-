@@ -209,6 +209,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 01:03-01:08 CET (block 1 of 2): shot 38 (3:05, the young person spinning with arms open) - a real drawing error: the arms were stiff straight tubes that started as square stumps beside the chest, not attached to the shoulders. Now each sleeve grows from behind the shoulder (its root hidden by the body), a full upper arm tapering to the elbow with a slight bend and fold creases, the underside in shade and a lit top edge, a ribbed cuff at the wrist and a bigger open hand turned outward (the left hand's angle mirrored so both open away from the body). 97 frames, still `kf84.png`; old `anim40.v1.html` / `inter/s38.v1.mp4`.
 
+- 1 Dec, 01:08-01:12 CET (block 2 of 2): checked the other shots with reaching or hugging arms for the same kind of error (23, 31, 40) - no detached arms; in shot 23 (1:43, His hand on the young woman's shoulder) the sleeve ended in a thin pointed sliver drawn over the wrist that read as a separate object (like a lantern). Now the sleeve is centred on the wrist line and ends in a wide bell opening across the arm: the dark inside, the wrist coming out of it, the lit near lip drawn over the wrist. 109 frames, still `kf85.png`; old `anim25.v1.html` / `inter/s23.v1.mp4`. Preview cut rebuilt (6104 frames, 21.7 MB); clip `arms-fixed.mp4`. The 1080p master in the repo is still from 30 Nov 21:30.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
