@@ -31,6 +31,28 @@ function hemBand(c,x,G,s,bottom,width,col,shade,line,ph,amp){ const R=(u,y)=>[x+
   const P=[R(-.38,2.0),R(.38,2.0),...edge.slice().reverse()]; P.reverse();
   fillS(c,P,col); inside(c,P,()=>{ fillS(c,[R(.1,2.2),R(.8,2.2),R(.8,bottom-.1),R(.18,bottom-.1)],shade); for(let k=0;k<4;k++){ const u=-.35+k*.22; ink(c,[R(u,bottom+.4),R(u+.02*Math.sin(ph*6.28+k),bottom+.02)],Math.max(1.2,.25*s),'rgba(10,8,24,.45)',[.3,.1]); } });
   inkC(c,P,Math.max(1.6,.3*s),line); }
+// a child's coat seen from the ground: A-line, widening to a hem that curves down toward us; the dark lining inside (behind the legs),
+// soft folds, toggles and a pocket (her raincoat) or a ribbed band and a pouch pocket (his hoodie), a small hand swinging at the side
+function shadeHex(h,k){ const n=parseInt(h.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255; return '#'+[r,g,b].map(c=>Math.round(c*k).toString(16).padStart(2,'0')).join(''); }
+function kidCoat(c,x,G,s,bottom,width,col,shade,line,ph,kind,part){ const R=(u,y)=>[x+u*width*s*100,G-y*s*100], sw=.02*Math.sin(ph*6.28), lw=Math.max(1.6,.3*s);
+  const hemF=[], hemB=[]; for(let k=0;k<=12;k++){ const u=-.56+1.12*k/12, q=1-Math.pow(u/.56,2); hemF.push(R(u+sw*q,bottom-.05*q+.01*Math.sin(u*9+ph*6.28))); hemB.push(R(u*.92+sw*q,bottom+.07*q)); }
+  if(part==='back'){ const P=[...hemB,...hemF.slice().reverse()]; fillS(c,P,shadeHex(shade,.45)); return; }
+  const P=[R(-.34,2.2),R(.34,2.2),R(.4,1.4),...hemF.slice().reverse(),R(-.4,1.4)];
+  fillS(c,P,col); inside(c,P,()=>{ fillS(c,[R(.1,2.3),R(.9,2.3),R(.9,bottom-.2),R(.22,bottom-.2)],shade);
+    for(const [u0,u1,a] of [[-.16,-.36,.35],[.02,.06,.3],[.2,.38,.35]]) ink(c,[R(u0*.6,1.7),R((u0+u1)/2,bottom+.45),R(u1,bottom-.03)],Math.max(1.2,.24*s),`rgba(10,8,24,${a})`,[.4,.1]);
+    ink(c,[R(-.3,1.6),R(-.42,bottom+.3),R(-.5,bottom)],Math.max(2,.5*s),'rgba(255,240,210,.18)',[.4,.2]);
+    if(kind==='raincoat'){ ink(c,[R(.04,2.2),R(.05,bottom-.05)],Math.max(1.4,.22*s),line,[.05,.05]);   // the front opening
+      for(const y of [bottom+.07,bottom+.18,bottom+.29]){ const t0=R(-.04,y), t1=R(.12,y); c.strokeStyle=line; c.lineWidth=Math.max(1,.16*s); c.beginPath(); c.moveTo(t0[0],t0[1]); c.lineTo(t1[0],t1[1]); c.stroke(); const tg=R(.02,y); c.fillStyle='#8a5a28'; c.beginPath(); c.ellipse(tg[0],tg[1],.9*s,2.2*s,0,0,7); c.fill(); c.stroke(); }
+      const pk=[R(.2,bottom+.17),R(.42,bottom+.165),R(.44,bottom+.07),R(.22,bottom+.075)]; fillS(c,pk,shadeHex(col,.9)); inkC(c,pk,Math.max(1.2,.2*s),line); const fl=[R(.19,bottom+.178),R(.43,bottom+.172),R(.43,bottom+.145),R(.2,bottom+.15)]; fillS(c,fl,col); inkC(c,fl,Math.max(1.2,.2*s),line); }
+    else { const pk=[R(-.26,bottom+.26),R(.26,bottom+.26),R(.32,bottom+.1),R(-.32,bottom+.1)]; fillS(c,pk,shadeHex(col,.92)); inkC(c,pk,Math.max(1.2,.2*s),line);   // the pouch pocket
+      const rb=[...hemF.map(p=>[p[0],p[1]]), ...hemF.slice().reverse().map(p=>[p[0],p[1]-.05*s*100])]; fillS(c,rb,shadeHex(col,.85)); for(let k=1;k<12;k++){ const a=hemF[k]; ink(c,[[a[0],a[1]-2],[a[0],a[1]-.045*s*100]],Math.max(1,.14*s),'rgba(10,8,24,.3)',[.1,.1]); } } });
+  inkC(c,P,lw,line);
+  // the inside of the hem catching a little light
+  ink(c,hemF,Math.max(1.4,.28*s),'rgba(255,236,210,.35)',[.1,.1]);
+  // a small hand swinging at the side, out of the sleeve
+  const hs=kind==='raincoat'?-1:1, hy=bottom+.035+.015*Math.sin(ph*6.28+(hs<0?0:3.14)), hx=hs*(.54+.04*Math.cos(ph*6.28)), cf=R(hx,hy+.03), hd=R(hx+hs*.02,hy);
+  c.fillStyle=shadeHex(col,.8); c.strokeStyle=line; c.lineWidth=lw; c.beginPath(); c.ellipse(cf[0],cf[1],.2*width*s*100*.55,.02*s*100,0,0,7); c.fill(); c.stroke();
+  c.fillStyle='#f0c4a0'; c.beginPath(); c.ellipse(hd[0],hd[1],.075*width*s*100,.03*s*100,hs*.2,0,7); c.fill(); c.stroke(); }
 function drawWalker(th,w){ if(w.who==='jesus') return drawJesus(th,w);
   const L=mkLayer(), c=L.getContext('2d'), s=w.s, kid=w.hop?1:0, fs=kid?.72:1;
   const LOOK={young:{col:['#3c4770','#2e3758'],sh:['#262c4a','#1d2340'],shoe:['#ecebf4','#c9c7dc'],line:'#0c0e20'},
@@ -38,6 +60,7 @@ function drawWalker(th,w){ if(w.who==='jesus') return drawJesus(th,w);
               woman:{col:['#2e2840','#262038'],sh:['#1e1a2c','#181424'],shoe:['#5a1c2e','#481624'],shoeS:'#3a1220',stripe:'#6a2a3a',sole:'#2a1018',line:'#1a0e18'},
               girl:{col:['#3a3a6a','#30305a'],sh:['#262650','#1e1e44'],shoe:['#e2343c','#c02a32'],shoeS:'#a8242c',stripe:'#ffffff',line:'#2a1810'},
               boy:{col:['#3a4a78','#2e3c66'],sh:['#283458','#202a4a'],shoe:['#3a6ad8','#2e58b8'],shoeS:'#2a4aa0',stripe:'#ffd24a',line:'#1c1018'}}[w.who];
+  const ph0=th/w.P+w.ph; if(w.who==='girl') kidCoat(c,w.x+.03*s*100,w.G,s,.4,.3,'#f2c230','#c8901c','#2a1810',ph0,'raincoat','back'); if(w.who==='boy') kidCoat(c,w.x+.02*s*100,w.G,s,.5,.32,'#d8424a','#a82a3a','#1c1018',ph0,'hoodie','back');
   for(const side of [1,0]){ const g=leg(th/w.P+.5*side+w.ph,w.A); let hop=0; if(kid) hop=.025*Math.max(0,Math.sin((th/w.P+w.ph)*Math.PI*4));
     const ax=w.x+g.x*100*s, ay=w.G-(kid?8.5:10.3)*s*fs-(g.lift+hop)*100*s, kx=w.x+(g.x*.35+.04)*100*s;
     // children: the leg only up to the coat / hoodie hem (their knees bend a little), so they read short beside the adults
@@ -48,8 +71,8 @@ function drawWalker(th,w){ if(w.who==='jesus') return drawJesus(th,w);
     sideFoot(c,ax,ay,s*fs,g.ang,{kind:'sneaker',px:Math.max(1.6,.24*s),shoe:LOOK.shoe[side],shoeS:LOOK.shoeS,stripe:LOOK.stripe,sole:LOOK.sole,line:LOOK.line}); }
   const ph=th/w.P+w.ph;
   if(w.who==='woman') hemBand(c,w.x+.02*s*100,w.G,s,.36,.62,'#3a3e6e','#282b52','#1a0e18',ph,.012);
-  if(w.who==='girl') hemBand(c,w.x+.03*s*100,w.G,s,.4,.3,'#f2c230','#c8901c','#2a1810',ph,.012);
-  if(w.who==='boy') hemBand(c,w.x+.02*s*100,w.G,s,.5,.32,'#d8424a','#a82a3a','#1c1018',ph,.006);
+  if(w.who==='girl') kidCoat(c,w.x+.03*s*100,w.G,s,.4,.3,'#f2c230','#c8901c','#2a1810',ph,'raincoat');
+  if(w.who==='boy') kidCoat(c,w.x+.02*s*100,w.G,s,.5,.32,'#d8424a','#a82a3a','#1c1018',ph,'hoodie');
   inkOuter(L,1.2,'#0b0a1c');
   lightLayer(L,{ambient:'#8a84c8',ambientK:.3,key:[WALK[3].x,WALK[3].G-200,1100,'rgba(255,214,160,1)',.45],rims:[{dx:-3,dy:0,col:'rgba(255,220,170,1)',a:.7}]});
   return L; }
