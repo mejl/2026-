@@ -69,9 +69,16 @@ function handFront(X,x,y,s,o={}){ const c=clamp(o.curl||0), flip=!!o.flip, col=o
     // palm lines: the life line round the ball of the thumb, the head line, the heart line
     const crease=(P,w)=>{ X.strokeStyle=cl; X.lineWidth=w*ol; X.beginPath(); cr(P,false,10).forEach((q,i)=>i?X.lineTo(q[0],q[1]):X.moveTo(q[0],q[1])); X.stroke(); };
     crease([[-3.6,-7.4],[-2.2,-5.6],[-1.6,-3.4],[-1.6,-1.0]],.9); crease([[-3.6,-7.3],[-1.0,-6.6],[1.6,-6.0],[2.8,-5.4]],.8); crease([[4.0,-7.2],[2.2,-7.7],[0,-8.0],[-1.6,-8.6]],.8);
-    // the finger creases at the joints of the flat fingers
-    flat.forEach(p=>{ if(p.thumb||p.k===0) return; const n=[-p.dir[1],p.dir[0]]; X.strokeStyle=cl; X.lineWidth=.8*ol; X.beginPath(); X.moveTo(p.a[0]+n[0]*p.ra*.55,p.a[1]+n[1]*p.ra*.55); X.lineTo(p.a[0]-n[0]*p.ra*.55,p.a[1]-n[1]*p.ra*.55); X.stroke(); });
+    // the ball of the thumb: a soft shade along the inside of the life line, a lighter mound beside it
+    X.save(); X.globalAlpha=.55; X.strokeStyle=shade; X.lineWidth=1.6; X.beginPath(); cr([[-2.9,-6.9],[-1.75,-5.3],[-1.25,-3.2],[-1.3,-.6]],false,10).forEach((q,i)=>i?X.lineTo(q[0]+.55,q[1]):X.moveTo(q[0]+.55,q[1])); X.stroke(); X.restore();
+    X.save(); X.globalCompositeOperation='lighter'; { const rg=X.createRadialGradient(-2.6,-3.4,0,-2.6,-3.4,2.6); rg.addColorStop(0,'rgba(255,236,220,.13)'); rg.addColorStop(1,'rgba(255,236,220,0)'); X.fillStyle=rg; X.fillRect(-5.5,-7,6,7); } X.restore();
   X.restore();
+  // the finger creases (drawn outside the palm clip so they show): a double crease at the base of each finger, single ones at the
+  // two joints; and the soft pad of each fingertip
+  flat.forEach(p=>{ if(p.thumb&&p.k===0) return; const n=[-p.dir[1],p.dir[0]], d=p.dir, w=p.k===0?.62:.5, cs=[[0,.0]].concat(p.k===0?[[0,-.42]]:[]);
+    X.strokeStyle=cl; X.lineWidth=.75*ol; for(const [_,off] of cs){ const a=[p.a[0]+d[0]*(off+(p.k===0?.55:0)),p.a[1]+d[1]*(off+(p.k===0?.55:0))];
+      X.beginPath(); X.moveTo(a[0]+n[0]*p.ra*w,a[1]+n[1]*p.ra*w); X.quadraticCurveTo(a[0]+d[0]*.18,a[1]+d[1]*.18,a[0]-n[0]*p.ra*w,a[1]-n[1]*p.ra*w); X.stroke(); }
+    if(p.k===2&&!p.thumb){ X.save(); X.clip(p.P); X.globalCompositeOperation='lighter'; X.fillStyle='rgba(255,232,216,.045)'; X.beginPath(); X.ellipse(p.b[0]-d[0]*.9,p.b[1]-d[1]*.9,p.rb*.85,p.rb*1.25,Math.atan2(d[1],d[0])+Math.PI/2,0,7); X.fill(); X.restore(); } });
   // parts that have come forward (curled fingers, the thumb crossing over): each finger as one shape with its own outline, nearest last
   const groups={}; front.forEach(p=>{ const k=p.thumb?'T':p.fin; (groups[k]=groups[k]||{z:0,ps:[]}).ps.push(p); groups[k].z=Math.max(groups[k].z,p.z); });
   Object.values(groups).sort((a,b)=>a.z-b.z).forEach(G=>{ X.lineWidth=2*ol; X.strokeStyle=line; G.ps.forEach(p=>X.stroke(p.P)); X.fillStyle=col; G.ps.forEach(p=>X.fill(p.P));
