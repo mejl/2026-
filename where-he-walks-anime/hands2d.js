@@ -9,7 +9,7 @@ function curlF(f,c){ const [b,m,t]=f; const ang=c*1.25, sh=1-.42*c;
   const m2=rot(m,b,ang*.45,sh), t2=rot(rot(t,b,ang*.45,sh),m2,ang*.55,1); return [b,m2,t2]; }
 function handPalm(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#e0aa86', shade=o.shade||'#b57d66', line=o.line||'#3a2a40', c=o.curl||0, tc=o.thumb||0;
   X.save(); X.translate(x,y); X.rotate(ang); X.scale(flip?-s:s,s); X.lineJoin='round';
-  const F=HANDG.F.map((f,i)=>curlF(f,c*(.8+.1*i))), th=HANDG.th.map((p,i)=>i===0?p:[p[0]+tc*(i*1.6),p[1]+tc*(i*2.4)]);
+  const sp=o.spread??1, F=HANDG.F.map(f=>f.map(p=>[p[0],f[0][1]+(p[1]-f[0][1])*sp])).map((f,i)=>curlF(f,c*(.8+.1*i))), th=HANDG.th.map((p,i)=>i===0?p:[p[0]+tc*(i*1.6),p[1]+tc*(i*2.4)]);
   const fw=o.fw||2.5, ol=o.px?o.px/s:.4, tw=fw*1.12;
   if(!o.thumbOnly){
     for(const f of F) ink(X,f,fw+2*ol,line,[.02,.28]); if(!o.noThumb) ink(X,th,tw+2*ol,line,[.02,.3]); fillS(X,HANDG.palm,line); X.lineWidth=2*ol; X.strokeStyle=line; pathOf(X,cr(HANDG.palm,true)); X.stroke();
@@ -24,18 +24,18 @@ function handPalm(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#e0aa86', 
 // the back of a hand: the same silhouette, knuckles, nails, the thumb tucked under; sleeve cuff drawn separately
 function handBack(X,x,y,s,ang,o={}){ const flip=!!o.flip, col=o.col||'#ecbd9e', shade=o.shade||'#c08a70', line=o.line||'#2a1c28', c=o.curl||0;
   X.save(); X.translate(x,y); X.rotate(ang); X.scale(flip?-s:s,s); X.lineJoin='round';
-  const F=HANDG.F.map((f,i)=>{ const q=curlF(f,c*(.7+.15*i)); if(!o.fist) return q; const [b,m]=q; return [b,[b[0]+(m[0]-b[0])*.55,b[1]+(m[1]-b[1])*.55],[b[0]+(m[0]-b[0])*.62,b[1]+(m[1]-b[1])*.62]]; }), th=[[3.0,-2.6],[5.6,-4.4],[7.6,-5.2]];
+  const sp=o.spread??1, F=HANDG.F.map(f=>f.map(p=>[p[0],f[0][1]+(p[1]-f[0][1])*sp])).map((f,i)=>{ const q=curlF(f,c*(.7+.15*i)); if(!o.fist) return q; const [b,m]=q; return [b,[b[0]+(m[0]-b[0])*.55,b[1]+(m[1]-b[1])*.55],[b[0]+(m[0]-b[0])*.62,b[1]+(m[1]-b[1])*.62]]; }), th=[[3.0,-2.6],[5.6,-4.4],[7.6,-5.2]];
   const fw=o.fw||2.45, ol=o.px?o.px/s:.38, tw=fw*1.12, cw=o.px?ol*.7:.45;
   ink(X,th,tw+2*ol,line,[.02,.3]); ink(X,th,tw,shade,[.02,.3]);                                  // thumb, tucked below and behind
   for(const f of F) ink(X,f,fw+2*ol,line,[.02,.25]); fillS(X,HANDG.palm,line); X.lineWidth=2*ol; X.strokeStyle=line; pathOf(X,cr(HANDG.palm,true)); X.stroke();
   for(const f of F) ink(X,f,fw,col,[.02,.25]); fillS(X,HANDG.palm,col);
   inside(X,HANDG.palm,()=>{ fillS(X,[[0,1.6],[5,2.6],[9.6,2.0],[9.6,5],[0,5]],shade); });
   for(const f of F){ const [b,m,t]=f; ink(X,[[b[0]-.4,b[1]-fw*.28],[b[0]+.3,b[1]],[b[0]-.4,b[1]+fw*.28]],cw,'rgba(120,70,60,.4)',[.3,.3]);     // knuckle
-    X.save(); X.globalCompositeOperation='lighter'; X.fillStyle='rgba(255,236,220,.18)'; X.beginPath(); X.ellipse(b[0]+.3,b[1],fw*.3,fw*.22,0,0,7); X.fill(); X.restore();   // knuckle catch-light
+    X.save(); X.globalCompositeOperation='lighter'; X.fillStyle='rgba(255,236,220,.07)'; X.beginPath(); X.ellipse(b[0]+.3,b[1],fw*.36,fw*.26,0,0,7); X.fill(); X.restore();   // knuckle catch-light
     if(o.fist){ ink(X,[[t[0]-.3,t[1]-fw*.36],[t[0]+.25,t[1]],[t[0]-.3,t[1]+fw*.36]],cw*.9,'rgba(120,70,60,.45)',[.3,.3]); continue; }   // the fold where the finger turns under
     ink(X,[[m[0]-.2,m[1]-fw*.26],[m[0]+.15,m[1]+fw*.26]],cw*.85,'rgba(120,70,60,.35)',[.3,.3]);                                                    // finger joint
     const dx=t[0]-m[0], dy=t[1]-m[1], l=Math.hypot(dx,dy)||1, nx=t[0]-dx/l*1.3, ny=t[1]-dy/l*1.3;
-    X.save(); X.translate(nx,ny); X.rotate(Math.atan2(dy,dx)); X.fillStyle='rgba(250,222,214,.95)'; X.beginPath(); X.ellipse(0,0,fw*.32,fw*.24,0,0,7); X.fill(); X.lineWidth=cw*.6; X.strokeStyle='rgba(120,70,60,.55)'; X.stroke(); X.restore(); }   // nails
+    X.save(); X.translate(nx,ny); X.rotate(Math.atan2(dy,dx)); X.fillStyle='rgba(246,212,200,.8)'; X.beginPath(); X.ellipse(-.1,0,fw*.27,fw*.21,0,0,7); X.fill(); X.lineWidth=cw*.5; X.strokeStyle='rgba(120,70,60,.4)'; X.stroke(); X.restore(); }   // nails
   for(const k of [0,1,2,3]){ const b=F[k][0]; ink(X,[[b[0]-5.4,b[1]*.6-.2],[b[0]-1.2,b[1]]],cw*.7,'rgba(150,90,75,.3)',[.3,.3]); }       // tendons
   if(o.light){ X.save(); X.globalCompositeOperation='lighter'; ink(X,[[1,-3.0],[5,-3.8],[8.4,-3.3]],.8,o.light,[.3,.3]); X.restore(); }
   X.restore(); }
