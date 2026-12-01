@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="jesus3.js"></script><script src="light2d.js"></script><script src="lion2d.js"></script><script>
 // ===== shot 17: "Lion of Judah, bringing nothing but love" (song 77.30-87.44, 10.14 s; "Lion" 4.12, "Judah" 4.96, "love" 6.64) =====
 // a golden wheat field at sunset: a lion made of light forms from sparks and walks beside Him; they stop, the lion lies down beside a lamb,
 // the lamb nuzzles into its mane, His hand rests over them; a warm pulse on "love"; the frame flashes white into chorus 2.
@@ -17,6 +17,7 @@ const PLATE=mkLayer(); { const c=PLATE.getContext('2d');
     if(hash(k+.11)<.4){ c.fillStyle=`rgba(255,232,160,${.6+.3*s})`; c.beginPath(); c.ellipse(x+(hash(k+.9)-.5)*6,y-h,1.5+s*3,4+s*8,0,0,7); c.fill(); } }
   // a trampled path where they walk
   c.fillStyle='rgba(120,80,40,.35)'; c.beginPath(); c.ellipse(1000,905,1100,46,0,0,7); c.fill(); }
+// (the old drawLion below is no longer used - shot 17 now draws the lion with drawLion2 from lion2d.js)
 // the lion, facing left, in lion units (1 = shoulder height); ph = walk phase, lie 0..1 (lowers the body, front legs stretch out on the ground)
 function drawLion(c,x,y,s,ph,lie,breath){ const dy=.36*lie-breath, P=(px,py,low=1)=>[x+px*s,y+(py+dy*low)*s];
   const gold=(y0,y1)=>{ const g=c.createLinearGradient(0,y+y0*s,0,y+y1*s); g.addColorStop(0,'rgba(255,246,214,1)'); g.addColorStop(1,'rgba(255,186,90,1)'); return g; };
@@ -63,7 +64,7 @@ function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, wk=ease(t/5.6)
   // the lamb, turning to the lion and stepping closer as it lies down
   // the lion of light: drawn on its own layer, then composited as glow + body; sparks gather into it and stream off the mane
   const s=250, lx=lerp(1400,960,wk); const L={mane:{c:[lx-.66*s,GL+(-.86+.36*lie)*s],r:.6*s}};
-  const LY=mkLayer(), lc=LY.getContext('2d'); drawLion(lc,lx,GL,s,th/1.016,lie,.015*Math.sin(t*2.2)*lie); inkOuter(LY,1.6,'#9a5a1e');   // a warm ink line round the lion so it reads as a solid shape
+  const LY=mkLayer(), lc=LY.getContext('2d'); const LR=drawLion2(lc,lx,GL,s,th/1.016,lie,.012*Math.sin(t*2.2)*lie,1-.5*ease((t-6.2)/1.2)); L.mane.c=LR.mane; inkOuter(LY,1.6,'#9a5a1e');   // a warm ink line round the lion so it reads as a solid shape
   X.save(); X.globalCompositeOperation='lighter'; X.filter='blur(22px)'; X.globalAlpha=.55*form+.35*love; X.drawImage(LY,0,0); X.restore();
   X.save(); X.globalAlpha=form; X.drawImage(LY,0,0); X.restore();   // see-through only while it forms from the sparks, then solid (He no longer shows through it)
   X.save(); X.globalCompositeOperation='lighter'; for(let k=0;k<70;k++){ const born=hash(k)*DUR, age=t-born; if(age<0||age>1.6) continue; const a=1-age/1.6;
