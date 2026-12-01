@@ -1,0 +1,53 @@
+shot,page,frames,start_s,description
+s01,anim17,96,0.0,shot 01 (intro); repainted: the city at night in the rain; the title (song 0.00-4.00; 96 frames)
+s02,anim18,79,4.0,shot 02 (intro): close on the broken "HOPE" sign (song 4.00-7.28; 3.28 s)
+s03,anim19,98,7.292,shot 03 (intro): alone (song 7.28-11.38; 4.1 s)
+s04,anim2,168,11.375,motion test 2: "He comes" (7 s; song 11.38-18.38 s): chorus at 3.0 s; "loves" 4.25 s -> HOPE lights up and the
+s05,anim3,103,18.375,shot 2: close-up; "Jesus Christ loves you" (second line; song 18.38-22.68 s; 4.3 s)
+s06,anim4,93,22.667,shot 06: "Yeah; you know it's true" (song 22.68-26.56; 3.88 s; "true" at 1.81 s)
+s07,anim5,98,26.542,shot 07: the hands (song 26.56-30.62; 4.06 s; "Jesus" .01; "Christ" .71; "loves" 1.31; "you" 1.77)
+s08,anim6,98,30.625,shot 08: the light runs down the street (song 30.62-34.68; 4.06 s; "Jesus" .03; "Christ" .73; "loves" 1.27; "y
+s09,anim7,98,34.708,shot 09: "Every step you move" (song 34.68-38.74; 4.06 s; beats every 0.508 s; His heel lands every second bea
+s10a,anim8,98,38.792,shot 10a: walking together (song 38.74-42.80; 4.06 s; "Jesus" .19; "Christ" .69; "loves" 1.23; "you" 1.79)
+s10b,anim9,97,42.875,shot 10b: two cut-ins as the light passes (song 42.80-46.85): A) a woman at an open window; B) an old man unde
+s11,anim10,256,46.917,shot 11; repainted: crane up over the city (song 46.85-57.51; 256 frames)
+s12,anim11,98,57.583,shot 12 (verse 1): "Out of Nazareth; walking by the sea" (song 57.51-61.57; 4.06 s)
+s13,anim12,98,61.667,shot 13: "Son of David from the shores of Galilee" (song 61.57-65.63; 4.06 s)
+s14,anim13,85,65.75,shot 14: "Every word of the Torah; living in the light" (song 65.63-69.18; 3.55 s; "Torah" .6; "living" 1.62; 
+s15,anim14,98,69.292,shot 15: "Calmed the raging water in the middle of the night" (song 69.18-73.24; 4.06 s; "raging" .55; "water"
+s16,anim15,98,73.375,shot 16: "No crown of gold; just a kingdom from above" (song 73.24-77.30; 4.06 s; "gold" .85; "kingdom" 2.11; 
+s17,anim16,243,77.458,shot 17: "Lion of Judah; bringing nothing but love" (song 77.30-87.44; 10.14 s; "Lion" 4.12; "Judah" 4.96; "lo
+s18,anim20,98,87.583,shot 18 (chorus 2): after the rain (song 87.44-91.50; 4.06 s)
+s19,anim21,98,91.667,shot 19 (chorus 2): they follow (song 91.50-95.56): A) the old man lifts his beanie and stands up from under h
+s20,anim22,98,95.75,shot 20 (chorus 2): the small group (song 95.56-99.62; 4.06 s; "Yeah; you know it's true")
+s21,anim23,98,99.833,shot 21 (chorus 2): HOPE; fully lit (song 99.62-103.68; 4.06 s)
+s22,anim24,92,103.917,shot 22 (chorus 2): children run and laugh in the street (song 103.68-107.74; 92 frames; absorbing the earlier
+s23,anim25,109,107.75,shot 23 (chorus 2): He lays a hand on a crying woman's shoulder (song 107.74-112.30; 109 frames)
+s24,anim26,86,112.292,shot 24 (chorus 2): "Every step you move" - many feet now (song 112.30-115.86; 86 frames)
+s25,anim27,134,115.875,shot 25 (end of chorus 2): high wide shot - the crowd walks toward the warm open door (song 115.86-121.44; 134
+s26,anim28,97,121.458,shot 26 (verse 2): "Five loaves; two fish; feeding the crowd" (song 121.44-125.50; 97 frames)
+s27,anim29,97,125.5,shot 27 (verse 2): "Riding into Zion while the streets sing loud" (song 125.50-129.55; 97 frames)
+s28,anim30,98,129.542,shot 28 (verse 2): "Hosanna in the highest; peace on the land" (song 129.55-133.61; 98 frames)
+s29,anim31,97,133.625,shot 29 (verse 2): "Shalom in the promise; nail marks in His hand" (song 133.61-137.67; 97 frames)
+s30,anim32,183,137.667,shot 30 (verse 2): "From the house of Judah to the ends of the earth" (song 137.67-145.28; 183 frames)
+s31,anim33,219,145.292,shot 31 (end of verse 2): "Yeshua the King; yeah; He knows what you're worth" (song 145.28-154.41; 219 frames)
+s32,anim34,97,154.417,shot 32 (bridge): "Darkness fades when the morning breaks" (song 154.41-158.47; 97 frames)
+s33,anim35,86,158.458,shot 33 (bridge): "Light of the world; every chain He breaks" (song 158.47-162.03; 86 frames)
+s34,anim36,97,162.042,shot 34 (bridge): "Yeshua HaMashiach; eternal and true" (song 162.03-166.08; 97 frames)
+s35,anim37,219,166.083,shot 35 (bridge): "Always right beside you; carrying you through" (song 166.08-175.22; 219 frames)
+s36,anim38,232,175.208,shot 36 (bridge; instrumental build): the city glowing street by street in the sunrise (song 175.22-184.86; 23
+s37,anim39,97,184.875,shot 37 (final chorus): the crowd in the sunlit street looks up; petals of light drift down (song 184.86-188.9
+s38,anim40,97,188.917,shot 38 (final chorus): the young person laughs and spins; arms open (song 188.92-192.97; 97 frames)
+s39,anim41,98,192.958,shot 39 (final chorus): close-up of Jesus; smiling - "Yeah; you know it's true" (song 192.97-197.03; 98 frames
+s40,anim42,97,197.042,shot 40 (final chorus): people of all ages embrace (song 197.03-201.09; 97 frames)
+s41,anim43,98,201.083,shot 41 (final chorus): callbacks - the woman; the old man and the children; all smiling (song 201.09-205.15; 
+s42,anim44,97,205.167,shot 42 (final chorus): the "JESUS CHRIST LOVES YOU" sign shines in the sunrise (song 205.15-209.21; 97 frames
+s43,anim45,97,209.208,shot 43 (final chorus): "Every step you move" - feet dancing in the daylight (song 209.21-213.27; 97 frames)
+s44,anim46,98,213.25,shot 44 (final chorus): flowers along the street; a rainbow over the rooftops (song 213.27-217.33; 98 frames)
+s45,anim47,195,217.333,shot 45 (final chorus): a long tracking shot along the crowd following Him toward the light (song 217.33-225.4
+s46,anim48,97,225.458,shot 46 (final chorus): the light is passed on (song 225.44-229.50; 97 frames)
+s47,anim49,97,229.5,shot 47 (final chorus): "Yeah; Yeshua loves you" - close-ups of His face; then theirs (song 229.50-233.56; 97 
+s48,anim50,98,233.542,shot 48 (final chorus): wide - everyone walks into the sunrise (song 233.56-237.62; 98 frames)
+s49,anim51,122,237.625,shot 49 (outro): the empty street in daylight; "HOPE" glows; a single flower floats in a puddle (song 237.62-2
+s50,anim52,158,242.708,shot 50 (outro): "Shalom" - a slow tilt up from the morning rooftops into a soft sky; a dove (song 242.70-249.
+s51,anim53,122,249.292,shot 51 (outro; the last shot): the credit over the sky; fade out (song 249.29-254.36; 122 frames)
