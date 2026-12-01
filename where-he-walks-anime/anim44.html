@@ -1,5 +1,5 @@
 <!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
-<script src="lib2d.js"></script><script src="light2d.js"></script><script>
+<script src="lib2d.js"></script><script src="light2d.js"></script><script src="city2d.js"></script><script>
 // ===== shot 42 (final chorus): the "JESUS CHRIST LOVES YOU" sign shines in the sunrise (song 205.15-209.21; 97 frames) =====
 // a low angle close on the sign over the end of the street: the morning sun comes up behind it, a ripple of brightness runs along the letters,
 // the neon warms toward gold, the light flares through and round the box; birds cross the sky; petals of light drift; a slow push-in.
@@ -10,17 +10,53 @@ const BX=960, BY=470, BW=1340, BH=430;
 // the plate: sunrise sky, the top of the end building and the street walls rising either side (seen from below), wires
 const PL=mkLayer(); { const c=PL.getContext('2d'); let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#4a7ad0'); g.addColorStop(.45,'#a8b0e0'); g.addColorStop(.75,'#ffc8a0'); g.addColorStop(1,'#ffe0b0'); c.fillStyle=g; c.fillRect(0,0,W,H);
   c.save(); c.filter='blur(4px)'; for(let k=0;k<9;k++){ const y=60+hash(k)*300, x=hash(k+.3)*W, w=300+hash(k+.5)*400, h=16+hash(k+.7)*22; c.fillStyle='rgba(255,220,200,.6)'; c.beginPath(); c.ellipse(x,y,w/2,h,0,0,7); c.fill(); } c.restore();
-  // the walls of the street leaning in from both sides (low angle)
-  for(const sd of [-1,1]){ const P=sd<0?[[0,0],[300,0],[380,H],[0,H]]:[[W,0],[W-300,0],[W-380,H],[W,H]]; c.fillStyle=sd<0?'#5a4a7a':'#4a3e6a'; c.beginPath(); P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill();
-    for(let k=0;k<9;k++) for(let j=0;j<3;j++){ const y=k*120+30, x=sd<0?40+j*80+y*.08:W-110-j*80-y*.08; c.fillStyle=hash(k*3+j+(sd>0?50:0))<.5?'rgba(255,214,170,.5)':'rgba(170,190,240,.4)'; c.fillRect(x,y,50,70); } }
+  // the far end of the street: a hazy morning city under the sign (city2d, washed into the warm haze)
+  { const FC=makeCity(23,W,H,{base:H*1.08}), FW=cityWindows(FC), T=_C(W,H), t=T.getContext('2d'); paintCity(t,FC,{noSky:true,noClouds:true,wins:FW,winOn:wd=>false,mist:[255,214,170]});
+    t.globalCompositeOperation='source-atop'; const hg=t.createLinearGradient(0,300,0,H); hg.addColorStop(0,'rgba(255,226,200,.55)'); hg.addColorStop(1,'rgba(255,214,170,.82)'); t.fillStyle=hg; t.fillRect(0,0,W,H);
+    c.save(); c.globalAlpha=.9; c.drawImage(T,0,90); c.restore(); }
+  // the walls of the street either side, seen from a low camera: their vertical edges converge upward, the floor lines run toward
+  // the far end of the street; framed windows with the sky in the glass, sills, a few curtains, AC units, a ledge at every floor
+  const VPY=980, VPX=960;
+  for(const sd of [-1,1]){ const xs=x=>sd<0?x:W-x, X0=-60, X1=y=>lerp(470,385,y/H), base=sd<0?'#5e4e80':'#4a3e6a', lite=sd<0?'#7a6a9e':'#5e5284', dark=sd<0?'#3e3260':'#302850';
+    const ly=(y0,x)=>y0+(VPY-y0)*(x-X0)/(VPX-X0);   // a facade line that starts at height y0 on the near edge, heading for the end of the street
+    c.fillStyle=base; c.beginPath(); c.moveTo(xs(X0),-10); c.lineTo(xs(X1(0)),-10); c.lineTo(xs(X1(H)),H+10); c.lineTo(xs(X0),H+10); c.closePath(); c.fill();
+    c.save(); c.beginPath(); c.moveTo(xs(X0),-10); c.lineTo(xs(X1(0)),-10); c.lineTo(xs(X1(H)),H+10); c.lineTo(xs(X0),H+10); c.closePath(); c.clip();
+    const sh=c.createLinearGradient(xs(X0),0,xs(X1(H*.5)),0); sh.addColorStop(0,'rgba(20,10,40,.25)'); sh.addColorStop(1,'rgba(255,214,180,.12)'); c.fillStyle=sh; c.fillRect(0,0,W,H);
+    const FL=[]; for(let y=-1610;y<=1090;y+=150) FL.push(y);   // floor heights on the near edge
+    const col=u=>X0+(X1(500)-X0)*(1-Math.pow(1-u,1.7));      // window columns, foreshortened toward the far edge
+    for(let f=0;f<FL.length-1;f++){ const y0=FL[f], y1=FL[f+1];
+      // the ledge under each floor
+      c.strokeStyle=lite; c.lineWidth=5; c.beginPath(); c.moveTo(xs(X0),ly(y1,X0)); c.lineTo(xs(X1(y1)),ly(y1,X1(y1))); c.stroke();
+      c.strokeStyle=dark; c.lineWidth=3; c.beginPath(); c.moveTo(xs(X0),ly(y1,X0)+5); c.lineTo(xs(X1(y1)),ly(y1,X1(y1))+4); c.stroke();
+      for(const [ua,ub] of [[.04,.2],[.3,.46],[.56,.7],[.78,.88]]){ const xa=col(ua), xb=col(ub), ta=y0+(y1-y0)*.22, ba=y0+(y1-y0)*.8, k=hash(f*7+ua*13+(sd>0?40:0));
+        const q=[[xa,ly(ta,xa)],[xb,ly(ta,xb)],[xb,ly(ba,xb)],[xa,ly(ba,xa)]].map(p=>[xs(p[0]),p[1]]), pth=()=>{ c.beginPath(); q.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); };
+        pth(); c.fillStyle=lite; c.fill(); c.lineWidth=7; c.strokeStyle=lite; c.stroke();   // the frame
+        const gl=c.createLinearGradient(0,q[0][1],0,q[3][1]); gl.addColorStop(0,k<.3?'#ffe2b8':'#a8bce8'); gl.addColorStop(1,k<.3?'#ffc890':'#d8c4e4'); pth(); c.fillStyle=gl; c.fill();   // the sky in the glass (a few catch the sun)
+        c.save(); pth(); c.clip(); c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); const mx=(q[0][0]+q[1][0])/2; c.moveTo(mx-20,q[0][1]-10); c.lineTo(mx+6,q[0][1]-10); c.lineTo(mx-30,q[3][1]+10); c.lineTo(mx-56,q[3][1]+10); c.fill();   // a glint
+          if(k>.72){ c.fillStyle=k>.86?'rgba(240,200,210,.85)':'rgba(220,226,240,.85)'; c.fillRect(Math.min(q[0][0],q[1][0]),q[0][1]-20,Math.abs(q[1][0]-q[0][0])*.45,(q[3][1]-q[0][1])+40); }   // a curtain
+          c.strokeStyle=dark; c.lineWidth=3; c.beginPath(); c.moveTo((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2); c.lineTo((q[3][0]+q[2][0])/2,(q[3][1]+q[2][1])/2); c.stroke(); c.restore();   // the mullion
+        c.strokeStyle=dark; c.lineWidth=2.5; pth(); c.stroke();
+        c.strokeStyle='rgba(255,236,214,.7)'; c.lineWidth=5; c.beginPath(); c.moveTo(q[3][0],q[3][1]+5); c.lineTo(q[2][0],q[2][1]+5); c.stroke();   // the sill
+        if(k>.15&&k<.32&&ua<.5){ const ax=q[3][0], ay=q[3][1]+14, aw=(q[2][0]-q[3][0])*.62; c.fillStyle='#d8d0e4'; c.fillRect(ax+aw*.2,ay,aw,46); c.strokeStyle=dark; c.lineWidth=2; c.strokeRect(ax+aw*.2,ay,aw,46);
+          c.strokeStyle='rgba(60,50,90,.5)'; for(let g=0;g<5;g++){ c.beginPath(); c.moveTo(ax+aw*.25,ay+8+g*8); c.lineTo(ax+aw*1.15,ay+8+g*8); c.stroke(); } } } }
+    // a drainpipe down the near part of the facade
+    c.strokeStyle=dark; c.lineWidth=16; c.beginPath(); c.moveTo(xs(col(.25)),-10); c.lineTo(xs(col(.25)+12),H+10); c.stroke(); c.strokeStyle=lite; c.lineWidth=4; c.beginPath(); c.moveTo(xs(col(.25))-sd*5,-10); c.lineTo(xs(col(.25)+12)-sd*5,H+10); c.stroke();
+    c.restore();
+    // the wall's far corner catches the morning light
+    c.strokeStyle=sd<0?'rgba(255,226,190,.8)':'rgba(255,214,180,.45)'; c.lineWidth=6; c.beginPath(); c.moveTo(xs(X1(0)),-10); c.lineTo(xs(X1(H)),H+10); c.stroke(); }
   // wires across
   c.strokeStyle='#2a2240'; c.lineWidth=3; for(const [y0,y1,sag] of [[120,170,60],[200,150,40]]){ c.beginPath(); c.moveTo(0,y0); c.quadraticCurveTo(W/2,Math.max(y0,y1)+sag,W,y1); c.stroke(); } }
 const LETTERS=[{txt:'JESUS CHRIST',y:BY-80,size:118,col:[150,190,255]},{txt:'LOVES YOU',y:BY+90,size:128,col:[255,120,200]}];
 function sign(c,t){ const warm=ease((t-1.2)/1.6);
   // supports and the box
-  c.fillStyle='#1c1630'; c.fillRect(BX-BW/2+80,BY+BH/2,26,500); c.fillRect(BX+BW/2-106,BY+BH/2,26,500);
+  for(const px of [BX-BW/2+70,BX+BW/2-116]){ c.fillStyle='#1c1630'; c.fillRect(px,BY+BH/2,46,560); c.fillStyle='#2c2448'; c.fillRect(px+14,BY+BH/2,18,560); c.fillStyle='rgba(255,220,180,.35)'; c.fillRect(px+44,BY+BH/2,3,560);
+    c.strokeStyle='#1c1630'; c.lineWidth=5; for(let y=BY+BH/2+40;y<H;y+=110){ c.beginPath(); c.moveTo(px+4,y); c.lineTo(px+42,y+50); c.moveTo(px+42,y); c.lineTo(px+4,y+50); c.stroke(); } }
+  // the catwalk under the box: a deck, a thin railing, four lamps on arms aimed up at the face
+  c.fillStyle='#1a1430'; c.fillRect(BX-BW/2+30,BY+BH/2+26,BW-60,14); c.strokeStyle='#1a1430'; c.lineWidth=3; c.beginPath(); c.moveTo(BX-BW/2+30,BY+BH/2+68); c.lineTo(BX+BW/2-30,BY+BH/2+68); for(let x=BX-BW/2+40;x<BX+BW/2-30;x+=46){ c.moveTo(x,BY+BH/2+40); c.lineTo(x,BY+BH/2+68); } c.stroke();
+  for(const k of [0,1,2,3]){ const lx=BX-BW/2+190+k*(BW-380)/3; c.strokeStyle='#1a1430'; c.lineWidth=5; c.beginPath(); c.moveTo(lx,BY+BH/2+26); c.lineTo(lx,BY+BH/2+4); c.stroke(); c.fillStyle='#2a2244'; c.beginPath(); c.ellipse(lx,BY+BH/2+2,18,9,0,0,7); c.fill(); }
   c.fillStyle='#14102a'; c.fillRect(BX-BW/2,BY-BH/2,BW,BH); c.fillStyle='#231c3e'; c.fillRect(BX-BW/2+18,BY-BH/2+18,BW-36,BH-36); c.strokeStyle='#3a3060'; c.lineWidth=5; c.strokeRect(BX-BW/2+18,BY-BH/2+18,BW-36,BH-36);
   c.fillStyle='rgba(255,226,170,.85)'; c.fillRect(BX-BW/2,BY-BH/2-4,BW,6);   // the sunlit top edge
+  c.fillStyle='#3a3060'; for(const [bx,by] of [[BX-BW/2+9,BY-BH/2+9],[BX+BW/2-9,BY-BH/2+9],[BX-BW/2+9,BY+BH/2-9],[BX+BW/2-9,BY+BH/2-9],[BX,BY-BH/2+9],[BX,BY+BH/2-9]]){ c.beginPath(); c.arc(bx,by,5,0,7); c.fill(); }
   // the neon, letter by letter: a ripple of brightness runs along, then everything warms toward gold
   c.save(); c.textBaseline='middle'; c.textAlign='left';
   LETTERS.forEach((L,li)=>{ c.font=`900 ${L.size}px "Inter","Arial Black",sans-serif`; const wTot=c.measureText(L.txt).width; let x=BX-wTot/2;
