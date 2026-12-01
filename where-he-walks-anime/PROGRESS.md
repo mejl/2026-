@@ -207,6 +207,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 00:08-00:15 CET (block 2 of 2): shot 21 (1:37, HOPE fully lit, the tilt down to the pavement) - halfway down the tilt the frame was an empty, flat purple zone: the street backdrop behind the sign showed its own pale ground. Now the backdrop is blurred and fades down into the dark of the far pavement, with soft bokeh lights of the street beyond and a faint glow along the far kerb, so the tilt passes through out-of-focus street lights before reaching the cracks and flowers. 98 frames, still `kf83.png`; old `anim23.v1.html` / `inter/s21.v1.mp4`. Preview cut rebuilt (6104 frames, 21.7 MB); clip `seated-hope.mp4`. The 1080p master in the repo is still from 30 Nov 21:30.
 
+- 1 Dec, 01:03-01:08 CET (block 1 of 2): shot 38 (3:05, the young person spinning with arms open) - a real drawing error: the arms were stiff straight tubes that started as square stumps beside the chest, not attached to the shoulders. Now each sleeve grows from behind the shoulder (its root hidden by the body), a full upper arm tapering to the elbow with a slight bend and fold creases, the underside in shade and a lit top edge, a ribbed cuff at the wrist and a bigger open hand turned outward (the left hand's angle mirrored so both open away from the body). 97 frames, still `kf84.png`; old `anim40.v1.html` / `inter/s38.v1.mp4`.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

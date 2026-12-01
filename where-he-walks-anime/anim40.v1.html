@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="hands2d.js"></script><script src="light2d.js"></script><script>
+// ===== shot 38 (final chorus): the young person laughs and spins, arms open (song 188.92-192.97; 97 frames) =====
+// a low angle looking up, the camera turning with them: they face us with their arms flung wide, head back, laughing, hair and hood
+// flying out, while the morning sky, the tops of the buildings round the street and the petals of light wheel round behind them.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, NF=97, DUR=NF/FPS;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const SKN='#e8b896', SKNS='#c08a6e', INK='#2a1c28';
+// looking straight up between the buildings: a round sky with the building tops leaning in from all sides
+const RB=2800, BGC=document.createElement('canvas'); BGC.width=RB; BGC.height=RB; { const c=BGC.getContext('2d'), C=RB/2;
+  let g=c.createRadialGradient(C,C,0,C,C,C); g.addColorStop(0,'#fffaf0'); g.addColorStop(.18,'#cfe6ff'); g.addColorStop(.5,'#7ab0f0'); g.addColorStop(1,'#3a6ac8'); c.fillStyle=g; c.fillRect(0,0,RB,RB);
+  c.save(); c.filter='blur(5px)'; for(let k=0;k<14;k++){ const a=hash(k)*6.283, r=300+hash(k+.3)*600; c.fillStyle='rgba(255,255,255,.75)'; c.beginPath(); c.ellipse(C+Math.cos(a)*r,C+Math.sin(a)*r,120+hash(k+.5)*160,34+hash(k+.7)*30,a+1.57,0,7); c.fill(); } c.restore();
+  // the buildings: dark wedges from the rim inward, each with its lit edge and a grid of windows
+  for(let k=0;k<11;k++){ const a0=k/11*6.283+hash(k)*.2, aw=.32+hash(k+.4)*.18, r0=640+hash(k+.6)*180, r1=C*1.45, cols=['#2a2a5a','#3a3470','#24306a','#40386e'];
+    const P=[[C+Math.cos(a0)*r0,C+Math.sin(a0)*r0],[C+Math.cos(a0+aw)*r0,C+Math.sin(a0+aw)*r0],[C+Math.cos(a0+aw+.12)*r1,C+Math.sin(a0+aw+.12)*r1],[C+Math.cos(a0-.12)*r1,C+Math.sin(a0-.12)*r1]];
+    c.fillStyle=cols[k%4]; c.beginPath(); P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1])); c.closePath(); c.fill();
+    c.strokeStyle='rgba(255,226,170,.85)'; c.lineWidth=6; c.beginPath(); c.moveTo(...P[0]); c.lineTo(...P[1]); c.stroke();
+    for(let i=1;i<6;i++) for(let j=0;j<8;j++){ const f=i/6, r=r0+(r1-r0)*(j+.5)/8*.8, a=a0-.06*(r-r0)/(r1-r0)+f*(aw+.24*(r-r0)/(r1-r0)); if(hash(k*50+i*8+j)<.3) continue; c.fillStyle=hash(k*7+i+j)<.5?'rgba(255,230,190,.55)':'rgba(170,200,255,.45)'; c.save(); c.translate(C+Math.cos(a)*r,C+Math.sin(a)*r); c.rotate(a); c.fillRect(-14,-10,28,20); c.restore(); } }
+  glow(c,C,C,420,'rgba(255,240,200,A)',.9); }
+let cache=null, ck=-1;
+function drawKid(th){ const L=mkLayer(), c=L.getContext('2d'), S=180, HX=960, HY=520, sw=Math.sin(th*6), fly=.6+.4*ease(th/1);
+  const BV=mkView(HX,HY-.22*S,S,-.05+.06*sw,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+  // arms flung wide (behind the body edge at the shoulders), hands open to the sky
+  for(const sd of [-1,1]){ const sh=[HX+sd*1.45*S,HY+1.5*S], el=[HX+sd*2.8*S,HY+1.0*S+.15*S*sw*sd], hd=[HX+sd*4.1*S,HY+.35*S+.2*S*sw*sd];
+    ink(c,[sh,el,hd],.78*S,'#0f0f20',[.05,.15]); ink(c,[sh,el,hd],.66*S,'#34406a',[.05,.15]); ink(c,[[sh[0],sh[1]+.12*S],[el[0],el[1]+.12*S],[hd[0]-sd*.2*S,hd[1]+.1*S]],.2*S,'#1f2646',[.2,.3]);
+    const cuff=[hd[0]-sd*.1*S,hd[1]]; c.fillStyle='#2a3458'; c.beginPath(); c.ellipse(cuff[0],cuff[1],.18*S,.32*S,sd*.5,0,7); c.fill();
+    handPalm(c,hd[0]+sd*.05*S,hd[1],S/26,sd<0?Math.PI+.5:-.5,{flip:sd<0,col:SKN,shade:SKNS,line:INK,px:3.5,fw:2.4,curl:.1}); }
+  drawHead(c,{cx:HX,cy:HY,S,yaw:-.05+.06*sw,pitch:.26,warmSide:1,faceShadow:.2,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,
+    lookX:0,lookY:-.6,smile:1,open:.5+.12*Math.abs(Math.sin(th*7)),happyEyes:th<2.6||th>3.1,smileEye:.8,sadK:0,shine:1,
+    hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(c,vv,BP,S)});
+  inkOuter(L,2.2,'#0b0a1c');
+  lightLayer(L,{ambient:'#e8e0f4',ambientK:.16,key:[HX,HY-1.5*S,3*S,'rgba(255,240,210,1)',.4],rims:[{dx:0,dy:-4,col:'rgba(255,246,220,1)',a:.9},{dx:-3,dy:0,col:'rgba(255,236,200,1)',a:.6},{dx:3,dy:0,col:'rgba(255,236,200,1)',a:.6}]});
+  return L; }
+// petals of light spiralling round
+const PET=[]; for(let k=0;k<140;k++) PET.push({r:150+hash(k)*1000,a:hash(k+.3)*6.283,s:6+hash(k+.5)*11,ph:hash(k+.7)*6,col:['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]});
+function renderFrame(i){ const t=i/FPS, th=Math.floor(i/2)*2/FPS, spin=2.3*t+.6*t*t*.2;
+  if(ck!==th){ cache=drawKid(th); ck=th; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.save(); X.translate(960,300); X.rotate(spin); X.drawImage(BGC,-RB/2,-RB/2); X.restore();
+  // speed streaks of light round the turn
+  X.save(); X.translate(960,300); X.globalCompositeOperation='lighter'; for(let k=0;k<26;k++){ const r=300+hash(k)*900, a=spin*1.1+hash(k+.4)*6.283; X.strokeStyle=`rgba(255,240,210,${.12+.1*hash(k+.6)})`; X.lineWidth=2+3*hash(k+.8); X.beginPath(); X.arc(0,0,r,a,a+.35+.2*hash(k+.2)); X.stroke(); } X.restore();
+  // petals spiralling round with the turn, then the laughing figure
+  const pet=(near)=>{ for(let k=0;k<PET.length;k++){ const p=PET[k]; if(near!==(k%10===0)) continue; const a=p.a+spin*(.8+.4*hash(k)), r=p.r*(1+.08*Math.sin(t+p.ph)), x=960+Math.cos(a)*r, y=420+Math.sin(a)*r*.75, sc=near?2.8:1;
+    X.save(); X.translate(x,y); X.rotate(a+t*3); X.scale(1,Math.abs(Math.cos(t*3+p.ph))*.7+.3); X.globalAlpha=near?.55:.95; X.fillStyle=p.col; X.beginPath(); X.ellipse(0,0,p.s*sc,p.s*.55*sc,0,0,7); X.fill(); X.restore(); } };
+  pet(false); X.drawImage(cache,0,0); X.save(); X.filter='blur(5px)'; pet(true); X.restore();
+  O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.drawImage(WK,0,0);
+  O.save(); O.globalCompositeOperation='soft-light'; O.fillStyle='rgba(255,200,140,.22)'; O.fillRect(0,0,W,H); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

@@ -21,11 +21,24 @@ const RB=2800, BGC=document.createElement('canvas'); BGC.width=RB; BGC.height=RB
 let cache=null, ck=-1;
 function drawKid(th){ const L=mkLayer(), c=L.getContext('2d'), S=180, HX=960, HY=520, sw=Math.sin(th*6), fly=.6+.4*ease(th/1);
   const BV=mkView(HX,HY-.22*S,S,-.05+.06*sw,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
-  // arms flung wide (behind the body edge at the shoulders), hands open to the sky
-  for(const sd of [-1,1]){ const sh=[HX+sd*1.45*S,HY+1.5*S], el=[HX+sd*2.8*S,HY+1.0*S+.15*S*sw*sd], hd=[HX+sd*4.1*S,HY+.35*S+.2*S*sw*sd];
-    ink(c,[sh,el,hd],.78*S,'#0f0f20',[.05,.15]); ink(c,[sh,el,hd],.66*S,'#34406a',[.05,.15]); ink(c,[[sh[0],sh[1]+.12*S],[el[0],el[1]+.12*S],[hd[0]-sd*.2*S,hd[1]+.1*S]],.2*S,'#1f2646',[.2,.3]);
-    const cuff=[hd[0]-sd*.1*S,hd[1]]; c.fillStyle='#2a3458'; c.beginPath(); c.ellipse(cuff[0],cuff[1],.18*S,.32*S,sd*.5,0,7); c.fill();
-    handPalm(c,hd[0]+sd*.05*S,hd[1],S/26,sd<0?Math.PI+.5:-.5,{flip:sd<0,col:SKN,shade:SKNS,line:INK,px:3.5,fw:2.4,curl:.1}); }
+  // arms flung wide: each sleeve grows out from behind the shoulder (its root hidden by the body), a full upper arm tapering to the elbow,
+  // a slight bend, the forearm to a ribbed cuff, the open hand turned up to the sky; folds at the elbow, the underside in shade
+  const tube=(P,R)=>{ const n=P.length, A=[], B=[]; for(let i=0;i<n;i++){ const a=P[Math.max(0,i-1)], b=P[Math.min(n-1,i+1)], dx=b[0]-a[0], dy=b[1]-a[1], l=Math.hypot(dx,dy)||1, nx=-dy/l, ny=dx/l; A.push([P[i][0]+nx*R[i],P[i][1]+ny*R[i]]); B.unshift([P[i][0]-nx*R[i],P[i][1]-ny*R[i]]); } return [A,B]; };
+  for(const sd of [-1,1]){ const wv=.15*S*sw*sd, sh=[HX+sd*1.15*S,HY+1.95*S], el=[HX+sd*2.75*S,HY+1.12*S+.1*S+wv*.6], wr=[HX+sd*3.95*S,HY+.42*S+wv];
+    const P=cr([sh,[lerp(sh[0],el[0],.5),lerp(sh[1],el[1],.5)-.06*S],el,[lerp(el[0],wr[0],.5),lerp(el[1],wr[1],.5)],wr],false,6), n=P.length;
+    const R=P.map((p,i)=>{ const u=i/(n-1); return S*(u<.5?lerp(.42,.33,u/.5):lerp(.33,.27,(u-.5)/.5)); });
+    const [A,B]=tube(P,R), SL=[...A,...B];
+    fillS(c,SL,'#34406a'); inside(c,SL,()=>{ // the underside of the arm in shade, a lit top edge, folds where the elbow bends
+      fillS(c,[...B,...B.slice().reverse().map(p=>[p[0],p[1]-.18*S])],'#1f2646');
+      ink(c,A.map(p=>[p[0],p[1]+.05*S]),.06*S,'rgba(140,160,230,.5)',[.2,.3]);
+      const e=P[Math.floor(n*.5)], d=[wr[0]-sh[0],wr[1]-sh[1]], l=Math.hypot(...d), u=[d[0]/l,d[1]/l], nn=[-u[1],u[0]];
+      for(const [o,len] of [[-.18,.3],[.05,.26],[.25,.2]]) ink(c,[[e[0]+u[0]*o*S+nn[0]*len*S,e[1]+u[1]*o*S+nn[1]*len*S],[e[0]+u[0]*(o+.08)*S,e[1]+u[1]*(o+.08)*S],[e[0]+u[0]*o*S-nn[0]*len*.6*S,e[1]+u[1]*o*S-nn[1]*len*.6*S]],.035*S,'rgba(10,12,30,.55)',[.1,.4]); });
+    inkC(c,SL,.035*S,'#0f0f20');
+    // the ribbed cuff at the wrist
+    { const d=[wr[0]-el[0],wr[1]-el[1]], l=Math.hypot(...d), u=[d[0]/l,d[1]/l], nn=[-u[1],u[0]], cw=.3*S, cl=.22*S, c0=[wr[0]-u[0]*cl,wr[1]-u[1]*cl];
+      const CF=[[c0[0]+nn[0]*cw,c0[1]+nn[1]*cw],[wr[0]+nn[0]*cw*.9,wr[1]+nn[1]*cw*.9],[wr[0]-nn[0]*cw*.9,wr[1]-nn[1]*cw*.9],[c0[0]-nn[0]*cw,c0[1]-nn[1]*cw]];
+      fillS(c,CF,'#2a3458'); for(let k=1;k<5;k++){ const f=k/5; ink(c,[[lerp(CF[0][0],CF[1][0],f),lerp(CF[0][1],CF[1][1],f)],[lerp(CF[3][0],CF[2][0],f),lerp(CF[3][1],CF[2][1],f)]],.018*S,'rgba(10,12,30,.6)',[.1,.1]); } inkC(c,CF,.03*S,'#0f0f20');
+      handPalm(c,wr[0]+u[0]*.02*S,wr[1]+u[1]*.02*S,S/19,Math.atan2(u[1],u[0])+(sd<0?Math.PI:0),{flip:sd<0,col:SKN,shade:SKNS,line:INK,px:3.5,fw:2.4,curl:.12}); } }
   drawHead(c,{cx:HX,cy:HY,S,yaw:-.05+.06*sw,pitch:.26,warmSide:1,faceShadow:.2,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,
     lookX:0,lookY:-.6,smile:1,open:.5+.12*Math.abs(Math.sin(th*7)),happyEyes:th<2.6||th>3.1,smileEye:.8,sadK:0,shine:1,
     hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(c,vv,BP,S)});
