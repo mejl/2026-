@@ -112,7 +112,7 @@ function drawHead(X,o){ const v=mkView(o.cx,o.cy,o.S,o.yaw,o.pitch||0), S=o.S, f
     inkC(X,bp,.012*S,PAL.hairLine);
     const mu=[P(-.4,.85,.82),P(-.3,.765,.87),P(-.18,.695,.92),P(-.07,.668,.95),P(0,.683,.96),P(.07,.668,.95),P(.18,.695,.92),P(.3,.765,.87),P(.4,.85,.82),P(.33,.86,.85),P(.25,.8,.89),P(.14,.772,.92),P(0,.776,.95),P(-.14,.772,.92),P(-.25,.8,.89),P(-.33,.86,.85)].map(p=>[p[0],p[1]]);
     fillS(X,mu,PAL.hair); inside(X,mu,()=>fillS(X,[P(.02*far,.6,.95),P(.5*far,.6,.8),P(.5*far,.9,.8),P(.02*far,.9,.95)].map(p=>[p[0],p[1]]),PAL.hairS)); inkC(X,mu,.01*S,PAL.hairLine); }
-  if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy2(X,v,o,S); else if(o.hair==='messyOld') drawHairMessy(X,v,o,S); else if(o.hair==='v3') drawHairV3(X,v,o,S); else drawHairLong(X,v,o,S);
+  if(o.hair==='short') drawHairShort(X,v,o,S); else if(o.hair==='messy') drawHairMessy2(X,v,o,S); else if(o.hair==='messyOld') drawHairMessy(X,v,o,S); else if(o.hair==='v3') drawHairV3(X,v,o,S); else (o.hairDetail?drawHairLongD:drawHairLong)(X,v,o,S);
   if(o.tear){ const sd=-far, a=P(.42*sd,.27,.84), b=P(.46*sd,.5,.8), c=P(.44*sd,.66,.78); ink(X,[[a[0],a[1]],[b[0],b[1]],[c[0],c[1]]],.035*S,'rgba(190,225,255,.85)',[.1,.4]); X.fillStyle='#fff'; X.beginPath(); X.arc(b[0]-S*.006,b[1],S*.008,0,7); X.fill(); }
   return v; }
 
@@ -165,6 +165,39 @@ function drawHairV3(X,v,o,S){ const far=Math.sign(o.yaw)||1, P=(x,y,z)=>v.P(V3(x
   // part line
   const pa=P(0,-1.22,.45), pb=P(0,-.95,.84); ink(X,[[pa[0],pa[1]],[pb[0],pb[1]]],.014*S,HC.line,[.2,.2]); }
 
+// long hair, detailed (for close-ups; o.hairDetail): the sides flare a little toward the shoulders, the ends are tapered locks of
+// different lengths with real points (the plain version's zigzag is smoothed into round blobs), five lock lines a side with soft shade
+// beside them for volume, a smooth shine band that dips where the locks part. No loose strands.
+function drawHairLongD(X,v,o,S){ const {H2,P3}=_hairFrames(v), L=o.hairLen??(o.fem?2.35:1.9), C=HC, lr=o.lightRight?-1:1;
+  const arc=[]; for(let a=0;a<=180;a+=8){ const r=a*Math.PI/180; arc.push(H2(1.1*Math.cos(r),-.22-1.1*Math.sin(r))); }
+  const zf=x=>.95-.42*x*x;
+  const hairline=[[-.92,-.22],[-.8,-.42],[-.56,-.56],[-.28,-.64],[-.08,-.72],[0,-.84],[.08,-.72],[.28,-.64],[.56,-.56],[.8,-.42],[.92,-.22]].map(([x,y])=>P3(x,y,zf(x)+.02));
+  const innerL=[H2(-.7,1.38),P3(-.86,.72,.38),P3(-.93,.36,.4),P3(-.95,.02,.42)], innerR=[P3(.95,.02,.42),P3(.93,.36,.4),P3(.86,.72,.38),H2(.7,1.38)];
+  const TIP=[[1.19,.0],[1.1,-.11],[1.0,.07],[.89,-.09],[.79,-.03],[.71,-.3]];   // outer -> inner: tip, notch, tip...
+  const tips=sd=>TIP.map(([x,dy])=>H2(sd*x,L+dy)), outer=sd=>[H2(sd*1.13,.38),H2(sd*1.17,.95),H2(sd*1.2,1.5)];
+  const poly=[...arc, ...outer(-1), ...tips(-1), ...innerL, ...hairline, ...innerR, ...tips(1).reverse(), ...outer(1).reverse()];
+  const kk=[...arc.map(()=>0), ...outer(-1).map(()=>-.04), ...TIP.map((_,i)=>i%2?.13:-.13), ...innerL.map(()=>0), ...hairline.map(()=>0), ...innerR.map(()=>0), ...TIP.map((_,i)=>i%2?-.13:.13), ...outer(1).map(()=>.04)];
+  const hp=()=>{ X.beginPath(); _pathCurve(X,poly,kk); X.closePath(); };
+  hp(); X.fillStyle=C.base; X.fill();
+  X.save(); hp(); X.clip();
+    fillS(X,[H2(lr*.28,-1.6),H2(lr*1.6,-1.6),H2(lr*1.6,L+.4),H2(lr*.95,L+.4),H2(lr*.98,.9),H2(lr*.82,-.1),H2(lr*.5,-.85)],C.shadow);
+    ink(X,[...innerL,...hairline,...innerR],.2*S,C.shadow,[.02,.02]); ink(X,[...innerL.slice(1),...hairline,...innerR.slice(0,-1)],.07*S,C.deep||C.shadow,[.02,.02]);
+    // locks: each from the part, over the crown, down the side to a notch between two tips; a soft shade strip beside each line
+    for(const sd of [-1,1]) for(let k=0;k<5;k++){ const f=k/4, ni=[1,1,3,3,4][k], nx=TIP[ni][0], ny=L+TIP[ni][1];
+      const q=[H2(sd*(.03+.02*k),-1.27+.01*k),H2(sd*(.36+.15*k),-1.2+.07*k),H2(sd*(.76+.08*k),-.82+.1*k),H2(sd*(.97+.04*f),-.2+.06*k),H2(sd*(nx+.04*(1-f)),.75),H2(sd*nx,ny-.06)];
+      X.save(); X.globalAlpha=.32; ink(X,q.map(p=>[p[0]+sd*.035*S,p[1]]),.07*S,C.shadow,[.3,.4]); X.restore();
+      ink(X,q,.013*S,C.line,[.35,.25]); }
+    // the shine: a smooth band across the crown, dipping into a point where each lock parts; brighter on the lit side
+    for(const sd of [-1,1]){ const lit=sd===-lr?1:.5, B=[]; for(let a=97;a<=152;a+=3){ const r=(sd<0?a:180-a)*Math.PI/180; B.push(H2(.9*Math.cos(r),-.22-.9*Math.sin(r))); }
+      for(let a=152;a>=97;a-=3){ const r=(sd<0?a:180-a)*Math.PI/180, f=(a-97)/55, dip=.08*Math.pow(Math.max(0,Math.sin(f*Math.PI*3)),4)*(f>.05&&f<.95?1:0); B.push(H2((.8-dip)*Math.cos(r),-.22-(.8-dip)*Math.sin(r))); }
+      X.globalAlpha=.85*lit; X.beginPath(); B.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.closePath(); X.fillStyle=C.light; X.fill(); X.globalAlpha=1;
+      ink(X,B.slice(2,16).map(p=>[p[0],p[1]+.02*S]),.016*S,C.shine||C.light,[.3,.3]); }
+  X.restore();
+  // ink: the silhouette, then a lighter edge round the face; the centre part and two fine wisps at the part
+  X.lineJoin='round'; X.strokeStyle=C.line; X.lineWidth=.026*S; hp(); X.stroke();
+  ink(X,[...innerL,...hairline,...innerR],.02*S,C.line,[.05,.05]);
+  ink(X,[H2(0,-1.3),P3(0,-.84,.97)],.016*S,C.line,[.2,.1]);
+  for(const sd of [-1,1]) ink(X,[P3(sd*.04,-.84,.97),P3(sd*.16,-.68,.97),P3(sd*.24,-.5,.95)],.01*S,C.line,[.1,.7]); }
 // ---------- short, messy anime hair (young character): bangs to the brows, side clumps over the ears ----------
 function drawHairShort(X,v,o,S){ const far=Math.sign(o.yaw)||1, P=(x,y,z)=>v.P(V3(x,y,z)); const C=o.hairCol||{base:'#22263c',shadow:'#141626',light:'#4b5585'};
   // back of the head

@@ -10,7 +10,7 @@ const BG=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); drawSky(c,.95,[14
 const S=270, HX=930, HY=500;
 let cache=null, ck=-1;
 function drawJ(th){ const L=mkLayer(), c=L.getContext('2d'), turn=ease((th-.3)/1.2), nod=Math.sin(clamp((th-2.3)/.55)*Math.PI), sm=ease((th-.6)/1.6);
-  const v=drawHead(c,{cx:HX,cy:HY+6*nod,S,yaw:lerp(.36,.12,turn),pitch:-.03-.07*nod,beard:true,kind:true,neckK:.8,neckShade:.22,lookX:lerp(-.55,-.05,turn),lookY:lerp(.15,.05,turn),smile:.6+.4*sm,open:.08+.1*sm,smileEye:.6+.3*sm,eyeOpen:.88,
+  const v=drawHead(c,{cx:HX,cy:HY+6*nod,S,yaw:lerp(.36,.12,turn),pitch:-.03-.07*nod,beard:true,kind:true,hairDetail:true,neckK:.8,neckShade:.22,lookX:lerp(-.55,-.05,turn),lookY:lerp(.15,.05,turn),smile:.6+.4*sm,open:.08+.1*sm,smileEye:.6+.3*sm,eyeOpen:.88,
     blink:th>=3.3&&th<3.42,shine:.8,warmSide:-1,body:(vv,P)=>jesusBody(c,vv,P,S)});
   // loose strands of hair lifting in the wind on the side away from us
   const w=th*4;
