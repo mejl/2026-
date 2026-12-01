@@ -219,6 +219,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 04:03-04:08 CET (block 1 of 2): shot 40 (3:17, people of all ages embracing) - the woman from the window, on the left, floated: her body ended in a rounded bell well above the bottom of the frame with the street showing underneath, like a doll's bust. New option `bodyY` for `windowWoman` (`people2d.js`, backup `people2d.v5.js`; default unchanged so no other shot moves) - here her cardigan runs on off the bottom of the frame, with its buttons. Everyone in the shot also gets the jaw shadow on the neck (`neckShade`). 97 frames, still `kf89.png`; old `anim42.v1.html` / `inter/s40.v1.mp4`.
 
+- 1 Dec, 04:08-04:12 CET (block 2 of 2): checked the other close group shots (05, 10b, 23, 31, 37, 47) for bodies stopping short of the frame's bottom edge. One more found: in shot 37 (3:01) the woman with the scarf ended in an outlined coat hem above the bottom with the street showing beneath, and the woman from the window stopped just short of the edge. New option `BY` for `mournBody` (`mourn2d.js`, backup `mourn2d.v1.js`; default unchanged) - both coats now run on off the bottom of the frame (checked on the last pixel row). Shot 37 re-rendered (97 frames). Preview cut rebuilt (6104 frames); clip `groups-fixed.mp4` (shots 37, 40).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

@@ -13,9 +13,9 @@ const up=(th,k)=>({pitch:.2,lookY:-.85,smile:.55+.3*ease(th/1.5),open:.12+.12*Ma
 let cache=null, ck=-1;
 function drawAll(th){ const L=mkLayer(), c=L.getContext('2d'), sw=Math.sin(th*1.3)*.03;
   // far row first: the woman from the window, the woman from the corner
-  windowWoman(c,{cx:700,cy:470,S:108,head:Object.assign({yaw:.22+sw,lookX:.2,neckK:.66,neckShade:.2,faceShadow:.35,lightRight:true,chinK:.82},up(th,1))});
+  windowWoman(c,{cx:700,cy:470,S:108,bodyY:9.5,head:Object.assign({yaw:.22+sw,lookX:.2,neckK:.66,neckShade:.2,faceShadow:.35,lightRight:true,chinK:.82},up(th,1))});
   withLook(LOOK_MOURN,()=>{ const S=104, HX=1400, HY=470, BV=mkView(HX,HY-.4*S,S,.1,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
-    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.18-sw,chinK:.82,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.66,neckShade:.2,faceShadow:.35,lookX:-.1,body:(vv,P)=>mournBody(c,BP,S)},up(th,2))); });
+    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.18-sw,chinK:.82,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.66,neckShade:.2,faceShadow:.35,lookX:-.1,body:(vv,P)=>mournBody(c,BP,S,11)},up(th,2))); });
   // the old man (left) and the girl (right), nearer
   oldMan(c,{cx:330,cy:560,S:128,head:Object.assign({yaw:.25,lookX:.3,neckK:.85,neckShade:.3,faceShadow:.3,lightRight:true},up(th,3))});
   withLook(KID_GIRL.look,()=>{ const S=112, HX=1690, HY=660;
