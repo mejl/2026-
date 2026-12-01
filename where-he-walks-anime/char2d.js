@@ -227,30 +227,39 @@ function drawHairLong(X,v,o,S){ const {H2,P3}=_hairFrames(v), L=o.hairLen??(o.fe
 function drawHairMessy2Back(X,v,o){ const {H2}=_hairFrames(v), C=o.hairCol, S=v.S;
   const P=[]; for(let a=200;a>=-20;a-=10){ const r=a*Math.PI/180; P.push(H2(1.07*Math.cos(r),-.25-1.07*Math.sin(r))); }
   P.push(H2(.92,.2),H2(.7,.66),H2(.5,.46),H2(.28,.8),H2(.04,.52),H2(-.2,.78),H2(-.45,.48),H2(-.68,.68),H2(-.92,.2));
-  _pathRaw(X,P); X.fillStyle=C.shadow; X.fill(); X.lineJoin='miter'; X.lineWidth=.024*S; X.strokeStyle=C.deep||'#0c0e1e'; X.stroke(); }
+  const nArc=23, kb=P.map((_,i)=>i<nArc-1?0:.15); X.beginPath(); _pathCurve(X,P,kb); X.closePath(); X.fillStyle=C.shadow; X.fill(); X.lineJoin='round'; X.lineWidth=.024*S; X.strokeStyle=C.deep||'#0c0e1e'; X.stroke(); }
+// a path through the points with every edge bowed the same way (k = bow as a fraction of the edge length): straight polygons read as
+// paper cut-outs; bowing all edges in one rotational sense turns the spikes into swept, flame-shaped clumps
+function _pathCurve(X,P,k,closed=true,move=true){ const n=P.length, m=closed?n:n-1; if(move) X.moveTo(P[0][0],P[0][1]);
+  for(let i=0;i<m;i++){ const p=P[i], q=P[(i+1)%n], dx=q[0]-p[0], dy=q[1]-p[1], kk=Array.isArray(k)?k[i%k.length]:k; X.quadraticCurveTo((p[0]+q[0])/2-dy*kk,(p[1]+q[1])/2+dx*kk,q[0],q[1]); } }
 function drawHairMessy2(X,v,o,S){ const {H2,P3}=_hairFrames(v), C=o.hairCol, lr=o.lightRight?-1:1, LINE='#0b0c18';
-  // the crown: valleys and swept spikes round the top of the head
-  const crown=[], SP=[[172,1.2],[150,1.3],[127,1.27],[104,1.33],[81,1.3],[58,1.32],[35,1.26],[12,1.2]];
+  // the crown: swept spikes of varied length round the top of the head (valley, tip, valley...), one cowlick on top
+  const crown=[], SP=[[172,1.2,-2],[151,1.3,1],[128,1.24,-1],[106,1.38,2],[84,1.28,0],[62,1.34,-2],[38,1.25,1],[14,1.19,0]];
   const pol=(a,r)=>{ const q=a*Math.PI/180; return H2(r*Math.cos(q),-.25-r*Math.sin(q)); };
-  crown.push(pol(186,1.04)); SP.forEach(([a,r],i)=>{ crown.push(pol(a+8,1.06)); crown.push(pol(a-5,r-.04)); }); crown.push(pol(-2,1.05));
+  crown.push(pol(186,1.04)); SP.forEach(([a,r,j])=>{ crown.push(pol(a+8,1.05)); crown.push(pol(a-6+j,r-.04)); }); crown.push(pol(-2,1.05));
   const zf=x=>.96-.42*x*x;
-  const bangs=[[.88,-.42],[.74,-.2],[.56,-.56],[.4,-.1],[.22,-.6],[.04,.04],[-.14,-.58],[-.32,-.08],[-.5,-.55],[-.68,-.22],[-.88,-.42]].map(([x,y])=>P3(x,y,zf(x)+.03));
+  // the fringe: locks of different widths and lengths, one longer lock falling between the eyes
+  const bangs=[[.9,-.42],[.78,-.18],[.64,-.5],[.5,-.1],[.36,-.52],[.22,-.22],[.12,-.5],[-.02,.05],[-.2,-.56],[-.36,-.12],[-.52,-.5],[-.7,-.22],[-.9,-.42]].map(([x,y])=>P3(x,y,zf(x)+.03));
   const sideR=[H2(1.1,-.12),H2(1.22,.08),H2(1.07,.06),H2(1.05,.36),H2(.97,.14),P3(.93,.08,.42),P3(.93,-.2,.48)], sideL=[P3(-.93,-.2,.48),P3(-.93,.08,.42),H2(-.97,.14),H2(-1.05,.36),H2(-1.07,.06),H2(-1.22,.08),H2(-1.1,-.12)];
-  const poly=[...crown, ...sideR, ...bangs, ...sideL];
-  _pathRaw(X,poly); X.fillStyle=C.base; X.fill();
-  X.save(); _pathRaw(X,poly); X.clip();
-    // cel shadow on the side away from the light, with a jagged edge
-    _pathRaw(X,[H2(lr*.32,-1.8),H2(lr*1.8,-1.8),H2(lr*1.8,.8),H2(lr*.7,.8),H2(lr*.55,.1),H2(lr*.66,-.35),H2(lr*.4,-.62),H2(lr*.5,-1.0),H2(lr*.24,-1.3)]); X.fillStyle=C.shadow; X.fill();
-    // underside shade along the bangs and side locks
+  const poly=[...crown, ...sideR, ...bangs, ...sideL], KC=.13, KB=-.12;
+  const kk=[...crown.map(()=>KC), ...sideR.map(()=>.1), ...bangs.map(()=>KB), ...sideL.map(()=>-.1)];
+  const hairPath=()=>{ X.beginPath(); _pathCurve(X,poly,kk); X.closePath(); };
+  hairPath(); X.fillStyle=C.base; X.fill();
+  X.save(); hairPath(); X.clip();
+    // cel shadow on the side away from the light, its edge following the clumps
+    X.beginPath(); _pathCurve(X,[H2(lr*.32,-1.8),H2(lr*1.8,-1.8),H2(lr*1.8,.8),H2(lr*.7,.8),H2(lr*.55,.1),H2(lr*.66,-.35),H2(lr*.4,-.62),H2(lr*.5,-1.0),H2(lr*.24,-1.3)],.12*lr); X.closePath(); X.fillStyle=C.shadow; X.fill();
+    // underside shade along the fringe and side locks
     ink(X,[...sideR.slice(5),...bangs,...sideL.slice(0,2)],.17*S,C.shadow,[.02,.02]); ink(X,bangs,.06*S,C.deep||C.shadow,[.02,.02]);
-    // clump separations: from each notch up toward the crown, and from the whorl out to the spikes
-    [2,4,6,8].forEach(i=>{ const n=bangs[i], up=[n[0]+(n[0]-H2(0,0)[0])*.12, n[1]-.55*S]; ink(X,[n,[lerp(n[0],up[0],.5),lerp(n[1],up[1],.5)],up],.016*S,LINE,[.05,.7]); });
-    const wh=H2(.18,-1.0); SP.forEach(([a,r],i)=>{ if(i%2) return; const e=pol(a+8,1.05); ink(X,[wh,[lerp(wh[0],e[0],.6),lerp(wh[1],e[1],.6)-.04*S],e],.013*S,LINE,[.6,.2]); });
-    // the shine: a notched band round the crown, broken into three pieces
-    for(const [a0,a1] of [[148,122],[114,84],[76,52]]){ const lit=((a0+a1)/2>90)===(lr>0)?1:.6, B=[], B2=[]; for(let a=a0;a>=a1;a-=4){ B.push(pol(a,.96)); } for(let a=a1;a<=a0;a+=4){ const j=Math.abs((a-a1)/(a0-a1)-.5)<.32?((a/4)%2?.2:.06):.08; B2.push(pol(a,.94-j)); }
-      X.globalAlpha=.95*lit; _pathRaw(X,[...B,...B2]); X.fillStyle=C.light; X.fill(); X.globalAlpha=1; }
+    // clump separations: curved, tapering strokes from the fringe notches up into the hair, and from the crown whorl out toward the spikes
+    [2,4,6,8,10].forEach((i,j)=>{ const n=bangs[i], c0=H2(0,0), up=[n[0]+(n[0]-c0[0])*.14, n[1]-(.45+.1*(j%2))*S]; ink(X,[n,[lerp(n[0],up[0],.5)+(j%2?.04:-.03)*S,lerp(n[1],up[1],.5)],up],.016*S,LINE,[.05,.8]); });
+    const wh=H2(.18,-1.0); SP.forEach(([a,r],i)=>{ if(i%2) return; const e=pol(a+8,1.05), m=[lerp(wh[0],e[0],.55),lerp(wh[1],e[1],.55)], dx=e[0]-wh[0], dy=e[1]-wh[1]; ink(X,[wh,[m[0]-dy*.12,m[1]+dx*.12],e],.013*S,LINE,[.7,.2]); });
+    // the shine: a soft band round the crown broken into clumps, each piece with a smooth top and a lower edge that dips into two points
+    for(const [a0,a1] of [[150,124],[116,86],[78,50]]){ const lit=((a0+a1)/2>90)===(lr>0)?1:.55, B=[];
+      for(let a=a0;a>=a1;a-=3) B.push(pol(a,.97)); const span=a0-a1;
+      for(let a=a1;a<=a0;a+=3){ const f=(a-a1)/span, dip=.05+.11*Math.pow(Math.max(0,Math.sin(f*Math.PI*2)),3)*(f>.08&&f<.92?1:0); B.push(pol(a,.9-dip)); }
+      X.globalAlpha=.9*lit; X.beginPath(); B.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.closePath(); X.fillStyle=C.light; X.fill(); X.globalAlpha=1; }
   X.restore();
-  // ink: the silhouette heavier, the bangs edge and side locks lighter
-  X.lineJoin='miter'; X.miterLimit=4; X.strokeStyle=LINE; X.lineWidth=.028*S; X.beginPath(); crown.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); sideR.slice(0,4).forEach(p=>X.lineTo(p[0],p[1])); X.stroke();
-  X.beginPath(); sideL.slice(3).forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.lineTo(crown[0][0],crown[0][1]); X.stroke();
-  X.lineWidth=.02*S; X.beginPath(); [...sideR.slice(3),...bangs,...sideL.slice(0,4)].forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1])); X.stroke(); X.lineJoin='round'; }
+  // ink: the silhouette heavier, the fringe edge and side locks lighter
+  X.lineJoin='round'; X.strokeStyle=LINE; X.lineWidth=.028*S; X.beginPath(); _pathCurve(X,[...crown,...sideR.slice(0,4)],[...crown.map(()=>KC),.1,.1,.1,.1],false); X.stroke();
+  X.beginPath(); _pathCurve(X,[...sideL.slice(3),crown[0]],-.1,false); X.stroke();
+  X.lineWidth=.02*S; X.beginPath(); _pathCurve(X,[...sideR.slice(3),...bangs,...sideL.slice(0,4)],[.1,.1,.1,.1,...bangs.map(()=>KB),-.1,-.1,-.1,-.1],false); X.stroke(); X.lineJoin='round'; }
