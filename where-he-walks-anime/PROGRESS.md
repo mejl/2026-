@@ -253,6 +253,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 12:08-12:18 CET (block 2 of 2): the Galilee shore (`bggalilee.js`, backup `bggalilee.v1.js`; shots 12 and 13). The beach was a flat brown band with dot pebbles and a hard line at the water. Now: a band of wet sand along the water, darker and glossy with the sky in it; the lake lapping up the sand and back (a thin sheet of water, a foam edge, a fainter line where the last wave reached, flecks of foam; animated in shot 12 via a new `t` option); wavy ripple marks in the sand, lit on the sun side; fine grain; pebbles shaded like stones lit from behind (bright top rim, dark underside, a small shadow toward us); clumps of beach grass. In shot 12 the sun is behind Him, so His long soft shadow now falls toward us down the beach (old `anim11.v1.html`). Shots 12 and 13 re-rendered (98, 98 frames). Preview rebuilt (6104 frames; also carries block 1's shot 24); clip `shore-and-feet.mp4` (shots 12, 24); still `kf103.png`.
 
+- 1 Dec, 12:42 CET: fresh 1080p master on request, `where-he-walks-1080p.mp4` (1920x1080, 24 fps, x264 slow CRF 20 tune animation, AAC 256k, 254.37 s, 6104 frames, 93.6 MB - under GitHub's 100 MB file limit). It carries every change up to 12:18 CET today.
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);
