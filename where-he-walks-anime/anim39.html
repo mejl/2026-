@@ -13,19 +13,19 @@ const up=(th,k)=>({pitch:.2,lookY:-.85,smile:.55+.3*ease(th/1.5),open:.12+.12*Ma
 let cache=null, ck=-1;
 function drawAll(th){ const L=mkLayer(), c=L.getContext('2d'), sw=Math.sin(th*1.3)*.03;
   // far row first: the woman from the window, the woman from the corner
-  windowWoman(c,{cx:700,cy:470,S:108,head:Object.assign({yaw:.15+sw,lookX:.2},up(th,1))});
-  withLook(LOOK_MOURN,()=>{ const S=104, HX=1400, HY=470, BV=mkView(HX,HY-.22*S,S,.1,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
-    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:.2-sw,chinK:.86,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.78,lookX:-.1,body:(vv,P)=>mournBody(c,BP,S)},up(th,2))); });
+  windowWoman(c,{cx:700,cy:470,S:108,head:Object.assign({yaw:.22+sw,lookX:.2,neckK:.66,neckShade:.2,faceShadow:.35,lightRight:true,chinK:.82},up(th,1))});
+  withLook(LOOK_MOURN,()=>{ const S=104, HX=1400, HY=470, BV=mkView(HX,HY-.4*S,S,.1,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.18-sw,chinK:.82,eyeK:1.08,eyeH:1.02,iris:['#140c10','#4a2a30','#a87a80'],fem:true,kind:true,neckK:.66,neckShade:.2,faceShadow:.35,lookX:-.1,body:(vv,P)=>mournBody(c,BP,S)},up(th,2))); });
   // the old man (left) and the girl (right), nearer
-  oldMan(c,{cx:330,cy:560,S:128,head:Object.assign({yaw:-.2,lookX:.3},up(th,3))});
+  oldMan(c,{cx:330,cy:560,S:128,head:Object.assign({yaw:.25,lookX:.3,neckK:.85,neckShade:.3,faceShadow:.3,lightRight:true},up(th,3))});
   withLook(KID_GIRL.look,()=>{ const S=112, HX=1690, HY=660;
-    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.2,chinK:.74,eyeK:1.35,eyeH:1.2,iris:['#1c0e08','#6a3a18','#d0904a'],fem:true,kind:true,neckK:.72,lookX:-.3,
-      body:(v,P)=>{ const pt=(x,y)=>{ const p=P(x*.7,(y-2)*.72+1.55,0); return [p[0],p[1]]; }; const B=[pt(-1.5,2.2),pt(1.5,2.2),pt(1.9,4.2),pt(2.2,6.2),pt(-2.2,6.2),pt(-1.9,4.2)];
+    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.25,chinK:.72,eyeK:1.35,eyeH:1.2,iris:['#1c0e08','#6a3a18','#d0904a'],fem:true,kind:true,neckK:.6,neckShade:.2,faceShadow:.3,lookX:-.3,
+      body:(v,P)=>{ const pt=(x,y)=>{ const p=P(x*.7,(y-2)*.72+1.3,0); return [p[0],p[1]]; }; const B=[pt(-1.5,2.2),pt(1.5,2.2),pt(1.9,4.2),pt(2.2,6.2),pt(-2.2,6.2),pt(-1.9,4.2)];
         fillS(c,B,'#f2c230'); inside(c,B,()=>fillS(c,[pt(.4,2),pt(2.4,2),pt(2.5,6.3),pt(.8,6.3)],'#c8901c')); inkC(c,B,.02*S,'#2a1810'); for(const y of [3.2,4.4]){ const q=pt(-.2,y); c.fillStyle='#2a1810'; c.beginPath(); c.arc(q[0],q[1],.06*S,0,7); c.fill(); }
         fillS(c,[pt(-.5,2.15),pt(0,2.7),pt(.5,2.15)],PAL.skin); }},up(th,4),{smile:.95,open:.3+.15*Math.abs(Math.sin(th*3))})); });
   // the young person in the middle, nearest
   { const S=150, HX=1040, HY=600, BV=mkView(HX,HY-.22*S,S,-.08,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
-    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.12+sw,warmSide:1,faceShadow:.4,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.95,lightRight:true,lookX:.1,
+    drawHead(c,Object.assign({cx:HX,cy:HY,S,yaw:-.12+sw,warmSide:1,faceShadow:.4,hair:'messy',chinK:.82,eyeK:1.18,iris:['#101a2e','#2c4a7a','#8fb6e8'],neckK:.82,neckShade:.22,lightRight:true,lookX:.1,
       hairCol:{base:'#262a44',shadow:'#151830',deep:'#0c0e1e',light:'#5d68a4'},body:(vv,P)=>hoodieBody2(c,vv,BP,S)},up(th,0),{smile:.8+.15*ease(th/2),smileEye:.6})); }
   inkOuter(L,1.8,'#1a1020');
   lightLayer(L,{ambient:'#fff0dc',ambientK:.12,key:[960,-200,1600,'rgba(255,236,200,1)',.35],rims:[{dx:0,dy:-4,col:'rgba(255,246,220,1)',a:.9},{dx:3,dy:0,col:'rgba(255,230,190,1)',a:.4}]});
