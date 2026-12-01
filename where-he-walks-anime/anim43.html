@@ -39,7 +39,7 @@ function drawWoman(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.05)
   c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
   inkOuter(L,1.6,'#1a0e1e'); dayLight(L,[1500,0]); return L; }
 function drawOld(th){ const L=mkLayer(), c=L.getContext('2d'), on=ease((th-.2)/.7);
-  oldMan(c,{cx:1180,cy:330,S:180,hatLift:1-on,head:{pitch:.06,lookX:-.3,lookY:.1,smile:.95,smileEye:.75,happyEyes:th>.9,open:.2,sadK:0}});
+  oldMan(c,{cx:1180,cy:330,S:180,hatLift:1-on,head:{neckK:.88,neckShade:.32,faceShadow:.25,pitch:.06,lookX:-.3,lookY:.1,smile:.95,smileEye:.75,happyEyes:th>.9,open:.2,sadK:0}});
   inkOuter(L,1.6,'#120e0a'); dayLight(L,[300,0]); return L; }
 // the children: busts with one arm up, waving
 function kidBust(c,look,HX,HY,S,head,coat,th,k,bodyFn){ const wave=Math.sin(th*10+k)*.45, sd=k%2?1:-1;

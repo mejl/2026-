@@ -1,0 +1,70 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="body2d.js"></script><script src="seated2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="feet2d.js"></script><script src="walk2d.js"></script><script src="walkers2d.js"></script><script src="bgneon.js"></script><script src="bgstreet3.js"></script><script src="light2d.js"></script><script>
+// ===== shot 41 (final chorus): callbacks - the woman, the old man and the children, all smiling (song 201.09-205.15; 98 frames) =====
+// three quick cut-ins echoing shot 19, now in the morning sun: A) the woman at her open window, pots of flowers on the sill, waving;
+// B) the old man under his striped awning puts his beanie back on with a big smile; C) the three children wave at us in the sunny street.
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, C1=33, C2=66;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+const PA=mkLayer(); { const c=PA.getContext('2d'); let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241c50'); g.addColorStop(1,'#16113a'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(8,6,28,.5)'; c.lineWidth=2; for(let y=40;y<H;y+=58){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); for(let x=(y/58%2)*60;x<W;x+=120){ c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+58); c.stroke(); } }
+  c.fillStyle='rgba(140,120,220,.08)'; for(let i=0;i<300;i++) c.fillRect(hash(i)*W,hash(i+.5)*H,3,2);
+  c.fillStyle='#0e0b26'; c.fillRect(250,90,1000,860); g=c.createLinearGradient(0,120,0,900); g.addColorStop(0,'#ffd8a0'); g.addColorStop(1,'#e89a6a'); c.fillStyle=g; c.fillRect(290,120,920,800);
+  c.fillStyle='rgba(120,60,40,.35)'; c.fillRect(290,120,920,90); c.fillStyle='rgba(255,246,220,.7)'; c.beginPath(); c.ellipse(560,180,90,18,0,0,7); c.fill();   // ceiling lamp glow
+  c.fillStyle='rgba(150,80,60,.4)'; c.fillRect(900,380,220,300); c.fillStyle='rgba(255,230,190,.5)'; c.fillRect(930,410,160,110);                                  // a picture on the back wall
+  const CU=[[1210,120],[1060,130],[1010,420],[1060,760],[1030,920],[1210,920]]; fillS(c,CU,'#c86a6a'); inside(c,CU,()=>{ for(let k=0;k<4;k++) ink(c,[[1080+k*35,140],[1050+k*35,500],[1080+k*35,900]],10,'rgba(110,30,40,.35)',[.1,.1]); }); inkC(c,CU,4,'#3a1424');
+  c.fillStyle='#4a4280'; c.fillRect(230,880,1040,40); c.fillStyle='#2c2660'; c.fillRect(230,920,1040,60); c.fillStyle='rgba(200,190,255,.5)'; c.fillRect(230,880,1040,4);
+  c.lineWidth=8; c.strokeStyle='#0e0b26'; c.strokeRect(290,120,920,800); glow(c,750,500,700,'rgba(255,190,120,A)',.25);
+  // neighbouring dark windows
+  c.fillStyle='#120e30'; c.fillRect(1500,90,340,560); c.fillStyle='rgba(120,140,255,.12)'; c.fillRect(1520,110,300,520); }
+// --- plate B: a closed shop shutter, a striped awning above, a crate to sit on, wet pavement
+const PB=mkLayer(); { const c=PB.getContext('2d'); c.fillStyle='#1a1540'; c.fillRect(0,0,W,H);
+  c.fillStyle='#3f3a78'; c.fillRect(0,170,W,760); c.strokeStyle='rgba(20,16,50,.5)'; c.lineWidth=3; for(let y=190;y<930;y+=26){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+  for(let i=0;i<6;i++){ c.fillStyle=`rgba(200,195,235,${.15+hash(i)*.2})`; c.fillRect(200+i*260+hash(i+1)*80,380+hash(i+2)*220,60+hash(i+3)*50,80+hash(i+4)*60); }
+  c.fillStyle='#2a2450'; c.fillRect(0,930,W,150); let g=c.createLinearGradient(0,930,0,H); g.addColorStop(0,'rgba(120,100,220,.25)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,930,W,150);
+  for(let k=0;k<14;k++){ c.fillStyle=k%2?'#c8405a':'#f0e6dc'; c.beginPath(); c.moveTo(k*140,0); c.lineTo(k*140+140,0); c.lineTo(k*140+150,150); c.lineTo(k*140+10,150); c.closePath(); c.fill(); }
+  c.fillStyle='rgba(20,10,40,.45)'; c.fillRect(0,0,W,150); for(let k=0;k<28;k++){ c.fillStyle=k%2?'#a8304a':'#d8cec4'; c.beginPath(); c.arc(k*70+35,150,35,0,Math.PI); c.fill(); }
+  c.fillStyle='#6a4a2a'; c.fillRect(980,760,560,200); c.strokeStyle='#2a1a0a'; c.lineWidth=5; c.strokeRect(980,760,560,200); for(let k=1;k<4;k++){ c.beginPath(); c.moveTo(980,760+k*50); c.lineTo(1540,760+k*50); c.stroke(); } }
+// daylight versions of the two night plates: lift them with warm light, a patch of sun, and flowers on the window sill
+function dayOf(P,sun){ const D=mkLayer(), c=D.getContext('2d'); c.drawImage(P,0,0); c.save(); c.globalCompositeOperation='screen'; c.fillStyle='rgba(200,170,150,.62)'; c.fillRect(0,0,W,H); c.restore();
+  c.save(); c.globalCompositeOperation='soft-light'; c.fillStyle='rgba(255,210,150,.5)'; c.fillRect(0,0,W,H); c.restore(); c.save(); c.globalCompositeOperation='lighter'; const g=c.createRadialGradient(...sun,0,...sun,900); g.addColorStop(0,'rgba(255,230,180,.35)'); g.addColorStop(1,'rgba(255,230,180,0)'); c.fillStyle=g; c.fillRect(0,0,W,H); c.restore(); return D; }
+const PAD=dayOf(PA,[1500,100]), PBD=dayOf(PB,[300,100]);
+{ const c=PAD.getContext('2d'); for(let k=0;k<4;k++){ const x=330+k*250, y=872; c.fillStyle='#b8603a'; c.beginPath(); c.moveTo(x-50,y-60); c.lineTo(x+50,y-60); c.lineTo(x+38,y+6); c.lineTo(x-38,y+6); c.closePath(); c.fill(); c.strokeStyle='#5a2a14'; c.lineWidth=4; c.stroke();
+    for(let f=0;f<5;f++){ const fx=x-40+f*20+(hash(k*7+f)-.5)*10, fy=y-90-hash(k*5+f)*50; c.strokeStyle='#3e7a3a'; c.lineWidth=4; c.beginPath(); c.moveTo(fx,y-60); c.lineTo(fx,fy); c.stroke(); for(let p=0;p<6;p++){ const a=p/6*6.283; c.fillStyle=['#ff6a8a','#ffd84a','#fffaf2','#ff9a5a'][(k+f)%4]; c.beginPath(); c.ellipse(fx+Math.cos(a)*11,fy+Math.sin(a)*11,9,6,a,0,7); c.fill(); } c.fillStyle='#ffc634'; c.beginPath(); c.arc(fx,fy,6,0,7); c.fill(); } } }
+const BGC=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); bgStreet3(c,{cx:-.5,lightsK:.25,noRain:true,noRings:true,noStars:true,sky:['#5a9ae0','#9ac4f0','#e8e0d0','#fff4e0'],clearing:true});
+  const b=BGC.getContext('2d'); b.filter='blur(10px)'; b.drawImage(T,-200,-160,W*1.2,H*1.2); b.filter='none'; b.save(); b.globalCompositeOperation='soft-light'; b.fillStyle='rgba(255,220,160,.5)'; b.fillRect(0,0,W,H); b.restore(); }
+const dayLight=(L,key)=>lightLayer(L,{ambient:'#fff0dc',ambientK:.1,key:[...key,1500,'rgba(255,236,200,1)',.35],rims:[{dx:-3,dy:-3,col:'rgba(255,246,220,1)',a:.85}]});
+function drawWoman(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.05)/.4), wave=Math.sin(th*9)*.5;
+  windowWoman(c,{cx:720,cy:450,S:190,wave:{k,w:Math.sin(th*9)},head:{pitch:0,lookX:.4,lookY:.3,sadK:0,smile:.95,smileEye:.7,happyEyes:th>.7&&th<1.0,open:.25}});
+  c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
+  inkOuter(L,1.6,'#1a0e1e'); dayLight(L,[1500,0]); return L; }
+function drawOld(th){ const L=mkLayer(), c=L.getContext('2d'), on=ease((th-.2)/.7);
+  oldMan(c,{cx:1180,cy:330,S:180,hatLift:1-on,head:{pitch:.06,lookX:-.3,lookY:.1,smile:.95,smileEye:.75,happyEyes:th>.9,open:.2,sadK:0}});
+  inkOuter(L,1.6,'#120e0a'); dayLight(L,[300,0]); return L; }
+// the children: busts with one arm up, waving
+function kidBust(c,look,HX,HY,S,head,coat,th,k,bodyFn){ const wave=Math.sin(th*10+k)*.45, sd=k%2?1:-1;
+  const sh=[HX+sd*1.3*S,HY+2.1*S], el=[HX+sd*2.1*S,HY+1.0*S], hd=[HX+sd*(1.9+.3*wave)*S,HY-.2*S];
+  ink(c,[sh,el,hd],.62*S,'#2a1810',[.05,.1]); ink(c,[sh,el,hd],.52*S,coat,[.05,.1]);
+  c.save(); c.translate(...hd); c.rotate(wave*.6); c.fillStyle=look.pal.skin; c.strokeStyle='#3a1e14'; c.lineWidth=.02*S; c.beginPath(); c.ellipse(0,-.1*S,.22*S,.28*S,0,0,7); c.fill(); c.stroke();
+  for(let f=0;f<4;f++){ c.beginPath(); c.moveTo(-.15*S+f*.1*S,-.25*S); c.lineTo(-.16*S+f*.1*S,-.48*S+Math.abs(f-1.5)*.04*S); c.lineWidth=.085*S; c.strokeStyle='#3a1e14'; c.stroke(); c.lineWidth=.065*S; c.strokeStyle=look.pal.skin; c.stroke(); } c.restore();
+  withLook(look,()=>drawHead(c,Object.assign({cx:HX,cy:HY,S,chinK:.74,eyeK:1.35,eyeH:1.2,kind:true,neckK:.72,smile:1,open:.35+.1*Math.abs(Math.sin(th*6+k)),smileEye:.7,happyEyes:((th*1.3+k*.4)%1)<.35,sadK:0,lookX:0,lookY:0,body:bodyFn},head))); }
+function coatBody(c,S,col){ return (v,P)=>{ const pt=(x,y)=>{ const p=P(x*.7,(y-2)*.72+1.55,0); return [p[0],p[1]]; }; const B=[pt(-1.5,2.2),pt(1.5,2.2),pt(1.9,4.2),pt(2.2,6.4),pt(-2.2,6.4),pt(-1.9,4.2)];
+  fillS(c,B,col[0]); inside(c,B,()=>fillS(c,[pt(.4,2),pt(2.4,2),pt(2.5,6.5),pt(.8,6.5)],col[1])); inkC(c,B,.02*S,'#2a1810'); fillS(c,[pt(-.5,2.15),pt(0,2.7),pt(.5,2.15)],PAL.skin); }; }
+function drawKids(th){ const L=mkLayer(), c=L.getContext('2d');
+  kidBust(c,KID_SMALL.look,960,560,118,{yaw:0,hair:'short',hairCol:KID_SMALL.head.hairCol,iris:['#0e0a06','#2a1a0c','#6a4a2a']},'#4aa86a',th,1,coatBody(c,118,['#4aa86a','#2e7a4a']));
+  kidBust(c,KID_GIRL.look,560,520,124,{yaw:.25,fem:true,iris:['#1c0e08','#6a3a18','#d0904a']},'#f2c230',th,2,coatBody(c,124,['#f2c230','#c8901c']));
+  { const S=124, HX=1360, HY=520, BV=mkView(HX,HY-.22*S,S,-.2,0), BP=(x,y,z)=>BV.P(V3(x,y,z));
+    kidBust(c,KID_BOY.look,HX,HY,S,{yaw:-.25,hair:'messy',hairCol:KID_BOY.head.hairCol,iris:['#101018','#3a2a1a','#8a6a4a']},'#d8424a',th,3,(vv,P)=>hoodieBody2(c,vv,BP,S,{base:'#d8424a',shade:'#a82a3a',deep:'#7a1a2a',light:'#ff7a72',lining:'#5a1420'})); }
+  inkOuter(L,1.8,'#1a1020'); dayLight(L,[1500,-100]); return L; }
+let cache=null, ck=-1;
+function renderFrame(i){ const part=i<C1?0:i<C2?1:2, i0=[0,C1,C2][part], t=(i-i0)/FPS, th=Math.floor((i-i0)/2)*2/FPS, key=part+':'+th;
+  if(ck!==key){ cache=[drawWoman,drawOld,drawKids][part](th); ck=key; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage([PAD,PBD,BGC][part],0,0); if(part===2) glow(X,1500,-60,1200,'rgba(255,240,210,A)',.55);
+  X.drawImage(cache,0,0);
+  // petals of light drifting through every cut-in
+  for(let k=0;k<60;k++){ const y=((hash(k+.3)*1400+t*(60+hash(k+.5)*60))%1400)-160, x=hash(k)*2100-100+Math.sin(t*1.2+k)*30; X.save(); X.translate(x,y); X.rotate(t*1.5+k); X.fillStyle=['#ffe08a','#ffc0c8','#fff6e8','#ffd0a0'][k%4]; X.globalAlpha=.9; X.beginPath(); X.ellipse(0,0,9,5,0,0,7); X.fill(); X.restore(); }
+  const s=1+.03*ease(t/1.3); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(960,520); O.scale(s,s); O.translate(-960,-520); O.drawImage(WK,0,0); O.restore();
+  return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>

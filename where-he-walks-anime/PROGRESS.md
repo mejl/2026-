@@ -215,6 +215,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 03:03-03:10 CET (block 1 of 2): shot 37 (3:01, the people of the street looking up) - the faces were flat and frontal, each on a long flat beige neck block. Now: slimmer necks with the jaw's shadow on them (`neckShade`), a soft cel shade down one side of each face (`faceShadow`, lit toward the middle), the heads turned a little toward the middle of the group instead of all straight on, and the bodies of the woman with the scarf and the girl in yellow raised so their collars meet the chin. 97 frames, still `kf87.png`; old `anim39.v1.html` / `inter/s37.v1.mp4`.
 
+- 1 Dec, 03:10-03:20 CET (block 2 of 2): the old man tipping his beanie (shots 19 at 1:31 and 41 at 3:21) - his raised arm was a straight tube rising out of the top of his coat, ending in a small ball of a hand beside the cap. Redrawn in the shared `drawBeanie` (`people2d.js`, backup `people2d.v4.js`): the sleeve starts at the side of the shoulder with a seam, goes out and up to a bent elbow with fold creases and shade on its far side, the forearm rises to a knitted cuff, and a real hand (`handBack`) comes up from the cuff with its fingers over the cap's brim. In shot 41 his neck also gets the jaw shadow and a slimmer width. Both shots re-rendered (98, 98 frames; still `kf88.png`; old `anim43.v1.html`, `anim21.v2.html`). Preview cut rebuilt (6104 frames); clip `faces-cap.mp4` (shots 19, 37, 41).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

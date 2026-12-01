@@ -42,14 +42,27 @@ function oldMan(X,o){ const S=o.S; return withLook(LOOK_OLD,()=>{ const v=drawHe
 function drawBeanie(X,v,S,hl){
     // knitted beanie over the crown, folded brim, ribbing (o.hatLift 0..1 lifts it off the head in his hand)
     const P0=(x,y,z)=>{ const r=v.P(V3(x,y,z)); return [r[0],r[1]]; }, hc=P0(0,-1.0,.3), ang=-.5*hl, P=(x,y,z)=>{ const q=P0(x,y,z), dx=q[0]-hc[0], dy=q[1]-hc[1]; return [hc[0]+dx*Math.cos(ang)-dy*Math.sin(ang)+hl*.9*S, hc[1]+dx*Math.sin(ang)+dy*Math.cos(ang)-hl*.55*S]; };
-    if(hl>.05){ const sh=P0(1.75,1.85,0), hd=P(.9,-.7,.4), el=[lerp(sh[0],hd[0],.5)+.55*S,lerp(sh[1],hd[1],.5)+.25*S]; ink(X,[sh,el,[hd[0]+.05*S,hd[1]+.2*S]],.58*S,'#1c180e',[.05,.05]); ink(X,[sh,el,[hd[0]+.05*S,hd[1]+.2*S]],.5*S,'#6a6250',[.05,.05]);
-      ink(X,[[el[0]-.1*S,el[1]-.1*S],[el[0]+.12*S,el[1]+.02*S]],.02*S,'rgba(20,16,10,.6)',[.2,.2]); }
+    // the arm raised to the cap: a sleeve from the side of the shoulder, out and up to a bent elbow, the forearm up to a cuff at the brim
+    let HAND=null; if(hl>.05){ const sh=P0(2.15,2.0,0), hd=P(.95,-.62,.42), el=[lerp(sh[0],hd[0],.42)+.62*S,lerp(sh[1],hd[1],.42)+.18*S], ct='#5a5242', cs='#3c3628', ln='#1c180e';
+      const UA=_capsule(sh,el,.42*S,.34*S,[0,-1]), wr=[hd[0]+.1*S,hd[1]+.78*S], FA=_capsule(el,wr,.34*S,.28*S,[0,-1]);
+      X.lineWidth=.045*S; X.strokeStyle=ln; X.stroke(UA); X.stroke(FA); X.fillStyle=ct; X.fill(UA); X.fill(FA);
+      X.save(); X.clip(UA); X.fillStyle=cs; X.beginPath(); X.moveTo(sh[0]+.5*S,sh[1]); X.lineTo(el[0]+.5*S,el[1]); X.lineTo(el[0]+.12*S,el[1]); X.lineTo(sh[0]+.12*S,sh[1]); X.fill(); X.restore();
+      X.save(); X.clip(FA); X.fillStyle=cs; X.beginPath(); X.moveTo(el[0]+.45*S,el[1]); X.lineTo(wr[0]+.4*S,wr[1]); X.lineTo(wr[0]+.1*S,wr[1]); X.lineTo(el[0]+.12*S,el[1]); X.fill(); X.restore();
+      ink(X,[[el[0]-.28*S,el[1]+.06*S],[el[0]-.05*S,el[1]-.08*S],[el[0]+.1*S,el[1]+.12*S]],.03*S,'rgba(20,16,10,.55)',[.2,.3]); ink(X,[[el[0]-.2*S,el[1]+.22*S],[el[0]+.05*S,el[1]+.14*S]],.025*S,'rgba(20,16,10,.45)',[.2,.3]);
+      // the shoulder seam where the sleeve meets the coat
+      ink(X,[[sh[0]-.3*S,sh[1]-.2*S],[sh[0]+.05*S,sh[1]-.35*S],[sh[0]+.35*S,sh[1]-.1*S]],.03*S,ln,[.1,.1]);
+      // a knitted cuff at the wrist
+      const u=[wr[0]-el[0],wr[1]-el[1]], l=Math.hypot(...u), d=[u[0]/l,u[1]/l], n=[-d[1],d[0]], c0=[wr[0]-d[0]*.16*S,wr[1]-d[1]*.16*S], cw=.3*S;
+      const CF=[[c0[0]+n[0]*cw,c0[1]+n[1]*cw],[wr[0]+n[0]*cw*.92,wr[1]+n[1]*cw*.92],[wr[0]-n[0]*cw*.92,wr[1]-n[1]*cw*.92],[c0[0]-n[0]*cw,c0[1]-n[1]*cw]];
+      fillS(X,CF,'#4a4334'); for(let k=1;k<4;k++){ const f=k/4; ink(X,[[lerp(CF[0][0],CF[1][0],f),lerp(CF[0][1],CF[1][1],f)],[lerp(CF[3][0],CF[2][0],f),lerp(CF[3][1],CF[2][1],f)]],.015*S,'rgba(10,8,4,.6)',[.1,.1]); } inkC(X,CF,.03*S,ln);
+      HAND={wr,ang:Math.atan2(d[1],d[0])}; }
     const BE=[P(-1.02,-.5,.42),P(-.98,-1.0,.22),P(-.6,-1.38,.1),P(0,-1.48,.05),P(.6,-1.38,.1),P(.98,-1.0,.22),P(1.02,-.5,.42),P(.6,-.62,.84),P(0,-.66,.98),P(-.6,-.62,.84)];
     fillS(X,BE,'#2f6a78'); inside(X,BE,()=>{ fillS(X,[P(-1.2,-1.6,0),P(-.2,-1.6,0),P(-.3,-.4,.9),P(-1.2,-.4,.4)],'#1f4a56'); for(let k=-5;k<=5;k++) ink(X,[P(k*.16,-1.3+.02*Math.abs(k),.4),P(k*.18,-.78,.92)],.012*S,'rgba(10,30,36,.45)',[.1,.1]); });
     inkC(X,BE,.022*S,'#0e2228');
     const BR=[P(-1.04,-.48,.44),P(-.62,-.6,.86),P(0,-.64,1.0),P(.62,-.6,.86),P(1.04,-.48,.44),P(1.02,-.72,.4),P(.6,-.84,.84),P(0,-.88,.98),P(-.6,-.84,.84),P(-1.02,-.72,.4)];
     fillS(X,BR,'#3a7c8a'); inside(X,BR,()=>{ for(let k=-6;k<=6;k++) ink(X,[P(k*.15,-.86,.95),P(k*.16,-.62,.97)],.014*S,'rgba(10,30,36,.4)',[.1,.1]); }); inkC(X,BR,.022*S,'#0e2228');
-    if(hl>.05){ const hd=P(.9,-.7,.4); X.fillStyle=PAL.skin; X.strokeStyle=PAL.line; X.lineWidth=.02*S; X.beginPath(); X.ellipse(hd[0]+.05*S,hd[1]+.12*S,.2*S,.15*S,-.3,0,7); X.fill(); X.stroke(); for(let f=0;f<3;f++){ X.beginPath(); X.moveTo(hd[0]-.08*S+f*.08*S,hd[1]+.02*S); X.lineTo(hd[0]-.06*S+f*.08*S,hd[1]+.16*S); X.lineWidth=.012*S; X.stroke(); } }
+    // the hand gripping the brim, fingers curled over it toward the crown
+    if(HAND) handBack(X,HAND.wr[0],HAND.wr[1],S/19,HAND.ang-.25,{flip:false,curl:.6,col:PAL.skin,shade:PAL.skinS,line:PAL.line,px:.025*S,fw:2.5});
 }
 // a fisherman sitting in a boat (seen from the waist up behind the gunwale): a tunic with the sleeves pushed up, forearms down to the net
 // on his lap, a headcloth held by a cord; beard and skin from his own look.
