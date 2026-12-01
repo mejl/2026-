@@ -35,7 +35,7 @@ const BGC=mkLayer(); { const T=mkLayer(), c=T.getContext('2d'); bgStreet3(c,{cx:
   const b=BGC.getContext('2d'); b.filter='blur(10px)'; b.drawImage(T,-200,-160,W*1.2,H*1.2); b.filter='none'; b.save(); b.globalCompositeOperation='soft-light'; b.fillStyle='rgba(255,220,160,.5)'; b.fillRect(0,0,W,H); b.restore(); }
 const dayLight=(L,key)=>lightLayer(L,{ambient:'#fff0dc',ambientK:.1,key:[...key,1500,'rgba(255,236,200,1)',.35],rims:[{dx:-3,dy:-3,col:'rgba(255,246,220,1)',a:.85}]});
 function drawWoman(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.05)/.4), wave=Math.sin(th*9)*.5;
-  windowWoman(c,{cx:720,cy:450,S:190,wave:{k,w:Math.sin(th*9)},head:{pitch:0,lookX:.4,lookY:.3,sadK:0,smile:.95,smileEye:.7,happyEyes:th>.7&&th<1.0,open:.25}});
+  windowWoman(c,{cx:720,cy:450,S:190,wave:{k,w:Math.sin(th*9)},head:{neckShade:.2,faceShadow:.3,pitch:0,lookX:.4,lookY:.3,sadK:0,smile:.95,smileEye:.7,happyEyes:th>.7&&th<1.0,open:.25}});
   c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
   inkOuter(L,1.6,'#1a0e1e'); dayLight(L,[1500,0]); return L; }
 function drawOld(th){ const L=mkLayer(), c=L.getContext('2d'), on=ease((th-.2)/.7);

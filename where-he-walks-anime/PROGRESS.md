@@ -221,6 +221,8 @@ All drawing is done in code (Canvas 2D in headless Chromium): no 3D, no image ge
 
 - 1 Dec, 04:08-04:12 CET (block 2 of 2): checked the other close group shots (05, 10b, 23, 31, 37, 47) for bodies stopping short of the frame's bottom edge. One more found: in shot 37 (3:01) the woman with the scarf ended in an outlined coat hem above the bottom with the street showing beneath, and the woman from the window stopped just short of the edge. New option `BY` for `mournBody` (`mourn2d.js`, backup `mourn2d.v1.js`; default unchanged) - both coats now run on off the bottom of the frame (checked on the last pixel row). Shot 37 re-rendered (97 frames). Preview cut rebuilt (6104 frames); clip `groups-fixed.mp4` (shots 37, 40).
 
+- 1 Dec, 05:03-05:06 CET (block 1 of 2): the window woman and the old man in their close-ups (shots 10b at 0:43, 19 at 1:31, 41 at 3:21) brought up to the same finish as the group shots: the jaw (and beard) shadow on the neck, the old man's neck a little slimmer, a soft cel shade down one side of each face. All three re-rendered with their exact frame counts (97, 98, 98; old `anim9.v2.html`, `anim21.v3.html`, `anim43.v2.html`).
+
 ## Honest quality assessment (kf2b)
 Reads as an anime-style illustration (webcomic / light TV-anime level). Not yet studio quality:
 - hair is flat (needs more clumps, overlapping layers, light/shadow shapes, strands over the shoulder);

@@ -26,14 +26,14 @@ const PB=mkLayer(); { const c=PB.getContext('2d'); c.fillStyle='#1a1540'; c.fill
   c.fillStyle='#6a4a2a'; c.fillRect(980,760,560,200); c.strokeStyle='#2a1a0a'; c.lineWidth=5; c.strokeRect(980,760,560,200); for(let k=1;k<4;k++){ c.beginPath(); c.moveTo(980,760+k*50); c.lineTo(1540,760+k*50); c.stroke(); } }
 let cache=null, ck=-1;
 function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.35)/1.1);
-  windowWoman(c,{cx:720,cy:470,S:190,head:{pitch:-.12+.06*k,lookX:.65,lookY:.45-.25*k,sadK:.45*(1-k),smile:.55*k,smileEye:.5*k,eyeOpen:.88+.12*k,blink:th>=1.5&&th<1.6}});
+  windowWoman(c,{cx:720,cy:470,S:190,head:{neckShade:.2,faceShadow:.3,pitch:-.12+.06*k,lookX:.65,lookY:.45-.25*k,sadK:.45*(1-k),smile:.55*k,smileEye:.5*k,eyeOpen:.88+.12*k,blink:th>=1.5&&th<1.6}});
   // the sill in front of her (she leans on it): clip her below the sill
   c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
   inkOuter(L,1.6,'#1a0e1e');
   lightLayer(L,{ambient:'#8a7ad0',ambientK:.3*(1-k),key:[1300-500*k,560,600,'rgba(255,214,160,1)',.15+.55*k],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.3+.6*k},{dx:3,dy:0,col:'rgba(255,200,150,1)',a:.5}]});
   return L; }
 function drawB(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.3)/1.1);
-  oldMan(c,{cx:1180,cy:440,S:180,head:{pitch:-.15+.27*k,lookX:.55,lookY:.6-1.1*k,sadK:.6*(1-k),smile:.5*k,smileEye:.45*k,eyeH:.85+.12*k,blink:th>=.12&&th<.22}});
+  oldMan(c,{cx:1180,cy:440,S:180,head:{neckK:.88,neckShade:.32,faceShadow:.25,pitch:-.15+.27*k,lookX:.55,lookY:.6-1.1*k,sadK:.6*(1-k),smile:.5*k,smileEye:.45*k,eyeH:.85+.12*k,blink:th>=.12&&th<.22}});
   inkOuter(L,1.6,'#120e0a');
   lightLayer(L,{ambient:'#7d84cc',ambientK:.4*(1-k)+.1,key:[1500-300*k,420,700,'rgba(255,214,160,1)',.1+.4*k],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.25+.7*k}]});
   return L; }

@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1920" height="1080"></canvas>
+<script src="lib2d.js"></script><script src="char2d.js"></script><script src="seated2d.js"></script><script src="hands2d.js"></script><script src="people2d.js"></script><script src="bgneon.js"></script><script src="light2d.js"></script><script>
+// ===== shot 19 (chorus 2): they follow (song 91.50-95.56): A) the old man lifts his beanie and stands up from under his awning, B) the woman leans out of her window and waves =====
+const OUT=document.getElementById('c'), O=OUT.getContext('2d'); const WK=mkLayer(), X=WK.getContext('2d');
+const FPS=24, CUT=49;
+const hash=k=>{ let x=Math.sin(k*127.1+311.7)*43758.5453; return x-Math.floor(x); }, ease=t=>t<0?0:t>1?1:t*t*(3-2*t);
+// --- plate A: a building wall at night, an open window with a warm room behind, a curtain, a wet sill
+const PA=mkLayer(); { const c=PA.getContext('2d'); let g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,'#241c50'); g.addColorStop(1,'#16113a'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.strokeStyle='rgba(8,6,28,.5)'; c.lineWidth=2; for(let y=40;y<H;y+=58){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); for(let x=(y/58%2)*60;x<W;x+=120){ c.beginPath(); c.moveTo(x,y); c.lineTo(x,y+58); c.stroke(); } }
+  c.fillStyle='rgba(140,120,220,.08)'; for(let i=0;i<300;i++) c.fillRect(hash(i)*W,hash(i+.5)*H,3,2);
+  c.fillStyle='#0e0b26'; c.fillRect(250,90,1000,860); g=c.createLinearGradient(0,120,0,900); g.addColorStop(0,'#ffd8a0'); g.addColorStop(1,'#e89a6a'); c.fillStyle=g; c.fillRect(290,120,920,800);
+  c.fillStyle='rgba(120,60,40,.35)'; c.fillRect(290,120,920,90); c.fillStyle='rgba(255,246,220,.7)'; c.beginPath(); c.ellipse(560,180,90,18,0,0,7); c.fill();   // ceiling lamp glow
+  c.fillStyle='rgba(150,80,60,.4)'; c.fillRect(900,380,220,300); c.fillStyle='rgba(255,230,190,.5)'; c.fillRect(930,410,160,110);                                  // a picture on the back wall
+  const CU=[[1210,120],[1060,130],[1010,420],[1060,760],[1030,920],[1210,920]]; fillS(c,CU,'#c86a6a'); inside(c,CU,()=>{ for(let k=0;k<4;k++) ink(c,[[1080+k*35,140],[1050+k*35,500],[1080+k*35,900]],10,'rgba(110,30,40,.35)',[.1,.1]); }); inkC(c,CU,4,'#3a1424');
+  c.fillStyle='#4a4280'; c.fillRect(230,880,1040,40); c.fillStyle='#2c2660'; c.fillRect(230,920,1040,60); c.fillStyle='rgba(200,190,255,.5)'; c.fillRect(230,880,1040,4);
+  c.lineWidth=8; c.strokeStyle='#0e0b26'; c.strokeRect(290,120,920,800); glow(c,750,500,700,'rgba(255,190,120,A)',.25);
+  // neighbouring dark windows
+  c.fillStyle='#120e30'; c.fillRect(1500,90,340,560); c.fillStyle='rgba(120,140,255,.12)'; c.fillRect(1520,110,300,520); }
+// --- plate B: a closed shop shutter, a striped awning above, a crate to sit on, wet pavement
+const PB=mkLayer(); { const c=PB.getContext('2d'); c.fillStyle='#1a1540'; c.fillRect(0,0,W,H);
+  c.fillStyle='#3f3a78'; c.fillRect(0,170,W,760); c.strokeStyle='rgba(20,16,50,.5)'; c.lineWidth=3; for(let y=190;y<930;y+=26){ c.beginPath(); c.moveTo(0,y); c.lineTo(W,y); c.stroke(); }
+  for(let i=0;i<6;i++){ c.fillStyle=`rgba(200,195,235,${.15+hash(i)*.2})`; c.fillRect(200+i*260+hash(i+1)*80,380+hash(i+2)*220,60+hash(i+3)*50,80+hash(i+4)*60); }
+  c.fillStyle='#2a2450'; c.fillRect(0,930,W,150); let g=c.createLinearGradient(0,930,0,H); g.addColorStop(0,'rgba(120,100,220,.25)'); g.addColorStop(1,'rgba(0,0,0,0)'); c.fillStyle=g; c.fillRect(0,930,W,150);
+  for(let k=0;k<14;k++){ c.fillStyle=k%2?'#c8405a':'#f0e6dc'; c.beginPath(); c.moveTo(k*140,0); c.lineTo(k*140+140,0); c.lineTo(k*140+150,150); c.lineTo(k*140+10,150); c.closePath(); c.fill(); }
+  c.fillStyle='rgba(20,10,40,.45)'; c.fillRect(0,0,W,150); for(let k=0;k<28;k++){ c.fillStyle=k%2?'#a8304a':'#d8cec4'; c.beginPath(); c.arc(k*70+35,150,35,0,Math.PI); c.fill(); }
+  c.fillStyle='#6a4a2a'; c.fillRect(980,760,560,200); c.strokeStyle='#2a1a0a'; c.lineWidth=5; c.strokeRect(980,760,560,200); for(let k=1;k<4;k++){ c.beginPath(); c.moveTo(980,760+k*50); c.lineTo(1540,760+k*50); c.stroke(); } }
+let cache=null, ck=-1;
+function drawA(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.15)/.9), up=ease((th-.6)/1.1);
+  oldMan(c,{cx:1180,cy:440-120*up,S:180,hatLift:k,head:{pitch:.1,lookX:.6,lookY:-.4,smile:.75,smileEye:.6,eyeH:.95,sadK:0,blink:th>=1.4&&th<1.5}});
+  inkOuter(L,1.6,'#120e0a');
+  lightLayer(L,{ambient:'#d8b8a8',ambientK:.18,key:[1400,420,700,'rgba(255,214,160,1)',.4],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.9}]});
+  return L; }
+function drawB(th){ const L=mkLayer(), c=L.getContext('2d'), k=ease((th-.1)/.5), wave=Math.sin(th*9)*.5;
+  windowWoman(c,{cx:720,cy:450,S:190,wave:{k,w:Math.sin(th*9)},head:{pitch:0,lookX:.7,lookY:.55,sadK:0,smile:.85,smileEye:.6,eyeOpen:1,open:.2}});
+  c.save(); c.globalCompositeOperation='destination-out'; c.fillRect(0,880,W,H); c.restore();
+  inkOuter(L,1.6,'#1a0e1e');
+  lightLayer(L,{ambient:'#e0c0b8',ambientK:.15,key:[900,560,700,'rgba(255,214,160,1)',.45],rims:[{dx:-4,dy:0,col:'rgba(255,220,170,1)',a:.9},{dx:3,dy:0,col:'rgba(255,200,150,1)',a:.5}]});
+  return L; }
+function renderFrame(i){ const A=i<CUT, t=(A?i:i-CUT)/FPS, th=Math.floor((A?i:i-CUT)/2)*2/FPS, key=(A?'A':'B')+th;
+  if(ck!==key){ cache=A?drawA(th):drawB(th); ck=key; }
+  X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='source-over'; X.globalAlpha=1; X.filter='none';
+  X.drawImage(A?PB:PA,0,0); X.drawImage(cache,0,0);
+  // the warm light of Him passing below: a soft band sweeping across from the right
+  const k=1; X.save(); X.globalCompositeOperation='lighter'; const bx=900+60*Math.sin(t), g=X.createRadialGradient(bx,A?1000:900,40,bx,A?1000:900,900); g.addColorStop(0,`rgba(255,210,150,${.42*Math.sin(Math.PI*clamp(k*1.1))+.12*k})`); g.addColorStop(1,'rgba(255,210,150,0)'); X.fillStyle=g; X.fillRect(0,0,W,H); X.restore();
+  if(A){ // drops falling from the awning's scalloped edge
+    X.save(); for(let m=0;m<28;m++){ const x=m*70+35, ph=(t*1.4+hash(m))%1, y=185+ph*ph*900; X.fillStyle=`rgba(210,225,255,${.7*(1-ph*.5)})`; X.beginPath(); X.ellipse(x,y,3,6+ph*10,0,0,7); X.fill(); } X.restore(); }
+  const s=1+.03*ease(t/2); O.setTransform(1,0,0,1,0,0); O.clearRect(0,0,W,H); O.save(); O.translate(900,500); O.scale(s,s); O.translate(-900,-500); O.drawImage(WK,0,0); O.restore();
+  grade(O); return OUT.toDataURL('image/png'); }
+window.READY=true;
+</script>
