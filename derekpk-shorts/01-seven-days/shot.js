@@ -1,0 +1,4 @@
+// node shot.js page.html out_prefix 0,1,2   -> screenshots of frame(n) at 720x960
+const {chromium}=require('playwright'),path=require('path'),fs=require('fs');
+(async()=>{ const [,,pg,out,list]=process.argv; const b=await chromium.launch(); const p=await b.newPage(); p.on('pageerror',e=>console.log('ERR',e.message)); p.on('console',m=>console.log(m.text())); await p.goto('file://'+path.resolve(pg)); await p.waitForFunction('window.READY===true',{timeout:60000});
+  for(const n of list.split(',').map(Number)){ const ms=await p.evaluate(`frame(${n})`); const d=await p.evaluate(()=>{ const c=document.createElement('canvas'); c.width=720;c.height=960; const x=c.getContext('2d'); x.imageSmoothingQuality='high'; x.drawImage(document.getElementById('c'),0,0,720,960); return c.toDataURL('image/jpeg',.93); }); fs.writeFileSync(`${out}${String(n).padStart(4,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64')); console.log(n,ms+'ms'); } await b.close(); })();
