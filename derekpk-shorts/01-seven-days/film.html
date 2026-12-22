@@ -6,5 +6,5 @@
 @font-face{font-family:NS;font-weight:700;src:url(fonts/nunito-sans-700.woff2)}
 @font-face{font-family:NS;font-weight:900;src:url(fonts/nunito-sans-900.woff2)}
 body{margin:0;background:#000}</style><canvas id="c" width="1440" height="1920"></canvas><script src="core.js"></script><script src="world.js"></script><script src="life.js"></script><script src="main.js"></script><script>
-const cv=document.getElementById('c'), X=cv.getContext('2d'); window.frame=i=>{ const t0=performance.now(); render(X,cv,i); return Math.round(performance.now()-t0); };
+const cv=document.getElementById('c'); cv.width=W*SS; cv.height=H*SS; const X=cv.getContext('2d'); window.frame=i=>{ const t0=performance.now(); render(X,cv,i); return Math.round(performance.now()-t0); };
 Promise.all(['40px Anton','700 40px MS','600 40px CG','600 40px NS','700 40px NS','900 40px NS'].map(f=>document.fonts.load(f))).then(r=>{ if(r.some(x=>!x.length)) console.log('FONT MISSING'); window.READY=true; });</script>

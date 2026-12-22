@@ -1,5 +1,5 @@
-// core.js - small toolkit for flat, lit 2D animation. Logical frame 720x960, drawn at SS x and scaled down for clean edges.
-const W=720,H=960,FPS=30,DUR=20,SS=2,TAU=Math.PI*2;
+// core.js - small toolkit for flat, lit 2D animation. Logical frame 720x960, drawn at SS x and scaled down to OUT x (1080x1440) for clean edges.
+const W=720,H=960,FPS=30,OUT=1.5,SS=3,TAU=Math.PI*2;
 const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x, lerp=(a,b,k)=>a+(b-a)*k, P01=(t,a,b)=>clamp((t-a)/(b-a));
 const sm=k=>k*k*(3-2*k), eo=k=>1-Math.pow(1-k,3), eo5=k=>1-Math.pow(1-k,5), ei=k=>k*k*k, eio=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 const eback=(k,s=1.7)=>1+(s+1)*Math.pow(k-1,3)+s*Math.pow(k-1,2);
