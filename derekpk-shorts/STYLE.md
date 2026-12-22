@@ -14,3 +14,16 @@ Set by the director on 22 Dec 2026.
 - Look for faults the way a viewer does: every arm goes shoulder - elbow - wrist - hand, hands touch what they hold, feet stand on the ground.
 - Simple shapes drawn well beat detailed anatomy drawn badly.
 - Animals and people stand on the ground, never on trees or water. Check every scene at full size before sending, also the background.
+
+## Anime look (checked against real frames from Attack on Titan, Death Note, Fullmetal Alchemist: Brotherhood, One Punch Man, Demon Slayer and Pokémon)
+- Lines: thin, almost black, even. Never thick or brown.
+- Eyes: flat colours, dark top, one white spot. No glitter, no stars, little white around the iris.
+- Face: soft cheeks and chin, ear showing, tiny nose. Skin has one shadow tone.
+- Hair: a few big uneven clumps. No comb-like strips, no row of shine marks.
+- Background: painted (cloud volumes, leaf dabs, slight blur). Never flat shapes.
+- Our own characters only. Real frames are for study and never go in the repo or a video.
+- Show one still next to real anime and get a yes before animating.
+
+## Songs the director sends
+- Cut off the TikTok end jingle and silence, even out the volume, keep pitch and speed. Send back a clean m4a and time the animation to it.
+- The video file is delivered without the song; the director adds it inside the app.
