@@ -31,5 +31,15 @@ Set by the director on 22 Dec 2026.
 ## Chosen anime style: Attack on Titan (22 Dec 2026)
 - Liked by the director: the black-haired woman under the grey clouds and the man with closed eyes in firelight. Disliked: the Demon Slayer boy with the sword, the round cartoon boy, the first glittery boy.
 - Dusty colours, thin dark lines, a slightly heavier outline round the figure, one big sharp shadow shape on the face, a thin bright edge towards the light, jagged shine in the hair, hair that falls naturally.
+- Learned from zoomed real frames: hair is one big dark shape with long spikes, one jagged shine band and thin lines only near the tips. Skin is flat with straight, angular lines and very few marks. Eyes are small and dull, half covered by a heavy black upper lid. Dark hatch bands under the jaw. The head is turned slightly so the far eye just shows.
+- Dust and clouds: lumpy noise-shaped banks in four flat tones, never round balls.
 - Use side views and strong light. Keep comparing with real frames until the director says yes.
 - Christian content only: skip song lines that go against it.
+
+## Edit style (from the reference clip the director loves)
+- First 12 to 15 s: one glowing word at a time on black, timed to a deep voice; each word stretches and squeezes. Key words bigger and coloured.
+- Short black, then the first picture bursts out of a zoom blur on the drop.
+- On every strong hit: white flash, smear and colour split for about 5 frames, then clean. Slow zoom and light shake all the time, a jump closer in long shots.
+- Cuts are fast pans or zooms with blur. The blur mirrors at the edges so no picture edge ever shows.
+- Light burns out to white, never yellow-green. No strobing: at most two flips in the black-and-white hit.
+- Zoom in on small figures too: they need a face, hands and clean arms.

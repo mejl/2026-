@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#000"><canvas id="c" width="1080" height="1440"></canvas><script src="../02-anime-test/core.js"></script><script src="tools.js"></script><script src="key.js"></script><script src="face.js"></script><script src="aot.js"></script><script src="fig.js"></script><script src="head.js"></script><script src="plates.js"></script><script>const cv=document.getElementById('c'),X=cv.getContext('2d');
+const put=p=>X.drawImage(p,-OX,-OY,PW,PH);
+window.frame=n=>{ const t=performance.now(); X.setTransform(1,0,0,1,0,0);
+ if(n===0){ smoke(X,'#12070c','#4a1413','#c4481e'); put(figPlate(goliathFront,{iw:4,ink:BZ.ink,grade:[lg(X,0,900,0,1500,[[0,'rgba(10,4,8,0)'],[1,'rgba(10,4,8,.6)']])],rims:[[10,6,.8,1,'#ff7a35'],[-10,4,.7,1,'#ff4a22']]})); eyesG(X); }
+ if(n===1){ stream(X); caust(X,.3); glow(X,560,700,420,'#ffc060',.6); }
+ if(n===2){ K=STORM; X.fillStyle='#39424f'; X.fillRect(0,0,V,U); put(figPlate(david2({x:640,y:860,s:.66,rot:-.04,eye:'angry',t:.2,wind:1.2,arm:1}),{iw:3,ink:K.ink,rims:[[-5,3,.8,.5,'#dfeaff']]})); }
+ if(n===3){ K=EMBER; X.fillStyle='#8a3a22'; X.fillRect(0,0,V,U); put(figPlate(david2({x:480,y:640,s:.86,rot:.02,eye:'angry',mouth:'shout',t:.6,wind:2}),{iw:3.4,ink:K.ink,rims:[[-20,0,.4,8,'#ff8a34'],[-8,0,.9,1,'#ffd27a']]})); }
+ if(n===4){ X.fillStyle='#331a2a'; X.fillRect(0,0,V,U); const s=stoneP(); X.drawImage(s,190,330,700,700); }
+ if(n===5){ K=EMBER; eyeClose(X,1,0,{giant:1,hot:1}); } if(n===6){ K=STORM; eyeClose(X,.4,0,{}); }
+ if(n===7){ K=EMBER; SUN=[540,620]; SR=170; sky(X); put(figPlate((Y,m)=>{ Y.save(); Y.translate(540,900); Y.scale(.8,.8); Y.translate(-540,-600); backBust(Y,m,{t:0,wind:1}); Y.restore(); },{iw:3.4,ink:K.ink,rims:[[0,8,.9,1,'#ffd27a'],[-7,3,.7,1,'#ffb056'],[7,3,.7,1,'#ffb056']]})); }
+ if(n===8){ smoke(X,'#12070c','#4a1413','#c4481e'); put(figPlate(goliathFront,{iw:4,ink:BZ.ink})); eyesG(X,.5); cracks(X,1); glow(X,544,420,300,'#ffe0a0',.8); }
+ return Math.round(performance.now()-t); }; window.READY=true;</script>
