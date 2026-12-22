@@ -27,3 +27,9 @@ Set by the director on 22 Dec 2026.
 ## Songs the director sends
 - Cut off the TikTok end jingle and silence, even out the volume, keep pitch and speed. Send back a clean m4a and time the animation to it.
 - The video file is delivered without the song; the director adds it inside the app.
+
+## Chosen anime style: Attack on Titan (22 Dec 2026)
+- Liked by the director: the black-haired woman under the grey clouds and the man with closed eyes in firelight. Disliked: the Demon Slayer boy with the sword, the round cartoon boy, the first glittery boy.
+- Dusty colours, thin dark lines, a slightly heavier outline round the figure, one big sharp shadow shape on the face, a thin bright edge towards the light, jagged shine in the hair, hair that falls naturally.
+- Use side views and strong light. Keep comparing with real frames until the director says yes.
+- Christian content only: skip song lines that go against it.
