@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:NS;font-weight:600;src:url(fonts/nunito-sans-600.woff2)}
+@font-face{font-family:NS;font-weight:700;src:url(fonts/nunito-sans-700.woff2)}
+@font-face{font-family:NS;font-weight:900;src:url(fonts/nunito-sans-900.woff2)}
+body{margin:0;background:#000}canvas{display:block}</style><canvas id="c" width="720" height="960"></canvas><script>
+const X=document.getElementById('c').getContext('2d');
+// each line: weight, size (px), baseline y, target ink width for the calibration text -> letter spacing solved from that
+const L={ made:{w:700,s:37.5,y:436.8,cx:358.8,ref:'Created with Gemini 4 Neon',rw:505.5,col:'#ffffff'}, eff:{w:600,s:30.5,y:483.8,cx:359,ref:'Effort: Extra',rw:183.5,col:'#fde497'}, dir:{w:900,s:43.3,y:564.6,cx:360.8,ref:'Directed by DerekPK',rw:449.5,col:'#ffffff'} };
+function ink(t){ const m=X.measureText(t); return m.actualBoundingBoxRight+m.actualBoundingBoxLeft; }
+function line(o,t,a){ X.font=`${o.w} ${o.s}px NS`; X.letterSpacing='0px'; const ls=(o.rw-ink(o.ref))/(o.ref.length-1); X.letterSpacing=ls+'px'; const m=X.measureText(t), w=m.actualBoundingBoxRight+m.actualBoundingBoxLeft;
+  X.globalAlpha=a; X.fillStyle=o.col; X.textAlign='left'; X.textBaseline='alphabetic'; X.fillText(t,o.cx-w/2+m.actualBoundingBoxLeft,o.y); X.globalAlpha=1; return ls; }
+window.draw=(model,effort,a=1)=>{ X.fillStyle='#000'; X.fillRect(0,0,720,960); const r=[line(L.made,'Created with '+model,a),line(L.eff,'Effort: '+effort,a)];
+  X.globalAlpha=a; X.strokeStyle='#8f7f52'; X.lineWidth=1.3; X.beginPath(); X.moveTo(269,511.6); X.lineTo(351,511.6); X.moveTo(369,511.6); X.lineTo(451,511.6); X.stroke(); X.fillStyle='#c9c6b4'; X.beginPath(); X.moveTo(360,507.4); X.lineTo(364.4,511.6); X.lineTo(360,515.8); X.lineTo(355.6,511.6); X.fill(); X.globalAlpha=1;
+  r.push(line(L.dir,'Directed by DerekPK',a)); return r; };
+Promise.all([600,700,900].map(w=>document.fonts.load(`${w} 40px NS`))).then(()=>window.READY=true);
+</script>
