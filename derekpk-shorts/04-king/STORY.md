@@ -5,23 +5,23 @@ Version 3 (23 Dec, evening). The user's note: "Make it much more dramatic and le
 
 | beats | what is heard | picture |
 |---|---|---|
-| 0-4 | "He ruled the whole world" | opens on the crown and pulls back: the king from behind over golden Babylon |
+| 0-4 | "He ruled the whole world" | opens on the crown and pulls back: the king from behind over golden Babylon, he spreads his arms |
 | 4-6 | "Then God" | the lights go out, lightning behind him, one frame of white king on black |
 | 6-10 | "made him eat grass, like an animal" | his hand closes on the grass in the rain; amber eyes behind wet blades |
 | 10-14 | "for seven years" | a small black figure in a cloak bent under a huge storm |
 | 14-24 | "I used to rule the world" | flight over Babylon, the king's cloak in the wind, his hand closes over the city |
 | 24-32 | "Seas would rise when I gave the word" | his proud face, then an army before the red sun |
-| 32-40 | "Now in the morning I sleep alone" | night: he sleeps under the torn cloak while the windows of Babylon go dark; the city mirrored in his eye until lightning puts it out |
+| 32-40 | "Now in the morning I sleep alone" | night: he kneels in the grass outside his own city and reaches for it, its lights die floor by floor and he sinks down; the city mirrored in his eye until lightning puts it out |
 | 40-48 | "Sweep the streets I used to own" | on his knees in the rain; he touches the water and the king in it becomes the broken man. "How the king fell" |
 | 48-54 | chorus | the light from heaven falls on him; his eyes; the crown flies off |
 | 54-60 | | the great tree of Daniel 4 is struck and falls; the crown hits the floor |
 | 60-68 | | his hands and his eye lose the gold light; the city gate closes behind him; one look back |
 | 68-76 | | seven beats, seven years, seven skies; black |
 | 76-80 | | he cries out to heaven in the storm |
-| 80-86 | calm | he kneels with open arms, the first light finds him, it moves over his face |
+| 80-86 | calm | he shivers in the dark grass; the first light falls, he lifts his face and reaches for it; the light moves over his face |
 | 86-95 | "for some reason I can't explain" | amber turns to grey-green (his mind comes back), one tear against the sun, the field at dawn |
-| 95-104 | | he stands up before the sun; he holds the crown in front of him and gives it back |
-| 104-113 | "and that was when I ruled the world" | the roof of the first picture: now he bows deep, the crown lies on the floor. Verse: Daniel 4:37 |
+| 95-104 | | he stands up before the sun in the torn cloak; the crown comes down out of the light, lands on his head, and he is the king again (Daniel 4:36) |
+| 104-113 | "and that was when I ruled the world" | the roof of the first picture: he takes the crown off with his own hands, lays it down before the light, kneels, opens his arms and bows. Verse: Daniel 4:37 |
 | 113- | | end card |
 
 The last picture mirrors the first one: same city, same man, arms wide against a deep bow. Amber eyes = his mind is gone (beats 6-86), grey-green = the king before and after.
