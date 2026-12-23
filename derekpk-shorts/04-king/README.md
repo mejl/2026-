@@ -3,5 +3,6 @@ Started 23 Dec 2026. `SPEC.md`: design of the king, the depth rules, units and f
 - `bench.js` draws single pictures. `engine.js`: camera, lens, light, weather (from 03-david). `fig.js`, `front.js`, `head.js`, `hand.js`: drawing base with the better faces and hands made after the David video.
 - `voice/`: the spoken opening line. `song.py` cuts the song (never stored here), `withsong.sh` mixes it in, `deliver.sh` makes the small file.
 - `king3d.js`, `kingbody.js`, `world.js`: the king's head, his whole body and hands, and Babylon. `design.js`: the four look pictures the user approved (`look/`).
-- `shots.js`: all 31 shots. `edit.js`: their order on the beats, camera, cuts, words, verse and end card. `edit.html` + `render.js`: the film. A stopped render goes on where it was: run the same command again. `REDO=784,1240 node render.js out.mp4` draws only the parts that start at those frames again. Run nothing heavy beside a render: 4 pages already use most of the memory.
-- State 23 Dec 15:30 Swedish time: whole edit animated, second draft rendering, then song, check, chat.
+- `shots.js`: all shots. `edit.js`: their order on the beats, camera, cuts, words, verse and end card. `edit.html` + `render.js`: the film. A stopped render goes on where it was: run the same command again. `REDO=784,1240 node render.js out.mp4` draws only the parts that start at those frames again. Run nothing heavy beside a render: 4 pages already use most of the memory.
+- `fx.js`: impact frames, smoke, stone chips, light shafts, lightning, rain. `tree.js`: the great tree (Daniel 4) and its fall.
+- State 23 Dec, evening: version 3 ("much more dramatic and less disgusting"), see `STORY.md`.
