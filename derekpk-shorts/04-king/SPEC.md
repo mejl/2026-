@@ -30,9 +30,7 @@ Hair and beard are near black in EVERY light (#1d1a1f base, #100e13 shadow, shin
 - `glory`: eyes cold grey-green (#8fa39a, dark ring #2a3432). Hair to the shoulders in a few big heavy waves. Beard to the collar bone, squared at the bottom, big flat curls hinted
   with a few shapes (never rows of comb lines). Gold crown: a band with eight-petal flowers and one blue stone (#2456a8) in front, and tall stepped battlement points like the walls of
   Babylon. Lapis blue robe (#1f3564, shadow #131f40) with heavy gold fringe laid over one shoulder, broad gold collar, gold lion-head clasp, one gold ring in the ear he shows.
-- `beast`: no crown. Same bones, thinner cheeks, dirt on the skin. Hair to the waist, clumped into long locks shaped like eagle feathers (a lighter shaft, frayed edge). Wild beard with
-  grass in it. Eyes: pale amber like an eagle (#d8a63a), small pupils, no thought in them. Nails long and curved like claws. Rags of the same blue robe with a piece of gold fringe left.
-  Moves on hands and feet. Dew drops on hair and back. He is to be pitied, not a monster: no fangs, no gore.
+- `beast` (changed 23 Dec, 17:55, see "More drama, nothing disgusting"): no crown. The same strong man, thinner cheeks, CLEAN skin. Long dark hair in broad clean shapes that flow in the wind, long beard. Eyes amber (#d8a63a). A man's hands with nails only a little long. Wrapped in the long torn rest of his blue royal cloak with pieces of the gold hem.
 - `humble`: long hair with a few grey locks, beard combed by the wind, face lifted to the light, eyes grey-green again and full of tears. Simple rag or robe, no crown (or the crown held down, given away).
 Skin, golden light: #c98a58, shadow #7d4634, deep #45242a. Skin, storm light: #b3a59a, shadow #7f7478, deep #4e4a58. Skin, dawn (humble): #d9ae86, shadow #97675a, deep #5b3f4a.
 
@@ -55,7 +53,6 @@ Everything new gets the prefix `k`/`king`/`K_` or lives in its own const object,
 - `kingbody.js`: `kRoof()` (from behind, broad warrior's back, cloth is simulated) and `kBeastWalk(p)`. `world.js`: `K_babylon` (its own lens: `K_babylon.lens`).
 - `design.js`: the four look pictures (APPROVED by the user 23 Dec 14:54: "Yes, animate the king") (`KD.roof/glory/beast/humble`) with grass, rain, skies and glow to reuse in shots. Pictures in `look/`.
 - Colour grade: use `gd:.22-.30` with the king; the full film grade turns his blue robe green.
-- Still to draw: kBeastEat, kKneel, the gate, the field, heaven opening, the great tree.
 
 ## The edit (built 23 Dec, afternoon)
 - `shots.js`: every shot `S.name`. Drawings are kept with `dr('shot|key',f)`; `$|key` is kept for the whole film. New drawing 8 to 15 times a second, the camera moves every frame.
@@ -69,4 +66,11 @@ Everything new gets the prefix `k`/`king`/`K_` or lives in its own const object,
 - Pen strokes are uneven (length, gap, height). Evenly spaced strokes look like a comb.
 - Hair: near black with a slightly lighter lit side and long thin strands. No shiny band across hair or beard.
 - After the crown comes back: open soft lids, inner brows up, no crease between the brows, chin level.
-- The crawl: the shoulder blade rises over the spine on the loaded arm, chest and hips move in turn, the feet follow a quarter step after the hands.
+
+## More drama, nothing disgusting (the director, 23 Dec 17:55: "Make it much more dramatic and less disgusting"). This stands above every older line
+- He is a FALLEN KING, a tragedy, never a creature. Never again: ribs or spine, naked thin limbs, claws, blotches and dirt on the skin, wet strings of hair, tongue or throat, sweat, a body crawling at the camera, chewing.
+- The drama comes from light and size: a black shape against ONE strong light (sun, lightning, gate, moon), a small man under a huge sky, rays, rain, wind in cloth and hair, a held breath before the hit, two frames of pure white or black on the hit.
+- Every sky has one source of light and big clouds (`bigSky`), dark at the top. Dawn is dark blue above and only the sun is white.
+- Never the same framing twice in a row. The calm part goes: first light in the dark field, he looks up, the eye turns from amber to green, the tear against the sun, the endless field, he stands up, he gives the crown back, he kneels.
+- Signs that tell the story without words: Babylon mirrored in his eye until the lightning, its lights going out while he lies in the grass, the gate closing behind him, the crown held up to God.
+- The first picture is there at frame 0 (no fade), close on the crown.

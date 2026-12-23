@@ -111,3 +111,6 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - The same locks in every view: one long lock between the eyes, the same tufts on the crown, the same length at the neck. Count them.
 - One light per scene, so two shots next to each other never look like two different times of day.
 - Before the final render, put one still from every shot of him side by side and ask: is this the same boy?
+
+### Drama without disgust (the director, 23 Dec)
+- "Make it much more dramatic and less disgusting": suffering is shown with posture, light, weather and distance, not with ugly bodies. No veins, ribs, claws, dirt, sweat, tongues or strings of wet hair, in any video.
