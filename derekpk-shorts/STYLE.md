@@ -53,3 +53,6 @@ Set by the director on 22 Dec 2026.
 - Full figures use the same detailed head as the close-ups (`head2`), also when small. Never a simplified face.
 - Show size like Attack on Titan: the giant hazy and half hidden by clouds, people tiny and black in front.
 - Whole-body movement: draw the poses (contact, down, passing, push-off, flight), lean forward, cloth streaming behind, on twos to 24 drawings a second.
+- The villain needs a face that moves: jaw in at least 4 steps, teeth, tongue, deep creases, eye glowing under the helmet.
+- Light in hair: thin, broken up in 2 or 3 pieces, only a little lighter than the hair. Never one even zigzag (looks like a paper crown).
+- Backlight shots: figure dark, thin bright edge all the way round, haze between near and far.
