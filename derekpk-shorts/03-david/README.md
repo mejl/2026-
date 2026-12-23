@@ -32,3 +32,9 @@ The giant waits while the sun and moon race over him (0 to 1.3, `S.forty`), word
 ## Next to improve
 - `goliath` and `david` in `key.js` are the old figures: only used by the first test pictures.
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
+
+## Where the shots live
+- `edit.js`: the order of the shots (`TL`), camera, cinema bars, and most shots.
+- `throw.js` (climb and throw), `hit.js` (stone in the air, the hit, the fall), `giant.js` (the giant over the clouds and behind David).
+- Light: grey storm only in the first look at David and at the stream. From the run on, everything is the same low evening sun (`EVE` colours, `EVESKY`). His hair is black in every light.
+- The flash on a cut is weaker on faces (`FACES`), so a face can be read from the first frame.
