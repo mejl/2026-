@@ -26,7 +26,7 @@ Set by the director on 22 Dec 2026.
 
 ## Songs the director sends
 - Cut off the TikTok end jingle and silence, even out the volume, keep pitch and speed. Send back a clean m4a and time the animation to it.
-- The video file is delivered without the song; the director adds it inside the app.
+- The song goes in the video file (the director's choice from 23 Dec 2026).
 
 ## Chosen anime style: Attack on Titan (22 Dec 2026)
 - Liked by the director: the black-haired woman under the grey clouds and the man with closed eyes in firelight. Disliked: the Demon Slayer boy with the sword, the round cartoon boy, the first glittery boy.
@@ -100,3 +100,11 @@ Set by the director on 22 Dec 2026.
 - A giant is shown from far below: big legs, small head, mist at the knees, birds at the chest, David tiny and black in front.
 - Tense shots are tilted. Cinema bars in calm shots, and they snap open when the action starts.
 - Blurred sparks only near the sides and only warm: discs over a face look like dirt.
+
+## The same character in every shot (from the finished David edit)
+Seen by a viewer (Gemini): David's hair and shading shift between running from the side and the close-ups from the front. Two causes: the hair turned from black to rust brown in warm light, and the side and front hair were drawn separately with different shapes.
+- Before any shot is built, make one character sheet: front, side, behind and full figure next to each other, in every light the video uses. Fix the differences there.
+- Hair keeps its own colour in every light. Light may only change the shine, the edge and a slight tint of the skin. Shadow shapes on the face follow the same rule from every angle.
+- The same locks in every view: one long lock between the eyes, the same tufts on the crown, the same length at the neck. Count them.
+- One light per scene, so two shots next to each other never look like two different times of day.
+- Before the final render, put one still from every shot of him side by side and ask: is this the same boy?
