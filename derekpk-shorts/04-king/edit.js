@@ -21,7 +21,7 @@ function drawFrame(n){ const t=n/FP+1e-6, X=C0; reset(X); const f={seed:(n*17.13
   const hot=b>=48&&b<80, calm=b>=80, amp=(hot?4:calm?1.6:2.4)+15*ph, m={z:1.03+(calm?.035:.055)*u+.06*ph,x:amp*n1(t*(hot?7.3:2.6),1),y:amp*n1(t*(hot?6.7:2.3),2),r:.004*n1(t*2.1,5)+.010*ph*n1(t*9,7)}; const T=TILT[name]; if(T){ m.r+=T*(1.25-.6*u); m.z*=1+Math.abs(T)*.55; }
   // cuts: whip and zoom while everything falls, soft light in the calm parts
   if(hot&&name!=='black'){ const inn=Math.pow(clamp(1-ts/.15),2), out=ei(clamp(1-left/.11)), d=i%2?1:-1; if(b0!==48){ if(i%3===0){ f.of=[0,d*.28*inn]; f.db=[0,.36*inn]; } else if(i%3===1){ f.of=[-d*.36*inn,0]; f.db=[.40*inn,0]; } else { m.z*=1+.45*inn; f.zb=.42*inn; } } if(name!=='years'&&b1!==76&&b1!==80){ if((i+1)%3===2){ m.z*=1+.3*out; f.zb=(f.zb||0)+.3*out; } else f.db=[Math.max((f.db||[0,0])[0],(i+1)%3===1?.28*out:0),Math.max((f.db||[0,0])[1],(i+1)%3===0?.28*out:0)]; } }
-  if(b0===48){ const q=clamp(1-ts/.30); f.ba=1.6*q*q; f.zb=.55*Math.pow(q,1.6); f.fl=.75*Math.pow(clamp(1-ts/.20),1.6); f.fc=[1,.95,.82]; }
+  if(b0===48){ const q=clamp(1-ts/.30); f.ba=1.6*q*q; f.zb=.55*Math.pow(q,1.6); f.fl=.80*Math.pow(clamp(1-ts/.20),1.6); f.fc=[1,.98,.92]; f.ex=1.5*Math.pow(clamp(1-ts/.22),1.4); }
   s.draw(X,u,ts,m,o); reset(X); if(hot&&!s.cold&&name!=='years'&&name!=='black') bokeh(X,t,b0*7,'#ff9a42'); if(calm&&b0>=91) bokeh(X,t*.5,b0*5,'#ffd89a',6); reset(X);
   const soft=s.face?.40:1; if(pk>0&&b0!==48){ f.ex=(f.ex||0)+(hot?.85:.45)*pk*soft; if(hot){ const q=.10*pk*soft; f.db=[f.db?f.db[0]:0,Math.max(f.db?f.db[1]:0,q)]; f.sp=.015*pk*soft; } } if(hot&&ph>.05&&HIT(Math.floor(b))>=.5) f.gh=.30*ph*soft;
   if(name==='crownHit'&&ts<.10){ f.bw=1; f.inv=ts<.034?0:1; f.ex=0; }
