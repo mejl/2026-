@@ -89,3 +89,5 @@ Set by the director on 22 Dec 2026.
 - Faces act: eyes shut and snap open ON a beat, the head tips back in a roar, Goliath's eyes narrow. No face shot is one frozen drawing with only the camera moving.
 - Small round metal (rivets) is skipped in the ink-free pass (`if(!NOINK)`), or the shading filter smears it into dots.
 - No steam over a close-up face: it reads as smudges.
+- Clenched teeth (`mouth:'grit'`): small, angular, square with the corners slightly DOWN (a raised corner reads as a grin on a phone, a big arch as crying), 4 tooth lines at most. Big round teeth look like dentures, folds from nose to mouth make him old.
+- A giant hand is a heavy fist (`fistP` with Goliath's colours), never thin spread fingers. It lands on a beat, with clouds in front of the wrist and the same rim light as the head.
