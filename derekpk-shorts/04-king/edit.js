@@ -3,11 +3,11 @@ const P0=.43472, B0=.03, bt=b=>B0+b*P0, FRAMES=1548, CARD0=113;
 const TL=[[0,4,'roof'],[4,6,'wrath'],[6,8,'claw'],[8,10,'eat'],[10,14,'tiny'],
  [14,18,'flight'],[18,22,'roof',{pull:1,t0:3}],[22,24,'grasp'],[24,28,'turn'],[28,32,'army'],[32,36,'sleep'],[36,40,'eye',{at:.42,sh:'eye2',open:1}],[40,44,'crawl'],[44,48,'puddle'],
  [48,50,'heaven'],[50,51,'shock'],[51,52,'fly'],[52,54,'scream'],[54,57,'tree'],[57,58,'crownFall'],[58,60,'crownHit'],[60,62,'hands'],[62,64,'eyeTurn'],[64,67,'run'],[67,68,'glare'],[68,75,'years'],[75,76,'black'],[76,80,'howl'],
- [80,83,'predawn'],[83,86,'lift'],[86,89,'eyeBack'],[89,92,'tear'],[92,95,'dawn'],[95,99,'rise'],[99,104,'crownBack'],[104,113,'kneel']];
+ [80,83,'predawn'],[83,86,'lift'],[86,89,'eyeBack'],[89,92,'tear'],[92,99,'dawn'],[99,104,'crownBack'],[104,113,'kneel']];
 S.black={ draw(X,u,t){ X.fillStyle='#000'; X.fillRect(0,0,V,U); if(t<.13){ bolt(X,560,-60,33,1500); KD.tone(X,'#bcd0ff','screen',.35*(1-t/.13)); } } };
 const TILT={claw:.05,eat:-.05,turn:-.03,army:.03,crawl:-.03,puddle:.05,shock:.06,fly:-.07,scream:.08,crownFall:-.06,crownHit:.05,hands:-.05,eyeTurn:.06,run:.02,glare:-.06,grasp:.04,howl:-.07};
-const BARS=[[14,18],[32,48],[80,95]], barAt=b=>{ let v=0; for(const [a,c] of BARS) v=Math.max(v,Math.min(clamp((b-a)/.5),clamp((c-b)/.3))); return .055*sm(v); };
-const HIT=k=>k<14?(k===4||k===10?.5:0):k<48?((k-14)%4===0||k===24||k===23||k===28||k===32||k===40?.32:0):k<76?(k===57?0:k===58||k===53||k===63?1:k%4===0?1:k%2===0?.62:.22):k<80?(k%2?.2:.6):k===95||k===104?.5:0;
+const BARS=[[14,18],[32,48],[80,98]], barAt=b=>{ let v=0; for(const [a,c] of BARS) v=Math.max(v,Math.min(clamp((b-a)/.5),clamp((c-b)/(c===98?3:.3)))); return .055*sm(v); };
+const HIT=k=>k<14?(k===4||k===10?.5:0):k<48?((k-14)%4===0||k===24||k===23||k===28||k===32||k===40?.32:0):k<76?(k===57?0:k===58||k===53||k===63?1:k%4===0?1:k%2===0?.62:.22):k<80?(k%2?.2:.6):k===104?.5:0;
 // how the camera travels through a shot: start and end [zoom, x, y, turn], added to the hits and the shake. 'in' slows down at the end, 'out' speeds up, the rest runs evenly
 const MOVE={ claw:[[1.10,0,40,.02],[1.02,0,-20,0],'in'], eat:[[1.16,-20,30,-.03],[1.03,10,0,0],'in'], tiny:[[1.0,0,0,0],[1.12,0,-20,0]], turn:[[1.10,30,20,.03],[1.0,0,0,0],'in'], army:[[1.16,0,-60,.02],[1.0,0,0,0],'in'], crawl:[[1.0,30,0,0],[1.10,-30,-10,.01]], puddle:[[1.12,0,0,-.04],[1.0,0,0,.01],'in'], roof:[[1.0,0,0,0],[1.08,0,-10,0],'out'],
  };
