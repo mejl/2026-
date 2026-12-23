@@ -53,6 +53,12 @@ Everything new gets the prefix `k`/`king`/`K_` or lives in its own const object,
 - `king3d.js` is THE king: a sculpted head, so depth and likeness are the same from every angle. `k3Head({x,y,s,yaw,pitch,stage,light,eye,mouth,op,t,wind})` gives a plate for `layer()`. Light comes from the side he faces (so the near cheek falls into shadow round the cheekbone); give `L` only when a shot needs it.
 - Best angles: yaw 20-70 either way, pitch -12 to +17. Not yaw 90 (the eye breaks up); for a strict side view use `kingSide` from `king.js`.
 - `kingbody.js`: `kRoof()` (from behind, broad warrior's back, cloth is simulated) and `kBeastWalk(p)`. `world.js`: `K_babylon` (its own lens: `K_babylon.lens`).
-- `design.js`: the four look pictures (sent 23 Dec, waiting for the user's yes or no) (`KD.roof/glory/beast/humble`) with grass, rain, skies and glow to reuse in shots. Pictures in `look/`.
+- `design.js`: the four look pictures (APPROVED by the user 23 Dec 14:54: "Yes, animate the king") (`KD.roof/glory/beast/humble`) with grass, rain, skies and glow to reuse in shots. Pictures in `look/`.
 - Colour grade: use `gd:.22-.30` with the king; the full film grade turns his blue robe green.
 - Still to draw: kBeastEat, kKneel, the gate, the field, heaven opening, the great tree.
+
+## The edit (built 23 Dec, afternoon)
+- `shots.js`: every shot `S.name`. Drawings are kept with `dr('shot|key',f)`; `$|key` is kept for the whole film. New drawing 8 to 15 times a second, the camera moves every frame.
+- `edit.js`: `TL` = [from beat, to beat, shot, options]. Beat b is frame `.9 + 13.04*b`. Cuts, whips, shake on the beat, words, verse and end card live here.
+- `kingbody.js`: `kKneel(o)` (same man kneeling), `kHands({c,claws,beast,back,one,gold,cam})` (c = how far the fingers bend). `king3d.js`: `only:'crown'` (crown alone, spins round its middle), `lift` (crown that comes down on his head), `amber` 0..1 (eye colour), `nocrown` gives him loose hair.
+- `node render.js sheet prefix_ 60,95 480` draws single frames, `node render.js out.mp4` the film (about 4 pages at once), then `withsong.sh` and `deliver.sh`.
