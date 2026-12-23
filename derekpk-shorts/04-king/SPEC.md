@@ -47,3 +47,12 @@ Everything new gets the prefix `k`/`king`/`K_` or lives in its own const object,
 `bench.js` draws single pictures (example inside the file). `engine.js`: `still(fn,{t,cold,raw,w,...lens})`, `S`, `layer(X,plate,cam,parallax,alpha)`, `inCam`, `loop(n,fn)`, `pick(list,t,fps)`, `paint(fn)`, `CAM`.
 `fig.js`: `figPlate(draw,{grade,rims,ink,iw,titan})` turns a draw function into a plate with outline and edge light. `rims`: [dx,dy,alpha,softness,colour], the light comes from the side opposite to dx,dy.
 `head.js`: clouds (`cumulus`), `clump`/`clumps`, `shine`, `irisP`, `dusk`. `tools.js`: `pen` (tapered line), `lineP`, `fillP`, `within`, `cr` (smooth curve through points, in core.js).
+
+
+## Which file draws him (decided 23 Dec, session after the helpers)
+- `king3d.js` is THE king: a sculpted head, so depth and likeness are the same from every angle. `k3Head({x,y,s,yaw,pitch,stage,light,eye,mouth,op,t,wind})` gives a plate for `layer()`. Light comes from the side he faces (so the near cheek falls into shadow round the cheekbone); give `L` only when a shot needs it.
+- Best angles: yaw 20-70 either way, pitch -12 to +17. Not yaw 90 (the eye breaks up); for a strict side view use `kingSide` from `king.js`.
+- `kingbody.js`: `kRoof()` (from behind, broad warrior's back, cloth is simulated) and `kBeastWalk(p)`. `world.js`: `K_babylon` (its own lens: `K_babylon.lens`).
+- `design.js`: the four look pictures (sent 23 Dec, waiting for the user's yes or no) (`KD.roof/glory/beast/humble`) with grass, rain, skies and glow to reuse in shots. Pictures in `look/`.
+- Colour grade: use `gd:.22-.30` with the king; the full film grade turns his blue robe green.
+- Still to draw: kBeastEat, kKneel, the gate, the field, heaven opening, the great tree.
