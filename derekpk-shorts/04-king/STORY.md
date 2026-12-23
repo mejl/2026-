@@ -21,8 +21,8 @@ Version 3 (23 Dec, evening). The user's note: "Make it much more dramatic and le
 | 80-86 | calm | he drags himself forward through the dark grass; the first light falls, he lifts his face and reaches for it; the light moves over his face |
 | 86-95 | "for some reason I can't explain" | amber turns to grey-green (his mind comes back), one tear against the sun, the field at dawn |
 | 92-95 | the sun breaks out on beat 93 | thrown upright by the light, he shields his eyes with his arm, birds burst out of the grass, then he dares to lower the arm and reach for the sun |
-| 95-104 | | he stands up before the sun in the torn cloak; the crown comes down out of the light, lands on his head, and he is the king again (Daniel 4:36) |
-| 104-113 | "and that was when I ruled the world" | the roof of the first picture: he takes the crown off with his own hands, lays it down before the light, kneels, lifts both hands to the light in praise and bows with his arms over his chest. Verse: Daniel 4:37 |
+| 95-104 | | he gathers himself low on the ground, pushes himself up before the sun in the torn cloak and throws his arms wide; the crown comes down out of the light, lands on his head, and he is the king again (Daniel 4:36) |
+| 104-113 | "and that was when I ruled the world" | the roof of the first picture: he walks into the light with empty hands, takes the crown off, kneels and sets it on the floor himself, lifts both hands to the light in praise and bows with his arms over his chest. Verse: Daniel 4:37 |
 | 113- | | end card |
 
 The last picture mirrors the first one: same city, same man, arms wide against a deep bow. Amber eyes = his mind is gone (beats 6-86), grey-green = the king before and after.
