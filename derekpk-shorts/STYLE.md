@@ -59,3 +59,6 @@ Set by the director on 22 Dec 2026.
 - A scream: eyes wide open with white under the iris, brows pressed down on the eyes (angry, not scared), thin shadow lines between the brows, big round mouth with teeth and tongue, creases round it.
 - The big hit: one continuous angle. Eye opens wide as it comes, black and white frame, head thrown back, pieces flying almost still in the air, close-up, he tips out of the picture.
 - Cracks: sharp corners, dark line with a thin bright one inside. Never curved, never like lightning.
+- Eyes: ink ring, dark top, light amber bowl at the bottom, thin spokes, one big and two small lights. Brows press down on the lids when he is ready to fight. Mouth straight: corners up is a smirk, corners down looks worried. No short lines on the cheeks (reads as blushing).
+- Hair: tufts on the crown from every angle, never a smooth dome.
+- What he holds must meet the hand: check where cords and shafts start.
