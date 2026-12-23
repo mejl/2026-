@@ -81,7 +81,7 @@ function royalMesh(B,C,hair,HL,o){ const {P,Ch,sk,A,L,H}=B,M=MESH(); let id=40; 
   nets([egg(frame(H.at(0,.028,.012),H.y,H.z),[.076,.098,.095],.03),cone(H.at(0,-.04,-.045),H.at(0,-.095,-.070),.052,.030,.04),...both(s=>[ball(H.at(s*.060,-.010,-.060),.020,.02)]),cone(H.at(0,.015,-.092),H.at(0,-.030,-.112),.010,.014,.012),cone(H.at(-.045,.034,-.085),H.at(.045,.034,-.085),.014,.014,.012)],.0038,0,30,M);
   both(s=>{ const e=frame(H.at(s*.078,-.004,-.004),H.dir(0,1,.18),H.dir(s*1,0,.35)); nets([egg(e,[.017,.031,.008],.003),{...egg(frame(e.at(0,.002,.008),e.y,e.z),[.009,.020,.007],.004),sub:true}],.0024,0,31,M); return []; });
   nets([egg(frame(H.at(0,.040,.018),H.y,H.z),[.086,.096,.100],.03),cone(H.at(0,-.01,.045),H.at(.0,-.150,.075),.074,.060,.05)],.0055,4,49,M); locks(M,H,HL,hair,300);
-  if(!o.nocrown) crown3(frame(H.at(0,.058,.010),H.dir(0,1,.10),H.dir(0,-.10,1)),M,32); return M; }
+  if(o.crownAt) crown3(o.crownAt(B),M,32); else if(!o.nocrown) crown3(frame(H.at(0,.058,.010),H.dir(0,1,.10),H.dir(0,-.10,1)),M,32); return M; }
 const locks=(M,H,HL,hair,id)=>HL.forEach((l,i)=>lock3(hair[i],l.w,4,id+i,M,{flat:l.flat,up:H.dir(...l.up),seed:l.s,n:l.n,m:l.m,prof:l.prof,tw:l.tw||0}));
 // ---- the fallen king: dark tunic and the torn cloak
 function tornSim(pose,n,o){ const pre=o.pre||150,h=1/60,B0=pose(-pre*h),st=o.up!==false,mar=!!o.march,ni=51,nj=28,AM=o.AM||(st?2.40:1.60),r0=.155,ang=i=>lerp(-AM,AM,i/(ni-1)); let B=B0,col=fallCol(B); const setT=tm=>{ B=pose(tm-pre*h); col=fallCol(B); }, v0=j=>j/(nj-1), W=o.wind; const RA=a=>{ const k=Math.pow(Math.abs(Math.sin(Math.min(Math.abs(a),1.57))),1.3); return (st?lerp(mar?1.62:1.42,1.30,k):lerp(1.24,.70,k))*(1+.035*Math.sin(a*5+1)); };
