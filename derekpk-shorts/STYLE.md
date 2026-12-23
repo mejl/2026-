@@ -10,6 +10,8 @@ Set by the director on 22 Dec 2026.
 - Most earlier videos show a Bible verse on black (serif, small gold reference) just before the end card.
 
 ## How to work (learned from "Where He Walks")
+
+- **Ask the director as little as possible** (23 Dec 2026: "Stop asking me too much, if I don't answer after 2 hours you decide"). Make the small choices yourself and say what you chose. Ask only when it is really the director's choice, one question at a time. No answer after 2 hours: decide yourself and carry on. Never repeat the question.
 - Usage (the director, 23 Dec 2026): one work session an hour. When the 5-hour limit resets in 1 hour or less, go all in with big helper rounds. Otherwise work alone and save usage.
 - Show finished test pictures first, with zoomed crops of hands, arms, faces and feet. Build the rest only after the director says yes.
 - Look for faults the way a viewer does: every arm goes shoulder - elbow - wrist - hand, hands touch what they hold, feet stand on the ground.
