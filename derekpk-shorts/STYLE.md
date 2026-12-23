@@ -74,3 +74,5 @@ Set by the director on 22 Dec 2026.
 - Never put the word on top of the thing it names: move the picture so both can be seen.
 - Show why: soldiers who are afraid need the giant in the same picture.
 - Loose hair: uneven sizes and gaps, lying in the direction of the hair. Even spikes look like a gear wheel.
+- Time everything from a whole second of the song: the director can only pick 0:38, not 0:38.42. Measure the finished video against the song before sending.
+- The first frame is the cover and the hook: a full, strong picture, never black.

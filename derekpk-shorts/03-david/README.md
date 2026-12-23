@@ -1,4 +1,4 @@
-# 03: David and Goliath, anime edit (46.1 s, 1080x1440, 30 fps)
+# 03: David and Goliath, anime edit (46.4 s, 1080x1440, 30 fps)
 Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 small.mp4` for a file under 30 MB. Look at single frames: `node render.js sheet prefix_ 480,520,600 540`.
 
 ## Files
@@ -11,18 +11,17 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - `t1.html` to `t8.html`: test pages.
 
 ## Song
-- Sent by the director, not stored here and not in the video file. The director adds it in the app, starting at 0:38.
-- 125 bpm, beat 0.48 s. Beats in the video at 0.11 + 0.48 x k. Used part 38.42 to 84.54 s of the song, one piece.
-- 14.51 s last clap of the buildup, 15.49 s deep boom, 16.43 s full beat, then a strong hit every 1.92 s.
-- The video must end at 46.1 s, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
+- Sent by the director, not stored here and not in the video file. The director adds it in the app, starting at exactly 0:38 (video second 0 = song second 38.00).
+- 125 bpm, beat 0.48 s. Beats in the song at 0.53 + 0.48 x k (measured from the sound itself); `B0` in `edit.js` is half a frame earlier so the cut is never late. Used part 38.00 to 84.40 s of the song, one piece.
+- 14.93 s last clap of the buildup, 15.91 s deep boom, 16.85 s full beat, then a strong hit every 1.92 s.
+- The video must end at 46.5 s at the latest, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
 
 ## Story
-Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), the giant's foot slams down twice (21.2), David's hand takes the stone from the stream, fist and prayer (22.2), David runs (24.1), rushes at us with his arm over his mouth (24.6, `dashB`), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), the giant thrusts his spear into the lens (29.4), the spear hits the ground and David leaps off the blade (29.9), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
+The giant waits while the sun and moon race over him (0 to 1.3, `S.forty`), words with dark glimpses of the story behind them (to 15.3 s, `PEEK`), eye opens (15.9), David under the storm (16.8), Goliath from the front (18.8) and roaring (19.7), the two at sunset (20.7), the giant's foot slams down twice (21.6), David's hand takes the stone from the stream, fist and prayer (22.6), David runs (24.5), rushes at us with his arm over his mouth (25.0, `dashB`), sling (25.5), fast cuts of eyes (26.4), the giant over the clouds (28.4), running closer (29.3), the giant thrusts his spear into the lens (29.8), the spear hits the ground and David leaps off the blade (30.3), David from behind with the sling, the giant in front (30.3), shout and throw (32.2), stone (34.1), it comes at the giant's face (35.1), hit in black and white (36.0), head thrown back and helmet breaking (36.5), close (37.5), he tips over (38.0), hits the ground at sunset (38.9), quick look back (39.9), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.8), end card (44.1).
 
 ## The giant's finish
 `rough()` in `fig.js` (switched on with `titan:{}` in `figPlate` or `lit`) turns the clean shapes into what the real frames do: light and shadow meet in jagged brush strokes, blotchy metal and skin, thin brown lines, soft glow. `k` = length of the strokes, `mottle` = blotches, `lw` = line width. For David use `titan:dv()`: only his clothes get it (`only` = list of colours), never his face. The runner uses `RUNC`. Steam is `steam()`, breath is `breath()`, both in `edit.js`.
 
 ## Next to improve
-- The small David on the hill in the last shot (`S.end`) is still without the worn cloth finish.
 - `goliath` and `david` in `key.js` are the old figures: only used by the first test pictures.
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
