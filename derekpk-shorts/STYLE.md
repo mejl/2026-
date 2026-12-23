@@ -67,3 +67,7 @@ Set by the director on 22 Dec 2026.
 - Look at new shots at full size in the finished file, not only in small pictures.
 - Big, scary figures get the rough finish (`rough()`): jagged strokes where light meets shadow, blotches, thin brown lines, heat steam. Clean polygons with thick black lines look like a Western cartoon.
 - Lightning: one thick jagged main bolt that thins out, with branches that start on it. Never loose straight sticks.
+- David: hair shine in two tones, a big soft band with long teeth and a bright one inside it. Worn, blotchy cloth with small groups of short strokes at the folds. The face stays clean.
+- Best kind of shot: eyes over a sleeve or cloak, close and tilted, wind and rain across. Hide the mouth completely or show all of it.
+- No drawn hoops or loose curved strokes as shock waves: they look like rings or feathers. Flying pieces, light and rays are enough.
+- Look at small marks (cracks, scars) on their own: does the shape accidentally look like something else?
