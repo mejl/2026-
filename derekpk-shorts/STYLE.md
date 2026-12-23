@@ -136,3 +136,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 
 ### Drama without disgust (the director, 23 Dec)
 - "Make it much more dramatic and less disgusting": suffering is shown with posture, light, weather and distance, not with ugly bodies. No veins, ribs, claws, dirt, sweat, tongues or strings of wet hair, in any video.
+- 23 Dec 2026, night, the director: "It's not dramatic enough or emotional, right now it's just strange to watch, the animation is like unnatural, make look more realistic". So: **bodies move from recordings of real people** (`04-king/real.js`), never by sliding between made-up poses. Weight, hesitation, breath. Cloth hangs and drags; it does not fly like a board without a storm. Fewer things at once, so that one feeling at a time reads. A moving body is not enough: compare it with a real person before calling it good.
