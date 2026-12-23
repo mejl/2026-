@@ -50,3 +50,6 @@ Set by the director on 22 Dec 2026.
 - Head turned a little, so the far half of the face is narrower. Brows press down on the eyes, one long lock falls between the eyes, the nose is almost only a small shadow, one flat shadow on the far cheek. No bags or cheek lines: they make him old.
 - Hair is not a helmet: uneven top, tufts sticking out at the sides, spikes behind the neck.
 - Hands are bony: straight edges, hard knuckles, tendons. Never round sausage fingers.
+- Full figures use the same detailed head as the close-ups (`head2`), also when small. Never a simplified face.
+- Show size like Attack on Titan: the giant hazy and half hidden by clouds, people tiny and black in front.
+- Whole-body movement: draw the poses (contact, down, passing, push-off, flight), lean forward, cloth streaming behind, on twos to 24 drawings a second.
