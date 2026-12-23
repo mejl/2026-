@@ -20,6 +20,17 @@ Set by the director on 22 Dec 2026.
 - Only planned stillness: impact frames, a held breath of at most 1/3 second, the end card.
 - **Check it with numbers before sending:** measure how much the figure itself changes from frame to frame with the camera taken away. A shot where he does not change on most frames goes back to work.
 
+## One frame at a time, like the pros (the director, 23 Dec 2026)
+
+"To master this one and make it look like pro anime, I think you need to work super hard one frame at a time, isn't that what pros do?" Yes. The order for every scene:
+
+1. **Key poses first:** where does he start, what does he do, how does it end. The big moment lands on a beat or on a word.
+2. **In-betweens:** a new drawing for every frame between the keys. Body leads, then arms, then hands; cloak, sleeves and hair come late and swing on.
+3. **Go through the finished frames in a row,** next to each other and zoomed in: hands, feet, edges where cloth is cut off, jumps between two frames, frames where nothing changes. Fix, draw those frames again, look again.
+4. **Show it early:** send the director a short clip of the first good scenes instead of waiting for the whole film.
+
+Tools in `04-king/`: `actor.js` (key poses, body, simulated cloak, robe and hair), `live.js` (the performances, living faces with blinks and hair that lags behind), `frames.js` (draws film frames one by one and keeps the finished ones).
+
 ## How to work (learned from "Where He Walks")
 
 - **Ask the director as little as possible** (23 Dec 2026: "Stop asking me too much, if I don't answer after 2 hours you decide"). Make the small choices yourself and say what you chose. Ask only when it is really the director's choice, one question at a time. No answer after 2 hours: decide yourself and carry on. Never repeat the question.
