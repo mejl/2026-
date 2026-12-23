@@ -65,3 +65,5 @@ Set by the director on 22 Dec 2026.
 - Something stuck in the ground must still show its shape: only the point is buried, or a spear looks like a shovel.
 - Dust and cloud pictures need ragged sides, not just a ragged bottom, or a straight cut shows. Feet need grass over the sole.
 - Look at new shots at full size in the finished file, not only in small pictures.
+- Big, scary figures get the rough finish (`rough()`): jagged strokes where light meets shadow, blotches, thin brown lines, heat steam. Clean polygons with thick black lines look like a Western cartoon.
+- Lightning: one thick jagged main bolt that thins out, with branches that start on it. Never loose straight sticks.
