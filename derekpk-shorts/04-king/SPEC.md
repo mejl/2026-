@@ -62,3 +62,11 @@ Everything new gets the prefix `k`/`king`/`K_` or lives in its own const object,
 - `edit.js`: `TL` = [from beat, to beat, shot, options]. Beat b is frame `.9 + 13.04*b`. Cuts, whips, shake on the beat, words, verse and end card live here.
 - `kingbody.js`: `kKneel(o)` (same man kneeling), `kHands({c,claws,beast,back,one,gold,cam})` (c = how far the fingers bend). `king3d.js`: `only:'crown'` (crown alone, spins round its middle), `lift` (crown that comes down on his head), `amber` 0..1 (eye colour), `nocrown` gives him loose hair.
 - `node render.js sheet prefix_ 60,95 480` draws single frames, `node render.js out.mp4` the film (about 4 pages at once), then `withsong.sh` and `deliver.sh`.
+
+## Pen work on the face (23 Dec, 17:25, after putting him next to real frames again)
+- Shocked or screaming: pen hatching on the forehead, under the brows and under the eyes, a dark airbrushed shadow round the eyes, small sweat drops.
+- Angry or beast: short hatching under the eyes and the dark shadow, no sweat. Tears and humble: faint warm hatching on the cheeks.
+- Pen strokes are uneven (length, gap, height). Evenly spaced strokes look like a comb.
+- Hair: near black with a slightly lighter lit side and long thin strands. No shiny band across hair or beard.
+- After the crown comes back: open soft lids, inner brows up, no crease between the brows, chin level.
+- The crawl: the shoulder blade rises over the spine on the loaded arm, chest and hips move in turn, the feet follow a quarter step after the hands.
