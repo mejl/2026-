@@ -78,3 +78,6 @@ Set by the director on 22 Dec 2026.
 - The first frame is the cover and the hook: a full, strong picture, never black.
 - Hair close to the head: about 1.5 times as wide as the face, not twice. No small marks beside the mouth (old man), no short upright strokes on the cheeks (blushing).
 - Check movement as a strip of 12 frames in a row: a figure that keeps one pose for half a second looks frozen.
+- A cross must show more stem below the bar than above it, also when a figure stands in front of it: otherwise it reads as upside down.
+- Capes always move in the wind (`windy(n,fn)`), also when the figure stands still.
+- When the camera follows a jump, check the bottom and side edges of every frame: painted skies end at 1310.
