@@ -333,7 +333,7 @@ function figure(o){ if(o.only==='crown'&&K3R.PIV[1]===560){ const k=K3R.PIV.slic
   const beast=o.stage==='beast';
   for(const s of LONE?[]:[-1,1]){ const e=eyeP(s,0,0), nz=C.dir([Math.sin(.2)*s,0,Math.cos(.2)])[2]; if(nz<-.35) continue; const c=lay(), Y=c.x; eye(Y,C,s,o,pal); 
     // brow: heavy and straight, with a few rough corners
-    const an=o.eye==='angry'?1:o.eye==='wild'?.25:0, sad=o.eye==='tears'||(o.stage==='humble'&&o.eye==='closed')?1:0, by=(x,y)=>{ const u=(x-30)/175; return y+an*lerp(20,-8,u)+sad*lerp(-13,9,u)+(o.eye==='wild'?-9:0); };
+    const an=o.eye==='angry'?1:o.eye==='wild'?.25:0, sad=o.eye==='tears'||(o.stage==='humble'&&o.eye==='closed')?1:o.stage==='humble'?.8:0, by=(x,y)=>{ const u=(x-30)/175; return y+an*lerp(20,-8,u)+sad*lerp(-13,9,u)+(o.eye==='wild'?-9:0); };
     const top=[[27,560],[37,545],[54,532],[98,517],[142,507],[176,508],[204,527]], bot=[[204,528],[176,525],[143,529],[104,540],[76,551],[58,560],[49,556],[42,565],[34,562],[30,566]]; const br=crv(top,2).concat(crv(bot,2)); const B=br.map(([x,y])=>C.pr(S(s*x,by(x,y),1)));
     poly(Y,B,css(mix2(pal.hair,pal.hairS,.6))); for(const [x,y,dx,dy] of [[196,514,18,10]]) stroke(Y,[[x,y+6],[x+dx*.5,y+dy*.5],[x+dx,y+dy]].map(([a,b],i)=>{ const q=C.pr(S(s*a,by(a,b),1)); return [q[0],q[1],[6,4,.6][i]*C.s]; }),pal.hairS);
     if(s===1){ // the old scar: cuts the brow, crosses the lid, ends on the cheek
