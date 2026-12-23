@@ -6,7 +6,7 @@ Set by the director on 22 Dec 2026.
 - **Delivery:** the finished file is sent in the chat (max about 30 MB). That is the only way the director can watch it.
 - **Never** show or mention the GitHub username anywhere.
 - **End card, the same every time:** black, "Created with <model>" / "Effort: <level>" / line with a diamond / "Directed by DerekPK".
-  Use `endcard/card.html`: `draw('Claude Opus 5.6','Extra', alpha)`. Name the model and effort that really made the video.
+  Use `endcard/card.html`: `draw('Claude Opus 5.6','Extra', alpha)`. Name the model and effort that really made the video. From 23 Dec 2026 the director uses Extra with Ultracode: write `Effort: Extra Ultracode` (videos finished before that keep `Effort: Extra`).
 - Most earlier videos show a Bible verse on black (serif, small gold reference) just before the end card.
 
 ## How to work (learned from "Where He Walks")
