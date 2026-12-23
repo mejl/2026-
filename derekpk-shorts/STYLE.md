@@ -62,3 +62,6 @@ Set by the director on 22 Dec 2026.
 - Eyes: ink ring, dark top, light amber bowl at the bottom, thin spokes, one big and two small lights. Brows press down on the lids when he is ready to fight. Mouth straight: corners up is a smirk, corners down looks worried. No short lines on the cheeks (reads as blushing).
 - Hair: tufts on the crown from every angle, never a smooth dome.
 - What he holds must meet the hand: check where cords and shafts start.
+- Something stuck in the ground must still show its shape: only the point is buried, or a spear looks like a shovel.
+- Dust and cloud pictures need ragged sides, not just a ragged bottom, or a straight cut shows. Feet need grass over the sole.
+- Look at new shots at full size in the finished file, not only in small pictures.
