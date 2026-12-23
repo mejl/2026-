@@ -7,7 +7,8 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - `voice/`: buildup spoken by the free voice "Adam" (am_adam, Kokoro-82M, Apache 2.0). `voice.py` makes the sound and `words.js` (time of every word). Needs the model files, not stored here.
 - `run.js`: David running, seen from the side (`davidRun(p)`, p = place in the step cycle).
 - `side.js`: Goliath from the side, roaring with the spear up (`goliathS(o,{tilt,shock,dead,hit})`: o = how open the mouth is, tilt = head thrown back, hit = helmet broken), the king's sword, shield and helmet left in the grass (`leftArms`), David from behind with the sling (`davidB(t)`).
-- `t1.html` to `t7.html`: test pages.
+- `hand.js`: David's hand reaching into the stream (`handTake(g)`, 0 open, 1 closed). `footG` in `side.js` is the giant's foot, `S.stomp` the shot.
+- `t1.html` to `t8.html`: test pages.
 
 ## Song
 - Sent by the director, not stored here and not in the video file. The director adds it in the app, starting at 0:38.
@@ -16,11 +17,9 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - The video must end at 46.1 s, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
 
 ## Story
-Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), stone in the stream, fist and prayer (22.2), David runs (24.1), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
+Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), the giant's foot slams down twice (21.2), David's hand takes the stone from the stream, fist and prayer (22.2), David runs (24.1), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
 
 ## Next to improve
-- Picking up the stone: his hand going into the water.
-- Goliath throwing or striking with the spear, and his whole body moving (he only stands and falls).
-- The first 3 frames of the black and white hit are still a smear (camera blur on top of the threshold): turn the blur off there.
+- Goliath throwing or striking with the spear (he walks and falls, but never attacks).
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
-- The stone in the close-ups is a round ball with a wavy edge: give it flat sides and harder shadows.
+- The other stones in the stream still have a soft painted edge, the hero stone has hard flat sides: make them match.
