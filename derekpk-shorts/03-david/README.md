@@ -6,7 +6,7 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - `front.js`: David from the front (`davidF`, calm or shouting) and his fist round the stone (`fistP`). `head.js`: David from the side (`david2`), clouds. `plates.js`: Goliath, eye, stream, stone, David seen whole (`davidS`), grass. `key.js`: Goliath seen whole, sunset, light edges. `fig.js`: figure layers. `card.js`: end card. `tools.js`, `face.js`, `aot.js`: pens and older parts still used.
 - `voice/`: buildup spoken by the free voice "Adam" (am_adam, Kokoro-82M, Apache 2.0). `voice.py` makes the sound and `words.js` (time of every word). Needs the model files, not stored here.
 - `run.js`: David running, seen from the side (`davidRun(p)`, p = place in the step cycle).
-- `side.js`: Goliath from the side, roaring with the spear up (`goliathS(o,{tilt,shock,dead,hit})`: o = how open the mouth is, tilt = head thrown back, hit = helmet broken), the king's sword, shield and helmet left in the grass (`leftArms`), David from behind with the sling (`davidB(t)`).
+- `side.js`: Goliath from the side, roaring with the spear up (`goliathS(o,{tilt,shock,dead,hit})`: o = how open the mouth is, tilt = head thrown back, hit = helmet broken), the king's sword, shield and helmet left in the grass (`leftArms`), David from behind with the sling (`davidB(t)`), the whole giant (`goliathW`), his foot (`footG`), his spear thrust (`stabG`) and the spear in the ground (`spearHit`).
 - `hand.js`: David's hand reaching into the stream (`handTake(g)`, 0 open, 1 closed). `footG` in `side.js` is the giant's foot, `S.stomp` the shot.
 - `t1.html` to `t8.html`: test pages.
 
@@ -17,11 +17,10 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - The video must end at 46.1 s, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
 
 ## Story
-Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), the giant's foot slams down twice (21.2), David's hand takes the stone from the stream, fist and prayer (22.2), David runs (24.1), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), the giant thrusts his spear into the lens (29.4), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
+Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), the giant's foot slams down twice (21.2), David's hand takes the stone from the stream, fist and prayer (22.2), David runs (24.1), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), the giant thrusts his spear into the lens (29.4), the spear hits the ground and David runs up it (29.9), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
 
 ## Next to improve
-- Goliath in the sunset shot (`S.wide`, `goliath`) has a curved plume, in every other shot his helmet has red spikes: draw the spikes there too.
-- The side-view scream: the mouth is small next to the front scream, open it wider.
-- David dodging the spear, and the spear hitting the ground next to him.
+- After the giant hits the ground there is only dust for half a second (39.0 to 39.4): let David stand in it.
+- `goliath` and `david` in `key.js` are the old figures: only used by the first test pictures.
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
 - The other stones in the stream still have a soft painted edge, the hero stone has hard flat sides: make them match.
