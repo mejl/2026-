@@ -81,3 +81,5 @@ Set by the director on 22 Dec 2026.
 - A cross must show more stem below the bar than above it, also when a figure stands in front of it: otherwise it reads as upside down.
 - Capes always move in the wind (`windy(n,fn)`), also when the figure stands still.
 - When the camera follows a jump, check the bottom and side edges of every frame: painted skies end at 1310.
+- David's hair: round smooth dome, one lock lying flat, long locks falling down along the face, parted fringe with one long strand between the eyes. Never two tufts on top (horns), never spikes standing out sideways or down the back (saw teeth).
+- Nobody stands like a statue: standing giants breathe, eyes flare on the beat.
