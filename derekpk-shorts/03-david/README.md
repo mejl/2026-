@@ -20,6 +20,7 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath from the front (18.4) and roaring (19.3), the two at sunset (20.3), the giant's foot slams down twice (21.2), David's hand takes the stone from the stream, fist and prayer (22.2), David runs (24.1), sling (25.1), fast cuts of eyes (26.0), the giant over the clouds (28.0), running closer (28.9), the giant thrusts his spear into the lens (29.4), David from behind with the sling, the giant in front (29.9), shout and throw (31.8), stone (33.7), it comes at the giant's face (34.7), hit in black and white (35.6), head thrown back and helmet breaking (36.1), close (37.1), he tips over (37.6), hits the ground at sunset (38.5), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
 
 ## Next to improve
+- The fist (`S.fist`) has grey skin right after the warm brown hand in the stream: give both the same skin.
 - David dodging the spear, and the spear hitting the ground next to him.
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
 - The other stones in the stream still have a soft painted edge, the hero stone has hard flat sides: make them match.
