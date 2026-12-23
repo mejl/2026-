@@ -1,6 +1,8 @@
 # 03: David and Goliath, anime edit (46.4 s, 1080x1440, 30 fps)
 Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 small.mp4` for a file under 30 MB. Look at single frames: `node render.js sheet prefix_ 480,520,600 540`.
 
+**Finished 23 Dec 2026.** The video DerekPK chose to upload was made from commit `8f31b9c`. The code after that has newer, untested changes (drop, light, hair) that are not in the uploaded video: check out `8f31b9c` to make the same video again.
+
 ## Files
 - `edit.js` + `edit.html`: the edit. Shots `S.*`, order `TL` (in beats of the song), words, lens effects (blur, flash, colour split, warp), end.
 - `front.js`: David from the front (`davidF`, calm or shouting) and his fist round the stone (`fistP`). `head.js`: David from the side (`david2`), clouds. `plates.js`: Goliath, eye, stream, stone, David seen whole (`davidS`), grass. `key.js`: Goliath seen whole, sunset, light edges. `fig.js`: figure layers. `card.js`: end card. `tools.js`, `face.js`, `aot.js`: pens and older parts still used.
