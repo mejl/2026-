@@ -56,3 +56,6 @@ Set by the director on 22 Dec 2026.
 - The villain needs a face that moves: jaw in at least 4 steps, teeth, tongue, deep creases, eye glowing under the helmet.
 - Light in hair: thin, broken up in 2 or 3 pieces, only a little lighter than the hair. Never one even zigzag (looks like a paper crown).
 - Backlight shots: figure dark, thin bright edge all the way round, haze between near and far.
+- A scream: eyes wide open with white under the iris, brows pressed down on the eyes (angry, not scared), thin shadow lines between the brows, big round mouth with teeth and tongue, creases round it.
+- The big hit: one continuous angle. Eye opens wide as it comes, black and white frame, head thrown back, pieces flying almost still in the air, close-up, he tips out of the picture.
+- Cracks: sharp corners, dark line with a thin bright one inside. Never curved, never like lightning.
