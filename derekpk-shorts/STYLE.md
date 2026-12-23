@@ -71,3 +71,6 @@ Set by the director on 22 Dec 2026.
 - Best kind of shot: eyes over a sleeve or cloak, close and tilted, wind and rain across. Hide the mouth completely or show all of it.
 - No drawn hoops or loose curved strokes as shock waves: they look like rings or feathers. Flying pieces, light and rays are enough.
 - Look at small marks (cracks, scars) on their own: does the shape accidentally look like something else?
+- Never put the word on top of the thing it names: move the picture so both can be seen.
+- Show why: soldiers who are afraid need the giant in the same picture.
+- Loose hair: uneven sizes and gaps, lying in the direction of the hair. Even spikes look like a gear wheel.

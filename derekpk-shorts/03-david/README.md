@@ -23,7 +23,6 @@ Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye ope
 `rough()` in `fig.js` (switched on with `titan:{}` in `figPlate` or `lit`) turns the clean shapes into what the real frames do: light and shadow meet in jagged brush strokes, blotchy metal and skin, thin brown lines, soft glow. `k` = length of the strokes, `mottle` = blotches, `lw` = line width. For David use `titan:dv()`: only his clothes get it (`only` = list of colours), never his face. The runner uses `RUNC`. Steam is `steam()`, breath is `breath()`, both in `edit.js`.
 
 ## Next to improve
-- The small David on the hill in the last shot (`S.end`) and David from behind are still without the worn cloth finish.
+- The small David on the hill in the last shot (`S.end`) is still without the worn cloth finish.
 - `goliath` and `david` in `key.js` are the old figures: only used by the first test pictures.
 - `S.crack`, `S.dead` and `cracks()` are not used any more.
-- The other stones in the stream still have a soft painted edge, the hero stone has hard flat sides: make them match.
