@@ -83,3 +83,6 @@ Set by the director on 22 Dec 2026.
 - When the camera follows a jump, check the bottom and side edges of every frame: painted skies end at 1310.
 - David's hair: round smooth dome, one lock lying flat, long locks falling down along the face, parted fringe with one long strand between the eyes. Never two tufts on top (horns), never spikes standing out sideways or down the back (saw teeth).
 - Nobody stands like a statue: standing giants breathe, eyes flare on the beat.
+- Goliath's crest is a brush of thick horsehair (`plumeP`): smooth arc, thin uneven bristles, a lit band. Never a row of triangles. His beard ends in thin curved locks.
+- The stone in his forehead is angular and fills the hole: a round one in a dark hole looks like a third eye.
+- A screaming mouth moves (`op` in headF/head2, `YELL` in edit.js).
