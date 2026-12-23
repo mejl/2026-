@@ -2,7 +2,7 @@
 const P0=.43472, B0=.03, bt=b=>B0+b*P0, FRAMES=1548, CARD0=113;
 const TL=[[0,4,'roof'],[4,6,'claw'],[6,8,'eye',{at:.10}],[8,10,'eat'],[10,14,'tiny'],
  [14,18,'flight'],[18,22,'roof',{pull:1,t0:3}],[22,24,'grasp'],[24,28,'turn'],[28,32,'army'],[32,36,'sleep',{at:9}],[36,40,'eye',{at:.42,sh:'eye2',open:1}],[40,44,'crawl'],[44,48,'puddle'],
- [48,50,'heaven'],[50,52,'shock'],[52,54,'fly'],[54,56,'scream'],[56,58,'crownFall'],[58,60,'crownHit'],[60,62,'hands'],[62,64,'eyeTurn'],[64,67,'run'],[67,68,'glare'],[68,75,'years'],[75,76,'black'],[76,80,'howl'],
+ [48,50,'heaven'],[50,51,'shock'],[51,52,'fly'],[52,54,'scream'],[54,57,'tree'],[57,58,'crownFall'],[58,60,'crownHit'],[60,62,'hands'],[62,64,'eyeTurn'],[64,67,'run'],[67,68,'glare'],[68,75,'years'],[75,76,'black'],[76,80,'howl'],
  [80,84,'dew'],[84,88,'lift'],[88,91,'eyeBack'],[91,95,'tear'],[95,99,'rise'],[99,104,'crownBack'],[104,113,'kneel']];
 TL[2][3].open=1;
 S.black={ draw(X,u,t){ X.fillStyle='#000'; X.fillRect(0,0,V,U); if(t<.13){ bolt(X,560,-60,33,1500); KD.tone(X,'#bcd0ff','screen',.35*(1-t/.13)); } } };
