@@ -96,7 +96,7 @@ function wide(X,u,t,m){ const k=t-B1, fi=Math.floor(k*30+.4), hit=k>=-.012, e=eo
   inCam(X,c,.62,Z=>{ Z.save(); Z.translate(0,750); put(Z,cityT()); Z.restore(); });
   if(hit&&q>0) inCam(X,c,.62,Z=>{ Z.save(); Z.globalCompositeOperation='multiply'; Z.globalAlpha=clamp(q*1.6)*.85; Z.translate(960,1190); Z.scale(1,.30); Z.fillStyle=rg(Z,0,0,40,680,[[0,'#2a0e12'],[.5,'#6a3428'],[1,'#ffffff']]); Z.fillRect(-700,-700,1400,1400); Z.restore(); });
   if(hit) KD.tone(X,'#ffcf90','screen',.10*jolt);
-  inCam(X,c,1,Z=>{ put2(Z,roofEdge()); at(Z,kingP(Math.floor(t*10)%12),545,1352,.22); });
+  inCam(X,c,1,Z=>{ put2(Z,roofEdge()); at(Z,live.body(ACTS.tree(),live.F(t),{light:{aa:2}},{iw:1.6,ink:'#120a0c',grade:['rgba(20,8,14,.70)'],rims:[[0,-7,1,1,'#ffc070'],[-6,-3,.8,1,'#ff9a4a']]}),545,1352,.22); });
   if(hit) chips(X,k+.05,560,900,150,11); layer(X,nearP(),{...c,z:c.z+.25*q},1.8);
   if(hit&&q>.15) hail(X,t,640,980,34,'255,220,170',.34*q,560,.004);
   leaves(X,t,hit?90:26,7,{v:hit?[-900,700]:[-260,160]}); embers(X,t,hit?60:26,'#ffc070',hit?[.5,-1]:[-.4,-.4],hit?700:220); }
@@ -136,7 +136,7 @@ function slam(X,u,t,m){ const h=Math.max(0,t-B2+.005), fi=Math.floor((t-B2)*30+.
   if(!fall) inCam(X,c,.66,Z=>{ KD.glow(Z,700,1000,620,'#ff9a48',.62*J+.12); put2(Z,blast(k,0)); });
   inCam(X,c,.85,Z=>{ const lay=(a,al,d)=>{ Z.save(); Z.globalAlpha=al; Z.translate(262,992); Z.rotate(-a); Z.scale(1.22,1.22); Z.translate(-262,-992); put(Z,logP()); if(d){ Z.globalAlpha=al*d; put(Z,dark('log',logP,'#12060a')); } Z.restore(); }; if(fall){ lay(.17,.35,0); lay(.13,.5,0); lay(.09,1,dk); } else lay(.022*Math.max(0,Math.sin(clamp((h-.05)/.18)*Math.PI)),1,dk); KD.glow(Z,268,985,240,'#ffdf9c',.50); });
   if(!fall) inCam(X,c,.92,Z=>put2(Z,blast(k,1)));
-  inCam(X,c,1,Z=>{ KD.glow(Z,265,1180,240,'#ff9c50',.30); Z.translate(0,-52); Z.fillStyle='#0c0509'; Z.fillRect(-90,1480,1260,120); put2(Z,roofEdge(1)); at(Z,kingK(Math.floor(h*12)%6),265,1352,.25); });
+  inCam(X,c,1,Z=>{ KD.glow(Z,265,1180,240,'#ff9c50',.30); Z.translate(0,-52); Z.fillStyle='#0c0509'; Z.fillRect(-90,1480,1260,120); put2(Z,roofEdge(1)); at(Z,live.body(ACTS.tree(),live.F(t),{light:{aa:2}},{iw:1.7,ink:'#120a0c',grade:['rgba(20,8,14,.62)'],rims:[[0,-9,1,1,'#ffd9a0'],[-7,-4,.9,1,'#ff9a4a'],[7,-4,.9,1,'#ffb060']]}),265,1352,.25); });
   if(!fall){ chips(X,h+.03,860,1090,120,83,{a0:-Math.PI*.95,a1:Math.PI*.9,w:620,h:120}); hail(X,t,760,1090,40,'255,214,160',.55*J+.04,300,.003); }
   leaves(X,t,110,57,{v:[-1100,-500],s:1.15}); embers(X,t,60,'#ffc070',[-.8,-.8],900); }
 S.tree={ face:1, lens:{gd:.22,cn:.28,bl:.62,vg:.28,sat:1.08}, draw(X,u,t,m){ if(t<B2-.045) wide(X,u,t,m); else slam(X,u,t,m); } };

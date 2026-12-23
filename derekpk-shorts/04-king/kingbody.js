@@ -377,7 +377,7 @@ function kHands(o={}){ const r=memo('hands'+JSON.stringify(o),()=>{ const M=MESH
     if(a.rings) for(const [f,k] of a.rings){ const j=h.J[f],R=.0100*h.s*j.k; hoop(frame(mx(j.b,j.a1,k),j.q0,j.u1),[[R,-.0030],[R*1.16,-.0026],[R*1.20,0],[R*1.16,.0026],[R,.0030]],3,id++,M,{n:26,rz:.95}); }
     if(a.sleeve) sleeve3(M,a.E,a.W,id,a.sleeve); id+=4; }
   const cam=camera({eye:[0,.06,1.9],at:[0,.045,0],fov:15.5,c:[540,720],...(o.cam||{})}),C=o.mixTo?mixC(HANDC[o.pal||'gold'],HANDC[o.mixTo[0]],o.mixTo[1]):HANDC[o.pal||'gold']; return render(M,cam,{L:[-.55,.62,.42],D:[-.2,.6,.75],th:.14,td:-.10,R1:[-.7,.6,2.6,.8,'#ffe2a0'],refl:'#1a1014',ink:'#0e0a0e',lw:1.15,air:1.1,aa:4,log:o.log,...(o.light||{}),C}); }); return (Y,m)=>put(Y,r,m); }
-return {kRoof,kBeastWalk,kKneel,kHands,walkPose,head3,ear3,hang,spl,ink3,V3,ad,sb,ml,dt,cx,ln3,nm,mx,ma,rot,frame,cone,ball,egg,box,chain,joinF,MESH,nets,sheet,lock3,hoop,camera,render,put,torso,arm3,leg3,foot3,hand3,ik,both,gpu,...(typeof XTRA==='object'?XTRA:{})}; })();
+return {I_:{weave,calm,ring,pleat,pieces,foldInk,SKIRTF,CLOAKF,SLEEVEF,crown3,folds,FHAIR,fallCol,limbAt,walkPose,staggerPose,ROYAL,GOLDL,NOIR,FALLL,bendOf,sm},kRoof,kBeastWalk,kKneel,kHands,walkPose,head3,ear3,hang,spl,ink3,V3,ad,sb,ml,dt,cx,ln3,nm,mx,ma,rot,frame,cone,ball,egg,box,chain,joinF,MESH,nets,sheet,lock3,hoop,camera,render,put,torso,arm3,leg3,foot3,hand3,ik,both,gpu,...(typeof XTRA==='object'?XTRA:{})}; })();
 const kRoof=K_B.kRoof, kBeastWalk=K_B.kBeastWalk, kKneel=K_B.kKneel, kHands=K_B.kHands;
 const K_BG={ a(X,t=0){ // simple stand-in for the world: evening sky, hazy city, roof edge
   X.drawImage(memoBG('a',()=>paint(z=>{ const a=SUN,b=SR,c=SKYSEED; SUN=[250,700]; SR=120; SKYSEED=37; sky(z); SUN=a; SR=b; SKYSEED=c; })),-OX,-OY,PW,PH); } };
