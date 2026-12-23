@@ -3,9 +3,9 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 
 ## Files
 - `edit.js` + `edit.html`: the edit. Shots `S.*`, order `TL` (in beats of the song), words, lens effects (blur, flash, colour split, warp), end.
-- `head.js`: David in the chosen look (`david2`), clouds. `plates.js`: Goliath, eye, stream, stone, David seen whole (`davidS`), grass. `key.js`: Goliath seen whole, sunset, light edges. `fig.js`: figure layers. `card.js`: end card. `tools.js`, `face.js`, `aot.js`: pens and older parts still used.
+- `front.js`: David from the front (`davidF`, calm or shouting) and his fist round the stone (`fistP`). `head.js`: David from the side (`david2`), clouds. `plates.js`: Goliath, eye, stream, stone, David seen whole (`davidS`), grass. `key.js`: Goliath seen whole, sunset, light edges. `fig.js`: figure layers. `card.js`: end card. `tools.js`, `face.js`, `aot.js`: pens and older parts still used.
 - `voice/`: buildup spoken by the free voice "Adam" (am_adam, Kokoro-82M, Apache 2.0). `voice.py` makes the sound and `words.js` (time of every word). Needs the model files, not stored here.
-- `t1.html` to `t3.html`: test pages.
+- `t1.html` to `t4.html`: test pages.
 
 ## Song
 - Sent by the director, not stored here and not in the video file. The director adds it in the app, starting at 0:38.
@@ -14,8 +14,8 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - The video must end at 46.1 s, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
 
 ## Story
-Words on black (0 to 14.9 s), eye opens (15.5), David under the storm (16.4), Goliath (18.4), the two at sunset (20.3), stone in the stream and prayer (22.2), sling (24.1), fast cuts of eyes (26.0), sling again (29.9), shout and throw (31.8), stone (33.7), hit in black and white (35.6), helmet cracks (36.1), giant falls (37.6), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
+Words with dark glimpses of the story behind them (0 to 14.9 s, `PEEK`), eye opens (15.5), David under the storm (16.4), Goliath (18.4), the two at sunset (20.3), stone in the stream, fist and prayer (22.2), sling (24.1), fast cuts of eyes (26.0), sling again (29.9), shout and throw (31.8), stone (33.7), hit in black and white (35.6), helmet cracks (36.1), giant falls (37.6), quick look back (39.5), David by the cross, "The battle is the LORD's", 1 Samuel 17:47 (41.4), end card (43.8).
 
 ## Next to improve
-- David is almost always seen from the same side: add new angles (front, hand with stone, sling from behind, running).
+- More angles of David: sling from behind, running, picking up the stone.
 - Goliath is one front picture used several times: add his spear arm, a shout, a low angle.

@@ -43,3 +43,10 @@ Set by the director on 22 Dec 2026.
 - Cuts are fast pans or zooms with blur. The blur mirrors at the edges so no picture edge ever shows.
 - Light burns out to white, never yellow-green. No strobing: at most two flips in the black-and-white hit.
 - Zoom in on small figures too: they need a face, hands and clean arms.
+- The first frame is never plain black: glowing eyes or something moving from frame 0.
+- Behind key words, a dark glimpse (about half bright) of the story. Never let a word cover eyes or a head.
+
+## Faces and hands from the front (checked against real frames)
+- Head turned a little, so the far half of the face is narrower. Brows press down on the eyes, one long lock falls between the eyes, the nose is almost only a small shadow, one flat shadow on the far cheek. No bags or cheek lines: they make him old.
+- Hair is not a helmet: uneven top, tufts sticking out at the sides, spikes behind the neck.
+- Hands are bony: straight edges, hard knuckles, tendons. Never round sausage fingers.
