@@ -86,3 +86,6 @@ Set by the director on 22 Dec 2026.
 - Goliath's crest is a brush of thick horsehair (`plumeP`): smooth arc, thin uneven bristles, a lit band. Never a row of triangles. His beard ends in thin curved locks.
 - The stone in his forehead is angular and fills the hole: a round one in a dark hole looks like a third eye.
 - A screaming mouth moves (`op` in headF/head2, `YELL` in edit.js).
+- Faces act: eyes shut and snap open ON a beat, the head tips back in a roar, Goliath's eyes narrow. No face shot is one frozen drawing with only the camera moving.
+- Small round metal (rivets) is skipped in the ink-free pass (`if(!NOINK)`), or the shading filter smears it into dots.
+- No steam over a close-up face: it reads as smudges.
