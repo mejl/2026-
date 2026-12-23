@@ -11,7 +11,8 @@ Render: `node render.js out.mp4` (about 2.5 min), then `./deliver.sh out.mp4 sma
 - `t1.html` to `t8.html`: test pages.
 
 ## Song
-- Sent by the director, not stored here and not in the video file. The director adds it in the app, starting at exactly 0:38 (video second 0 = song second 38.00).
+- Sent by the director, never stored here. The director wants it IN the finished video file: `./withsong.sh small.mp4 song.mp4 out.mp4` mixes it in from exactly 0:38 (video second 0 = song second 38.00), quieter under the voice, full from the drop, faded out under the end card. The song is not altered.
+- The download has extra sound only after the song ends (last seconds of the file). The part we use holds none of it.
 - 125 bpm, beat 0.48 s. Beats in the song at 0.53 + 0.48 x k (measured from the sound itself); `B0` in `edit.js` is half a frame earlier so the cut is never late. Used part 38.00 to 84.40 s of the song, one piece.
 - 14.93 s last clap of the buildup, 15.91 s deep boom, 16.85 s full beat, then a strong hit every 1.92 s.
 - The video must end at 46.5 s at the latest, end card included: the next verse is not allowed (prayer to "the ones up above"). Also left out: "master of my sea".
@@ -21,6 +22,12 @@ The giant waits while the sun and moon race over him (0 to 1.3, `S.forty`), word
 
 ## The giant's finish
 `rough()` in `fig.js` (switched on with `titan:{}` in `figPlate` or `lit`) turns the clean shapes into what the real frames do: light and shadow meet in jagged brush strokes, blotchy metal and skin, thin brown lines, soft glow. `k` = length of the strokes, `mottle` = blotches, `lw` = line width. For David use `titan:dv()`: only his clothes get it (`only` = list of colours), never his face. The runner uses `RUNC`. Steam is `steam()`, breath is `breath()`, both in `edit.js`.
+
+## The film look (lens in `edit.js`)
+- `sky()` in `key.js`: brown grey on top, pale gold at the horizon, clouds lit from the real sun position (`sun`, `hard` in `cumulus`), white hot sun. `SKYSEED` picks other clouds, `SUNK` dims the sun.
+- Lens values: `bl` light that bleeds out of bright parts, `gd` turns pink and purple light to gold and brown, `cn` film contrast, `pr` shade from the lower left, `br` cinema bars. Shots in `COLD` stay blue grey.
+- `TILT` tilts the camera per shot, `BARS` are the beats with cinema bars, `bokeh` the blurred sparks close to the lens.
+- `S.tower`: the giant from far below. `lowAngle()` squeezes a flat drawing towards the head (three point perspective). Also used in the opening.
 
 ## Next to improve
 - `goliath` and `david` in `key.js` are the old figures: only used by the first test pictures.

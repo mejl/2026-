@@ -93,3 +93,10 @@ Set by the director on 22 Dec 2026.
 - A giant hand is a heavy fist (`fistP` with Goliath's colours), never thin spread fingers. It lands on a beat, with clouds in front of the wrist and the same rim light as the head.
 - Text part: David has his eyes shut (`S.vow`) and lifts his head into the light. His eyes open for the first time at the drop, never before.
 - Broken lens (`glass`): straight radial cracks from the point that hit, inside the frame, few cross cracks, crushed bits at the centre. Curvy lines with many cross links look like a spider web.
+
+### Film look (23 Dec, after comparing with real frames again)
+- Evening light is gold, cream and brown. No pink or purple skies, no lime yellow. The sun is white hot in the middle.
+- Clouds: bright hard edge towards the sun, dark underside. Mist at the giant's legs is soft, or it reads as rocks.
+- A giant is shown from far below: big legs, small head, mist at the knees, birds at the chest, David tiny and black in front.
+- Tense shots are tilted. Cinema bars in calm shots, and they snap open when the action starts.
+- Blurred sparks only near the sides and only warm: discs over a face look like dirt.

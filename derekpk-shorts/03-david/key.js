@@ -7,13 +7,11 @@ const ln=(X,p,w,c)=>{ X.beginPath(); cr(p).forEach((v,i)=>i?X.lineTo(v[0],v[1]):
 // tapered limb through joints [x,y,width]
 function limb(p){ const c=cr(p.map(v=>[v[0],v[1]]),false,14),W2=cr(p.map(v=>[v[2],0]),false,14),n=c.length-1,L=[],R=[]; c.forEach((v,i)=>{ const a=c[Math.max(0,i-1)],b=c[Math.min(n,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,h=W2[i][0]/2; L.push([v[0]-(b[1]-a[1])/l*h,v[1]+(b[0]-a[0])/l*h]); R.push([v[0]+(b[1]-a[1])/l*h,v[1]-(b[0]-a[0])/l*h]); }); return [...L,...R.reverse()]; }
 // ---- sky: huge low sun, clouds lit from it, shafts of light
-function sky(X){ const [sx,sy]=SUN, st=[[0,[20,20,58]],[.22,[58,32,92]],[.42,[142,44,100]],[.60,[226,84,72]],[.76,[255,146,66]],[.90,[255,196,104]],[1,[255,214,136]]]; const grad=k=>{ let i=0; while(i<st.length-2&&k>st[i+1][0]) i++; const u=clamp((k-st[i][0])/(st[i+1][0]-st[i][0])); return [0,1,2].map(j=>lerp(st[i][1][j],st[i+1][1][j],u)); };
-  const cl=(x,y)=>{ const k=y/1050, w=fbm(x/420+4,y/150+2,3); return fbm(x/(250-90*k)+w*1.6+11,y/(92-46*k)+w*1.1,6); };
-  pix(X,1.5,0,0,V,1170,(x,y)=>{ const k=clamp(y/1050), dx=x-sx, dy=y-sy, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx); let c=grad(k); const gl=Math.exp(-d/300), gl2=Math.exp(-d/620); c=[c[0]+150*gl+40*gl2,c[1]+120*gl+34*gl2,c[2]+60*gl+6*gl2];
-    const ry=fbm(a*5.2+20,d/900,3), sh=clamp((ry-.47)*4.2)*Math.exp(-d/760)*clamp((d-SR)/120); c=[c[0]+70*sh,c[1]+46*sh,c[2]+20*sh];
-    const e=clamp((SR-d)/2.2+.5); if(e>0){ const q=1-.16*clamp((y-sy)/SR+.2); c=[lerp(c[0],255,e),lerp(c[1],246*q+6,e),lerp(c[2],206*q*q,e)]; }
-    const m=cl(x,y), th=.50+.05*Math.sin(y/170)+.10*clamp((y-820)/250), den=clamp((m-th)*7); if(den>0){ const ux=-dx/(d+1),uy=-dy/(d+1), m2=cl(x+ux*24,y+uy*24), lit=clamp(.30+(m-m2)*9), near=Math.exp(-d/430); const dk=[lerp(38,150,k),lerp(24,58,k),lerp(74,82,k)], li=[255,lerp(120,226,near),lerp(98,160,near)]; const s=lit*(.30+.95*near), o=sm(den)*.94; c=[0,1,2].map(i=>lerp(c[i],lerp(dk[i],li[i],clamp(s)),o)); }
-    return [c[0],c[1],c[2],1]; }); }
+// golden evening sky: brown grey on top, pale gold at the horizon, towering clouds with white hot edges towards the sun
+function sky(X){ const [sx,sy]=SUN; cumulus(X,{seed:SKYSEED,sky:['#5b4a44','#f2c078'],lo:[84,56,46],md:[168,112,72],hi:[246,206,146],L:[0,-.6],sun:[sx,sy],hard:1,q:1.5});
+  // the lower sky melts into light, a white hot sun burns through
+  X.save(); X.fillStyle=lg(X,0,620,0,1130,[[0,'rgba(255,214,140,0)'],[.6,'rgba(255,214,140,.55)'],[1,'rgba(255,226,160,.92)']]); X.fillRect(-OX,-OY,PW,PH); X.globalCompositeOperation='screen'; X.globalAlpha=SUNK; for(const [r,c] of [[1150,'rgba(255,150,60,.55)'],[620,'rgba(255,190,96,.75)'],[330,'rgba(255,226,160,.95)']]){ X.fillStyle=rg(X,sx,sy,0,r,[[0,c],[.35,c.replace(/[\d.]+\)$/,m=>parseFloat(m)*.45+')')],[1,c.replace(/[\d.]+\)$/,'0)')]]); X.fillRect(-OX,-OY,PW,PH); } X.globalAlpha=1; X.globalCompositeOperation='source-over'; X.fillStyle=rg(X,sx,sy,SR*.62,SR*1.05,[[0,'rgba(255,252,236,1)'],[.45,'rgba(255,246,214,.92)'],[1,'rgba(255,226,150,0)']]); X.fillRect(sx-SR*1.2,sy-SR*1.2,SR*2.4,SR*2.4); X.restore(); }
+let SKYSEED=31, SUNK=1;
 const ridge=(s,y,a,f)=>{ const p=[]; for(let x=-20;x<=V+20;x+=6) p.push([x,y-a*(fbm(x/f+s,s*3.1,5)-.35)*2]); return [...p,[V+20,U+20],[-20,U+20]]; };
 // ---- the giant. Units: feet at 0, top of the helmet about -1000, facing left
 function goliath(X,mask){ const c=mask?()=>'#fff':v=>v, D='#1d1026',B='#2b1734',M='#3d2140',H='#5a3148',K='#120919';
