@@ -5,7 +5,7 @@ Version 3 (23 Dec, evening). The user's note: "Make it much more dramatic and le
 
 | beats | what is heard | picture |
 |---|---|---|
-| 0-4 | "He ruled the whole world" | opens on the crown and pulls back: the king from behind over golden Babylon, he spreads his arms |
+| 0-4 | "He ruled the whole world" | opens on the crown and pulls back: the king strides up to the edge over golden Babylon, throws his arms out ("whole") and closes his fists around it ("world") |
 | 4-6 | "Then God" | the lights go out, lightning behind him, one frame of white king on black |
 | 6-10 | "made him eat grass, like an animal" | his hand closes on the grass in the rain; amber eyes behind wet blades |
 | 10-14 | "for seven years" | a small black figure in a cloak bent under a huge storm |
@@ -18,10 +18,11 @@ Version 3 (23 Dec, evening). The user's note: "Make it much more dramatic and le
 | 60-68 | | his hands and his eye lose the gold light; the city gate closes behind him; one look back |
 | 68-76 | | seven beats, seven years, seven skies; black |
 | 76-80 | | he cries out to heaven in the storm |
-| 80-86 | calm | he shivers in the dark grass; the first light falls, he lifts his face and reaches for it; the light moves over his face |
+| 80-86 | calm | he drags himself forward through the dark grass; the first light falls, he lifts his face and reaches for it; the light moves over his face |
 | 86-95 | "for some reason I can't explain" | amber turns to grey-green (his mind comes back), one tear against the sun, the field at dawn |
+| 92-95 | the sun breaks out on beat 93 | thrown upright by the light, he shields his eyes with his arm, birds burst out of the grass, then he dares to lower the arm and reach for the sun |
 | 95-104 | | he stands up before the sun in the torn cloak; the crown comes down out of the light, lands on his head, and he is the king again (Daniel 4:36) |
-| 104-113 | "and that was when I ruled the world" | the roof of the first picture: he takes the crown off with his own hands, lays it down before the light, kneels, opens his arms and bows. Verse: Daniel 4:37 |
+| 104-113 | "and that was when I ruled the world" | the roof of the first picture: he takes the crown off with his own hands, lays it down before the light, kneels, lifts both hands to the light in praise and bows with his arms over his chest. Verse: Daniel 4:37 |
 | 113- | | end card |
 
 The last picture mirrors the first one: same city, same man, arms wide against a deep bow. Amber eyes = his mind is gone (beats 6-86), grey-green = the king before and after.

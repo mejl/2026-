@@ -7,4 +7,4 @@ Started 23 Dec 2026. `SPEC.md`: design of the king, the depth rules, units and f
 - `fx.js`: impact frames, smoke, stone chips, light shafts, lightning, rain. `tree.js`: the great tree (Daniel 4) and its fall.
 - `actor.js`: the acting engine: key poses, then a skeleton, cloth and hair that follow late, one new drawing for every frame. `live.js`: every performance (standing, walking, crawling, the seven years) and the living faces. `eagle.js`: the eagle over Babylon, feather by feather.
 - `frames.js`: `node frames.js dir from-to[,from-to] [workers] [redo]` draws single full-size frames, so one scene can be checked and drawn again without the rest.
-- State 23 Dec, night: version 4, the whole film animated again so that nobody freezes (rules in `../STYLE.md`). Version 3 was too still.
+- State 23 Dec, night: version 5. Version 3 was too still; version 4 animated the whole film again so that nobody freezes (rules in `../STYLE.md`); version 5 has a new opening, sunrise and ending.
