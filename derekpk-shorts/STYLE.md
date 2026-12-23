@@ -91,3 +91,5 @@ Set by the director on 22 Dec 2026.
 - No steam over a close-up face: it reads as smudges.
 - Clenched teeth (`mouth:'grit'`): small, angular, square with the corners slightly DOWN (a raised corner reads as a grin on a phone, a big arch as crying), 4 tooth lines at most. Big round teeth look like dentures, folds from nose to mouth make him old.
 - A giant hand is a heavy fist (`fistP` with Goliath's colours), never thin spread fingers. It lands on a beat, with clouds in front of the wrist and the same rim light as the head.
+- Text part: David has his eyes shut (`S.vow`) and lifts his head into the light. His eyes open for the first time at the drop, never before.
+- Broken lens (`glass`): straight radial cracks from the point that hit, inside the frame, few cross cracks, crushed bits at the centre. Curvy lines with many cross links look like a spider web.
