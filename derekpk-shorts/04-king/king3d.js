@@ -207,9 +207,9 @@ return {map}; })();
 const K3C=(()=>{
 // palettes: names are the slots of the shader. L = where the light comes from (screen: right, down, towards us)
 const PAL={
- gold:{L:[.72,-.46,.32],t0:.30,rimL:[-.75,-.45],skin:'#cf9160',skinS:'#824a36',skinD:'#4a2726',skinR:'#a2644a',skinH:'#eebb84',hair:'#1f1b20',hairS:'#100e13',hairH:'#77503a',hairM:'#2f282b',g1:'#fbe0a0',g2:'#d8a14a',g3:'#a4692b',g4:'#5f351f',g5:'#331a17',robe:'#263f78',robeS:'#131f40',robeD:'#0b1228',stone:'#2f66bd',stoneH:'#a9cdf5',ink:'#140a0c',rim:'#ffd592',blush:'#b0502f',grey:'#7d7672'},
- storm:{L:[.66,-.56,.34],t0:.20,rimL:[-.7,-.5],skin:'#b9aca1',skinS:'#7f7478',skinD:'#4a4654',skinR:'#98909a',skinH:'#d6cdc4',hair:'#1e1d23',hairS:'#0f0e14',hairH:'#565764',hairM:'#2c2c35',g1:'#f1ecd4',g2:'#b8a67a',g3:'#7f6f50',g4:'#474035',g5:'#24222a',robe:'#26365a',robeS:'#141d36',robeD:'#0b1020',stone:'#35598f',stoneH:'#c4d8ee',ink:'#0f0d13',rim:'#d9e4f2',blush:'#8d6a66',grey:'#8b8a90'},
- dawn:{L:[.68,-.54,.36],t0:.16,rimL:[-.75,-.35],skin:'#dcb18c',skinS:'#9a6a60',skinD:'#5b3f4a',skinR:'#ba8a7c',skinH:'#f6d9b4',hair:'#221e24',hairS:'#121017',hairH:'#665a5c',hairM:'#322c32',g1:'#fff2c4',g2:'#eac070',g3:'#b8843f',g4:'#704630',g5:'#3c2528',robe:'#33507f',robeS:'#1d2b4c',robeD:'#111a30',stone:'#3b70bd',stoneH:'#c2dcf6',ink:'#160d12',rim:'#fff0cf',blush:'#c06a55',grey:'#8f878a'}};
+ gold:{L:[.72,-.46,.32],t0:.30,rimL:[-.75,-.45],skin:'#cf9160',skinS:'#824a36',skinD:'#4a2726',skinR:'#a2644a',skinH:'#eebb84',hair:'#211c22',hairS:'#0f0d12',hairH:'#84583e',hairM:'#32292e',g1:'#fbe0a0',g2:'#d8a14a',g3:'#a4692b',g4:'#5f351f',g5:'#331a17',robe:'#263f78',robeS:'#131f40',robeD:'#0b1228',stone:'#2f66bd',stoneH:'#a9cdf5',ink:'#140a0c',rim:'#ffd592',blush:'#b0502f',grey:'#7d7672'},
+ storm:{L:[.66,-.56,.34],t0:.20,rimL:[-.7,-.5],skin:'#b9aca1',skinS:'#7f7478',skinD:'#4a4654',skinR:'#98909a',skinH:'#d6cdc4',hair:'#1f1e25',hairS:'#0e0d13',hairH:'#626473',hairM:'#2f303a',g1:'#f1ecd4',g2:'#b8a67a',g3:'#7f6f50',g4:'#474035',g5:'#24222a',robe:'#26365a',robeS:'#141d36',robeD:'#0b1020',stone:'#35598f',stoneH:'#c4d8ee',ink:'#0f0d13',rim:'#d9e4f2',blush:'#8d6a66',grey:'#8b8a90'},
+ dawn:{L:[.68,-.54,.36],t0:.16,rimL:[-.75,-.35],skin:'#dcb18c',skinS:'#9a6a60',skinD:'#5b3f4a',skinR:'#ba8a7c',skinH:'#f6d9b4',hair:'#242027',hairS:'#110f16',hairH:'#75676a',hairM:'#373038',g1:'#fff2c4',g2:'#eac070',g3:'#b8843f',g4:'#704630',g5:'#3c2528',robe:'#33507f',robeS:'#1d2b4c',robeD:'#111a30',stone:'#3b70bd',stoneH:'#c2dcf6',ink:'#160d12',rim:'#fff0cf',blush:'#c06a55',grey:'#8f878a'}};
 const SL=['skin','skinS','skinD','skinR','skinH','hair','hairS','hairH','g1','g2','g3','g4','g5','robe','robeS','robeD','stone','stoneH','ink','rim','blush','grey','hairM'];
 const pC=K3R.prog(K3R.QV,K3R.HEAD+`in vec2 v; out vec4 o; uniform sampler2D GA,GB,GC,GD,SMP,PM; uniform vec3 pal[23]; uniform vec3 L; uniform mat3 RR,Ri; uniform vec3 piv,box; uniform vec2 px; uniform vec2 rimL; uniform float s,t0,TH,dirt,rimW,rimA,greyK,mode,side,dusk; uniform float beast,dbg,crownS;
 #define C(i) pal[i]
@@ -239,12 +239,12 @@ void main(){ vec4 a=texture(GA,v),b=texture(GB,v),c=texture(GC,v),d=texture(GD,v
  } else if(isH){ // ---- hair: one dark mass, spiky shadow edges along the strands, broken shine
    bool base=abs(sd-.5)<.01; float az=atan(p.x,(id>2.5?p.z-90.:p.z+70.)); float sw=.16*sin(p.y/88.+az*2.)+.07*sin(p.y/37.+1.); float q=(az+sw*(id>2.5?.5:.35))*(id>2.5?5.5:7.); float nn=n1(q*1.2+(base?0.:sd*.31))*.62+n1(q*3.7+5.+(base?0.:sd*.7))*.38; float sh=vis(p,44.); float f0=min(ndl-.06,(sh-.34)*1.1); float f=f0+(nn-.5)*.62; float dk=1.-aa(f);
    vec3 tone=C(5); float gk=greyK*step(.80,h1(sd*3.7+1.))*(base?0.:1.)*aa(.30-abs(w-.2)+.5*(nn-.5))*smoothstep(.05,.3,u); tone=mix(tone,C(21)*.66,gk); vec3 S=mix(C(6),C(21)*.32,gk);
-   float md=aa(f0-.46+(nn-.5)*.70); tone=mix(tone,mix(C(22),C(21)*.8,gk),md);
+   float md=aa(f0-(id>2.5?.56:.38)+(nn-.5)*.70); tone=mix(tone,mix(C(22),C(21)*.8,gk),md);
    // shine: two or three broken patches with long teeth across the whole mass, never on single locks
    float piece=smoothstep(.40,.62,n1(az*2.3+3.7+(id>2.5?4.:0.))); float al=id>2.5?abs(p.y-905.+40.*cos(az*2.)+46.*(n1(az*7.)-.5))/190.:abs(N.y+.36+.08*sin(az*5.)); float shn=aa((id>2.5?.40*pow(n1(q*5.3+2.),2.2):.15*(.10+1.5*nn*nn))*piece-al)*aa(ndl-.40)*(base?(id>2.5?0.:.7):1.);
    S=mix(S,mix(C(5),C(22),.35),aa(nn-.60+.10*sin(p.y/60.+sd))*.75); col=mix(tone,S,dk); col=mix(col,C(7),shn*(1.-dk)*(id>2.5?.5:.85));
-   { float yb=id>2.5?(904.-46.*cos(th*1.4)):(beast>.5?520.:606.)-40.*cos(az*2.+1.)+54.*(n1(az*2.1+sd*.9)-.5), hh=(beast>.5||greyK>.5)?0.:(id>2.5?17.:30.), tq=n1(q*4.6+1.7+sd*2.)*.62+n1(q*11.+sd*5.)*.38, bd=hh*(.10+1.5*tq*tq)-abs(p.y-yb+30.*(n1(az*3.+2.)-.5)); float on=(hh>0.?1.:0.)*aa(bd/14.)*smoothstep(.40,.50,n1(az*3.4+8.))*smoothstep(-.35,.25,dot(N,normalize(L+vec3(0.,.4,1.)))-.1); col=mx(col,C(7),on*(base?(id>2.5?0.:.55):.95)); }
-   if(beast>.5&&id<2.5){ float has=step(.45,h1(sd*1.9+4.))*(base?0.:1.); float sf=aa(.040-abs(w))*smoothstep(.20,.4,u)*smoothstep(.98,.7,u)*smoothstep(.30,.36,n1(u*7.+sd)); col=mix(col,C(7),sf*.75*has); float br=aa(.09-abs(fract(u*34.+abs(w)*1.5+h1(sd)*3.+.5*n1(u*20.+sd))-.5))*step(.30,abs(w)-.3*n1(u*40.))*smoothstep(.50,.56,n1(u*8.+sd*3.));  }
+   { float lit=1.-dk; for(int i=0;i<2;i++){ float fq=i==0?(id>2.5?2.6:3.0):(id>2.5?6.1:7.3); float qq=q*fq+.30*n1(p.y/52.+float(i)*9.+sd*3.)+sd*5.; float cell=floor(qq),rr=h1(cell*1.37+float(i)*17.+sd); float ds=abs(fract(qq)-.5-(rr-.5)*.5)/(fwidth(qq)+1e-4); float run=smoothstep(.52,.66,n1(p.y/(i==0?95.:60.)+cell*5.3+sd*2.)); float wd=s*(i==0?1.5:.8)*(.35+.65*run); float l3=clamp(wd-ds+.5,0.,1.)*run*step(.30,rr)*step(fwidth(qq),.30); vec3 hi=mix(C(22),C(7),i==0?.85:.45); col=mix(col,mix(mix(C(6),C(22),.55),hi,lit),l3*(base?.85:.55)*(id>2.5?.62:1.)*mix(.55,1.,lit)); } }
+   if(id<2.5){ float has=step(.45,h1(sd*1.9+4.))*(base?0.:1.)*(beast>.5?1.:aa(f0-.02)); float sf=aa(.040-abs(w))*smoothstep(.20,.4,u)*smoothstep(.98,.7,u)*smoothstep(.30,.36,n1(u*7.+sd)); col=mix(col,C(7),sf*.75*has); float br=aa(.09-abs(fract(u*34.+abs(w)*1.5+h1(sd)*3.+.5*n1(u*20.+sd))-.5))*step(.30,abs(w)-.3*n1(u*40.))*smoothstep(.50,.56,n1(u*8.+sd*3.));  }
    // ink on both edges of the lock, thicker towards the root side, gone at some places
    if(dbg>.5&&!base){ col=.5+.5*cos(vec3(sd*2.1,sd*3.3+1.,sd*4.7+2.)); }
    float e=1.-abs(w),pw=fwidth(w)+1e-4; float lw=s*(1.0+1.9*n1(u*4.+sd*3.)); float ln=max(clamp(lw-e/pw*.6+.5,0.,1.)*0.,clamp(lw-n.z/(fwidth(n.z)+1e-4)+.5,0.,1.)); ln*=smoothstep(.10,.34,u+.25*n1(sd*5.))*(.45+.55*smoothstep(.30,.42,n1(u*5.+sd*2.7))); if(!base) col=mix(col,C(18)*.45,ln);
@@ -285,7 +285,8 @@ function silhouettes(S,C){ const {m,lines}=S,{te,ev,n}=lines,V=m.pos.length/3,g=
   const pt=q=>{ const a=ev[q*2],b=ev[q*2+1],t=g[a]/(g[a]-g[b]); return [0,1,2].map(j=>m.pos[a*3+j]+(m.pos[b*3+j]-m.pos[a*3+j])*t); }; const out=[]; const run=q=>{ const c=[]; let p=-1; while(q>=0&&!used[q]){ used[q]=1; c.push(pt(q)); const a=nx[q*2],b=nx[q*2+1]; const w=a!==p&&a>=0&&!used[a]?a:b!==p&&b>=0&&!used[b]?b:-1; p=q; q=w; } return c; };
   for(const q of on) if(!used[q]&&nx[q*2+1]<0){ const c=run(q); if(c.length>6) out.push(c); } for(const q of on) if(!used[q]){ const c=run(q); if(c.length>6) out.push(c); } return out; }
 // eyes: control points round the middle of the eye, a = away from the nose, b = down
-const LID={ calm:{u:[[-54,15],[-42,2],[-22,-9],[6,-13],[36,-11],[56,1]],l:[[-54,15],[-34,18],[-4,20],[28,17],[56,1]],ir:26,crease:1},
+const LID={ soft:{u:[[-54,14],[-42,-1],[-22,-13],[6,-17],[36,-12],[56,4]],l:[[-54,14],[-34,20],[-4,23],[28,19],[56,4]],ir:26,crease:1},
+ calm:{u:[[-54,15],[-42,2],[-22,-9],[6,-13],[36,-11],[56,1]],l:[[-54,15],[-34,18],[-4,20],[28,17],[56,1]],ir:26,crease:1},
  angry:{u:[[-55,15],[-40,2],[-18,-8],[10,-14],[36,-13],[56,0]],l:[[-55,15],[-34,18],[-4,20],[28,16],[56,0]],ir:23,crease:.6},
  wild:{u:[[-55,10],[-42,-14],[-18,-32],[10,-35],[38,-24],[55,0]],l:[[-55,10],[-34,24],[-4,31],[28,26],[55,0]],ir:19,crease:1},
  rage:{u:[[-55,9],[-41,-10],[-17,-20],[10,-24],[37,-19],[57,-3]],l:[[-55,9],[-34,24],[-4,30],[28,24],[57,-3]],ir:19.5,crease:.7},
@@ -293,7 +294,7 @@ const LID={ calm:{u:[[-54,15],[-42,2],[-22,-9],[6,-13],[36,-11],[56,1]],l:[[-54,
  closed:{u:[[-55,10],[-36,15],[-6,19],[26,17],[55,5]],l:[[-55,10],[-36,16],[-6,20],[26,18],[55,5]],ir:0,crease:.8}};
 const mxL=(A,B,k)=>A.map((p,i)=>[lerp(p[0],B[i][0],k),lerp(p[1],B[i][1],k)]);
 const eyeP=(s,a,b,up=0)=>{ const R=K3.EYE[3]+up, w=.20, z=Math.sqrt(Math.max(0,R*R-a*a-b*b)); return [s*(K3.EYE[0]+a*Math.cos(w)+z*Math.sin(w)),K3.EYE[1]+b,K3.EYE[2]+z*Math.cos(w)-a*Math.sin(w)]; };
-function eye(X,C,s,o,pal,seed){ const L=LID[o.eye==='angry'&&o.mouth==='shout'?'rage':o.eye]||LID.calm, W=C.s, pr=p=>C.pr(p), up=crv(L.u,8), lo=crv(L.l,8), E=(q,h=0)=>q.map(([a,b])=>pr(eyeP(s,a,b,h))), am=o.amber??(o.stage==='beast'?1:0), amber=am>.5, I=['#64786c','#232d2b','#9db3a0','#151c1d'].map((a,i)=>css(mix2(a,['#d8a63a','#7a4a16','#f3d27a','#2a160c'][i],am),1)), ink=pal.ink, white=o.light==='storm'?'#cfccc6':o.light==='dawn'?'#eadfd0':'#d9c3a6', whiteS=o.light==='storm'?'#85828a':o.light==='dawn'?'#a08a86':'#8a6250';
+function eye(X,C,s,o,pal,seed){ const L=LID[o.eye==='angry'&&o.mouth==='shout'?'rage':o.stage==='humble'&&o.eye==='calm'?'soft':o.eye]||LID.calm, W=C.s, pr=p=>C.pr(p), up=crv(L.u,8), lo=crv(L.l,8), E=(q,h=0)=>q.map(([a,b])=>pr(eyeP(s,a,b,h))), am=o.amber??(o.stage==='beast'?1:0), amber=am>.5, I=['#64786c','#232d2b','#9db3a0','#151c1d'].map((a,i)=>css(mix2(a,['#d8a63a','#7a4a16','#f3d27a','#2a160c'][i],am),1)), ink=pal.ink, white=o.light==='storm'?'#cfccc6':o.light==='dawn'?'#eadfd0':'#d9c3a6', whiteS=o.light==='storm'?'#85828a':o.light==='dawn'?'#a08a86':'#8a6250';
   const op=E(up).concat(E(lo).reverse());
   if(o.eye!=='closed'){ poly(X,op,white); X.save(); X.beginPath(); op.forEach((v,i)=>i?X.lineTo(v[0],v[1]):X.moveTo(v[0],v[1])); X.closePath(); X.clip();
     const [gx,gy]=[(o.jx||0)*s,(o.jy||0)]; const c0=[gx*20-2,gy*12-1+(o.eye==='wild'||L===LID.rage?-2:0)], R0=K3.EYE[3], ax=nrm([c0[0],c0[1],Math.sqrt(R0*R0-c0[0]**2-c0[1]**2)]), e1=nrm(cross([0,1,0],ax)), e2=cross(ax,e1), disc=(r,dx=0,dy=0,sx=1,sy=1,n=36)=>{ const Q=[]; for(let i=0;i<n;i++){ const t=i/n*TAU,p=add(mul(ax,Math.sqrt(R0*R0-r*r)),add(mul(e1,Math.cos(t)*r*sx+dx),mul(e2,Math.sin(t)*r*sy+dy))); const q=mul(nrm(p),R0); Q.push(pr(eyeP(s,q[0],q[1]))); } return Q; };
@@ -331,9 +332,10 @@ function figure(o){ if(o.only==='crown'&&K3R.PIV[1]===560){ const k=K3R.PIV.slic
   const S=(x,y,off=0)=>front(x,y,off), Jw=(x,y,off=0)=>outJaw(front(x,y,off));
   // ---- eyes, masked per side so that the nose covers the far one
   const beast=o.stage==='beast';
-  for(const s of LONE?[]:[-1,1]){ const e=eyeP(s,0,0), nz=C.dir([Math.sin(.2)*s,0,Math.cos(.2)])[2]; if(nz<-.35) continue; const c=lay(), Y=c.x; eye(Y,C,s,o,pal); 
+  for(const s of LONE?[]:[-1,1]){ const e=eyeP(s,0,0), nz=C.dir([Math.sin(.2)*s,0,Math.cos(.2)])[2]; if(nz<-.35) continue; const c=lay(), Y=c.x; const sock=o.eye==='wild'?.62:o.eye==='angry'?(o.stage==='glory'?.30:.50):o.stage==='beast'?.42:0; if(sock){ const q=C.pr(eyeP(s,-6,6)), R=C.s*118; Y.save(); Y.translate(q[0],q[1]); Y.scale(Math.max(.35,Math.abs(nz)),.74); const g=Y.createRadialGradient(0,0,0,0,0,R); g.addColorStop(0,css(rgb(pal.skinD),sock)); g.addColorStop(.52,css(rgb(pal.skinD),sock*.72)); g.addColorStop(1,css(rgb(pal.skinD),0)); Y.fillStyle=g; Y.fillRect(-R,-R,2*R,2*R); Y.restore(); }
+    eye(Y,C,s,o,pal); 
     // brow: heavy and straight, with a few rough corners
-    const an=o.eye==='angry'?1:o.eye==='wild'?.25:0, sad=o.eye==='tears'||(o.stage==='humble'&&o.eye==='closed')?1:o.stage==='humble'?.8:0, by=(x,y)=>{ const u=(x-30)/175; return y+an*lerp(20,-8,u)+sad*lerp(-13,9,u)+(o.eye==='wild'?-9:0); };
+    const an=o.eye==='angry'?1:o.eye==='wild'?.25:0, sad=o.eye==='tears'||(o.stage==='humble'&&o.eye==='closed')?1:o.stage==='humble'?1.15:0, by=(x,y)=>{ const u=(x-30)/175; return y+an*lerp(20,-8,u)+sad*lerp(-13,9,u)+(o.eye==='wild'?-9:0); };
     const top=[[27,560],[37,545],[54,532],[98,517],[142,507],[176,508],[204,527]], bot=[[204,528],[176,525],[143,529],[104,540],[76,551],[58,560],[49,556],[42,565],[34,562],[30,566]]; const br=crv(top,2).concat(crv(bot,2)); const B=br.map(([x,y])=>C.pr(S(s*x,by(x,y),1)));
     poly(Y,B,css(mix2(pal.hair,pal.hairS,.6))); for(const [x,y,dx,dy] of [[196,514,18,10]]) stroke(Y,[[x,y+6],[x+dx*.5,y+dy*.5],[x+dx,y+dy]].map(([a,b],i)=>{ const q=C.pr(S(s*a,by(a,b),1)); return [q[0],q[1],[6,4,.6][i]*C.s]; }),pal.hairS);
     if(s===1){ // the old scar: cuts the brow, crosses the lid, ends on the cheek
@@ -341,13 +343,21 @@ function figure(o){ if(o.only==='crown'&&K3R.PIV[1]===560){ const k=K3R.PIV.slic
     mask(c,2,s); }
   // ---- lines and small shadow shapes on the skin
   const c=lay(), Y=c.x, SD=pal.skinD, W=1;
+  // pen hatching that lies on the form: from (x0,y0) to (x1,y1), n strokes along (dx,dy)
+  const hat=(x0,y0,x1,y1,n,dx,dy,w,col,sd=1)=>{ for(let i=0;i<n;i++){ const k=n>1?i/(n-1):0, R=j=>rnd(sd*13.7+i*3.1+j), l=(.30+1.0*R(1)*R(1)+.25*R(5))*Math.sin(Math.PI*clamp(.14+.72*k)), sp=Math.hypot(x1-x0,y1-y0)/Math.max(1,n-1), x=lerp(x0,x1,k)+(R(2)-.5)*sp*.9, y=lerp(y0,y1,k)+(R(3)-.5)*12; if(R(6)<.10) continue;  ln(Y,[0,.33,.66,1].map(u=>S(x+dx*l*u,y+dy*l*u,1.2)),w*(.7+.5*R(4)),.25,.04,col,9,.1); } };
+  if(!LONE){ const wild=o.eye==='wild'||(o.eye==='angry'&&o.mouth==='shout'), hc=css(mix2(SD,pal.ink,.45),.78), hl=css(mix2(pal.skinS,SD,.6),.80);
+    if(wild) hat(-120,o.stage==='glory'&&!o.nocrown?430:372,122,o.stage==='glory'&&!o.nocrown?430:372,34,3,112,1.9,hc,3);
+    for(const s of [-1,1]){ if(wild){ hat(s*52,566,s*150,552,11,s*2,24,1.8,hc,5+s); hat(s*58,646,s*166,640,13,-s*9,34,2.0,hc,8+s); hat(s*182,560,s*206,650,8,s*-26,10,1.8,hc,11+s); }
+      else if(o.eye==='angry'||o.stage==='beast'&&o.eye!=='closed'){ hat(s*66,640,s*158,634,10,-s*9,26,1.8,o.stage==='glory'?hl:hc,8+s); if(o.stage==='beast') hat(s*168,700,s*196,640,7,-s*24,14,1.8,hl,14+s); }
+      else if(o.eye==='tears'||o.stage==='humble') hat(s*92,668,s*176,660,10,-s*10,24,2.2,css(mix2(pal.skinS,pal.blush,.6),.70),20+s); }
+    if(wild) for(const [x,y,z] of [[-96,452,1],[74,424,.8],[150,690,1.05],[-140,662,.85],[-22,478,.7]]){ const p=S(x,y,3); if(!see(p,9,2)) continue; const q=C.pr(p), R=C.s*7.4*z; Y.beginPath(); Y.moveTo(q[0],q[1]-R*1.7); Y.bezierCurveTo(q[0]+R*.35,q[1]-R*.8,q[0]+R,q[1]-R*.35,q[0]+R,q[1]+R*.2); Y.arc(q[0],q[1]+R*.2,R,0,Math.PI); Y.bezierCurveTo(q[0]-R,q[1]-R*.35,q[0]-R*.35,q[1]-R*.8,q[0],q[1]-R*1.7); Y.fillStyle=css(rgb(pal.skinH),.75); Y.fill(); Y.lineWidth=C.s*1.7; Y.strokeStyle=css(mix2(SD,pal.ink,.3),.9); Y.stroke(); Y.beginPath(); Y.arc(q[0]-R*.3,q[1]-R*.05,R*.32,0,TAU); Y.fillStyle='#fffaf0'; Y.fill(); } }
   if(!LONE){ const an=o.eye==='angry'||o.mouth==='shout'; 
     // nose: wing, nostril, tip
     for(const s of [-1,1]){ const N=(x,y,z)=>[s*x,y,z]; ln(Y,[N(45,706,338),N(53,722,338),N(50,741,342),N(38,748,352)],3.0,.1,.5,pal.ink,14); const nq=[[14,749,380],[24,744,372],[33,744,358],[30,750,356],[20,752,370]].map(p=>[s*p[0],p[1],p[2]]); if(see(nq[1],16,2)) poly(Y,crv(nq.map(p=>C.pr(p)).concat([C.pr(nq[0])]),5),pal.ink); }
     ln(Y,[[-10,749,388],[0,752,392],[10,749,388]],2.2,.1,.1,pal.ink,14);
     { const sd=L[0]*Math.cos(o.yaw*D2)-L[2]*Math.sin(o.yaw*D2)>0?1:-1, q=[[sd*5,664,370],[sd*6,684,381],[sd*7,704,390]]; if(see(q[1],14,2)){ const z=cv3(q,5), n=z.length-1; stroke(Y,z.map((p,i)=>{ const v=C.pr(p); return [v[0],v[1],Math.sin(Math.PI*clamp(.08+.84*i/n))*5.5*C.s*Math.abs(C.dir([0,0,1])[2]*.7+.3)]; }),pal.skinH); } }
     // brow furrow
-    ln(Y,[S(-14,528,1),S(-18,508,1),S(-15,490,1)],an?3.4:2.4,.6,.05,css(mix2(SD,pal.ink,.5))); if(an) ln(Y,[S(14,530,1),S(19,512,1),S(17,498,1)],3.0,.6,.05,css(mix2(SD,pal.ink,.5)));
+    if(o.stage!=='humble') ln(Y,[S(-14,528,1),S(-18,508,1),S(-15,490,1)],an?3.4:2.4,.6,.05,css(mix2(SD,pal.ink,.5))); if(an) ln(Y,[S(14,530,1),S(19,512,1),S(17,498,1)],3.0,.6,.05,css(mix2(SD,pal.ink,.5)));
     // mouth
     if(o.mouth==='shout'){ mouthOpen(Y,X,C,o,pal,{ln,see,th,S,Jw}); }
     else if(o.mouth==='grit') grit(Y,C,o,pal,{ln,S});
