@@ -9,6 +9,17 @@ Set by the director on 22 Dec 2026.
   Use `endcard/card.html`: `draw('Claude Opus 5.6','Extra', alpha)`. Name the model and effort that really made the video. From 23 Dec 2026 the director uses Extra with Ultracode: write `Effort: Extra Ultracode` (videos finished before that keep `Effort: Extra`).
 - Most earlier videos show a Bible verse on black (serif, small gold reference) just before the end card.
 
+## Motion: never freeze (the director, 23 Dec 2026)
+
+"It's too simple so far like AI slop where you flip it like an manga book not moving every frame." and "Remember this for next time also to not freeze this much." This rule stands above looks: a plainer drawing that moves beats a beautiful one that stands still.
+
+- **Every living thing in the picture gets a new drawing on every frame (30 a second).** No held pose with only the camera, cloth, rain or light moving on top. No loops of 4 to 12 drawings.
+- **In every shot someone does something with a beginning and an end:** he walks, turns, reaches, falls to his knees, stands up, looks up. Anticipation, action, follow-through; cloth and hair react late.
+- Even in a still moment he breathes, blinks, his eyes move, hair and cloth live, the head shifts a little.
+- The camera moves in real 3D around the figure (arc, follow, rise), not only zoom and slide on a flat picture. Backgrounds live too: clouds, crowds, fire, grass, water.
+- Only planned stillness: impact frames, a held breath of at most 1/3 second, the end card.
+- **Check it with numbers before sending:** measure how much the figure itself changes from frame to frame with the camera taken away. A shot where he does not change on most frames goes back to work.
+
 ## How to work (learned from "Where He Walks")
 
 - **Ask the director as little as possible** (23 Dec 2026: "Stop asking me too much, if I don't answer after 2 hours you decide"). Make the small choices yourself and say what you chose. Ask only when it is really the director's choice, one question at a time. No answer after 2 hours: decide yourself and carry on. Never repeat the question.
