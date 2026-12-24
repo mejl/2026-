@@ -154,3 +154,5 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Hands get lines: palm, joints, wrist. A bare hand looks like a glove.
 - Fear in a close-up: small mouth, trembling lips, eyes a little open. Round eyes and a wide mouth look funny.
 - Face, neck and hands are always in the same light: a grey face with a brown hand looks glued together.
+- Clothes are never a smooth tube: folds start where the body pulls (armpit, elbow, belt), and they change when the pose changes. A few uneven, slanted folds, never even stripes.
+- Folds only show in light from the side. Light from behind or straight on makes the cloth flat.
