@@ -162,7 +162,7 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Countries that are taken show the real flag, never a plain colour.
 - Never put a year on the coming of the Messiah: nobody knows the day or the hour (Matthew 24:36). The year turns into ???? while he comes, then the count goes on.
 - Nothing is drawn in front of him: no snow, no props, no numbers.
-- Characters speak: the Christian man has the voice "Adam American" (am_adam), the Jewish friend who talks is a woman. TikTok's "Jessie" exists only inside TikTok and CapCut, so she has the nearest free voice, af_jessica. Mouths follow the real loudness of the voice.
+- Characters speak: the Christian man has the voice "Adam American" (am_adam), the Jewish friend who talks is a woman. Her voice must be TikTok's real "Jessie"; the director heard at once that af_jessica is not her. The real one is in TikTok and in CapCut (free there). Musely only advertises her (not in its voice list), SayVocal's is a lookalike. Put a recording of her in with `voice.py <out folder> <clip>`. Mouths follow the real loudness of the voice.
 - The song goes down softly under every spoken line. A speech recogniser must understand every line over the song.
 - Every caption joke must be visible in the picture at the same moment, beside the flag's star, not on it.
 - The joke is on the over-excited narrator, never on a people. Real history on a map stays correct and is checked against today's news.
