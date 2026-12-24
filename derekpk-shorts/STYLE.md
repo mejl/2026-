@@ -151,3 +151,5 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - **For the biggest moments go close**: hips to crown, detailed face, and one change of feeling (blinded, awe, terror) inside the shot.
 - Two hands never do the same thing at the same time: one leads, the other comes late and lower. When something is taken from him, he looks at what is left.
 - When something huge happens to him, show it wide first, then cut to his face on the half beat, then show the result.
+- Hands get lines: palm, joints, wrist. A bare hand looks like a glove.
+- Fear in a close-up: small mouth, trembling lips, eyes a little open. Round eyes and a wide mouth look funny.
