@@ -153,3 +153,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - When something huge happens to him, show it wide first, then cut to his face on the half beat, then show the result.
 - Hands get lines: palm, joints, wrist. A bare hand looks like a glove.
 - Fear in a close-up: small mouth, trembling lips, eyes a little open. Round eyes and a wide mouth look funny.
+- Face, neck and hands are always in the same light: a grey face with a brown hand looks glued together.
