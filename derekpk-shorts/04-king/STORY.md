@@ -14,7 +14,7 @@ Version 3 (23 Dec, evening). The user's note: "Make it much more dramatic and le
 | 32-40 | "Now in the morning I sleep alone" | night: he kneels in the grass outside his own city and reaches for it, its lights die floor by floor and he sinks down; the city mirrored in his eye until lightning puts it out |
 | 40-48 | "Sweep the streets I used to own" | on his knees in the rain; he touches the water and the king in it becomes the broken man. "How the king fell" |
 | 48-54 | chorus | the light from heaven falls on him; his eyes; the crown flies off |
-| 54-60 | | the great tree of Daniel 4 is struck and falls; the crown hits the floor |
+| 54-60 | | he reaches up to the great tree of Daniel 4; it is struck and falls, and he sinks to his knees still reaching for it; the crown hits the floor |
 | 60-68 | | his hands and his eye lose the gold light; the city gate closes behind him; one look back |
 | 68-76 | | seven beats, seven years, seven skies; black |
 | 76-80 | | he cries out to heaven in the storm |
