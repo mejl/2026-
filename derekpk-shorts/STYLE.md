@@ -146,3 +146,6 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - **Always show the face.** When a character bows, crawls, falls or lies down, aim the head so that we still see the eyes (three-quarter view, cheek on the ground). A head that hangs straight down is only hair, and hair has no feelings.
 - **Give the hands one clear action per shot** (reach, grab, let go, cover the face, pray) and let one shot answer another: he grabs at his city, later the same hand reaches to heaven. Arms held low and wide look like a shrug.
 - **Keep the thing that matters in the last picture** (here: the crown on the ground) and never push the camera so close that it falls out of the frame.
+- **One heavy gesture beats two quick ones.** Pumping a fist twice is cheering; preparing, closing the hand and lifting it once with the whole weight is power. Two raised arms in a calm scene look like dancing.
+- **Hands that carry weight must touch the ground**, and the chest sinks over the arm that carries.
+- **For the biggest moments go close**: hips to crown, detailed face, and one change of feeling (blinded, awe, terror) inside the shot.
