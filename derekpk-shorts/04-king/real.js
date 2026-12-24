@@ -1,5 +1,6 @@
 // real.js - he moves like a real person: his body follows recordings of people (mocap.js), with his own proportions.
 // REAL.clip(name,{at:[t,s],rate,map:[[t,s],..],yaw,pos:[x,z],mirror,floor,look,tilt,hands,arms}) -> pose(t), the same form as ACT.acting gives. t = seconds in the shot, s = seconds in the recording.
+//   aim: t=>({d,up,w}) turns the face to the world direction d (up = the top of the head), w = how much, 0..1
 //   yaw: turn him (0 = he faces -z at the start moment)   stay: he moves on the spot (the camera follows him)   look: t=>[up/down,left/right] added to the head   tilt: t=>lean added to the chest
 //   hands: [{t,r:'rest',l:'fist'}] finger shapes   arms: {keys:[..acting keys..], w:t=>[right,left]}: his acted arms take over by weight (1 = all)
 // REAL.mix(a,b,w) blends two performances, w = t => 0..1.   REAL.info(name)
@@ -24,7 +25,7 @@ function clip(name,o={}){ const c=load(name), k=LEG/c.leg, fl=o.floor??c.fl, map
     const mid=ml(ad(p('RH'),p('LH')),.5), P0=dr('PY'), hipx=nm(sb(p('RH'),p('LH'))), Pz=nm(cx(hipx,P0)), P=frame(ad(mid,ml(P0,.02)),P0,Pz);
     const sp=nm(sb(p('NK'),ad(ml(mid,.75),ml(p('SP'),.25)))), tl=o.tilt?o.tilt(t):0; let shx=nm(sb(p('RS'),p('LS'))), cy=sp, cz=nm(cx(shx,cy)); if(tl){ cy=nm(ad(ml(cy,Math.cos(tl)),ml(cz,-Math.sin(tl)))); cz=nm(cx(shx,cy)); }
     const Ch=frame(ad(ad(P.o,ml(P.y,.10)),ml(cy,.286)),cy,cz), sk=Ch.at(0,.262,0);
-    let hy=dr('HY'), hz=dr('HZ'); { const [u,l]=o.look?o.look(t):[0,0]; if(u||l){ const X=nm(cx(hy,hz)); hy=rot(hy,X,u); hz=rot(hz,X,u); hy=rot(hy,[0,1,0],-l); hz=rot(hz,[0,1,0],-l); } } const H=frame(ad(ad(sk,ml(nm(ad(ml(hy,.6),ml(cy,.4))),.105)),ml(hz,-.012)),hy,hz);
+    let hy=dr('HY'), hz=dr('HZ'); { const [u,l]=o.look?o.look(t):[0,0]; if(u||l){ const X=nm(cx(hy,hz)); hy=rot(hy,X,u); hz=rot(hz,X,u); hy=rot(hy,[0,1,0],-l); hz=rot(hz,[0,1,0],-l); } if(o.aim){ const {d,up,w}=o.aim(t); if(w>0){ hz=nm(ad(ml(hz,1-w),ml(nm(d),-w))); hy=nm(ad(ml(hy,1-w),ml(nm(up),w))); } } } const H=frame(ad(ad(sk,ml(nm(ad(ml(hy,.6),ml(cy,.4))),.105)),ml(hz,-.012)),hy,hz);
     const act=acted?acted(t):null, aw=act?o.arms.w(t):[0,0];
     const A=[1,-1].map((q,i)=>{ const n=q>0?'R':'L', u=nm(sb(p(n+'E'),p(n+'S'))), f=nm(sb(p(n+'W'),p(n+'E'))), up=Math.max(0,u[1]), Sh=Ch.at(q*(.246-.012*up),.132+.045*up,.006); let E=ad(Sh,ml(u,.298)), W=ad(E,ml(f,.274)), d=dr(n+'D'), b=dr(n+'N'); d=nm(ad(d,ml(f,.35))); const hs=shape(t,q>0?'r':'l'); let {cu,sp:sp2,fi}=hs;
       if(aw[i]>0){ const w=sm(clamp(aw[i])), a=act.A[i], loc=v=>{ const e=sb(v,act.Ch.o); return Ch.at(dt(e,act.Ch.x),dt(e,act.Ch.y),dt(e,act.Ch.z)); }, ld=v=>Ch.dir(dt(v,act.Ch.x),dt(v,act.Ch.y),dt(v,act.Ch.z)), W2=mx(W,loc(a.W),w), E2=mx(E,loc(a.E),w); const pole=nm(sb(E2,mx(Sh,W2,.5))); E=ik(Sh,W2,.298,.274,pole); W=ad(E,ml(nm(sb(W2,E)),.274)); d=nm(mx(d,ld(a.d),w)); b=nm(mx(b,ld(a.n),w)); cu=cu.map((r,x)=>r.map((v,y)=>lerp(v,a.cu[x][y],w))); sp2=sp2.map((v,x)=>lerp(v,a.sp[x],w)); fi=lerp(fi,a.fi,w); }
