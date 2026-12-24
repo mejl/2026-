@@ -149,3 +149,5 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - **One heavy gesture beats two quick ones.** Pumping a fist twice is cheering; preparing, closing the hand and lifting it once with the whole weight is power. Two raised arms in a calm scene look like dancing.
 - **Hands that carry weight must touch the ground**, and the chest sinks over the arm that carries.
 - **For the biggest moments go close**: hips to crown, detailed face, and one change of feeling (blinded, awe, terror) inside the shot.
+- Two hands never do the same thing at the same time: one leads, the other comes late and lower. When something is taken from him, he looks at what is left.
+- When something huge happens to him, show it wide first, then cut to his face on the half beat, then show the result.

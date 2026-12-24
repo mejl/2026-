@@ -144,6 +144,18 @@ function slam(X,u,t,m){ const h=Math.max(0,t-B2+.005), fi=Math.floor((t-B2)*30+.
     SHX.shadowAt(Z,KX,KY,170*KS,17*KS,.75); Z.filter='brightness(1.02)'; at(Z,hp,0,0,1,0,0); Z.filter='none'; at(Z,live.body(A,live.F(t),{light:{aa:2,L:[.62,.55,.20]},cam:KC,nohead:1},{iw:1.6,ink:'#120a0c',grade:['rgba(28,10,14,.40)'],rims:[[0,-5,1,1,'#ffd9a0'],[-5,-3,.9,1,'#ff9a4a'],[5,-3,.9,1,'#ffb060']]}),KX,KY,KS,G[0],G[1]); live.mountClip(Z,A,t,KC,to,-.150,()=>{ Z.filter='brightness(1.02)'; at(Z,hp,0,0,1,0,0); Z.filter='none'; }); } });
   if(!fall){ chips(X,h+.03,860,1090,120,83,{a0:-Math.PI*.95,a1:Math.PI*.9,w:620,h:120}); hail(X,t,760,1090,40,'255,214,160',.55*J+.04,300,.003); }
   leaves(X,t,110,57,{v:[-1100,-500],s:1.15}); embers(X,t,60,'#ffc070',[-.8,-.8],900); }
-S.tree={ face:1, lens:{gd:.22,cn:.28,bl:.62,vg:.28,sat:1.08}, draw(X,u,t,m){ if(t<B2-.045) wide(X,u,t,m); else slam(X,u,t,m); } };
+// ================= the half beat between: close on his face, seen from the tree. The burning trunk lights him, he looks up at it, and the shadow of what falls comes over him
+const BN=B1+.195;
+function near(X,u,t,m){ const h=t-BN, fi=Math.floor(h*30+.4), k=clamp(h/(B2-.045-BN)), J=Math.exp(-h*9), fk=[1,.55,.95,.40,.80,.5,.7][fi%7], c={z:m.z*lerp(1.0,1.075,k)+.05*J,x:m.x+16*J*(fi%2?1:-1),y:m.y+18*J*((fi>>1)%2?1:-1)-16*k,r:m.r+.012*J*(fi%2?1:-1)+.03};
+  layer(X,skyT(),{z:c.z*1.7,x:c.x-120,y:c.y+40,r:c.r},.3); KD.tone(X,'#5a1f22','multiply',.80); KD.glow(X,840,240,900,'#ff9a50',.22*fk);
+  inCam(X,c,.3,Z=>KL.flock(Z,t*1.7+1,40,{sd:51,x:560,y:360,rx:640,ry:300,s:13,c:'rgba(20,6,10,.95)'}));
+  const A=ACTS.treeN(), B=A.pose(live.F(h)/30), P0=B.H.at(0,0,0), KC={eye:[P0[0]+NA.ex,P0[1]+NA.up,P0[2]-4.2],at:[P0[0],P0[1]-.12,P0[2]],fov:NA.fov,c:[528,742]}, G=ACT.camera(KC).p(P0), KS=NA.s, KX=NA.x+10*k, KY=NA.y+18*eo(k), to=q=>[KX+(q[0]-G[0])*KS,KY+(q[1]-G[1])*KS,.000300*KS];
+  const hp=live.mount(A,h,KC,{dy:.020,to},v=>({body:0,stage:'glory',nocrown:1,light:'gold',eye:'wild',eye2:'tears',eyeK:.35,mouth:'shout',op:lerp(.10,.50,sm(clamp((v+.02)/.10)))+.04*Math.sin(v*61),sad:1,grief:.8,wide:1,clean:1,pup:.50,blink:0,tear:.15,wind:.55,windDir:[.9,.1,.35],jx:lerp(-.25,.30,sm(clamp((v-.02)/.18))),jy:-.40}));
+  inCam(X,c,1,Z=>{ Z.filter=`brightness(${(1.02+.16*fk*(1-k)).toFixed(3)})`; at(Z,hp,0,0,1,0,0); Z.filter='none'; at(Z,live.body(A,live.F(h),{light:{aa:2,L:[.45,.60,.62]},cam:KC,nohead:1,noneck:1},{iw:1.5,ink:'#120a0c',grade:[`rgba(28,10,14,${(.10+.25*k).toFixed(2)})`],rims:[[5,-4,1,1,'#fff0cc'],[-5,-3,.8,1,'#ff9a4a']]}),KX,KY,KS,G[0],G[1]); live.mountClip(Z,A,h,KC,to,-.150,()=>{ Z.filter=`brightness(${(1.02+.16*fk*(1-k)).toFixed(3)})`; at(Z,hp,0,0,1,0,0); Z.filter='none'; }); });
+  X.save(); X.globalCompositeOperation='soft-light'; X.fillStyle=rg(X,1000,120,40,1500,[[0,'rgba(255,230,180,'+(.75*fk*(1-.6*k)).toFixed(3)+')'],[1,'rgba(255,200,130,0)']]); X.fillRect(-200,-200,1480,1840); X.restore(); { const y=lerp(-900,520,Math.pow(k,1.5)); X.save(); X.setTransform(1,0,0,1,0,0); X.globalCompositeOperation='multiply'; X.translate(540,y); X.rotate(-.22); const g=X.createLinearGradient(0,-900,0,760); g.addColorStop(0,'#1a080c'); g.addColorStop(.62,'#4a2422'); g.addColorStop(1,'#ffffff'); X.fillStyle=g; X.fillRect(-1200,-1400,2400,2160); X.restore(); }
+  if(h<.05){ const f=h<.02?1:.45; X.save(); X.globalCompositeOperation='screen'; X.fillStyle=rg(X,900,60,60,1700,[[0,`rgba(255,244,214,${.85*f})`],[.5,`rgba(255,200,130,${.42*f})`],[1,`rgba(255,150,80,${.16*f})`]]); X.fillRect(-200,-200,1480,1840); X.restore(); }
+  leaves(X,t,46,91,{v:[-1300,260],s:1.5}); chips(X,h+.05,1020,300,60,23); embers(X,t,50,'#ffd08a',[-1.2,.2],1000); }
+const NA={ex:1.3,up:-.35,fov:11.5,s:1.20,x:632,y:668};
+S.tree={ face:1, lens:{gd:.22,cn:.28,bl:.62,vg:.28,sat:1.08}, draw(X,u,t,m){ if(t<BN) wide(X,u,t,m); else if(t<B2-.045) near(X,u,t,m); else slam(X,u,t,m); } };
 const put2=(X,p)=>{ X.imageSmoothingQuality='high'; X.drawImage(p,-OX,-OY,PW,PH); };
 })();
