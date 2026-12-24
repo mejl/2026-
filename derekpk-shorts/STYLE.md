@@ -6,7 +6,7 @@ Set by the director on 22 Dec 2026.
 - **Delivery:** the finished file is sent in the chat (max about 30 MB). That is the only way the director can watch it.
 - **Never** show or mention the GitHub username anywhere.
 - **End card, the same every time:** black, "Created with <model>" / "Effort: <level>" / line with a diamond / "Directed by DerekPK".
-  Use `endcard/card.html`: `draw('Claude Opus 5.6','Extra', alpha)`. Name the model and effort that really made the video. From 23 Dec 2026 the director uses Extra with Ultracode: write `Effort: Extra Ultracode` (videos finished before that keep `Effort: Extra`).
+  Use `endcard/card.html`: `draw('Claude Opus 5.6','Extra', alpha)`. Name the model and effort that really made the video. From 23 Dec 2026 the director uses Extra with Ultracode: from 24 Dec 2026 write `Effort: Extra + Ultracode` (the director's wording, with the plus sign; finished videos keep what they have).
 - Most earlier videos show a Bible verse on black (serif, small gold reference) just before the end card.
 
 ## Motion: never freeze (the director, 23 Dec 2026)
@@ -156,3 +156,11 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Face, neck and hands are always in the same light: a grey face with a brown hand looks glued together.
 - Clothes are never a smooth tube: folds start where the body pulls (armpit, elbow, belt), and they change when the pose changes. A few uneven, slanted folds, never even stripes.
 - Folds only show in light from the side. Light from behind or straight on makes the cloth flat.
+
+## Stick-figure comedy (from the Christmas video, 24 Dec 2026)
+- The director wants trolling and absurd logic: every year or beat gets its own small joke drawn in the picture, not only written.
+- Countries that are taken show the real flag, never a plain colour.
+- The joke is on the over-excited narrator, never on a people. Real history on a map stays correct and is checked against today's news.
+- Jesus is shown with respect: calm, smiling, open arms, nothing flies in front of him, no joke at his expense.
+- Raised hands go out wide, or they disappear behind the big round head. Speech bubbles never cover a face.
+- Someone acts in every shot here too: the guide on the map points, cheers and sulks; while others walk in, he waves.
