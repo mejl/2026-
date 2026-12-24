@@ -141,3 +141,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - The face carries the feeling. If he is big enough for the viewer to look at his face, use the detailed head (`live.mount`), never the small rough one, and place the camera where the face can be seen, not behind his back.
 - Look at the small things at full size before sending: a cloak edge that lies flat looks like a sword or a stick (let it sink into the grass or end at the floor), a thumb that points sideways looks like a spike, birds with scalloped wings look like bats, and a body must never be cut by a zigzag line: draw real blades of grass in front (`blades` in `04-king/shots.js`).
 - When he bows, his hair hangs down (`hang`), but never in long wet strings.
+- Clothes must look like cloth from the front too: folds pulled from the shoulders, a belt that gathers them, creases at the elbows, a light and a dark side. A smooth dark shape looks like a sack, however good the face is.
