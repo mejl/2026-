@@ -110,7 +110,7 @@ def pose(t,c,ft):
         show(O['shark'].h,True); O['shark'].set(t,(-10.5,-11.0+.3*math.sin(t*.8),1.0+.35*math.sin(t*1.3)),rz(.42+.06*math.sin(t*.9))@ry(-.42),jaw=.35+.25*math.sin(t*2.6),sw=.25,sp=2.4)
 AN=lambda t:V((FR+.17,LANE+.05,0))
 CUTS=[
- Shot(CUT[0],CUT[1],lambda t,f:dict(p=keys(t,(CUT[0],(-7.,10.5,14.)),(CUT[0]+1.0,(-8.5,9.6,12.)),(CUT[1],(-17.5,4.0,3.3))),to=keys(t,(CUT[0],(19.,11.,15.)),(CUT[0]+1.0,(18.,8.,12.)),(CUT[1],(12.,.5,3.4))),lens=keys(t,(CUT[0],27.),(CUT[1],25.)),f=8,focus=20,hand=.25),w='wide',clip=1.5),
+ Shot(CUT[0],CUT[1],lambda t,f:dict(p=keys(t,(CUT[0],(-42.,4.6,8.0)),(CUT[0]+1.6,(-28.5,4.4,5.4)),(CUT[1],(-13.5,3.2,2.8))),to=keys(t,(CUT[0],(2.,1.,2.6)),(CUT[0]+1.6,(6.,1.4,3.6)),(CUT[1],(12.,.6,3.3))),lens=keys(t,(CUT[0],28.),(CUT[1],27.)),f=8,focus=18,hand=.25),w='wide',clip=1.5),
  Shot(CUT[1],CUT[2],lambda t,f:dict(p=keys(t,(CUT[1],(6.6,-7.0,1.35)),(CUT[2],(5.6,-5.4,.95))),to=keys(t,(CUT[1],(-1.0,-1.9,1.15)),(TS,(.7,-1.9,1.10)),(CUT[2],(2.2,-1.9,.75))),lens=46,f=5.6,focus=keys(t,(CUT[1],10.),(CUT[2],5.6)),hand=.35),w='s',clip=1.0),
  Shot(CUT[2],CUT[3],lambda t,f:dict(p=keys(t,(CUT[2],(6.3,-3.55,1.12)),(CUT[3],(5.5,-3.25,1.10))),to=keys(t,(CUT[2],(1.4,-1.66,.86)),(CUT[3],(1.2,-1.62,.92))),lens=60,f=2.8,focus=keys(t,(CUT[2],4.3),(TH-.2,4.3),(TH+.5,5.95),(CUT[3],5.4)),hand=.3),w='s',cab=1.3,clip=1.5),
  Shot(CUT[3],CUT[4],lambda t,f:dict(p=AN(t)+keys(t,(CUT[3],(1.75,-1.0,.72)),(CUT[4],(1.55,-.85,.76))),to=AN(t)+V((-.05,0,.68)),lens=44,f=3.2,focus=1.9,hand=.3),w='s',clip=1.0),
