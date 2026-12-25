@@ -22,24 +22,35 @@ class Driver(Man):
         if one>0: R=mixp(R,(V((.33,-.30,.93)),V((.95,.12,-.25)),V((0,.25,-1)),V((-.5,-.8,-.4))),sm(one))
         if wave>0: L=mixp(L,(V((.20,.34,1.42)),V((.05,.25,1)).normalized(),V((1,-.1,0)),V((-.2,.9,-.6))),sm(wave))
         gr=.80*(1-pray); s.pose(t,car.at(o),car.MR,rot,L,R,(V((.64,.13,.20)),V((.6,.25,1)),-.35),(V((.68,-.07,.21)),V((.6,-.10,1)),-.30),(gr*(1-wave)+.12*wave,gr*(1-one)+.2*one),hip,f or face(t),spread=.04)
-def suit(dirt=0.):
+def clean_zone(ms,h=2048):
+    """the part of the suit picture that covers his trousers at the top: it always stays clean"""
+    p=A+'lib/clean_zone.npy'
+    if os.path.exists(p): return np.load(p)
+    from scipy.ndimage import gaussian_filter; m=np.zeros((h,h),np.float32); bpy.context.view_layer.update()
+    for o in ms:
+        me=o.data; W=o.matrix_world; uv=me.uv_layers.active.data; ok=[abs((W@v.co).y)<.20 and .50<(W@v.co).z<1.0 for v in me.vertices]
+        for f in me.polygons:
+            if all(ok[i] for i in f.vertices) and 'body' in o.material_slots[f.material_index].material.name.lower():
+                q=np.array([uv[l].uv for l in f.loop_indices]); a=(q.min(0)*h).astype(int)-6; b=(q.max(0)*h).astype(int)+6; m[max(0,h-b[1]):max(0,h-a[1]),max(0,a[0]):b[0]]=1
+    m=np.clip(gaussian_filter(m,14)*1.15,0,1); np.save(p,m); return m
+def suit(dirt=0.,ms=None):
     """the business suit turned white with a gold tie; dirt 0..1: soot, burns and tears after a hard day at work"""
-    p=A+f'lib/suit_{int(dirt*100)}.png'
+    p=A+f'lib/suitb_{int(dirt*100)}.png'
     if os.path.exists(p): return p
     from PIL import Image; from scipy.ndimage import gaussian_filter,zoom; a=np.asarray(Image.open(RB+'Avatars/Professions/Business_Male_03/Textures/m020_body_color.tga').convert('RGB')).astype(np.float32)/255; h,w,_=a.shape; y,x=np.mgrid[0:1:h*1j,0:1:w*1j]; lu=a.mean(2); mx,mn=a.max(2),a.min(2); sat=(mx-mn)/(mx+1e-3)
     hand=(y>.82)&((x<.25)|(x>.745))&(a[...,0]>a[...,2]*1.12)&(lu>.25); tie=(y>.84)&(x>.35)&(x<.62)&(sat>.16)&(lu>.12); shirt=(lu>.42)&(sat<.1)&~hand
     c=np.clip(.50+lu*3.1,0,.93); o=np.stack([c*.985,c*.98,c*.965],-1); o[shirt]=np.stack([lu*1.12+.1,lu*1.12+.11,lu*1.15+.13],-1)[shirt].clip(0,.97); g=np.clip(lu*2.2,0,1); o[tie]=np.stack([g*1.0,g*.68,g*.16],-1)[tie]; o[hand]=a[hand]
     if dirt:
-        r=np.random.default_rng(4); n=sum(k*zoom(r.standard_normal((q+3,q+3)),h/(q+3)+.05,order=1)[:h,:w] for q,k in ((6,1),(14,.7),(40,.45),(120,.25),(380,.16))); n=(n-n.min())/(n.max()-n.min()); d=np.clip((n-.52)*2.6,0,1)*dirt; so=np.array([.16,.15,.145]); o=o*(1-d[...,None]*.80)+so*d[...,None]*.80; b=np.clip((n-.80)*16,0,1)*dirt; o=o*(1-b[...,None]*.9)+np.array([.03,.025,.022])*b[...,None]*.9; o=o*(1-.16*dirt)
+        cz=clean_zone(ms); cz=zoom(cz,(h/cz.shape[0],w/cz.shape[1]),order=1)[:h,:w]; r=np.random.default_rng(4); n=sum(k*zoom(r.standard_normal((q+3,q+3)),h/(q+3)+.05,order=1)[:h,:w] for q,k in ((6,1),(14,.7),(40,.45),(120,.25),(380,.16))); n=(n-n.min())/(n.max()-n.min())-cz*.5; d=np.clip((n-.52)*2.6,0,1)*dirt; so=np.array([.16,.15,.145]); o=o*(1-d[...,None]*.80)+so*d[...,None]*.80; b=np.clip((n-.80)*16,0,1)*dirt; o=o*(1-b[...,None]*.9)+np.array([.03,.025,.022])*b[...,None]*.9; o=o*(1-.16*dirt)
     Image.fromarray((o.clip(0,1)*255).astype(np.uint8)).save(p); return p
 class Angel(Man):
     """the guardian angel: Business_Male_03 in a white suit, with real feather wings and a halo"""
     def __init__(s,dirt=0.,wing=1.75):
-        super().__init__('Professions/Business_Male_03','angel'); m,c,p=s.mats['body']; c.image=bpy.data.images.load(suit(dirt),check_existing=True); p.inputs['Roughness'].default_value=.75; p.inputs['Sheen Weight'].default_value=.2; s.wg=[]; sp=V((-.115,0,1.33)); hb=s.h0['Bip01 Spine2']
+        super().__init__('Professions/Business_Male_03','angel'); m,c,p=s.mats['body']; c.image=bpy.data.images.load(suit(dirt,s.ms),check_existing=True); p.inputs['Roughness'].default_value=.75; p.inputs['Sheen Weight'].default_value=.2; s.wg=[]; sp=V((-.115,0,1.33)); hb=s.h0['Bip01 Spine2']
         with bpy.data.libraries.load(A+'lib/wings.blend',link=False) as (x,y): y.objects=['wing_L','wing_R']
         for o,q in zip(y.objects,(1,-1)): e_=empty('wing'); e_.parent=s.root; s.wg.append((e_,q)); link(o); o.parent=e_; o.scale=(wing,)*3
         if dirt:
-            m=y.objects[0].data.materials[0].copy(); [o.data.materials.__setitem__(0,m) for o in y.objects]; N,L=nodes(m); k=bsdf(m).inputs['Base Color']; src=k.links[0].from_socket; x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(src,x.inputs[6]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=4; nt.inputs['Detail'].default_value=3; r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.40; r.inputs[2].default_value=.62; r.inputs[3].default_value=lp(1,.10,dirt); L.new(r.outputs[0],x.inputs[7]); L.new(x.outputs[2],k)
+            m=y.objects[0].data.materials[0].copy(); [o.data.materials.__setitem__(0,m) for o in y.objects]; N,L=nodes(m); k=bsdf(m).inputs['Base Color']; src=k.links[0].from_socket; x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(src,x.inputs[6]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=4; nt.inputs['Detail'].default_value=3; r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.40; r.inputs[2].default_value=.62; r.inputs[3].default_value=lp(1,.42,dirt); L.new(r.outputs[0],x.inputs[7]); L.new(x.outputs[2],k)
         s.hb=hb; s.sp=sp; bpy.ops.mesh.primitive_torus_add(major_radius=.135,minor_radius=.0085,major_segments=64,minor_segments=12); h=bpy.context.object; h.data.shade_smooth(); h.data.materials.append(mat('halo',(1,.6,.1),.3,Emission_Color=(1,.50,.07,1),Emission_Strength=3.2)); s.halo=h; h.parent=s.root
     def loc(s,p,R,w): return (R.to_3x3() if isinstance(R,Matrix) else R).transposed()@(V(w)-V(p))
     def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03):
@@ -79,3 +90,30 @@ def shield(a,t,p,R,k=0.,flap=9.,f=None):
     """he flies upright and hits something away: k 0..1 the wings close in front of him"""
     w=math.sin(t*flap); arm=lambda q:(V((lp(.12,.42,k),q*lp(.62,.20,k),lp(1.45,1.36,k))),V((.3,q*.5,.8)),V((1,0,0)),V((-.3,q*1.,-.4))); lg=lambda q:(V((-.18+.16*math.sin(t*5+q*1.6),q*.14,.10)),V((1,q*.3,0)),.7)
     a.act(t,p,R,{'Spine1':ry(.12*k-.10),'Head':ry(.15*k)@rz(.10*w)},arm(1),arm(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0,worry=.5,talk=.4+.4*k,seed=3,eyes=1-.6*k),(lp(.25,-1.15,k),(.40*w+.10)*(1-k)+.12*k),(.05,0))
+
+def brace(a,t,car,S,f=None,wide=.17,root=None):
+    """he leans with his whole weight against something that comes from behind the car. S: world place his hands push against"""
+    j=lambda n:.015*nz(t,n,14); R=car.MR@rz(pi); L_=car.MR.transposed()@(V(S)-car.at((0,0,0))); x=cl(L_.x+.66,-1.32,.4) if root is None else root; p=car.at((x,L_.y,ROOF-.05-.10*cl((-x-.5)/.8))); I=R.transposed(); h=lambda q:I@(V(S)-p)+V((j(120+q),q*wide+j(122+q),j(124+q))); H=h(0); dn=cl(1.38-H.z,.05,.62)
+    arm=lambda q:(h(q),V((.12,-q*.15,1)),V((1,0,0)),V((-.3,q*1.,-.55)))
+    a.act(t,p,R,{'Pelvis':ry(.16),'Spine':ry(.10+j(126)),'Spine1':ry(.10)@rx(j(127)*3),'Neck':ry(-.10),'Head':ry(-.22+j(128)*3)@rz(.30+j(129)*4)},arm(1),arm(-1),(V((.30,.19,.09)),V((1,.35,0)),0.),(V((-.56,-.20,.14)),V((1,-.35,0)),.5),(.02,.02),f or face(t,smile=0.,worry=.9,talk=.6+.35*nz(t,99,6),seed=3,eyes=.4),(.12+.10*math.sin(t*10),.55+.35*math.sin(t*10-.9)),(.05,.05),(-.06,0,-dn*.62+j(130)))
+def surf(a,t,car,f=None,low=.22,arms=1.,look=0.,at=-.25):
+    """he stands on the roof like on a surfboard: knees bent, arms out, the whole body works to keep the balance"""
+    w=math.sin(t*3.1); v=math.sin(t*2.3+1); p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.95+.10*v); arm=lambda q:(V((.16+.10*math.sin(t*2.7+q),q*(.58+.05*w*q),1.36+.20*w*q)),V((.35,q*.9,.25)),V((.2,0,-1)),V((-.4,q*.4,-.6)))
+    a.act(t,p,R,{'Pelvis':rx(.07*w),'Spine':rx(-.08*w)@ry(.12),'Spine1':rx(-.08*w)@rz(-.25),'Neck':rz(-.25),'Head':rz(-.40+look)@ry(-.02+.05*v)},arm(1),arm(-1),(V((.04,.36,.09)),V((.8,.6,0)),0.),(V((-.02,-.36,.09)),V((.8,-.6,0)),0.),(.12,.12),f or face(t,smile=.0,worry=.8,talk=.35+.3*nz(t,98,4),seed=3,wide=.5),(.05,.22+.26*math.sin(t*5.5)),(.05*w,.05*v),(0,.05*w,-low-.05*abs(v)))
+def bat(a,t,car,H,f=None,at=-.25,log=None):
+    """baseball on the roof: he hits something at every second in H. Moves the log too"""
+    T=min(H,key=lambda h:abs(t-h)); q=t-T; nx=next((h for h in H if h>T),None); th=lp(1.75,-1.9,sm((q+.13)/.24)) if q<.30 or nx is None else lp(-1.9,1.75,sm((q-.30)/max(.1,(nx-T-.50))))
+    tw=.36*th; p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.35); d=V((math.cos(th),math.sin(th),.10-.25*abs(math.sin(th))*0+.22*math.cos(th))); d.normalize(); c=V((.10+.36*math.cos(th*.42),.42*math.sin(th*.42),1.24)); s_=V((-math.sin(th),math.cos(th),0)); L_=(c-d*.02,s_*-1,d.cross(s_)*-1,V((-.1,1,-.4))); Rr=(c-d*.13,s_*-1,d.cross(s_)*-1,V((-.1,-1,-.4)))
+    a.act(t,p,R,{'Pelvis':rz(tw*.4),'Spine':rz(tw*.35)@ry(.08),'Spine1':rz(tw*.35),'Neck':rz(-tw*.4),'Head':rz(-tw*.55)@ry(-.10)},L_,Rr,(V((.12,.30,.09)),V((1,.4,0)),0.),(V((-.10,-.30,.09)),V((1,-.4,0)),0.),(.95,.95),f or face(t,smile=.25*(abs(q)<.3),worry=.3,talk=.3+.6*math.exp(-(q/.15)**2),brow=-.6,seed=3),(.35,.30+.15*math.sin(t*6)),(.05,0),(.05*math.cos(th),0,-.12))
+    if log: u=R@d; place(log,p+R@(c-d*.32),u.to_track_quat('Z','Y'))
+    return p+R@(c+d*1.15)
+def guard(a,t,car,k=1.,f=None,at=-.35,shake=0.):
+    """arms and wings wide open over the car, palms out: nothing comes through"""
+    j=lambda n:.02*shake*nz(t,n,12); p=car.at((at,0,ROOF+.01+.10*k)); R=car.MR; arm=lambda q:(V((lp(.25,.10,k)+j(140+q),q*lp(.3,.74,k),lp(1.1,1.62,k)+j(142+q))),V((.15,q*.55,.85)),V((.55,q*.8,.1)),V((-.3,q*.6,-.7)))
+    a.act(t,p,R,{'Pelvis':ry(.04),'Spine1':ry(-.12*k),'Neck':ry(-.10),'Head':ry(-.18*k+j(146))@rz(j(147)*2)},arm(1),arm(-1),(V((.10,.20,.07)),V((1,.3,0)),.2),(V((-.14,-.20,.10)),V((1,-.3,0)),.4),(.02,.02),f or face(t,smile=.1,worry=.15,talk=.55*k,seed=3,eyes=.9),(-.10*k,.30+.12*k+.07*math.sin(t*3)),(0,0),(0,0,-.05))
+def flop(a,t,car,f=None,k=1.,wave=0.):
+    """flat on his back on the roof, completely finished. wave: a weak thumbs-up"""
+    b=.5+.5*math.sin(t*2*pi*.55); p=car.at((.62,.02,ROOF+.13)); R=car.MR@ry(-pi/2+.03); arm=lambda q:(V((-.12+.02*b,q*(.72+.02*math.sin(t*1.7+q)),1.30)),V((-.55,q*.7,-.2)),V((.8,0,.1)),V((-.5,q*.6,0))); Rr=arm(-1)
+    if wave>0: w=sm(wave); T=(V((.62+.02*math.sin(t*9),-.24+.02*math.sin(t*7),1.30)),V((.25,.9,.2)),V((-.3,.1,-1)),V((-.2,-1,-.3))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
+    lg=lambda q:(V((-.10+.02*math.sin(t*1.3+q),q*.20,.03)),V((1,q*.3,0)),-.6)
+    a.act(t,p,R,{'Spine1':ry(-.05-.05*b),'Neck':ry(.05),'Head':ry(.08+.05*math.sin(t*.9))@rz(.45+.10*math.sin(t*.7))},arm(1),Rr,lg(1),lg(-1),(.25,.9 if wave>.4 else .25),f or face(t,smile=0.,worry=.5,talk=.45+.35*b,seed=3,eyes=.25),(-.05,-.42+.02*b),(.10,.05),(0,0,0),thumb=(None,-.35 if wave>.4 else None))

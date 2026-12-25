@@ -28,3 +28,36 @@ def shine(a,strength=0.):
     if src: mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; L.new(src,mx.inputs[6]); mx.inputs[7].default_value=(1,.72,.38,1); L.new(mx.outputs[2],p.inputs['Emission Color'])
     def f(k): p.inputs['Emission Strength'].default_value=k; p.inputs['Emission Strength'].keyframe_insert('default_value',frame=F[0])
     return f
+def snowball(r=2.7,name='ball'):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=r); o=bpy.context.object
+    for v in o.data.vertices: q=v.co.normalized(); v.co=q*r*(1+.05*noise.noise(q*3)+.03*noise.noise(q*8)+.012*noise.noise(q*22))
+    o.data.shade_smooth(); m=mat(name,(.86,.89,.95),.75); N,L=nodes(m); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=5; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.6; bu.inputs['Distance'].default_value=.12; L.new(bu.outputs[0],bsdf(m).inputs['Normal']); o.data.materials.append(m); return o
+def lavamat():
+    m=mat('lava',(.05,.03,.025),.9); N,L=nodes(m); v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=3.2; mr=N.new('ShaderNodeMapRange'); L.new(v.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.0; mr.inputs[2].default_value=.16; mr.inputs[3].default_value=14.; mr.inputs[4].default_value=0; p=bsdf(m); p.inputs['Emission Color'].default_value=(1,.27,.03,1); L.new(mr.outputs[0],p.inputs['Emission Strength']); return m
+def rock(m,r=.62,seed=0):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=r); o=bpy.context.object
+    for v in o.data.vertices: v.co*=1+.22*noise.noise(v.co/r*1.4+V((seed,0,0)))
+    o.data.shade_smooth(); o.data.materials.append(m); return o
+class Aurora:
+    """northern lights: a few long curtains in the sky that wave slowly"""
+    def __init__(s,x,y=0,dist=1500.,n=3,power=1.,az=(-2.6,2.6)):
+        m=bpy.data.materials.new('aurora'); m.use_nodes=True; N,L=nodes(m); N.clear(); s.m=m; ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); tr=N.new('ShaderNodeBsdfTransparent'); ad=N.new('ShaderNodeAddShader'); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],ou.inputs[0]); uv=N.new('ShaderNodeUVMap'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs[0],sp.inputs[0]); s.v=N.new('ShaderNodeValue'); cb=N.new('ShaderNodeCombineXYZ'); L.new(sp.outputs[0],cb.inputs[0]); L.new(s.v.outputs[0],cb.inputs[1])
+        a=N.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=46.; a.inputs['Detail'].default_value=5; a.inputs['Roughness'].default_value=.6; L.new(cb.outputs[0],a.inputs['Vector']); b=N.new('ShaderNodeTexNoise'); b.inputs['Scale'].default_value=5.; b.inputs['Detail'].default_value=2; L.new(cb.outputs[0],b.inputs['Vector'])
+        def mth(op,x,y=None,cl_=False):
+            n=N.new('ShaderNodeMath'); n.operation=op; n.use_clamp=cl_
+            for i,v in enumerate((x,y)):
+                if v is None: continue
+                if isinstance(v,(int,float)): n.inputs[i].default_value=v
+                else: L.new(v,n.inputs[i])
+            return n.outputs[0]
+        up=sp.outputs[1]; fade=mth('MULTIPLY',mth('MULTIPLY',up,14.,True),mth('POWER',mth('SUBTRACT',1.,up,True),mth('ADD',1.3,mth('MULTIPLY',a.outputs[0],2.4)))); br=mth('MULTIPLY',mth('SUBTRACT',mth('MULTIPLY',b.outputs[0],2.6),.85,True),mth('ADD',.35,mth('MULTIPLY',a.outputs[0],1.3))); end=mth('MULTIPLY',mth('MULTIPLY',sp.outputs[0],6.,True),mth('MULTIPLY',mth('SUBTRACT',1.,sp.outputs[0]),6.,True)); L.new(mth('MULTIPLY',mth('MULTIPLY',mth('MULTIPLY',fade,br),end),.62*power),em.inputs[1])
+        r=N.new('ShaderNodeValToRGB'); L.new(up,r.inputs[0]); r.color_ramp.elements[0].position=.05; r.color_ramp.elements[0].color=(.08,1,.42,1); r.color_ramp.elements[1].position=.75; r.color_ramp.elements[1].color=(.45,.10,.85,1); L.new(r.outputs[0],em.inputs[0]); s.o=[]; R=random.Random(5)
+        for i in range(n):
+            a0=az[0]+(az[1]-az[0])*(i+.15)/n; a1=a0+(az[1]-az[0])/n*1.25; K=160; v=[]; f=[]; uvs=[]
+            for j in range(K+1): u=j/K; an=a0+(a1-a0)*u; d=dist*(1+.22*math.sin(u*9+i*2)+.10*math.sin(u*23+i)); h0=dist*(.20+.05*math.sin(u*5+i)); h1=h0+dist*(.42+.10*math.sin(u*7+i*3)); v+=[(d*math.cos(an),d*math.sin(an),h0),(d*1.05*math.cos(an),d*1.05*math.sin(an),h1)]; uvs+=[(u+i*.37,0),(u+i*.37,1)]
+            f=[(2*j,2*j+2,2*j+3,2*j+1) for j in range(K)]; o=mesh('aurora',v,f,m); ul=o.data.uv_layers.new(name='UVMap'); 
+            for l in o.data.loops: ul.data[l.index].uv=(uvs[l.vertex_index][0]%1.0 if False else uvs[l.vertex_index][0]-i*.37,uvs[l.vertex_index][1])
+            o.location=(x,y,0); o.visible_shadow=False; o.visible_diffuse=False; s.o.append(o)
+    def set(s,t,x): 
+        s.v.outputs[0].default_value=t*.022; s.v.outputs[0].keyframe_insert('default_value',frame=F[0])
+        for i,o in enumerate(s.o): place(o,(x,0,0),rz(.012*math.sin(t*.35+i*2)))

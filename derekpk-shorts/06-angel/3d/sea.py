@@ -30,15 +30,16 @@ class Sea:
             f=s.sample(s.tile(q,t),q,x[m],y[m]); w=w[m]*s.k; z[m]+=f[0]*w; X_[m]+=f[1]*w*1.15; Y_[m]+=f[2]*w*1.15; comp[m]+=f[3]*w
         fo=np.clip((comp-.42)/.55,0,1)
         cr=np.clip(z/3.2,-1,3)
-        if s.extra: a,b,dx,dy=s.extra(x,y,t); z+=a; cr=cr*(1-.6*np.clip(a/8,0,1))+np.clip(a/34-.52,0,1)*2.2; X_+=dx; Y_+=dy; fo=np.maximum(fo,b)
+        RG=None
+        if s.extra: a,b,dx,dy,RG=(tuple(s.extra(x,y,t))+(None,))[:5]; z+=a; cr=cr*(1-.6*np.clip(a/8,0,1))+np.clip(a/34-.52,0,1)*2.2; X_+=dx; Y_+=dy; fo=np.maximum(fo,b)
         for (cx,cy,rr,a) in s.foams: e_=np.hypot(x-cx,y-cy)/max(rr,.1); fo=np.maximum(fo,a*np.clip(1.35-e_,0,1)*np.clip(e_*1.4+.35,0,1))
         s.foams.clear(); co_=np.stack([X_,Y_,z+s.level],1).astype(np.float32); me=s.o.data; nv=len(x); key=(nr,na)
         if key!=s.n:
             me.clear_geometry(); i=(np.arange(nr-1)[:,None]*na+np.arange(na-1)[None,:]).ravel(); fa=np.stack([i,i+na,i+na+1,i+1],1).astype(np.int32); me.vertices.add(nv); me.loops.add(fa.size); me.polygons.add(len(fa)); me.loops.foreach_set('vertex_index',fa.ravel()); me.polygons.foreach_set('loop_start',np.arange(0,fa.size,4,dtype=np.int32)); me.vertices.foreach_set('co',co_.ravel()); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth',np.ones(len(fa),bool))
-            for n,ty in (('foam','FLOAT'),('crest','FLOAT'),('at','FLOAT_VECTOR')): me.attributes.new(n,ty,'POINT')
+            for n,ty in (('foam','FLOAT'),('crest','FLOAT'),('at','FLOAT_VECTOR'),('rg','FLOAT'),('gh','FLOAT'),('at2','FLOAT_VECTOR')): me.attributes.new(n,ty,'POINT')
             s.n=key
         else: me.vertices.foreach_set('co',co_.ravel())
-        me.attributes['foam'].data.foreach_set('value',fo.astype(np.float32)); me.attributes['crest'].data.foreach_set('value',cr.astype(np.float32)); me.attributes['at'].data.foreach_set('vector',np.stack([x,y,np.full_like(x,t*.35)],1).astype(np.float32).ravel()); me.update()
+        me.attributes['foam'].data.foreach_set('value',fo.astype(np.float32)); me.attributes['crest'].data.foreach_set('value',cr.astype(np.float32)); me.attributes['at'].data.foreach_set('vector',np.stack([x,y,np.full_like(x,t*.35)],1).astype(np.float32).ravel()); rg=RG or (np.zeros(nv),np.zeros(nv),np.zeros((nv,3))); me.attributes['rg'].data.foreach_set('value',rg[0].astype(np.float32)); me.attributes['gh'].data.foreach_set('value',rg[1].astype(np.float32)); me.attributes['at2'].data.foreach_set('vector',rg[2].astype(np.float32).ravel()); me.update()
     def material(s,air):
         m=mat('sea',(.004,.016,.022),.07); N,L=nodes(m); p=bsdf(m); p.inputs['IOR'].default_value=1.33
         A1=lambda n:(lambda a:(setattr(a,'attribute_name',n),a)[1])(N.new('ShaderNodeAttribute')); at=A1('at'); cr=A1('crest'); fo=A1('foam')
@@ -53,7 +54,11 @@ class Sea:
         def rng(v,a,b,c=0.,d=1.): n=N.new('ShaderNodeMapRange'); L.new(v,n.inputs[0]); n.inputs[1].default_value=a; n.inputs[2].default_value=b; n.inputs[3].default_value=c; n.inputs[4].default_value=d; return n.outputs[0]
         # foam: lace that grows into white water
         big=noi(.55,7,.65,.6); vo=N.new('ShaderNodeTexVoronoi'); vo.feature='SMOOTH_F1' if False else 'F1'; vo.inputs['Scale'].default_value=1.5; ds=N.new('ShaderNodeVectorMath'); ds.operation='ADD'; nn=N.new('ShaderNodeTexNoise'); nn.inputs['Scale'].default_value=.9; L.new(at.outputs['Vector'],nn.inputs['Vector']); L.new(at.outputs['Vector'],ds.inputs[0]); L.new(nn.outputs[1],ds.inputs[1]); L.new(ds.outputs[0],vo.inputs['Vector']); lace=rng(vo.outputs['Distance'],.20,.62); v=mth('ADD',mth('MULTIPLY',fo.outputs['Fac'],1.75),mth('ADD',mth('MULTIPLY',mth('SUBTRACT',big,.5),1.5),mth('MULTIPLY',mth('SUBTRACT',lace,.62),.75))); f=rng(v,.42,.95); st=rng(noi(.23,9,.72,1.2),.60,.78,0,.30); f=mth('MAXIMUM',f,mth('MULTIPLY',st,rng(cr.outputs['Fac'],-.6,.9)))
-        wc=N.new('ShaderNodeMix'); wc.data_type='RGBA'; L.new(rng(cr.outputs['Fac'],-.1,1.6),wc.inputs['Factor']); wc.inputs[6].default_value=(.0025,.012,.018,1); wc.inputs[7].default_value=(.007,.052,.056,1); fc=N.new('ShaderNodeMix'); fc.data_type='RGBA'; L.new(f,fc.inputs['Factor']); L.new(wc.outputs[2],fc.inputs[6]); fc.inputs[7].default_value=(.74,.78,.82,1); L.new(fc.outputs[2],p.inputs['Base Color'])
+        # the giant wave: thin streaks that are pulled up the face, white only at the lip
+        rg=A1('rg').outputs['Fac']; gh=A1('gh').outputs['Fac']; a2=A1('at2').outputs['Vector']
+        def no2(sc,det,ro,di): n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=det; n.inputs['Roughness'].default_value=ro; n.inputs['Distortion'].default_value=di; L.new(a2,n.inputs['Vector']); return n.outputs[0]
+        lip=mth('MULTIPLY',mth('POWER',gh,7.),.30); s1=rng(mth('ADD',no2(1.7,9,.68,.5),lip),.60,.72); s2=rng(no2(.55,4,.55,.3),.44,.62); f2=mth('MULTIPLY',s1,mth('MAXIMUM',s2,rng(gh,.86,1.0))); f3=mth('MULTIPLY',rng(no2(4.6,6,.6,.2),.54,.70),.30); f2=mth('MAXIMUM',f2,f3); mf=N.new('ShaderNodeMix'); L.new(rg,mf.inputs[0]); L.new(f,mf.inputs[2]); L.new(f2,mf.inputs[3]); f=mf.outputs[0]
+        wc=N.new('ShaderNodeMix'); wc.data_type='RGBA'; L.new(rng(cr.outputs['Fac'],-.1,1.6),wc.inputs['Factor']); wc.inputs[6].default_value=(.0025,.012,.018,1); wc.inputs[7].default_value=(.007,.052,.056,1); fc=N.new('ShaderNodeMix'); fc.data_type='RGBA'; L.new(f,fc.inputs['Factor']); w2=N.new('ShaderNodeMix'); w2.data_type='RGBA'; L.new(rng(gh,.25,1.),w2.inputs['Factor']); w2.inputs[6].default_value=(.003,.018,.024,1); w2.inputs[7].default_value=(.017,.112,.110,1); w3=N.new('ShaderNodeMix'); w3.data_type='RGBA'; L.new(rg,w3.inputs['Factor']); L.new(wc.outputs[2],w3.inputs[6]); L.new(w2.outputs[2],w3.inputs[7]); L.new(w3.outputs[2],fc.inputs[6]); fc.inputs[7].default_value=(.74,.78,.82,1); L.new(fc.outputs[2],p.inputs['Base Color'])
         cd=N.new('ShaderNodeCameraData'); far=rng(cd.outputs['View Distance'],25,700); L.new(mth('ADD',rng(far,0,1,.06,.26),mth('MULTIPLY',f,.6)),p.inputs['Roughness'])
         b1=N.new('ShaderNodeBump'); b1.inputs['Distance'].default_value=.30; L.new(rng(cd.outputs['View Distance'],20,300,.55,.03),b1.inputs['Strength']); L.new(mth('ADD',noi(1.9,5,.62,.4),mth('MULTIPLY',noi(9.,3,.6),.16)),b1.inputs['Height']); L.new(b1.outputs[0],p.inputs['Normal']); haze(m,air,2600.,.85); return m
 class Drops:

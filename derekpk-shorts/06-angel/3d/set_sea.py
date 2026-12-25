@@ -29,21 +29,23 @@ def carz(x):
 def ridge(x,y,t):
     """giant waves: (height, foam, forward)"""
     dz=np.zeros_like(x); fo=np.zeros_like(x); dx=np.zeros_like(x); dy=np.zeros_like(x)
-    def add(u,v,A,w,side,ax):
+    global RG; RG=None
+    def add(u,v,A,w,side,ax,big=False):
         """u = distance in front of the crest, v = along it"""
         nonlocal dz,fo,dx,dy
-        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-.80)/.18,0,1); fo=np.maximum(fo,c*(.50+.22*np.sin(v*.13+u*.4))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*.42*np.clip((g-.45)/.55,0,1)**1.6; dx=dx+f*ax[0]; dy=dy+f*ax[1]
+        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-.80)/.18,0,1); fo=np.maximum(fo,c*(.50+.22*np.sin(v*.13+u*.4))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
+        if big: global RG; q=np.clip(g*n_,0,1.1); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,q,2.-q)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
     if 129.5<t<137.5: a=cl(min((t-130.2)/1.2,(136.8-t)/1.5)); xs,ys=ship(t); add(-(y-ys)+2,x-xs,9.0*a,24.,55.,(0,-1)) if a>0 else None
     if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-15),15.5*a,22.,60.,(0,-1)) if a>0 else None
-    if t>143.: a=amp(t); xw=wave(t); add(x-xw,y,36.*a,30.,210.,(1,0)) if a>0 else None
-    return dz,fo,dx,dy
+    if t>143.: a=amp(t); xw=wave(t); add(x-xw,y,36.*a,30.,210.,(1,0),True) if a>0 else None
+    return dz,fo,dx,dy,RG
 wave=lambda t:END_-14-max(0,WAV-t)*27.
 amp=lambda t:cl((t-143.2)/2.6)*(1-.8*sm((t-WAV-.05)/1.5))
 rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave is
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.85) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(16000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(16000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
     def hh(x,y):
@@ -84,7 +86,7 @@ def build():
     for T,s in TEN: ev(T-1.35,(X(T)-9,s*13,LEVEL),15,4,1500,(3,0,0))
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-15,2,0),9,7,3000,(3,-9,0),12.,12.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
     for i in range(26): T=145.2+i*.17; D.go(T,(wave(T)+4,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
-    for i in range(5): ev(WAV+.02*i,(END_-3,-36+18*i,4),13,8,2600,(4,0,2),13.,19.,cards=14,size=(.06,.34))
+    for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=2300,v=11.,up=21.,drift=(5,0,1),size=(.05,.30),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
     ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['mist']=Cloud(46,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.
 def hide(h,on): show(h,on)
@@ -170,10 +172,13 @@ def pose(t,c,ft):
     x=X(t); z=carz(x); pz=(carz(x+1.4)-carz(x-1.4))/2.8; st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz*.8+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); mist(t,C)
-    if c.k.get('rep') and ang: q=t-SHK; hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,SA+(-4.9*.84*q*q)),h=2.03,load=1.4,yaw=.4,wing=(.15,.15+.55*math.sin(ft*8)))
+    if c.k.get('rep') and ang: q=t-SHK; hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,SA+(-4.9*.84*q*q)),h=2.03,load=1.4,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8)))
 X_=lambda x:T0+x/SP
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 SA=2.35                                    # how high the angel flies under the belly of the shark (over the roof)
+def under(t):
+    """where the angel is while he carries the shark over the road"""
+    q=t-SHK; return at(t,(-3.6+.8*q,2.0+q*9.,1.48+SA-4.116*q*q))
 CUTS=[
  # the bridge from the air; behind him it starts to fall
  Shot(114.90,119.05,lambda t,f:dict(p=at(t,keys(t,(114.9,(-46,-40,27)),(119.05,(-30,-24,8.5)))),to=at(t,keys(t,(114.9,(34,6,3)),(119.05,(-3,1,.5)))),lens=keys(t,(114.9,26.),(119.,24.)),f=11,focus=50,hand=.4)),
@@ -206,7 +211,7 @@ CUTS=[
  # everything together in one wave; it stops at the end of the bridge
  Shot(f2s(149.95),f2s(152.5),lambda t,f:dict(p=(END_+keys(f,(149.95,22.),(152.5,27.)),2.6,1.0),to=(X(t)+keys(f,(149.95,-20.),(152.5,-4.)),LANE*.6,keys(f,(149.95,9.),(151.6,7.5),(152.5,3.0))),lens=20,f=9,focus=max(5.,END_+26-X(t)),hand=.4,shake=2.2*hit(t,WAV))),
 # ---- much later in the film: who pushed the shark
- Memory(164.00,166.36,SHK-.42,SHK+.40,lambda t,f:dict(p=at(t,keys(f,(164.,(6.4,-4.2,1.5)),(166.36,(4.6,-5.0,1.9)))),to=at(t,(-2.0,.9,4.6)),lens=21,f=8,focus=8,hand=.3,shake=.4),'shark'),
+ Memory(164.00,166.36,SHK-.42,SHK+.40,lambda t,f:dict(p=at(t,(4.6,-5.6,1.9)).lerp(under(t)+keys(f,(164.6,V((3.4,-1.9,.9))),(166.36,V((2.35,-.75,1.05)))),e(f,164.05,165.15)),to=under(t).lerp(at(t,(-2.0,.9,4.2)),keys(f,(164.,.8),(165.,.12),(166.36,0.)))+V((0,0,1.55)),lens=keys(f,(164.,21.),(165.,24.),(166.36,27.)),f=8,focus=5,hand=.3,shake=.4),'shark'),
 ]
 
-if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.55,look='AgX - Medium High Contrast'),TIME)
+if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.42,look='AgX - Medium High Contrast'),TIME)
