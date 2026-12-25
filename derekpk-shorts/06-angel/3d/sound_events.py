@@ -94,3 +94,8 @@ put(221.75,smp('creature/breath',.55),-4,0); put(227.95,syn_boom(.9,70,36),1,0);
 put(230.35,syn_boom(2.2,70,26,1.6),6,0,rev=.6); put(230.36,syn_clang(65,3.),-2,0,rev=.7); put(230.9,slow(syn_roar(.9,50),.8),-1,.4,rev=.5); put(231.75,syn_theremin(1.5,300,5),-9,-.6,rev=.5); put(232.15,syn_meow(.8,150),-1,.1,rev=.5); put(232.75,truck(.18,1.6),-5,-.1,rev=.5); put(232.98,truck(.3,1.6),-4,-.1,rev=.5)
 put(233.7,smp('creature/breath',.42),0,0); put(233.75,norm(sweepnoise(1.3,K((0,900),(1,420)),.8,lambda u:np.clip(u/.1,0,1)*(1-u)**1.5)),-4,0); put(236.4,syn_shimmer(1.6),-10,0,rev=.7)
 put(238.05,syn_flap(2,.5),-3,.1); put(238.1,syn_choir(4.6),-5,0,rev=1.); put(238.4,syn_shimmer(3.4),-9,0,rev=.9); [put(238.6+.62*i,syn_crunch(.25),-9-i,.1) for i in range(4)]
+# ---- Happy New Year (244.51 s, a firework on every beat): far away, soft, under the last notes of the song. The church bells ring the new year in
+for i,p in enumerate((-.4,.6,-.2,.5,.7,-.7,.6,-.7,.7,-.5,.6)):
+    q=244.51+.4526*i; g=(0,0,0,0,1,3,8,9,9,8,7)[i]; put(q-.74,syn_whoosh(.74,700,2600,.75),-17+g,p*.8,p,rev=.6); put(q,smp(f'bang/fw_0{1+i%6}',.72+.05*(i%3),hi=5200),(-3.5 if i==0 else -8.-(i%2))+g,p,rev=.9); put(q+.02,syn_boom(.8,75,38),(-7 if i==0 else -13)+g,p*.6,rev=.7)
+    if i in (0,3,7,10): put(q+.35,norm(np.convolve((np.random.default_rng(50+i).random(int(1.5*SR))>.9992)*np.random.default_rng(80+i).normal(size=int(1.5*SR)),bp(ns(.012),2500,9000)*np.exp(-T(.012)*300),'same')*np.exp(-T(1.5)*1.5)),-19+g,p,rev=.7)
+[put(q,bell,g,-.4,rev=1.) for q,g in ((243.7,-7),(245.5,-8),(247.3,-10))]; put(244.51,syn_shimmer(3.),-12,0,rev=.9)

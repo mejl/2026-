@@ -28,6 +28,7 @@ def voice(t):
 def singer(t,**k):
     a=sing(t); q=rt(t); w=next((w for s,e_,w in WORDS if s-.05<=q<=e_+.05),''); o=.8 if any(c in w.lower() for c in ('o','u')) else 0; d=dict(talk=min(1,a*1.15),smile=.92,brow=.25*a+.12*math.sin(t*1.3),oo=o*a); d.update(k); return face(t,**d)
 REP=[False]                                                       # True when one of the pictures to make is a memory (then the angel is needed)
+NEAR={}                                                           # how far away the sharp thing is in every shot: close-ups (faces) get 8 rays instead of 3, there you see skin and wool
 HOOKS=[]                                                          # things that make their shape anew right before a picture: fn(t, cut, camera position, camera object)
 class Shot:
     """a: film second it starts, b: ends. cam(t)-> dict for Cam.set. warp: film time -> time in the set. on: things only seen in this shot"""
@@ -47,7 +48,7 @@ def main(build,pose,cuts,look={},time=None):
     REP[0]=any('rep' in cuts[i].k for i,_ in jobs); t0=_tm.time(); build(); cams={}; tset=lambda c,f:c.warp(f/FPS) if 'film' in c.k else c.warp(f2s(f/FPS))
     for i,fr in jobs:
         c=cuts[i]; cams[i]=Cam(); cams[i].c.clip_start=c.k.get('clip',.03); need=sorted({f+d for f in fr for d in (-1,0,1)})
-        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); INSIDE[0]=bool(c.k.get('inside')); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
+        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); INSIDE[0]=bool(c.k.get('inside')); r=pose(q,c,t) or {}; k_={**c.cam(q,t),**r}; cams[i].set(t,**k_); NEAR.setdefault(i,[]).append(k_.get('focus') or 99.)
     linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
     for i,fr in jobs:
         s.camera=cams[i].o
@@ -55,7 +56,7 @@ def main(build,pose,cuts,look={},time=None):
             if HOOKS:
                 s.frame_set(f+i*4+10); RT[0]=f/FPS; t=tset(cuts[i],f); m=cams[i].o.matrix_world.copy()
                 for hk in HOOKS: hk(t,cuts[i],m.translation,cams[i].o)
-            render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,cuts[i].k.get('smp',smp),**{**look,**cuts[i].k.get('look',{})})
+            near=sorted(NEAR[i])[len(NEAR[i])//2]<2.7 and smp==3; render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,max(cuts[i].k.get('smp',smp),8 if near else 0),**{**look,**cuts[i].k.get('look',{})})
 def setup(w,h,samples,blur=.3,exposure=0.,look='AgX - Medium High Contrast',gi=6.,bounces=3):
     s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.denoising_quality='BALANCED'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=64; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
 def render_one(p,f,w,h,samples,**k):

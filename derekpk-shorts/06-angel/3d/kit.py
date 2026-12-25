@@ -166,6 +166,7 @@ class Man:
         s.root=empty(name); s.arm.parent=s.root; s.arm.location=(0,0,0); s.arm.matrix_local=Matrix.Rotation(pi/2,4,'Z')@s.arm.matrix_local; bpy.context.view_layer.update(); A0=s.arm.matrix_local.copy(); s.A=A0; s.Ar=A0.to_quaternion().to_matrix(); s.k=A0.to_scale()[0]
         B=s.arm.data.bones; s.B=[x.name for x in B]; s.par={x.name:(x.parent.name if x.parent else None) for x in B}; s.h0={x.name:A0@x.head_local for x in B}; s.r0={x.name:s.Ar@x.matrix_local.to_3x3() for x in B}; s.Lr={x.name:((x.parent.matrix_local.inverted()@x.matrix_local) if x.parent else x.matrix_local).copy() for x in B}
         for pb in s.arm.pose.bones: pb.rotation_mode='QUATERNION'
+        import lash; s.lash=[lash.lashes(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]        # real eyelashes, before anything else holds on to the mesh
         s.keys=s.ms[0].data.shape_keys.key_blocks; s.used=set(); s.att=[]; s.lq={}
         s.N='Bip01 '; h=s.h0; s.hand={}
         for q in 'LR': w=h[f'Bip01 {q} Hand']; d=(h[f'Bip01 {q} Finger2']-w).normalized(); ip=(h[f'Bip01 {q} Finger4']-h[f'Bip01 {q} Finger1']).normalized(); n_=d.cross(ip).normalized(); n_=n_ if n_.z<0 else -n_; s.hand[q]=(d,n_)

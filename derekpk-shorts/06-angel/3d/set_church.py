@@ -5,6 +5,7 @@ from rex import Rex
 from sea import Shark
 from feather import feather
 from set_final import fur,HID,put,off
+from firework import *
 T0=209.66; TS=214.90; TE=241.70; CX=27.; FR=2.36
 xc=lambda t:-33.*(1-cl((t-T0)/(TS-T0)))**1.9
 TH,HO=218.60,224.60                                            # his two sentences
@@ -38,10 +39,13 @@ def build():
     # the last picture: one feather and a piece of fine snow for it to land on
     O['one']=feather(.31); n_=150; q=np.linspace(-1.5,1.5,n_); c0=V(FE)+FD*.75; vv=[(c0.x+x,c0.y+y,hg(c0.x+x,c0.y+y)+.03+.030*noise.noise(V((x*2.2,y*2.2,3)))+.012*noise.noise(V((x*8,y*8,1)))+.0045*noise.noise(V((x*31,y*31,5)))-.10*sm((math.hypot(x,y)-1.05)/.45)) for x in q for y in q]; O['patch']=mesh('patch',vv,[(i*n_+j,(i+1)*n_+j,(i+1)*n_+j+1,i*n_+j+1) for i in range(n_-1) for j in range(n_-1)],mat('patch',(.84,.88,.95),.7),smooth=True); L0=V(FE)+FD*.74+FR_*.05; i,j=(int(round((k+1.5)/3*(n_-1))) for k in (L0.x-c0.x,L0.y-c0.y)); O['land']=V((L0.x,L0.y,vv[i*n_+j][2]+.012)); O['cz']=hg(FE[0],FE[1])+.03
     O['sp']=Cloud(46,puffmat((1.,.66,.22),9.),seed=21)
+    # New Year: one burst on every beat from 244.51 s on. Places are given as points in the last picture (1920x1080), 75 m away
+    def sky(x,y,d=75.): ph=math.atan(.210); xr,yu=(x-960)/990,(540-y)/990; q=d/(math.cos(ph)-yu*math.sin(ph)); return V(FE)+(FD*math.cos(ph)+V((0,0,math.sin(ph))))*q+FR_*(xr*q)+(V((0,0,math.cos(ph)))-FD*math.sin(ph))*(yu*q)
+    O['fw']=Fireworks([(NY+.4526*i,sky(x,y),col,size,kind) for i,x,y,col,size,kind in ((0,620,425,GOLD,13,'ball'),(1,1490,410,RED,11,'ball'),(2,800,470,GREEN,10,'ball'),(3,1400,380,GOLD,15,'willow'),(4,1600,250,BLUE,12,'ball'),(5,320,150,PINK,11,'ring'),(6,1500,300,WHITE,12,'ball'),(7,300,250,GOLD,15,'willow'),(8,1650,170,GREEN,12,'ball'),(9,440,330,RED,11,'ball'),(10,1500,260,GOLD,14,'ball'))]); film.HOOKS.append(lambda t,c,C,cam:O["fw"].hook(t,c.k['w']=='fe',cam))
     # everybody who waits for the way home
     O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=ufo(); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=89); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
     for n in ('key','rim','warm','back','tower'): l=bpy.data.lights.new(n,'AREA'); l.size=1.; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
-FE=(4.0,-5.2,0); FA=rad(15); FD=V((math.cos(FA),math.sin(FA),0)); FR_=V((math.sin(FA),-math.cos(FA),0)); TV,TL,TZ=241.70,246.05,249.57       # the feather: camera place, view, start, when it lands
+FE=(4.0,-5.2,0); FA=rad(15); FD=V((math.cos(FA),math.sin(FA),0)); FR_=V((math.sin(FA),-math.cos(FA),0)); TV,TL,TZ,NY=241.70,246.05,249.57,244.51       # the feather: camera place, view, start, when it lands
 def onefeather(t):
     """it swings down like a leaf and lies still in the snow, only the wind plays with it"""
     k=cl((t-TV)/(TL-TV)); dc=(1-k)**.75; ph=2*pi*(t-TV)/1.75+.6; hz=.92*(1-k)+.035*(1-math.cos(2*ph))*dc; w=e(t,TL,TL+.2); p=O['land']+FR_*(.30*math.sin(ph)*dc-.10*(1-k))+FD*(.10*math.sin(ph*.5)*dc)+V((0,0,hz+.015+.0015*nz(t,5,3.)*w))
@@ -124,7 +128,7 @@ CUTS=[
  Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
  Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=.20,mon=2),
  Shot(CUT[8],CUT[9],lambda t,f:dict(p=keys(t,(CUT[8],(-.4,-6.3,1.25)),(239.5,(-2.2,-7.0,1.9)),(CUT[9],(-8.5,-9.0,4.4))),to=keys(t,(CUT[8],(4.6,-2.6,1.75)),(239.6,(7.0,-.3,3.6)),(CUT[9],(16.,4.,10.5))),lens=keys(t,(CUT[8],34.),(CUT[9],27.)),f=8,focus=keys(t,(CUT[8],8.),(CUT[9],16.)),hand=.3),w='wide',clip=1.0,mon=3),
- Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.135),(TZ,.125)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.55),(TZ,2.45)))),lens=33,f=1.5,focus=.74,hand=.12),w='fe',clip=.05,smp=7,look=dict(exposure=.40)),
+ Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.120),(TZ,.110)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.27),(TZ,2.17)))),lens=33,f=keys(t,(NY-.9,1.5),(NY+.3,6.3)),focus=.74,hand=.12),w='fe',clip=.05,smp=7,look=dict(exposure=.40)),
 ]
 ANG=lambda a:[o for o in [a.root,*a.root.children_recursive] if o.type in ('MESH','CURVES')]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.85,look='AgX - Medium High Contrast'))
