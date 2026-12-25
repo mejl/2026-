@@ -389,6 +389,18 @@ class Blast:
         s.s.set(q if q<3.2 else -1,cam,lambda i,qq,r:((x+(r[0]-.5)*4*z*(1-math.exp(-qq*4))+drift[0]*qq,y+(r[1]-.5)*4*z*(1-math.exp(-qq*4)),h+(.4+4.2*r[2])*z*(1-math.exp(-qq*2.2))+.5*qq),z*(.6+2.2*(1-math.exp(-qq*3)))*(.6+.6*r[3]),cl((qq-.05)*7)*cl(1.1-qq/2.6)*.85))
         s.w.set(q if q<2 else -1,cam,spray((x,y,h),v=6*z,up=1.6*z,size=(.4*z,1.7*z),life=1.0,wide=1.3)); s.c.set(q if q<3 else -1,(x,y,h+.2),v=9*z,up=8*z)
 # ---- animals (Rocketbox, MIT) and the tornado
+class Deer:
+    """a reindeer that really gallops (its legs, neck and tail are bones). Looks towards +X, feet at z=0"""
+    def __init__(s,scale=.030):
+        s.h=load('d0a1d64d',scale=scale,turn=pi/2); s.a=parts(s.h,'ARMATURE')[0]; s.a.animation_data_clear(); bpy.context.view_layer.update(); W=s.a.matrix_world.to_3x3().normalized(); s.B={}
+        for b in s.a.pose.bones: b.rotation_mode='QUATERNION'; b.rotation_quaternion=(1,0,0,0); b.location=(0,0,0); b.scale=(1,1,1); s.B[b.name.split('_JNT')[0]]=(b,(b.bone.matrix_local.to_3x3().inverted()@(W.transposed()@V((0,1,0)))).normalized())
+    def turn(s,n,a): b,x=s.B[n]; b.rotation_quaternion=Quaternion(x,a); b.keyframe_insert('rotation_quaternion',frame=F[0])
+    def set(s,t,p,R,sp=11.,amp=1.,seed=0.):
+        place(s.h,p,R); w=t*sp+seed
+        for q,f in (('L',0.),('R',.75)):
+            u=w+f; s.turn(f'F_{q}_hip',amp*(-.22+.80*math.sin(u))); s.turn(f'F_{q}_knee',amp*1.35*max(0,math.cos(u+.35))**1.3*(1 if math.cos(u)<2 else 0)*(1 if True else 0)); s.turn(f'F_{q}_ankle',amp*.55*max(0,math.cos(u+.1)))
+            u=w+f+2.5; s.turn(f'B_{q}_hip',amp*(.10+.72*math.sin(u))); s.turn(f'B_{q}_knee',-amp*.85*max(0,-math.cos(u+.2))**1.2); s.turn(f'B_{q}_ankle',amp*.60*max(0,math.cos(u)))
+        s.turn('neck01',.10*math.sin(w+.6)); s.turn('neck03',.10*math.sin(w+1.2)); s.turn('neck04',.08*math.sin(w+1.9)); s.turn('tail01',.35*math.sin(w*.5)-.4); s.turn('B_spine',.10*amp*math.sin(w+.4)); s.turn('F_spine',-.06*amp*math.sin(w+.4))
 class Beast:
     """an animal that looks towards +X, feet at z=0. kick: legs paddle in the air"""
     def __init__(s,path,name='beast',scale=1.):
