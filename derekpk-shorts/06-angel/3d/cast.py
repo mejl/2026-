@@ -31,10 +31,10 @@ class Driver(Man):
         nn=car.SN; u=V((0,1,0)); v=V((.423,0,.906)); W=[]; wheel=getattr(car,'turned',0)
         for q,a in ((1,rad(157)),(-1,rad(23))):
             a-=wheel; d=(-u*math.cos(a)+v*math.sin(a)); tp=.014*max(0,math.sin(t*6.94+q))*tap; rim=car.SW-o+d*car.SR; W.append((rim+d*(.026+tp)+nn*(.082+tp),(-nn+d*.10).normalized(),-d,V((-.15,q*.75,-1))))
-        P=[(V((.225+.006*nz(t,65,2),q*.021,1.335+.012*nz(t,66,1.5)+.014*g*beat)),V((.10,-q*.02,.99)),V((.02,-q,0)),V((.05,q*.95,-.75))) for q in (1,-1)]; L=mixp(W[0],P[0],sm(pray)); R=mixp(W[1],P[1],sm(pray))
+        P=[(V((.225+.006*nz(t,65,2),q*(.0215+.0012*nz(t,67,1.1)),1.335+.012*nz(t,66,1.5)+.014*g*beat)),V((.10+.03*nz(t,68,.7),-q*.060,.99)),V((.02,-q,0)),V((.05,q*.95,-.75))) for q in (1,-1)]; L=mixp(W[0],P[0],sm(pray)); R=mixp(W[1],P[1],sm(pray))
         if one>0: R=mixp(R,(V((.33,-.30,.93)),V((.95,.12,-.25)),V((0,.25,-1)),V((-.5,-.8,-.4))),sm(one))
         if wave>0: L=mixp(L,(V((.20,.34,1.42)),V((.05,.25,1)).normalized(),V((1,-.1,0)),V((-.2,.9,-.6))),sm(wave))
-        gr=.80*(1-pray); s.pose(t,car.at(o),car.MR,rot,L,R,(V((.64,.13,.20)),V((.6,.25,1)),-.35),(V((.68,-.07,.21)),V((.6,-.10,1)),-.30),(gr*(1-wave)+.12*wave,gr*(1-one)+.2*one),hip,f or face(t),spread=.04)
+        gr=.80*(1-pray); s.pose(t,car.at(o),car.MR,rot,L,R,(V((.64,.13,.20)),V((.6,.25,1)),-.35),(V((.68,-.07,.21)),V((.6,-.10,1)),-.30),(gr*(1-wave)+.12*wave,gr*(1-one)+.2*one),hip,f or face(t),spread=.04,flat=sm(pray))
 def clean_zone(ms,h=2048):
     """the part of the suit picture that covers his trousers at the top: it always stays clean"""
     p=A+'lib/clean_zone.npy'

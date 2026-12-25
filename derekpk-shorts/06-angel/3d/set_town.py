@@ -176,7 +176,7 @@ def lights(t):
         s=int(round(p[0]/9.))%5; o,l=LP[s]; w=cl(1.35-abs(p[0]-x-3)/22.); place(o,(p[0],p[1]*.93,p[2]-.1)); l.energy=430*w*w; l.keyframe_insert('energy',frame=F[0]); l['used']=1
     st=O['star']; place(st,st.location.copy(),rx(pi/2)@rz(.05*math.sin(t*1.3)),(1+.10*math.sin(t*5.1)+.06*math.sin(t*8.3))*.35)
 def pose(t,c,ft):
-    x=X(t); v=VEL(t); br=cl(-(VEL(t+.05)-VEL(t-.05))/.1/9); y=LANE+.10*nz(t,3,.35); st=(t-.5445)/H2; thump=sum(math.exp(-((t-hb(n))*9)) for n in [math.floor(st)] if 81.5<t<99)*cl(1.6-GAP(t)/30); car.set(t,(x,y,0),yaw=.012*nz(t,4,.4),pitch=.018*br-.010*cl((t-112.9)*3)*(1-e(t,113.4,114.6))+.006*thump,dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=.35+v/14*.8+2.2*thump,swing=.25*thump*math.sin(t*23)); C=c.cam(t,ft)['p']
+    x=X(t); v=VEL(t); br=cl(-(VEL(t+.05)-VEL(t-.05))/.1/9); y=LANE+.10*nz(t,3,.35); st=(t-.5445)/H2; thump=sum(math.exp(-((t-hb(n))*9)) for n in [math.floor(st)] if 81.5<t<99)*cl(1.6-GAP(t)/30); car.cy=c.k.get('cy',0.); car.set(t,(x,y,0),yaw=.012*nz(t,4,.4),pitch=.018*br-.010*cl((t-112.9)*3)*(1-e(t,113.4,114.6))+.006*thump,dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=.35+v/14*.8+2.2*thump,swing=.25*thump*math.sin(t*23)); C=c.cam(t,ft)['p']
     pr=e(t,102.2,103.6)*(1-e(t,112.0,112.9)); lk=e(t,99.8,100.8)*(1-e(t,102.3,103.4)); tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0))*(1-pr)+1.05*lk+.35*pr*1.
     f=singer(ft,look=(.5*tu,.08)); 
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
@@ -190,7 +190,7 @@ CUTS=[
  # the town: the camera sinks from the roofs down to the car
  Shot(78.10,80.75,lambda t,f:dict(p=at(t,keys(t,(78.1,(-14.5,4.6,8.6)),(80.75,(-7.0,2.5,2.4)))),to=at(t,keys(t,(78.1,(10,1.0,1.8)),(80.75,(8,.7,1.5)))),lens=24,f=5.6,focus=keys(t,(78.1,16.),(80.75,7.5)),hand=.45,shake=.7*hit(t,*[hb(n) for n in range(ICE0,ICE1)])),norex=1),
  # inside: he sings. In the back window something big comes closer
- Shot(80.75,83.35,lambda t,f:dict(p=car.at((.60,.11,1.215)),to=car.at((-.45,.25,1.17)),lens=33,f=11.,focus=1.0,hand=.25,shake=.8*thud(t)),front=1,inside=1,gap=((80.75,27.),(82.0,17.),(83.35,12.8)),cy=-.10),
+ Shot(80.75,83.35,lambda t,f:dict(p=car.at((.60,.11,1.215)),to=car.at((-.45,.25,1.17)),lens=33,f=11.,focus=1.0,hand=.25,shake=.8*thud(t)),front=1,inside=1,gap=((80.75,27.),(82.0,17.),(83.35,12.8)),cy=-.42),
  # low behind the car: two enormous feet
  Shot(83.35,85.95,lambda t,f:dict(p=at(t,keys(t,(83.35,(-11.5,-4.6,.42)),(85.95,(-9.2,-5.4,.80)))),to=at(t,keys(t,(83.35,(-6.5,.2,1.0)),(84.1,(-7.6,.3,1.4)),(85.1,(-7.6,.4,2.9)),(85.95,(-6.4,.4,2.8)))),lens=keys(t,(83.35,24.),(84.2,20.),(85.95,20.)),f=8,focus=6.,hand=.5,shake=1.4*thud(t))),
  # from the front: it stands over him and roars, the lights swing
@@ -198,7 +198,7 @@ CUTS=[
  # from the pavement: the jaws snap one centimetre behind the car
  Shot(89.75,92.25,lambda t,f:dict(p=at(t,keys(t,(89.75,(-.4,-3.7,1.15)),(92.25,(-1.6,-3.5,1.0)))),to=at(t,(-3.1,.2,1.65)),lens=17,f=6.3,focus=4.2,hand=.5,shake=.8*thud(t)+1.0*hit(t,*SNAP))),
  # inside: teeth in the back window
- Shot(92.25,94.75,lambda t,f:dict(p=car.at((.60,.50,1.23)),to=car.at((-.62,-.12,1.15)),lens=27,f=13.,focus=.95,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.10),
+ Shot(92.25,94.75,lambda t,f:dict(p=car.at((.60,.50,1.23)),to=car.at((-.62,-.12,1.15)),lens=27,f=13.,focus=.95,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.24),
  # the giant ball and the gingerbread man
  Shot(94.75,98.45,lambda t,f:dict(p=at(t,keys(t,(94.75,(9.5,1.6,10.5)),(96.4,(9.0,1.4,8.6)),(98.45,(8.4,3.2,2.0)))),to=at(t,keys(t,(94.75,(-3.2,.6,.4)),(96.4,(-1.2,.5,.6)),(98.45,(-3.,.3,2.1)))),lens=24,f=8,focus=11.,hand=.5,shake=.5*thud(t))),
  # warm light falls on the car, he stops

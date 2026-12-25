@@ -171,7 +171,7 @@ class Man:
         for q in 'LR': w=h[f'Bip01 {q} Hand']; d=(h[f'Bip01 {q} Finger2']-w).normalized(); ip=(h[f'Bip01 {q} Finger4']-h[f'Bip01 {q} Finger1']).normalized(); n_=d.cross(ip).normalized(); n_=n_ if n_.z<0 else -n_; s.hand[q]=(d,n_)
     @staticmethod
     def frame(d,n): d=d.normalized(); n=(n-d*n.dot(d)).normalized(); return Matrix((d,n,d.cross(n))).transposed()
-    def pose(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.5,.5),pelvis=(0,0,0),face={},spread=0.,thumb=(None,None)):
+    def pose(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.5,.5),pelvis=(0,0,0),face={},spread=0.,thumb=(None,None),flat=0.):
         """p,R: where he stands and how he is turned (with the parent's space already in). rot: {bone: 3x3 turn in person space, added to what the parent does}
         L,Rr: (wrist position, finger direction, palm direction, elbow hint); lL,lR: (ankle position, knee hint, foot pitch) - all in person space"""
         place(s.root,p,R); D={}; H={}; n=s.N
@@ -189,8 +189,14 @@ class Man:
             for f in range(1,5):
                 Q=D[f'{n}{q} Hand']; sp=Matrix.Rotation((f-2.5)*spread,3,n0)
                 for j,am in (('',.75),('1',1.0),('2',.8)): Q=Q@Matrix.Rotation(g*am*1.5,3,ax)@(sp if j=='' else Matrix.Identity(3)); D[f'{n}{q} Finger{f}{j}']=Q
+                if flat>0:                                                 # praying hands: fingers straight and side by side, otherwise the slightly bent fingers of the two hands go through each other
+                    A=D[f'{n}{q} Hand']; h=s.h0; b=[f'{n}{q} Finger{f}{j}' for j in ('','1','2')]; r0=h[b[1]]-h[b[0]]; r1=h[b[2]]-h[b[1]]; v=(r0-n0*r0.dot(n0)).normalized(); v=(v*.25+d0*.75).normalized()
+                    for i_,r in enumerate((r0,r1,r1)): E=A@r.rotation_difference(v).to_matrix(); D[b[i_]]=D[b[i_]].to_quaternion().slerp(E.to_quaternion(),flat).to_matrix()
             Q=D[f'{n}{q} Hand']
             for j,am in (('',.25),('1',.45),('2',.5)): Q=Q@Matrix.Rotation((g if thumb[q=='R'] is None else thumb[q=='R'])*am*1.0,3,ax); D[f'{n}{q} Finger0{j}']=Q
+            if flat>0:                                                     # and the thumbs lie against the hand
+                b=[f'{n}{q} Finger0{j}' for j in ('','1','2')]; r=s.h0[b[2]]-s.h0[b[0]]; r=(r-n0*r.dot(n0)).normalized(); v=(r*.45+d0*.55).normalized(); X=r.rotation_difference(v).to_matrix(); A=D[f'{n}{q} Hand']
+                for k in b: D[k]=D[k].to_quaternion().slerp((A@X@A.transposed()@D[k]).to_quaternion(),flat).to_matrix()
         for q,X in (('L',lL),('R',lR)):
             if X is None: continue
             W,hint,fp=X; ik(f'{q} Thigh',f'{q} Calf',f'{q} Foot',W,hint,(-1,0,0)); D[f'{n}{q} Foot']=ry(fp)

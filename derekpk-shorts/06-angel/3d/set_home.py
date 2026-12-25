@@ -27,7 +27,7 @@ def build():
     l=bpy.data.lights.new('pray','AREA'); l.size=.4; l.color=(1,.80,.55); O['pl']=link(bpy.data.objects.new('pray',l)); O['pl'].visible_camera=O['pl'].visible_glossy=False
 HT=float(os.environ.get('HT','0')); ST=0.; AT_=.35
 def pose(t,c,ft):
-    x=xc(t); q=t-TA; dip=-.075*math.exp(-q*3.0)*math.sin(q*13) if q>0 else 0; acc=e(t,TG,TG+.25)*(1-e(t,5.6,6.4)); car.set(t,(x,LANE,dip),pitch=-.022*acc+.012*(math.exp(-q*3)*math.sin(q*11) if q>0 else 0),roll=.02*math.exp(-q*3)*math.sin(q*10) if q>0 else 0,dist=x*1.0+(.9*(1-math.exp(-max(0,t-TG)*3))),hand=.10*math.sin(t*1.6)*(t>TG),bounce=.15+.7*e(t,TG,TG+.6),swing=.10*math.sin(t*2.1)+.16*(math.exp(-q*2)*math.sin(q*9) if q>0 else 0)); C=c.cam(t,ft)['p']; car.cy=c.k.get('cy',0.); show(car.o['B_glass'],not c.k.get('inside'))
+    x=xc(t); q=t-TA; dip=-.075*math.exp(-q*3.0)*math.sin(q*13) if q>0 else 0; acc=e(t,TG,TG+.25)*(1-e(t,5.6,6.4)); car.cy=c.k.get('cy',0.); car.set(t,(x,LANE,dip),pitch=-.022*acc+.012*(math.exp(-q*3)*math.sin(q*11) if q>0 else 0),roll=.02*math.exp(-q*3)*math.sin(q*10) if q>0 else 0,dist=x*1.0+(.9*(1-math.exp(-max(0,t-TG)*3))),hand=.10*math.sin(t*1.6)*(t>TG),bounce=.15+.7*e(t,TG,TG+.6),swing=.10*math.sin(t*2.1)+.16*(math.exp(-q*2)*math.sin(q*9) if q>0 else 0)); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
     pr=1-e(t,2.18,2.75); vo=voice(t); f=face(t,talk=vo*.95,smile=.45+.45*e(t,1.55,2.3),eyes=1-.985*pr+.0) if t<2.3 else singer(t,look=(0,.06),smile=.95); man.sit(t,car,pray=pr,turn=.10*math.sin(t*1.2)*(1-pr)+.25*e(t,3.0,3.3)*(1-e(t,3.5,3.8)),nod=-.45*pr,beat=beat(t)*(1-pr),groove=.25+.6*(1-pr),tap=1-pr,f=f)
     # the light, and somebody nobody can see lands on the roof
     k=e(t,TA-.55,TA-.05)*(1-e(t,TA+.10,TA+.62)); place(O['beam'],car.at((-.15,0,1.47+13)) if k>.01 else (0,0,-90)); O['bk'].inputs[1].default_value=1.35*k; O['bk'].inputs[1].keyframe_insert('default_value',frame=F[0]); gl.set(car.at((-.1,0,1.3)),900*k+260*math.exp(-abs(q)*5),2600*k); A=car.at((-.15,0,1.52))
@@ -42,7 +42,7 @@ def pose(t,c,ft):
     for l in car.L: l['b']=l.get('b',l.energy); l.energy=l['b']*.55
     pp=car.at((.62,.16,1.30)); place(O['pl'],pp,(car.at((.02,.36,1.05))-pp).to_track_quat('-Z','Y')); O['pl'].data.energy=1.5 if c.k.get('inside') else .5; O['pl'].data.keyframe_insert('energy',frame=F[0])
 CUTS=[
- Shot(0,2.35,lambda t,f:dict(p=car.at(keys(t,(0,(.62,.06,1.19)),(1.5,(.55,.10,1.17)),(2.35,(.50,.12,1.19)))),to=car.at(keys(t,(0,(-.12,.37,1.12)),(1.4,(-.10,.37,1.10)),(2.35,(-.16,.37,1.17)))),lens=keys(t,(0,36.),(2.35,41.)),f=3.2,focus=keys(t,(0,.74),(1.4,.68),(2.35,.66)),hand=.25),w='in',inside=1,front=1,cy=-.10),
+ Shot(0,2.35,lambda t,f:dict(p=car.at(keys(t,(0,(.62,.06,1.19)),(1.5,(.55,.10,1.17)),(2.35,(.50,.12,1.19)))),to=car.at(keys(t,(0,(-.12,.37,1.12)),(1.4,(-.10,.37,1.10)),(2.35,(-.16,.37,1.17)))),lens=keys(t,(0,36.),(2.35,41.)),f=3.2,focus=keys(t,(0,.74),(1.4,.68),(2.35,.66)),hand=.25),w='in',inside=1,front=1,cy=-.34),
  Shot(2.35,TG+.05,lambda t,f:dict(p=keys(t,(2.35,(-5.6,-4.9,.55)),(TG+.05,(-4.7,-4.3,.75))),to=keys(t,(2.35,(-.2,-1.4,4.4)),(TA-.10,(-.2,-1.6,2.3)),(TG+.05,(-.1,-1.7,1.75))),lens=27,f=5.6,focus=6.0,hand=.4,shake=.35*hit(t,TA)),w='x',clip=.6),
  Shot(TG+.05,6.0,lambda t,f:dict(p=(5.6,-8.3,keys(t,(3.6,1.25),(6.,1.45))),to=keys(t,(3.6,(.6,-1.6,1.15)),(4.55,(2.2,-1.6,2.1)),(TB,(1.3,-1.6,2.2)),(6.,(.5,-1.6,1.55))),lens=keys(t,(3.6,40.),(4.6,34.),(6.,40.)),f=8,focus=8.2,hand=.45,shake=2.3*hit(t,TB)),w='x',clip=.6),
 ]

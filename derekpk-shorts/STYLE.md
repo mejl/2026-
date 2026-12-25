@@ -185,3 +185,5 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Little motion blur (0.3 of a frame), and in-between pictures as sharp as the real ones: check with zoomed pictures side by side.
 - The camera focuses exactly on the eyes of the person the shot is about. Guessed distances were 8 to 14 cm wrong and made every face soft; `focus.py` measures it for every shot before rendering.
 - Look at the skin, closed eyelids and lashes in full size before rendering a close-up.
+- Look at the hands zoomed in: fingers must never go through each other. Praying hands: palms flat together, fingers straight and side by side.
+- Nothing half cut off at the edge that the viewer cannot recognise (the hanging cross is whole or not there).

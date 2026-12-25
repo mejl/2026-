@@ -76,7 +76,7 @@ def angel(t,c):
     else:
         o=e(t,238.2,240.0); stand(a,t,V((G.x+.55,G.y-1.55,-.02)),R@rz(-.25),f=fc(smile=.7,eyes=.8,look=(0,.5)),open_=o,nod=-.30*e(t,238.1,239.),arms=.85*o)
 def pose(t,c,ft):
-    x=xc(t); C=c.cam(t,ft)['p']; v=(xc(t+.02)-xc(t-.02))/.04; dip=.030*math.exp(-max(0,t-TS)*3.2)*math.cos(max(0,t-TS)*11)*(t>TS-.02); car.set(t,(x,LANE,-.02),pitch=dip+.012*e(t,TS-1.5,TS-.1)*(t<TS),dist=x,hand=.05*math.sin(t*1.1)*(t<TS),bounce=.25+.5*cl(v/8),swing=.05*math.sin(t*2)); car.cy=c.k.get('cy',0.); show(car.o['B_glass'],not c.k.get('inside'))
+    x=xc(t); C=c.cam(t,ft)['p']; v=(xc(t+.02)-xc(t-.02))/.04; dip=.030*math.exp(-max(0,t-TS)*3.2)*math.cos(max(0,t-TS)*11)*(t>TS-.02); car.cy=c.k.get('cy',0.); car.set(t,(x,LANE,-.02),pitch=dip+.012*e(t,TS-1.5,TS-.1)*(t<TS),dist=x,hand=.05*math.sin(t*1.1)*(t<TS),bounce=.25+.5*cl(v/8),swing=.05*math.sin(t*2)); show(car.o['B_glass'],not c.k.get('inside'))
     pr=e(t,216.6,217.6)*(1-e(t,221.7,222.5))+e(t,223.6,224.5)*(1-e(t,228.4,229.4)); vo=voice(t); 
     f=singer(t,look=(0,.05),smile=.75) if t<216 or t>233 else face(t,talk=vo*.95,smile=.60+.25*(1-vo),eyes=1-.98*pr)
     if t>=CUT[8]: f=singer(t,look=(0,.3),smile=.95,eyes=.15)
@@ -119,7 +119,7 @@ CUTS=[
  Shot(CUT[1],CUT[2],lambda t,f:dict(p=keys(t,(CUT[1],(6.6,-7.0,1.35)),(CUT[2],(5.6,-5.4,.95))),to=keys(t,(CUT[1],(-1.0,-1.9,1.15)),(TS,(.7,-1.9,1.10)),(CUT[2],(2.2,-1.9,.75))),lens=46,f=5.6,focus=keys(t,(CUT[1],10.),(CUT[2],5.6)),hand=.35),w='s',clip=.20),
  Shot(CUT[2],CUT[3],lambda t,f:dict(p=keys(t,(CUT[2],(6.3,-3.55,1.12)),(CUT[3],(5.5,-3.25,1.10))),to=keys(t,(CUT[2],(1.4,-1.66,.86)),(CUT[3],(1.2,-1.62,.92))),lens=60,f=2.8,focus=keys(t,(CUT[2],4.3),(TH-.2,4.3),(TH+.5,5.95),(CUT[3],5.4)),hand=.3),w='s',cab=1.3,clip=1.5),
  Shot(CUT[3],CUT[4],lambda t,f:dict(p=AN(t)+keys(t,(CUT[3],(1.75,-1.0,.72)),(CUT[4],(1.55,-.85,.76))),to=AN(t)+V((-.05,0,.68)),lens=44,f=3.2,focus=1.9,hand=.3),w='s',clip=.20),
- Shot(CUT[4],CUT[5],lambda t,f:dict(p=car.at(keys(t,(CUT[4],(.62,.02,1.15)),(CUT[5],(.52,.06,1.17)))),to=car.at((-.2,.36,1.10)),lens=34,f=4,focus=.82,hand=.25),w='s',front=1,inside=1,cab=.6,cy=-.10,mon=1),
+ Shot(CUT[4],CUT[5],lambda t,f:dict(p=car.at(keys(t,(CUT[4],(.62,.02,1.15)),(CUT[5],(.52,.06,1.17)))),to=car.at((-.2,.36,1.10)),lens=34,f=4,focus=.82,hand=.25),w='s',front=1,inside=1,cab=.6,cy=-.34,mon=1),
  Shot(CUT[5],CUT[6],lambda t,f:dict(p=AN(t)+keys(t,(CUT[5],(1.65,.35,.74)),(CUT[6],(1.15,.44,.76))),to=AN(t)+V((-.08,.0,.72)),lens=40,f=3.2,focus=keys(t,(CUT[5],1.7),(CUT[6],1.12)),hand=.35),w='s',clip=.20),
  Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
  Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=.20,mon=2),

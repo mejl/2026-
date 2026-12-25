@@ -85,7 +85,7 @@ def ring_(c):
     return dict(rex=(-6.4,2.2,0),ball=(-3.2,7.6,2.6),train=(-15.5,-2.6,.10),shark=(2.5,-6.4,7.6),pia=(2.6,2.6,4.6),fri=(3.9,-1.8,3.2),saf=(.3,-2.2,5.4),anv=(-1.6,1.6,5.7),bath=(5.0,1.4,1.6),ven=(-3.4,3.2,4.4),pi2=(1.0,5.2,2.4))
 BIG=('rex','ging','ball','train','shark','ship','ufo','ele','cat','moon','pia','fri','saf','anv','bath','ven','pi2')
 def pose(t,c,ft):
-    s=c.k['w']; G=s=='G'; x=X(t); y=LANE+.16*nz(t,3,.4); car.set(t,(x,y,0),yaw=.014*nz(t,4,.5),dist=x,steer=.04*nz(t,5,.6),hand=.10*math.sin(t*1.7)+.05*nz(t,6,.9),bounce=1.3,swing=.1*math.sin(t*2)); C=c.cam(t,ft)['p']; car.cy=c.k.get('cy',0.); show(car.o['B_glass'],not c.k.get('inside')); au.set(ft,x)
+    s=c.k['w']; G=s=='G'; x=X(t); y=LANE+.16*nz(t,3,.4); car.cy=c.k.get('cy',0.); car.set(t,(x,y,0),yaw=.014*nz(t,4,.5),dist=x,steer=.04*nz(t,5,.6),hand=.10*math.sin(t*1.7)+.05*nz(t,6,.9),bounce=1.3,swing=.1*math.sin(t*2)); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside')); au.set(ft,x)
     clo=c.k.get('closed',0); f=singer(ft,look=(.12*math.sin(ft*.8),.08),smile=.95) if not clo else singer(ft,look=(0,0),smile=.9,eyes=0.02); man.sit(ft,car,turn=.14*math.sin(ft*.9),nod=.04,beat=beat(ft),groove=1.1,tap=.8,f=f)
     for n in BIG: 
         o=O[n]
@@ -176,7 +176,7 @@ CUTS=[
  Shot(CC,CD,lambda t,f:dict(p=at(t,keys(t,(CC,(5.6,2.4,1.5)),(CD,(4.7,1.6,1.45)))),to=at(t,(-.3,-2.1,2.05)),lens=24,f=9,focus=6.2,hand=.4),w='C'),
  Shot(CD,CE,lambda t,f:dict(p=(XCAT+keys(t,(CD,9.8),(CE,12.)),-6.3,1.15),to=(XCAT+keys(t,(CD,-2.),(CATT,-1.),(CE,.5)),keys(t,(CD,1.4),(CE,.8)),keys(t,(CD,6.0),(CATT,5.2),(CE,4.8))),lens=17,f=11,focus=9.5,hand=.4,shake=1.2*hit(t,CATT+.1)),w='D'),
  Shot(CE,CF,lambda t,f:dict(p=at(t,keys(t,(CE,(3.9,1.9,1.75)),(CE+1.6,(4.6,2.2,1.6)),(CF,(8.4,3.0,.95)))),to=at(t,keys(t,(CE,(-.4,0,2.75)),(CE+1.6,(-.5,0,3.0)),(CF,(-3.,0,6.6)))),lens=keys(t,(CE,26.),(CF,19.)),f=8,focus=keys(t,(CE,4.6),(CE+1.6,5.4),(CF,8.6)),hand=.5,shake=.9),w='E'),
- Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((-.04,.72,1.12)),lens=25,f=14,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.2),
+ Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((-.04,.72,1.12)),lens=25,f=14,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.6),
  Shot(CG,CH,lambda t,f:dict(p=orb(t,f),to=at(t,(0,0,keys(f,(CG,2.1),(CH,2.3)))),lens=20,f=11,focus=7.5,hand=.15),BT,w='G'),
  Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(8.2,-4.2,2.5)),(CH+1.1,(11.,-3.4,2.0)),(CI,(13.5,-2.4,1.6)))),to=at(t,keys(t,(CH,(0,0,2.2)),(CH+1.1,(-3.,0,8.)),(CI,(-3.,0,8.8)))),lens=19,f=9,focus=keys(t,(CH,9.),(CI,14.)),hand=.4,shake=2.*hit(t,CH)),w='H'),
  Shot(CI,CZ,lambda t,f:dict(p=at(t,keys(t,(CI,(1.6,-3.1,2.6)),(CI+1.7,(-1.3,-2.35,2.35)),(CI+2.7,(-1.9,-2.2,2.45)),(CZ,(-9.5,-3.4,5.0)))),to=at(t,keys(t,(CI,(-.4,0,2.2)),(CI+1.7,(-.55,0,1.72)),(CI+2.7,(-.2,.1,1.8)),(CZ,(14.,1.9,3.4)))),lens=keys(t,(CI,30.),(CI+1.7,33.),(CZ,30.)),f=7,focus=keys(t,(CI,4.),(CI+1.7,2.6),(CI+2.7,2.8),(CZ,14.)),hand=.35),w='I'),
