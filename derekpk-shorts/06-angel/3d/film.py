@@ -53,7 +53,7 @@ def main(build,pose,cuts,look={},time=None):
             if HOOKS:
                 s.frame_set(f+i*4+10); RT[0]=f/FPS; t=tset(cuts[i],f); m=cams[i].o.matrix_world.copy()
                 for hk in HOOKS: hk(t,cuts[i],m.translation,cams[i].o)
-            render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,smp,**{**look,**cuts[i].k.get('look',{})})
+            render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,cuts[i].k.get('smp',smp),**{**look,**cuts[i].k.get('look',{})})
 def setup(w,h,samples,blur=.5,exposure=0.,look='AgX - Medium High Contrast',gi=6.,bounces=3):
     s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=64; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
 def render_one(p,f,w,h,samples,**k):

@@ -3,6 +3,7 @@ from night import *
 from church import church,mound
 from rex import Rex
 from sea import Shark
+from feather import feather
 from set_final import fur,HID,put,off
 T0=209.66; TS=214.90; TE=241.70; CX=27.; FR=2.36
 xc=lambda t:-33.*(1-cl((t-T0)/(TS-T0)))**1.9
@@ -33,10 +34,17 @@ def build():
         o=link(bpy.data.objects.new('xt',T[i%len(T)].data)); H=max(v[2] for v in o.bound_box); k=4.3/H; o.location=(x,y,hg(x,y)-.1); o.scale=(k*1.5,k*1.5,k)
         for j in range(54): u=j/54; an=j*2.4; rr=(1-u)*1.02+.08; bpy.ops.mesh.primitive_uv_sphere_add(radius=.038,segments=8,ring_count=6,location=(x+math.cos(an)*rr,y+math.sin(an)*rr,hg(x,y)+.75+u*3.4)); bpy.context.object.data.materials.append(lm[j%4])
     car=Car(); beams(car,.45); man=Driver(); a=Angel(1.); gl=Glow(); sh=shine(a); P=puffmat((.70,.78,.92),.42); O['P']=[Cloud(26,P,seed=i) for i in range(3)]; O['smoke']=Cloud(22,puffmat((.42,.44,.50),.25),seed=9); O['breath']=Cloud(10,puffmat((.75,.80,.95),.35),seed=11); O['feat']=Feathers(18,seed=5)
+    # the last picture: one feather and a piece of fine snow for it to land on
+    O['one']=feather(.31); n_=150; q=np.linspace(-1.5,1.5,n_); c0=V(FE)+FD*.75; vv=[(c0.x+x,c0.y+y,hg(c0.x+x,c0.y+y)+.03+.030*noise.noise(V((x*2.2,y*2.2,3)))+.012*noise.noise(V((x*8,y*8,1)))+.0045*noise.noise(V((x*31,y*31,5)))-.10*sm((math.hypot(x,y)-1.05)/.45)) for x in q for y in q]; O['patch']=mesh('patch',vv,[(i*n_+j,(i+1)*n_+j,(i+1)*n_+j+1,i*n_+j+1) for i in range(n_-1) for j in range(n_-1)],mat('patch',(.84,.88,.95),.7),smooth=True); L0=V(FE)+FD*.74+FR_*.05; i,j=(int(round((k+1.5)/3*(n_-1))) for k in (L0.x-c0.x,L0.y-c0.y)); O['land']=V((L0.x,L0.y,vv[i*n_+j][2]+.012)); O['cz']=hg(FE[0],FE[1])+.03
     O['sp']=Cloud(46,puffmat((1.,.66,.22),9.),seed=21)
     # everybody who waits for the way home
     O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam')); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=19); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
     for n in ('key','rim','warm','back','tower'): l=bpy.data.lights.new(n,'AREA'); l.size=1.; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
+FE=(4.0,-5.2,0); FA=rad(15); FD=V((math.cos(FA),math.sin(FA),0)); FR_=V((math.sin(FA),-math.cos(FA),0)); TV,TL,TZ=241.70,246.05,249.57       # the feather: camera place, view, start, when it lands
+def onefeather(t):
+    """it swings down like a leaf and lies still in the snow, only the wind plays with it"""
+    k=cl((t-TV)/(TL-TV)); dc=(1-k)**.75; ph=2*pi*(t-TV)/1.75+.6; hz=.92*(1-k)+.035*(1-math.cos(2*ph))*dc; w=e(t,TL,TL+.2); p=O['land']+FR_*(.30*math.sin(ph)*dc-.10*(1-k))+FD*(.10*math.sin(ph*.5)*dc)+V((0,0,hz+.015+.0015*nz(t,5,3.)*w))
+    yaw=FA-pi/2+.30+.9*dc*math.sin((t-TV)*.9+.4)+.02*nz(t,8,1.6)*w; return p,rz(yaw)@ry(.75*math.cos(ph)*dc+.05+.018*nz(t,9,2.3)*w)@rx(.55*math.sin(ph*.7+1)*dc+.88+.03*nz(t,11,2.9)*w)
 def lamp(n,p,to,en,col,size=1.):
     q=O[n]; p=V(p); place(q,p,(V(to)-p).to_track_quat('-Z','Y')); q.data.energy=en; q.data.color=col; q.data.size=size
     for k in ('energy','color','size'): q.data.keyframe_insert(k,frame=F[0])
@@ -88,6 +96,8 @@ def pose(t,c,ft):
     lamp('key',A+V((2.6,2.4,2.0)),A+V((0,0,.8)),{'wide':0}.get(w,55+90*gk),(1,.87,.70),.9); (lamp('rim',A+V((-1.2,-2.8,2.6)),A+V((0,0,.8)),70,(.55,.74,1.),.7) if w!='wide' else lamp('rim',(car.at((0,0,0)).x-5,6.,6.5),car.at((0,0,.8)),900,(.62,.78,1.),3.)); lamp('warm',(13.5,LANE-1.5,3.2),(2,LANE,.6),240,(1,.66,.30),2.2)
     lamp('tower',(3,17,7),(16,24,9),2600 if w=='wide' else 0,(1,.80,.55),3.)
     if t>238.05: lamp('key',A+V((-1.9,-1.6,2.3)),A+V((0,0,1.)),60+160*g2,(1,.76,.46),1.2)
+    show(O['patch'],w=='fe'); show(O['one'],w=='fe'); [show(o,w!='fe') for o in ANG(a)]
+    if w=='fe': p,R1=onefeather(t); place(O['one'],p,R1); q=O['land']; gl.set(HID,0,0); sh(0); O['sp'].set(-1,C,lambda i,q_,r:(HID,.1,0)); lamp('key',q+FD*.95-FR_*.8+V((0,0,.55)),q+V((0,0,.10)),1.6,(1,.66,.32),.20); lamp('rim',q-FD*.55-FR_*.75+V((0,0,.42)),q+V((0,0,.05)),.5,(1,.86,.70),.10); lamp('warm',(13.5,LANE-1.5,3.2),(2,LANE,.6),45,(1,.66,.30),2.2)
     lamp('back',(1.,9,8),(-10,1.5,3),6500 if w=='all' else 0,(.55,.80,1.),4.)
     for q in [O['ball'],O['ufo'],O['cat'],O['train'],O['rex'].h,O['shark'].h]+[g.o for g in O['ging']]: off(q)
     O['steam'].set(-1,C,lambda i,q,s:(HID,.1,0))
@@ -109,5 +119,7 @@ CUTS=[
  Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
  Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=1.0),
  Shot(CUT[8],CUT[9],lambda t,f:dict(p=keys(t,(CUT[8],(-.4,-6.3,1.25)),(239.5,(-2.2,-7.0,1.9)),(CUT[9],(-8.5,-9.0,4.4))),to=keys(t,(CUT[8],(4.6,-2.6,1.75)),(239.6,(7.0,-.3,3.6)),(CUT[9],(16.,4.,10.5))),lens=keys(t,(CUT[8],34.),(CUT[9],27.)),f=8,focus=keys(t,(CUT[8],8.),(CUT[9],16.)),hand=.3),w='wide',clip=1.5),
+ Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.135),(TZ,.125)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.55),(TZ,2.45)))),lens=33,f=1.5,focus=.74,hand=.12),w='fe',clip=.05,smp=14,look=dict(exposure=.40)),
 ]
+ANG=lambda a:[o for o in [a.root,*a.root.children_recursive] if o.type in ('MESH','CURVES')]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.85,look='AgX - Medium High Contrast'))

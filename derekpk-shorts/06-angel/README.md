@@ -18,7 +18,7 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 | 152.5 - 180.7 | night: the first look at the angel, slow-motion memories (they are "mem" shots inside the other sets), he shines | `set_night.py` | tested in stills, in the render queue |
 | 180.7 - 209 | last chorus: everything at once, angel visible | `set_final.py` | tested in stills, in the render queue |
 | 209 - 241.7 | church: "What a quiet drive. Thank You, Lord." The angel collapses. "And please protect me on the way home!" | `set_church.py` | tested in stills, in the render queue |
-| 241.7 - 249.6 | verse, end card | | not made |
+| 241.7 - 249.6 | a feather sails down in front of the church; verse, end card | `set_church.py` (last shot), `feather.py`, `title.py` | tested |
 
 ## How it is made (folder `3d`)
 
@@ -27,4 +27,5 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 - `all` = the normal shots, `mem` = the slow-motion memories with the angel (they belong to 159.7 - 171.7 but use the set they happened in).
 - Every second picture is rendered; `tween.py` (RIFE) makes the ones in between, and `fin.py` makes the film: 1920x1080, light glow, grain, song.
 - `church.py` = the red church and its snow. `say_lines.py` + `mkvoice.py` = his spoken prayers (Kokoro voice "Adam").
+- `sound.py` + `sound_events.py` = all sound effects on the exact crash moments, mixed with the song and his voice (samples: CC0 packs by rubberduck on opengameart.org, the rest is made with numpy). When the camera is inside the car, the world outside sounds muffled.
 - The models are free ones (CC0, CC BY, MIT). They are not in the repo. The list with names for the YouTube description comes with the finished video.
