@@ -3,6 +3,7 @@
 import bpy,math,os,sys,glob,json,random
 import numpy as np
 from mathutils import Vector,Matrix,Quaternion,Euler,noise
+from lids import lids
 A=os.environ.get('ASSETS','/tmp/claude-0/s/249187554767/scratchpad/3d')+'/'; RB='/home/user/microsoft/microsoft-rocketbox/Assets/'
 V=Vector; pi=math.pi; rad=math.radians
 cl=lambda v,a=0.,b=1.:max(a,min(b,v)); lp=lambda a,b,k:a+(b-a)*k
@@ -90,6 +91,7 @@ def plate_img():
     if not os.path.exists(p):
         from PIL import Image,ImageDraw,ImageFont; im=Image.new('RGB',(1040,220),(236,236,230)); d=ImageDraw.Draw(im); d.rounded_rectangle((6,6,1034,214),22,outline=(15,15,18),width=8); f=ImageFont.truetype(next(q for q in ('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.exists(q)),168); d.text((520,108),'PS 91:11',font=f,fill=(12,12,16),anchor='mm'); im.save(p)
     return p
+EYES={}; EYET={}                                                            # where the eyes of the people are right now (the camera focuses on them)
 CARNOW=[None]; INSIDE=[False]                                       # the car, and: is the camera in it? Splinters and smoke must never be inside the car
 def incar(p,x=2.35,y=.98,z=1.5):
     c=CARNOW[0]
@@ -133,6 +135,20 @@ def inside_mouth(N,Lk,p,src):
     for o,v in ((0,.200),(1,.400)): q=N.new('ShaderNodeMath'); q.operation='LESS_THAN'; Lk.new(x.outputs[o],q.inputs[0]); q.inputs[1].default_value=v; m.append(q)
     a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; Lk.new(m[0].outputs[0],a.inputs[0]); Lk.new(m[1].outputs[0],a.inputs[1]); g=N.new('ShaderNodeMix'); g.data_type='RGBA'; g.blend_type='MULTIPLY'; Lk.new(a.outputs[0],g.inputs['Factor']); Lk.new(src,g.inputs[6]); g.inputs[7].default_value=(2.9,2.3,2.3,1); Lk.new(g.outputs[2],p.inputs['Base Color']); e=N.new('ShaderNodeMath'); e.operation='MULTIPLY'; Lk.new(a.outputs[0],e.inputs[0]); e.inputs[1].default_value=MOUTH[0]; Lk.new(e.outputs[0],p.inputs['Emission Strength']); Lk.new(g.outputs[2],p.inputs['Emission Color']); return e.inputs[1]
 MOUTH=[.30]                                                        # how light it is inside a mouth; the night scenes set it lower
+SKIN=float(os.environ.get('SKIN','1'))
+def skin(N,Lk,p,col):
+    """real skin is never one smooth colour: pores, red and pale patches, uneven shine (without this the face looks like plastic in full HD). Gives the new colour"""
+    uv=N.new('ShaderNodeTexCoord'); g=SKIN
+    def tex(scale,detail=2.,rough=.6): t=N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value=scale; t.inputs['Detail'].default_value=detail; t.inputs['Roughness'].default_value=rough; Lk.new(uv.outputs['UV'],t.inputs['Vector']); return t.outputs[0]
+    def rng(x,a,b,lo=.3,hi=.7): m=N.new('ShaderNodeMapRange'); Lk.new(x,m.inputs[0]); m.inputs[1].default_value=lo; m.inputs[2].default_value=hi; m.inputs[3].default_value=a; m.inputs[4].default_value=b; return m.outputs[0]
+    vo=N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=300; Lk.new(uv.outputs['UV'],vo.inputs['Vector']); pore=rng(vo.outputs['Distance'],1-.22*g,1.03,.0,.42); fine=tex(430,2.); patch=tex(26,3.); big=tex(9,2.)
+    def mul(c,rgb):
+        cb=N.new('ShaderNodeCombineColor'); [Lk.new(x,cb.inputs[i]) for i,x in enumerate(rgb)]; m=N.new('ShaderNodeMix'); m.data_type='RGBA'; m.blend_type='MULTIPLY'; m.inputs['Factor'].default_value=1; Lk.new(c,m.inputs[6]); Lk.new(cb.outputs[0],m.inputs[7]); return m.outputs[2]
+    f=rng(fine,1-.13*g,1+.13*g); col=mul(col,(f,f,f)); col=mul(col,(rng(patch,1-.02*g,1+.05*g),rng(patch,1+.05*g,1-.09*g),rng(patch,1+.05*g,1-.10*g))); b=rng(big,1-.06*g,1+.06*g); col=mul(col,(b,b,b)); col=mul(col,(pore,pore,pore))
+    ro=rng(fine,.40,.62); Lk.new(ro,p.inputs['Roughness']); h=N.new('ShaderNodeMath'); h.operation='MULTIPLY_ADD'; Lk.new(fine,h.inputs[0]); h.inputs[1].default_value=.6; Lk.new(pore,h.inputs[2]); bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.55*g; bu.inputs['Distance'].default_value=.0009; Lk.new(h.outputs[0],bu.inputs['Height'])
+    l=p.inputs['Normal'].links
+    if l: Lk.new(l[0].from_socket,bu.inputs['Normal'])
+    Lk.new(bu.outputs[0],p.inputs['Normal']); return col
 class Man:
     def __init__(s,path,name='man',suit=None):
         b=set(bpy.data.objects); n=path.split('/')[-1]; bpy.ops.import_scene.fbx(filepath=f'{RB}Avatars/{path}/Export/{n}_facial.fbx'); new=[o for o in bpy.data.objects if o not in b]; T=glob.glob(f'{RB}Avatars/{path}/Textures/*.tga'); s.arm=next(o for o in new if o.type=='ARMATURE'); s.ms=[o for o in new if o.type=='MESH']; s.mats={}
@@ -140,12 +156,12 @@ class Man:
         for o in s.ms:
             if o.data.shape_keys: o.data.shape_keys.animation_data_clear()
             for sl in o.material_slots:
-                m=sl.material; k='head' if 'head' in m.name.lower() else 'opacity' if 'opac' in m.name.lower() else 'body'; f=lambda q:next((t for t in T if t.endswith(f'{k}_{q}.tga')),None); m.use_nodes=True; N,Lk=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); p=N.new('ShaderNodeBsdfPrincipled'); Lk.new(p.outputs[0],ou.inputs[0]); c=N.new('ShaderNodeTexImage'); c.image=bpy.data.images.load(f('color'),check_existing=True); Lk.new(c.outputs[0],p.inputs['Base Color'])
+                m=sl.material; k='head' if 'head' in m.name.lower() else 'opacity' if 'opac' in m.name.lower() else 'body'; f=lambda q:next((t for t in T if t.endswith(f'{k}_{q}.tga')),None); m.use_nodes=True; N,Lk=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); p=N.new('ShaderNodeBsdfPrincipled'); Lk.new(p.outputs[0],ou.inputs[0]); c=N.new('ShaderNodeTexImage'); c.image=bpy.data.images.load(lids(f('color')) if k=='head' else f('color'),check_existing=True); Lk.new(c.outputs[0],p.inputs['Base Color'])
                 if k=='opacity': Lk.new(c.outputs[1],p.inputs['Alpha'])
                 if f('normal'): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f('normal'),check_existing=True); i.image.colorspace_settings.name='Non-Color'; q=N.new('ShaderNodeNormalMap'); Lk.new(i.outputs[0],q.inputs['Color']); Lk.new(q.outputs[0],p.inputs['Normal'])
                 p.inputs['Roughness'].default_value=.5 if k=='head' else .8; p.inputs['Specular IOR Level'].default_value=.4 if k=='head' else .25
                 if k=='head': hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.80; Lk.new(c.outputs[0],hs.inputs['Color']); Lk.new(hs.outputs[0],p.inputs['Base Color']); p.inputs['Subsurface Weight'].default_value=.12; p.inputs['Subsurface Radius'].default_value=(1,.3,.15); p.inputs['Subsurface Scale'].default_value=.006
-                if k=='head': s.mouth_=inside_mouth(N,Lk,p,hs.outputs[0])
+                if k=='head': s.mouth_=inside_mouth(N,Lk,p,skin(N,Lk,p,hs.outputs[0]))
                 s.mats[k]=(m,c,p)
         s.root=empty(name); s.arm.parent=s.root; s.arm.location=(0,0,0); s.arm.matrix_local=Matrix.Rotation(pi/2,4,'Z')@s.arm.matrix_local; bpy.context.view_layer.update(); A0=s.arm.matrix_local.copy(); s.A=A0; s.Ar=A0.to_quaternion().to_matrix(); s.k=A0.to_scale()[0]
         B=s.arm.data.bones; s.B=[x.name for x in B]; s.par={x.name:(x.parent.name if x.parent else None) for x in B}; s.h0={x.name:A0@x.head_local for x in B}; s.r0={x.name:s.Ar@x.matrix_local.to_3x3() for x in B}; s.Lr={x.name:((x.parent.matrix_local.inverted()@x.matrix_local) if x.parent else x.matrix_local).copy() for x in B}
@@ -192,6 +208,7 @@ class Man:
         for k in s.used|set(face): 
             kb=s.keys[k]; kb.value=float(face.get(k,0)); kb.keyframe_insert('value',frame=F[0]); s.used.add(k)
         for o,b,M in s.att: X=Matrix.Translation(H[n+b])@D[n+b].to_4x4()@M; place(o,X.to_translation(),X.to_3x3().normalized())
+        EYET[s.root.name]=F[0]; EYES[s.root.name]=s.root.matrix_basis@(H[n+'Head']+D[n+'Head']@V((.085,0,.075)))
     def attach(s,o,bone,M):
         """o follows a bone; M: its place in person space when he stands in the rest pose, seen from the bone"""
         o.parent=s.root; s.att.append((o,bone,M))
@@ -320,6 +337,12 @@ class Cam:
     def __init__(s): c=bpy.data.cameras.new('cam'); s.o=link(bpy.data.objects.new('cam',c)); s.c=c; S.camera=s.o; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.sensor_width=27; c.clip_end=4000; c.clip_start=.03; c.dof.use_dof=True; c.dof.aperture_blades=7
     def set(s,t,p,to,lens=35,roll=0.,focus=None,f=2.8,hand=.3,shake=0.):
         p,to=V(p),V(to); d=(to-p); Q=d.to_track_quat('-Z','Y'); j=rad(1); Q=Q@Quaternion((0,0,1),roll+hand*j*.8*nz(t,11,1.1)+shake*j*nz(t,14,17))@Quaternion((1,0,0),hand*j*(nz(t,12,1.3)+.25*nz(t,22,6))+shake*j*1.2*nz(t,15,21))@Quaternion((0,1,0),hand*j*(nz(t,13,.9)+.25*nz(t,23,7))+shake*j*1.2*nz(t,16,19)); place(s.o,p,Q); s.p=p
+        if INSIDE[0] and focus and 'driver' in EYES:                      # in the car: sharp exactly on his eyes (guessed numbers were 8 - 14 cm wrong: a soft face)
+            e=(EYES['driver']-p).dot(d.normalized())
+            if .3<e<1.5 and abs(e-focus)<.4: focus=e; f=max(f,6.3)
+        elif focus:                                                        # outside: when it is nearly on somebody's eyes, put it exactly there (fades in and out, so the focus never jumps)
+            L=[(abs(e-focus)/e,e) for n,q in EYES.items() if EYET[n]==F[0] for e in [(q-p).dot(d.normalized())] if .3<e<7]
+            if L: r,e=min(L); w=1-min(1,max(0,(r-.13)/.10)); focus+=(e-focus)*w*w*(3-2*w)
         s.c.lens=lens; s.c.keyframe_insert('lens',frame=F[0]); s.c.dof.focus_distance=focus or d.length; s.c.dof.keyframe_insert('focus_distance',frame=F[0]); s.c.dof.aperture_fstop=f; s.c.dof.keyframe_insert('aperture_fstop',frame=F[0])
 def linear():
     """all remembered moves run in straight lines between two film frames"""
