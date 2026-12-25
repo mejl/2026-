@@ -22,11 +22,11 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 
 ## How it is made (folder `3d`)
 
-- Blender 5.3 as a Python module (`bpy`), Cycles on the processor, 1280x720, 6 samples + denoiser. `kit.py` = car, people, trees, snow, smoke, camera. `cast.py` = the driver and the angel. `film.py` = song timing, shots, rendering.
+- Blender 5.3 as a Python module (`bpy`), Cycles on the processor, 1280x720, 5 samples + denoiser (ACCURATE prefilter, BALANCED quality: cleaner AND faster than 6 samples with FAST). `kit.py` = car, people, trees, snow, smoke, camera. `cast.py` = the driver and the angel. `film.py` = song timing, shots, rendering.
 - `python set_forest.py <out folder> <all or shot numbers> <step> <width> <height> <samples>`. Step -3 = only 3 pictures per shot (test). Pictures that already exist are skipped, so a stopped render just goes on.
 - `all` = the normal shots, `mem` = the slow-motion memories with the angel (they belong to 159.7 - 171.7 but use the set they happened in).
 - Every second picture is rendered; `tween.py` (RIFE) makes the ones in between, and `fin.py` makes the film: 1920x1080, light glow, grain, song.
-- `hard.py` finds in-between pictures that are torn because something moves too fast (`fin.py` writes a score for each one, checked against real pictures: 94% correlation, over 48 = torn). Those are rendered for real: `python set_X.py r all @r_tw/hard.txt 1280 720 6`. `queue.sh`, `run.sh`, `post.sh` do all of this one scene after the other. `glitch.py` looks for single broken pictures.
+- `hard.py` finds in-between pictures that are torn because something moves too fast (`fin.py` writes a score for each one, checked against real pictures: 94% correlation, over 48 = torn). Those are rendered for real: `python set_X.py r all @r_tw/hard.txt 1280 720 5`. `queue.sh`, `run.sh`, `post.sh` do all of this one scene after the other. `glitch.py` looks for single broken pictures. `carbox.py` checks that nothing goes through the car. `pick.py` tells which object is at a place in the picture.
 - `church.py` = the red church and its snow. `say_lines.py` + `mkvoice.py` = his spoken prayers (Kokoro voice "Adam").
 - `sound.py` + `sound_events.py` = all sound effects on the exact crash moments, mixed with the song and his voice (samples: CC0 packs by rubberduck on opengameart.org, the rest is made with numpy). When the camera is inside the car, the world outside sounds muffled.
 - The models are free ones (CC0, CC BY, MIT). They are not in the repo. The list with names for the YouTube description comes with the finished video.

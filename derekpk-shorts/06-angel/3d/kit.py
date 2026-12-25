@@ -99,7 +99,7 @@ class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
     def __init__(s):
-        s.root=empty('car'); s.body=empty('carbody'); s.body.parent=s.root; s.w=[]; s.t=empty('steer'); s.t.parent=s.body; s.t.location=s.SW
+        s.M=Matrix(); s.MR=Matrix().to_3x3(); s.root=empty('car'); s.body=empty('carbody'); s.body.parent=s.root; s.w=[]; s.t=empty('steer'); s.t.parent=s.body; s.t.location=s.SW
         for a in s.AX: w=empty('wheel'); w.parent=s.root; w.location=a; s.w.append(w)
         with bpy.data.libraries.load(A+'lib/prius.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n.startswith('prius_')]
         s.o={}
@@ -114,9 +114,9 @@ class Car:
             bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=d; o.location=l; o.parent=s.cross; o.data.materials.append(gm)
         bpy.ops.mesh.primitive_cylinder_add(radius=.0012,depth=.075); o=bpy.context.object; o.location=(0,0,-.0375); o.parent=s.cross; o.data.materials.append(mat('cord',(.05,.04,.03),.8))
         # the steering wheel is a separate piece so that he can turn it
-        # film lights inside the car: a soft one on the dashboard, one from the passenger side
+        # film lights inside the car: a soft one up at the mirror (not on the dashboard: there it burnt out his hand on the wheel), one from the passenger side
         s.L=[]
-        for q,to,z,w,c in (((.62,.10,1.10),(-.2,.36,1.05),.30,9,(1,.93,.84)),((.25,-.62,1.25),(-.1,.36,1.05),.30,7,(.82,.90,1)),((-.9,0,1.36),(.3,.1,.8),.5,6,(1,.95,.9))):
+        for q,to,z,w,c in (((.66,.02,1.33),(-.15,.36,1.08),.34,8,(1,.93,.84)),((.25,-.62,1.25),(-.1,.36,1.05),.30,7,(.82,.90,1)),((-.9,0,1.36),(.3,.1,.8),.5,6,(1,.95,.9))):
             l=bpy.data.lights.new('in','AREA'); l.size=z; l.energy=w; l.color=c; o=link(bpy.data.objects.new('in',l)); o.parent=s.body; o.location=q; o.rotation_euler=(V(to)-V(q)).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False; o.visible_glossy=False; s.L.append(l)
         s.dir=0.
     def set(s,t,p,yaw=0.,pitch=0.,roll=0.,dist=None,steer=0.,bounce=1.,swing=0.,hand=None):
