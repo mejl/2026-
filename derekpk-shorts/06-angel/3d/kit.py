@@ -122,6 +122,12 @@ class Car:
         place(s.cross,(.515,getattr(s,'cy',0.),1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR
     def at(s,p): return s.M@V(p)
 # ---- people. Person space: they look towards +X, left is +Y, feet at z=0
+def inside_mouth(N,Lk,p,src):
+    """teeth, gums and tongue lie in one corner of the face picture and are nearly black: lift only them. Returns the strength socket"""
+    u=N.new('ShaderNodeUVMap'); x=N.new('ShaderNodeSeparateXYZ'); Lk.new(u.outputs[0],x.inputs[0]); m=[]
+    for o,v in ((0,.200),(1,.400)): q=N.new('ShaderNodeMath'); q.operation='LESS_THAN'; Lk.new(x.outputs[o],q.inputs[0]); q.inputs[1].default_value=v; m.append(q)
+    a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; Lk.new(m[0].outputs[0],a.inputs[0]); Lk.new(m[1].outputs[0],a.inputs[1]); g=N.new('ShaderNodeMix'); g.data_type='RGBA'; g.blend_type='MULTIPLY'; Lk.new(a.outputs[0],g.inputs['Factor']); Lk.new(src,g.inputs[6]); g.inputs[7].default_value=(2.9,2.3,2.3,1); Lk.new(g.outputs[2],p.inputs['Base Color']); e=N.new('ShaderNodeMath'); e.operation='MULTIPLY'; Lk.new(a.outputs[0],e.inputs[0]); e.inputs[1].default_value=MOUTH[0]; Lk.new(e.outputs[0],p.inputs['Emission Strength']); Lk.new(g.outputs[2],p.inputs['Emission Color']); return e.inputs[1]
+MOUTH=[.30]                                                        # how light it is inside a mouth; the night scenes set it lower
 class Man:
     def __init__(s,path,name='man',suit=None):
         b=set(bpy.data.objects); n=path.split('/')[-1]; bpy.ops.import_scene.fbx(filepath=f'{RB}Avatars/{path}/Export/{n}_facial.fbx'); new=[o for o in bpy.data.objects if o not in b]; T=glob.glob(f'{RB}Avatars/{path}/Textures/*.tga'); s.arm=next(o for o in new if o.type=='ARMATURE'); s.ms=[o for o in new if o.type=='MESH']; s.mats={}
@@ -134,6 +140,7 @@ class Man:
                 if f('normal'): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(f('normal'),check_existing=True); i.image.colorspace_settings.name='Non-Color'; q=N.new('ShaderNodeNormalMap'); Lk.new(i.outputs[0],q.inputs['Color']); Lk.new(q.outputs[0],p.inputs['Normal'])
                 p.inputs['Roughness'].default_value=.5 if k=='head' else .8; p.inputs['Specular IOR Level'].default_value=.4 if k=='head' else .25
                 if k=='head': hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.80; Lk.new(c.outputs[0],hs.inputs['Color']); Lk.new(hs.outputs[0],p.inputs['Base Color']); p.inputs['Subsurface Weight'].default_value=.12; p.inputs['Subsurface Radius'].default_value=(1,.3,.15); p.inputs['Subsurface Scale'].default_value=.006
+                if k=='head': s.mouth_=inside_mouth(N,Lk,p,hs.outputs[0])
                 s.mats[k]=(m,c,p)
         s.root=empty(name); s.arm.parent=s.root; s.arm.location=(0,0,0); s.arm.matrix_local=Matrix.Rotation(pi/2,4,'Z')@s.arm.matrix_local; bpy.context.view_layer.update(); A0=s.arm.matrix_local.copy(); s.A=A0; s.Ar=A0.to_quaternion().to_matrix(); s.k=A0.to_scale()[0]
         B=s.arm.data.bones; s.B=[x.name for x in B]; s.par={x.name:(x.parent.name if x.parent else None) for x in B}; s.h0={x.name:A0@x.head_local for x in B}; s.r0={x.name:s.Ar@x.matrix_local.to_3x3() for x in B}; s.Lr={x.name:((x.parent.matrix_local.inverted()@x.matrix_local) if x.parent else x.matrix_local).copy() for x in B}
@@ -226,9 +233,11 @@ def ground(x0,x1,half=95,road=True,hole=None):
     ys=np.concatenate([-np.geomspace(1,half-3.4,46)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,46)+3.0]); xs=np.arange(x0,x1+.1,.8); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return o
-def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.011):
-    """snow in the air: hangs in the world, the car drives through it"""
-    R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); T=np.array([(1,1,1),(1,-1,-1),(-1,1,-1),(-1,-1,1)])*r; s=R.uniform(.5,1.5,n)[:,None,None]; v=(C[:,None,:]+T[None]*s).reshape(-1,3); k=np.arange(n)*4; f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in((0,1,2),(0,3,1),(0,2,3),(1,3,2))]); return mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))
+def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.011,free=1.65,fx=None):
+    """snow in the air: hangs in the world, the car drives through it. No snow where the inside of the car passes (lane y=-1.9, up to height `free`; fx: only between these x)"""
+    R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); bad=(np.abs(C[:,1]+1.9)<1.05)&(C[:,2]<free)
+    if fx: bad&=(C[:,0]>fx[0])&(C[:,0]<fx[1])
+    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float)*r*1.15; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.7,1.2,(n,6,1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*6; f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in ((0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5))]); return mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))
 # ---- powder, dust and smoke: soft cards that always face the camera
 def puffs(seed=0,n=6,size=320):
     os.makedirs(A+'puff',exist_ok=True); r=[]

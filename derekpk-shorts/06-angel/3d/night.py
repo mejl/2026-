@@ -1,6 +1,6 @@
 # night.py : the dark road through the mountains, with stars, head lights and the angel's light
 from film import *
-LANE=-1.9
+LANE=-1.9; MOUTH[0]=.07
 def beams(car,k=1.):
     """head lights and tail lights for the night"""
     r=[]
@@ -10,9 +10,9 @@ def beams(car,k=1.):
     lamp=mat('headglow',(1,1,1),.2,Emission_Color=(1,.93,.80,1),Emission_Strength=38)
     for q in (1,-1): bpy.ops.mesh.primitive_uv_sphere_add(radius=.052,segments=20,ring_count=10); o=bpy.context.object; o.scale=(.4,1.1,.7); o.parent=car.body; o.location=(1.945,q*.635,.675); o.data.materials.append(lamp)
     return r
-def env(x0,x1,seed=61,stars=1.,dens=.75,strength=1.):
+def env(x0,x1,seed=61,stars=1.,dens=.75,strength=1.,skip=None):
     reset('night_sky',.040*strength,rad(150),((-.45,.62,.64),.30*strength,(.45,.62,1.),1.5)); w=bpy.context.scene.world; N,L=w.node_tree.nodes,w.node_tree.links
-    ground(x0,x1); forest(x0,x1,seed=seed,near=8.8,dens=dens,far=46); mountains(x0-900,x1+1500,haze=(.006,.010,.022),hz=.55,h=300); flakes(x0,x1,n=int((x1-x0)*34),h=8,w=9)
+    ground(x0,x1); forest(x0,x1,seed=seed,near=8.8,dens=dens,far=46,skip=skip); mountains(x0-900,x1+1500,haze=(.006,.010,.022),hz=.55,h=300); flakes(x0,x1,n=int((x1-x0)*34),h=8,w=9)
 class Glow:
     """golden light that comes from the angel: lights the snow, the car and the trees"""
     def __init__(s):

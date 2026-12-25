@@ -10,14 +10,14 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 
 | Time | Set | File | State |
 |---|---|---|---|
-| 0 - 6.0 | home: the first prayer, something crashes where the car stood | `set_home.py` | not made |
+| 0 - 6.0 | home: the first prayer, something crashes where the car stood | `set_home.py` | tested in stills, in the render queue |
 | 6.0 - 38.8 | forest: falling firs, giant snowball, pianos, sleigh | `set_forest.py` | rendering |
-| 38.8 - 78.1 | open road: log truck, jet, train, meteors, UFO, tornado; he prays again | `set_highway.py` | ready to render |
-| 78.1 - 114.9 | town at blue hour: T. rex, gingerbread men, the star, the manger | `set_town.py` | ready to render |
-| 114.9 - 152.5 | sea bridge that falls behind him: megalodon, whale, pirate ship, tentacles, submarine, duck, giant wave | `set_sea.py` | last tests |
-| 152.5 - 180.7 | night: the first look at the angel, slow-motion memories (they are "mem" shots inside the other sets), he shines | `set_night.py` | testing |
-| 180.7 - 209 | last chorus: everything at once, angel visible | `set_final.py` | not made |
-| 209 - 241.7 | church: "What a quiet drive. Thank You, Lord." The angel collapses. "And please protect me on the way home!" | `set_church.py` | not made |
+| 38.8 - 78.1 | open road: log truck, jet, train, meteors, UFO, tornado; he prays again | `set_highway.py` | tested in stills, in the render queue |
+| 78.1 - 114.9 | town at blue hour: T. rex, gingerbread men, the star, the manger | `set_town.py` | tested in stills, in the render queue |
+| 114.9 - 152.5 | sea bridge that falls behind him: megalodon, whale, pirate ship, tentacles, submarine, duck, giant wave | `set_sea.py` | tested in stills, in the render queue |
+| 152.5 - 180.7 | night: the first look at the angel, slow-motion memories (they are "mem" shots inside the other sets), he shines | `set_night.py` | tested in stills, in the render queue |
+| 180.7 - 209 | last chorus: everything at once, angel visible | `set_final.py` | tested in stills, in the render queue |
+| 209 - 241.7 | church: "What a quiet drive. Thank You, Lord." The angel collapses. "And please protect me on the way home!" | `set_church.py` | tested in stills, in the render queue |
 | 241.7 - 249.6 | verse, end card | | not made |
 
 ## How it is made (folder `3d`)
@@ -26,4 +26,5 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 - `python set_forest.py <out folder> <all or shot numbers> <step> <width> <height> <samples>`. Step -3 = only 3 pictures per shot (test). Pictures that already exist are skipped, so a stopped render just goes on.
 - `all` = the normal shots, `mem` = the slow-motion memories with the angel (they belong to 159.7 - 171.7 but use the set they happened in).
 - Every second picture is rendered; `tween.py` (RIFE) makes the ones in between, and `fin.py` makes the film: 1920x1080, light glow, grain, song.
+- `church.py` = the red church and its snow. `say_lines.py` + `mkvoice.py` = his spoken prayers (Kokoro voice "Adam").
 - The models are free ones (CC0, CC BY, MIT). They are not in the repo. The list with names for the YouTube description comes with the finished video.

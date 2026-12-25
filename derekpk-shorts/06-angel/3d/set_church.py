@@ -1,0 +1,113 @@
+# the end: the little church. Film 209.66 - 241.7. The car stops, the angel slides off the roof ... and then he hears the last prayer
+from night import *
+from church import church,mound
+from rex import Rex
+from sea import Shark
+from set_final import fur,HID,put,off
+T0=209.66; TS=214.90; TE=241.70; CX=27.; FR=2.36
+xc=lambda t:-33.*(1-cl((t-T0)/(TS-T0)))**1.9
+TH,HO=218.60,224.60                                            # his two sentences
+CUT=(T0,213.30,217.30,221.60,223.70,227.75,230.35,233.45,238.05,TE)
+def star(p,cam_,size):
+    m=bpy.data.materials.new('star'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(1,.86,.62,1); tr=N.new('ShaderNodeBsdfTransparent'); ad=N.new('ShaderNodeAddShader'); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],ou.inputs[0]); uv=N.new('ShaderNodeUVMap'); s=N.new('ShaderNodeSeparateXYZ'); L.new(uv.outputs[0],s.inputs[0])
+    def mth(op,a,b=None):
+        n=N.new('ShaderNodeMath'); n.operation=op
+        for i,v in enumerate((a,b)):
+            if v is None: continue
+            if isinstance(v,(int,float)): n.inputs[i].default_value=v
+            else: L.new(v,n.inputs[i])
+        return n.outputs[0]
+    x=mth('ABSOLUTE',mth('MULTIPLY',mth('SUBTRACT',s.outputs[0],.5),2.)); y=mth('ABSOLUTE',mth('MULTIPLY',mth('SUBTRACT',s.outputs[1],.5),2.)); r=mth('SQRT',mth('ADD',mth('MULTIPLY',x,x),mth('MULTIPLY',y,y))); glow=mth('POWER',mth('MAXIMUM',mth('SUBTRACT',1.,mth('MULTIPLY',r,1.05)),0.),7.); core=mth('DIVIDE',.0011,mth('ADD',mth('MULTIPLY',r,r),.0006))
+    ray=lambda a,b:mth('MULTIPLY',mth('EXPONENT',mth('MULTIPLY',a,-95.)),mth('POWER',mth('MAXIMUM',mth('SUBTRACT',1.,b),0.),3.)); su=mth('ADD',mth('ADD',mth('MULTIPLY',core,mth('MAXIMUM',mth('SUBTRACT',1.,r),0.)),mth('MULTIPLY',glow,.55)),mth('ADD',mth('MULTIPLY',ray(x,mth('MULTIPLY',y,1.0)),1.5),mth('MULTIPLY',ray(y,mth('MULTIPLY',x,1.5)),1.1))); k=N.new('ShaderNodeValue'); k.outputs[0].default_value=1.5; L.new(mth('MULTIPLY',su,k.outputs[0]),em.inputs[1])
+    o=mesh('star',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],m); u=o.data.uv_layers.new(name='UVMap'); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o.location=p; o.scale=(size,)*3; o.rotation_mode='QUATERNION'; o.rotation_quaternion=(V(cam_)-V(p)).to_track_quat('Z','Y'); o.visible_shadow=o.visible_diffuse=o.visible_glossy=False; return k
+SR=None
+def build():
+    global car,man,a,gl,sh,au,O,stark,SR
+    reset('night_sky',.040,rad(150),((-.45,.62,.64),.30,(.45,.62,1.),1.5)); O={}; r=random.Random(4)
+    ground(-150,150,road=False); mesh('road',[(-150,-4.3,0),(-9,-4.3,0),(-6,-1,-.02),(-6,1,-.02),(-9,4.3,0),(-150,4.3,0)],[(0,1,2,3,4,5)],road_mat()); forest(-150,150,seed=31,near=9.4,dens=.85,far=52,skip=lambda x,y:x>-13 and (x<62 and abs(y)<44)); mountains(-900,1600,haze=(.006,.010,.022),hz=.55,h=300)
+    n0=set(bpy.data.objects); flakes(-46,40,n=5200,h=22,w=20,seed=12,r=.011,free=99.,fx=(-3.6,3.4)); fl=next(o for o in bpy.data.objects if o not in n0); fl2=link(bpy.data.objects.new('fl2',fl.data)); O['fl']=(fl,fl2)
+    c=church(36.,power=1.); c.location=(CX,3.6,-1.15); c.rotation_euler=(0,0,-pi/2); O['ch']=c; hg=mound(c,next(o for o in bpy.data.objects if o.name.startswith('snowground')),far=11.,x_free=4.5); O['hg']=hg; au=Aurora(0,power=.8); stark=star((900,215,420),(0,0,3),150.)
+    # two little Christmas trees with lights beside the door
+    lm=[mat('xl',(1,1,1),.3,Emission_Color=(*q,1),Emission_Strength=22.) for q in ((1,.62,.22),(1,.15,.08),(.25,1,.35),(.4,.6,1))]; T=trees()
+    for i,(x,y) in enumerate(((11.5,3.6),(12.0,-9.2))):
+        o=link(bpy.data.objects.new('xt',T[i%len(T)].data)); H=max(v[2] for v in o.bound_box); k=4.3/H; o.location=(x,y,hg(x,y)-.1); o.scale=(k*1.5,k*1.5,k)
+        for j in range(54): u=j/54; an=j*2.4; rr=(1-u)*1.02+.08; bpy.ops.mesh.primitive_uv_sphere_add(radius=.038,segments=8,ring_count=6,location=(x+math.cos(an)*rr,y+math.sin(an)*rr,hg(x,y)+.75+u*3.4)); bpy.context.object.data.materials.append(lm[j%4])
+    car=Car(); beams(car,.45); man=Driver(); a=Angel(1.); gl=Glow(); sh=shine(a); P=puffmat((.70,.78,.92),.42); O['P']=[Cloud(26,P,seed=i) for i in range(3)]; O['smoke']=Cloud(22,puffmat((.42,.44,.50),.25),seed=9); O['breath']=Cloud(10,puffmat((.75,.80,.95),.35),seed=11); O['feat']=Feathers(18,seed=5)
+    O['sp']=Cloud(46,puffmat((1.,.66,.22),9.),seed=21)
+    # everybody who waits for the way home
+    O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam')); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=19); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
+    for n in ('key','rim','warm','back','tower'): l=bpy.data.lights.new(n,'AREA'); l.size=1.; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
+def lamp(n,p,to,en,col,size=1.):
+    q=O[n]; p=V(p); place(q,p,(V(to)-p).to_track_quat('-Z','Y')); q.data.energy=en; q.data.color=col; q.data.size=size
+    for k in ('energy','color','size'): q.data.keyframe_insert(k,frame=F[0])
+def slide(t):
+    """where his feet are and how steep he lies while he slides down the windscreen and the bonnet (car space)"""
+    u=(t-TS+.05)/1.55; s=cl(u)**1.7*3.05; pts=[(.62,1.60,.03),(1.02,1.50,.20),(1.75,1.12,.42),(2.35,.92,.20),(3.1,.42,.55),(3.67,.12,.1)]; d=0
+    for (x,z,r),(x2,z2,r2) in zip(pts,pts[1:]):
+        L=x2-x
+        if s<=d+L: k=(s-d)/L; return V((lp(x,x2,k),.02,lp(z,z2,k))),lp(r,r2,k)
+        d+=L
+    return V((pts[-1][0],.02,pts[-1][1])),pts[-1][2]
+def angel(t,c):
+    R=car.MR; G=V((car.at((0,0,0)).x+FR+.17,car.at((0,0,0)).y+.05,.0)); fc=lambda **k:face(t,seed=3,**k)
+    if t<TS+1.10:
+        p,r=slide(t); X=car.at(p)
+        lie(a,t,X,R@ry(r),f=fc(smile=0,worry=.6+.3*e(t,TS,TS+.3),talk=.4+.25*math.sin(t*3.6)+.35*e(t,TS+.1,TS+.4),eyes=.25+.75*e(t,TS+.05,TS+.35)))
+    elif t<217.35:
+        p,r=slide(t); blend(a,t,lambda b:lie(b,t,car.at(p),R@ry(r)),lambda b:sit(b,t,G,R,nod=.35,wing=(-.15,-.90),flick=(0,.30)),sm((t-TS-1.10)/.62))
+    elif t<CUT[6]:
+        w=e(t,HO+1.15,HO+1.5); th=e(t,TH+1.25,TH+2.1)*(1-w)     # thank you -> a tired smile; "protect me" -> his eyes open
+        tn=.95*e(t,228.6,229.5); f=fc(smile=.75*th,worry=lp(.55,.25,th)+.7*w*0+.5*e(t,227.9,228.2),talk=lp(.42+.22*math.sin(t*3.9),.05,max(th,w))+.42*e(t,227.95,228.35),eyes=lp(lp(.30,.12,th),1.,w),wide=w,brow=.6*w,look=(0,0))
+        sit(a,t,G,R,f=f,nod=lp(lp(.35,-.05,th),-.12,w),turn=tn,breath=lp(1.,.25,w),hands=.0+.9*e(t,228.2,228.9),up=w,wing=(-.15+.03*math.sin(t*1.2),-.90+.05*math.sin(t*3.9)*(1-w)-.10*w),flick=(.03*nz(t,71,1.5),.30+.05*nz(t,72,1.7)))
+    elif t<CUT[7]:
+        sit(a,t,G,R,nod=0,turn=1.15+.04*math.sin(t*3),hands=1,up=1,wing=(-.18,-1.0+.03*math.sin(t*2)),flick=(0,.3),f=fc(smile=0,worry=.7,talk=.45,eyes=1,wide=1))
+    elif t<CUT[8]:
+        sg=e(t,233.7,234.3)*(1-e(t,234.6,235.2)); lk=e(t,234.9,235.8); sm_=e(t,235.9,236.8); th=e(t,236.9,237.35)
+        sit(a,t,G,R,f=fc(smile=.95*sm_,worry=.6*(1-lk),talk=.40*sg+.05,eyes=lp(1.,.12,sg)*(1-.15*sm_)+0.,look=(0,.6*lk*(1-th)),brow=.35*lk),nod=.42*sg-.48*lk*(1-.75*th),turn=.10*lk*(1-th),breath=.5+1.6*sg,hands=1-0*th,up=1-sg,thumb=th,wing=(-.15+.04*math.sin(t*1.3),-.90+.14*sg-.12*sm_+.03*math.sin(t*2.4)),flick=(0,.30*(1-.7*sm_)))
+    else:
+        o=e(t,238.2,240.0); stand(a,t,V((G.x+.55,G.y-1.55,-.02)),R@rz(-.25),f=fc(smile=.7,eyes=.8,look=(0,.5)),open_=o,nod=-.30*e(t,238.1,239.),arms=.85*o)
+def pose(t,c,ft):
+    x=xc(t); C=c.cam(t,ft)['p']; v=(xc(t+.02)-xc(t-.02))/.04; dip=.030*math.exp(-max(0,t-TS)*3.2)*math.cos(max(0,t-TS)*11)*(t>TS-.02); car.set(t,(x,LANE,-.02),pitch=dip+.012*e(t,TS-1.5,TS-.1)*(t<TS),dist=x,hand=.05*math.sin(t*1.1)*(t<TS),bounce=.25+.5*cl(v/8),swing=.05*math.sin(t*2)); car.cy=c.k.get('cy',0.); show(car.o['B_glass'],not c.k.get('inside'))
+    pr=e(t,216.6,217.6)*(1-e(t,221.7,222.5))+e(t,223.6,224.5)*(1-e(t,228.4,229.4)); vo=voice(t); 
+    f=singer(t,look=(0,.05),smile=.75) if t<216 or t>233 else face(t,talk=vo*.95,smile=.60+.25*(1-vo),eyes=1-.98*pr)
+    if t>=CUT[8]: f=singer(t,look=(0,.3),smile=.95,eyes=.15)
+    man.sit(t,car,pray=pr if t<233 else 0,turn=.18*math.sin(t*.8)*(1-pr),nod=-.42*pr*(c.k.get('inside') is not None)-.15*pr-.10*(t>TE-3),groove=.35 if t<TS else .22,beat=beat(t)*.4*(t<216),f=f); angel(t,c)
+    # snow falls all the time
+    for k,o in enumerate(O['fl']): place(o,(.45*math.sin(t*.5+k),.10*math.sin(t*.37+k*2),-(t-T0)*.62+(0 if k==0 else 14)))
+    au.set(t,0); stark.outputs[0].default_value=1.35+.22*math.sin(t*2.1)+.12*math.sin(t*5.3)+1.6*e(t,235.,236.4)+1.8*e(t,238.5,240.8); stark.outputs[0].keyframe_insert('default_value',frame=F[0])
+    # smoke from the wings, his breath, snow that he throws up
+    body=a.root.matrix_world.translation if False else a.root.location+V((0,0,.55)) if t>TS+1.2 else a.root.location+car.MR@V((-1.1,0,.2)); sk=1-.75*e(t,236.,238.)
+    O['smoke'].set(1,C,lambda i,q,r:(V(body)+V((r[4]*.35-.15+.12*math.sin(t*1.1+i),(r[1]-.5)*1.7,.15+((t*.33+r[0])%1)*1.6)),.07+.40*((t*.33+r[0])%1),.30*sk*(1-((t*.33+r[0])%1))*min(1,((t*.33+r[0])%1)*6)))
+    H=a.root.location+a.root.rotation_quaternion@a.H['Bip01 Head']+a.root.rotation_quaternion@(a.D['Bip01 Head']@V((.13,0,.03))); fw=a.root.rotation_quaternion@(a.D['Bip01 Head']@V((1,0,-.12))); O['breath'].set(1,C,lambda i,q,r:(H+fw*(.04+.55*((t*.62+i*.1*.6)%1))+V((0,0,.12*((t*.62+i*.06)%1))),.03+.16*((t*.62+i*.06)%1),.22*(1-((t*.62+i*.06)%1))*max(0,math.sin(t*2*pi*.62))))
+    O['P'][0].set(t-TS-1.18 if t<TS+3 else -1,C,spray((car.at((3.2,0,0)).x,LANE,0),v=3.4,up=1.1,size=(.18,.75),life=1.3)); [q.set(-1,C,lambda i,q_,s:(HID,.1,0)) for q in O['P'][1:]]; O['feat'].set(t,t-TS-1.15,(car.at((2.9,0,0)).x,LANE,.5))
+    # golden light of the last seconds
+    gk=e(t,235.2,237.2); g2=e(t,238.3,240.2); gl.set(a.root.location+V((-.25,0,.2 if t<238.05 else 1.9)),6+70*gk+420*g2,3+60*gk+900*g2); sh(.03+.25*gk+.75*g2)
+    O['sp'].set(1 if t>238.1 else -1,C,lambda i,q,r:(a.root.location+V((math.cos(r[0]*6.28+t*.5)*(.5+2.2*r[1]),math.sin(r[0]*6.28+t*.5)*(.5+2.2*r[1]),((t*.42+r[2])%1)*3.4)),.018+.022*r[3],g2*math.sin(pi*((t*.42+r[2])%1))))
+    for l in car.L: l['b']=l.get('b',l.energy); l.energy=l['b']*c.k.get('cab',.45); l.color=(1,.80,.52); l.keyframe_insert('energy',frame=F[0])
+    A=a.root.location; w=c.k.get('w')
+    lamp('key',A+V((2.6,2.4,2.0)),A+V((0,0,.8)),{'wide':0}.get(w,55+90*gk),(1,.87,.70),.9); (lamp('rim',A+V((-1.2,-2.8,2.6)),A+V((0,0,.8)),70,(.55,.74,1.),.7) if w!='wide' else lamp('rim',(car.at((0,0,0)).x-5,6.,6.5),car.at((0,0,.8)),900,(.62,.78,1.),3.)); lamp('warm',(13.5,LANE-1.5,3.2),(2,LANE,.6),240,(1,.66,.30),2.2)
+    lamp('tower',(3,17,7),(16,24,9),2600 if w=='wide' else 0,(1,.80,.55),3.)
+    if t>238.05: lamp('key',A+V((-1.9,-1.6,2.3)),A+V((0,0,1.)),60+160*g2,(1,.76,.46),1.2)
+    lamp('back',(1.,9,8),(-10,1.5,3),6500 if w=='all' else 0,(.55,.80,1.),4.)
+    for q in [O['ball'],O['ufo'],O['cat'],O['train'],O['rex'].h,O['shark'].h]+[g.o for g in O['ging']]: off(q)
+    O['steam'].set(-1,C,lambda i,q,s:(HID,.1,0))
+    if w=='all':
+        show(O['rex'].h,True); O['rex'].set(t,(-8.2,3.9,0),rz(-.42+.05*math.sin(t*.9)),[('idle',t*24,1.)],jaw=.10+.10*math.sin(t*2.1),nod={'Head':.10*math.sin(t*1.3),'Neck':.06*math.sin(t*.8)},yaw={'Neck':.12*math.sin(t*.7),'Head':.22*math.sin(t*1.1)},tail=.8)
+        for i,g in enumerate(O['ging']):
+            show(g.o,True); q=((-9.0,-6.2),(-10.5,9.3))[i]; g.set(t,V((*q,height(*q)-.05)),rz(.10*math.sin(t*1.4+i)+(.25,-.35)[i]),ph=t*2.4+i,run=.12,seed=20+i*5)
+            for n,v in (('AR' if i==0 else 'AL',-1.25+.35*math.sin(t*7.5+i)),): g.k[n].value=v; g.k[n].keyframe_insert('value',frame=F[0])
+        put(O['ball'],(-14.,-3.6+.15*math.sin(t*2.2),2.62),rx(.06*math.sin(t*2.2))); put(O['ufo'],(-21+1.2*math.sin(t*.9),-9.5+1.5*math.sin(t*.7),9.6+.5*math.sin(t*1.9)),rz(t*1.3)@rx(.08*math.sin(t*1.7))); put(O['cat'],(-34,8.0,.6),rz(-.45)); put(O['train'],(-24,-.6,.05),rz(.004*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(V((-17.5-r[4]*.6,-.6+(r[1]-.5)*.8,4.9+((t*.4+r[0])%1)*4)),.5+1.8*((t*.4+r[0])%1),.7*(1-((t*.4+r[0])%1))))
+        show(O['shark'].h,True); O['shark'].set(t,(-10.5,-11.0+.3*math.sin(t*.8),1.0+.35*math.sin(t*1.3)),rz(.42+.06*math.sin(t*.9))@ry(-.42),jaw=.35+.25*math.sin(t*2.6),sw=.25,sp=2.4)
+AN=lambda t:V((FR+.17,LANE+.05,0))
+CUTS=[
+ Shot(CUT[0],CUT[1],lambda t,f:dict(p=keys(t,(CUT[0],(-7.,10.5,14.)),(CUT[0]+1.0,(-8.5,9.6,12.)),(CUT[1],(-17.5,4.0,3.3))),to=keys(t,(CUT[0],(19.,11.,15.)),(CUT[0]+1.0,(18.,8.,12.)),(CUT[1],(12.,.5,3.4))),lens=keys(t,(CUT[0],27.),(CUT[1],25.)),f=8,focus=20,hand=.25),w='wide',clip=1.5),
+ Shot(CUT[1],CUT[2],lambda t,f:dict(p=keys(t,(CUT[1],(6.6,-7.0,1.35)),(CUT[2],(5.6,-5.4,.95))),to=keys(t,(CUT[1],(-1.0,-1.9,1.15)),(TS,(.7,-1.9,1.10)),(CUT[2],(2.2,-1.9,.75))),lens=46,f=5.6,focus=keys(t,(CUT[1],10.),(CUT[2],5.6)),hand=.35),w='s',clip=1.0),
+ Shot(CUT[2],CUT[3],lambda t,f:dict(p=keys(t,(CUT[2],(6.3,-3.55,1.12)),(CUT[3],(5.5,-3.25,1.10))),to=keys(t,(CUT[2],(1.4,-1.66,.86)),(CUT[3],(1.2,-1.62,.92))),lens=60,f=2.8,focus=keys(t,(CUT[2],4.3),(TH-.2,4.3),(TH+.5,5.95),(CUT[3],5.4)),hand=.3),w='s',cab=1.3,clip=1.5),
+ Shot(CUT[3],CUT[4],lambda t,f:dict(p=AN(t)+keys(t,(CUT[3],(1.75,-1.0,.72)),(CUT[4],(1.55,-.85,.76))),to=AN(t)+V((-.05,0,.68)),lens=44,f=3.2,focus=1.9,hand=.3),w='s',clip=1.0),
+ Shot(CUT[4],CUT[5],lambda t,f:dict(p=car.at(keys(t,(CUT[4],(.62,.02,1.15)),(CUT[5],(.52,.06,1.17)))),to=car.at((-.2,.36,1.10)),lens=34,f=4,focus=.82,hand=.25),w='s',front=1,inside=1,cab=.6,cy=-.10),
+ Shot(CUT[5],CUT[6],lambda t,f:dict(p=AN(t)+keys(t,(CUT[5],(1.65,.35,.74)),(CUT[6],(1.15,.44,.76))),to=AN(t)+V((-.08,.0,.72)),lens=40,f=3.2,focus=keys(t,(CUT[5],1.7),(CUT[6],1.12)),hand=.35),w='s',clip=1.0),
+ Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
+ Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=1.0),
+ Shot(CUT[8],CUT[9],lambda t,f:dict(p=keys(t,(CUT[8],(-.4,-6.3,1.25)),(239.5,(-2.2,-7.0,1.9)),(CUT[9],(-8.5,-9.0,4.4))),to=keys(t,(CUT[8],(4.6,-2.6,1.75)),(239.6,(7.0,-.3,3.6)),(CUT[9],(16.,4.,10.5))),lens=keys(t,(CUT[8],34.),(CUT[9],27.)),f=8,focus=keys(t,(CUT[8],8.),(CUT[9],16.)),hand=.3),w='wide',clip=1.5),
+]
+if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.85,look='AgX - Medium High Contrast'))
