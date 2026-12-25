@@ -36,7 +36,7 @@ def church(size=36.,snow=1.,power=1.):
     root['k']=size/17; root['parts']=h['parts']; return root
 
 LAND=3.0                                                            # the land under the church is never higher than this over its lowest point
-def mound(root,ob,far=10.,x_free=None,lift=.02):
+def mound(root,ob,far=10.,x_free=None,lift=.02,top=False):
     """raises the snow around the church so that the piece of land it stands on has no edge. Returns the new height of the ground at (x,y)"""
     from scipy.ndimage import distance_transform_edt,gaussian_filter
     from mathutils.bvhtree import BVHTree
@@ -50,8 +50,8 @@ def mound(root,ob,far=10.,x_free=None,lift=.02):
     for i in range(nx):
         for j in range(ny):
             x,y=X0+i*st,Y0+j*st; h=T.ray_cast(V((x,y,zmin-5)),V((0,0,1)))      # seen from below: the land itself, not the roofs
-            if h[0] is not None and h[0].z<zmin+LAND: Z[i,j]=h[0].z
-    ok=~np.isnan(Z); print('church land',np.nanmin(Z),np.nanmax(Z),ok.sum()); d,(ii,jj)=distance_transform_edt(~ok,return_indices=True); E_=gaussian_filter(Z[ii,jj],1.2); k=np.clip(d*st/far,0,1); k=1-k*k*(3-2*k)
+            if h[0] is not None and h[0].z<zmin+LAND+.75*top: Z[i,j]=h[0].z
+    Z-=.08*top; ok=~np.isnan(Z); print('church land',np.nanmin(Z),np.nanmax(Z),ok.sum()); d,(ii,jj)=distance_transform_edt(~ok,return_indices=True); E_=gaussian_filter(Z[ii,jj],1.2); k=np.clip(d*st/far,0,1); k=1-k*k*(3-2*k)
     def f(x,y):
         b=height(x,y); i,j=(x-X0)/st,(y-Y0)/st
         if not(0<=i<nx-1 and 0<=j<ny-1): return b

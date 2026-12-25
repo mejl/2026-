@@ -174,8 +174,9 @@ class Shark:
     def __init__(s,scale=.62):
         s.h=load('7e65b8c5',scale=scale,turn=pi/2,ground=False); s.a=parts(s.h,'ARMATURE')[0]; s.a.animation_data_clear(); s.B=s.a.pose.bones; s.L=28*scale
         for b in s.B: b.rotation_mode='QUATERNION'
+        tint(s.h,1.35,.42)
         for o in parts(s.h):
-            for sl in o.material_slots: bsdf(sl.material).inputs['Roughness'].default_value=.16; bsdf(sl.material).inputs['Specular IOR Level'].default_value=.7
+            for sl in o.material_slots: bsdf(sl.material).inputs['Roughness'].default_value=.22; bsdf(sl.material).inputs['Specular IOR Level'].default_value=.7
     def side(s,n,ang,ax=(1,0,0)):
         b=s.B[n]; q=(b.bone.matrix_local.to_3x3().inverted()@V(ax)).normalized(); b.rotation_quaternion=Quaternion(q,ang); b.keyframe_insert('rotation_quaternion',frame=F[0])
     def set(s,t,p,R,jaw=0.,sw=.2,sp=5.,bend=0.,size=None):

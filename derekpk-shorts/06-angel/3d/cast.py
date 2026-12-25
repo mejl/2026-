@@ -130,7 +130,7 @@ def surf(a,t,car,f=None,low=.22,arms=1.,look=0.,at=-.25):
 def bat(a,t,car,H,f=None,at=-.25,log=None):
     """baseball on the roof: he hits something at every second in H. Moves the log too"""
     T=min(H,key=lambda h:abs(t-h)); q=t-T; nx=next((h for h in H if h>T),None); th=lp(1.75,-1.9,sm((q+.13)/.24)) if q<.30 or nx is None else lp(-1.9,1.75,sm((q-.30)/max(.1,(nx-T-.50))))
-    tw=.36*th; p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.35); d=V((math.cos(th),math.sin(th),.10-.25*abs(math.sin(th))*0+.22*math.cos(th))); d.normalize(); c=V((.10+.36*math.cos(th*.42),.42*math.sin(th*.42),1.24)); s_=V((-math.sin(th),math.cos(th),0)); L_=(c-d*.02,s_*-1,d.cross(s_)*-1,V((-.1,1,-.4))); Rr=(c-d*.13,s_*-1,d.cross(s_)*-1,V((-.1,-1,-.4)))
+    tw=.36*th; p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.35); up_=math.sin(th)**2 if abs(th)<pi/2 else 1.; d=V((math.cos(th),math.sin(th),.06+1.15*up_)); d.normalize(); c=V((.12+.36*math.cos(th*.42),.40*math.sin(th*.42),1.02+.20*up_)); s_=V((-math.sin(th),math.cos(th),0)); L_=(c-d*.02,s_*-1,d.cross(s_)*-1,V((-.1,1,-.4))); Rr=(c-d*.13,s_*-1,d.cross(s_)*-1,V((-.1,-1,-.4)))
     a.act(t,p,R,{'Pelvis':rz(tw*.4),'Spine':rz(tw*.35)@ry(.08),'Spine1':rz(tw*.35),'Neck':rz(-tw*.4),'Head':rz(-tw*.55)@ry(-.10)},L_,Rr,(V((.12,.30,.09)),V((1,.4,0)),0.),(V((-.10,-.30,.09)),V((1,-.4,0)),0.),(.95,.95),f or face(t,smile=.25*(abs(q)<.3),worry=.3,talk=.3+.6*math.exp(-(q/.15)**2),brow=-.6,seed=3),(.35,.30+.15*math.sin(t*6)),(.05,0),(.05*math.cos(th),0,-.12))
     if log: u=R@d; place(log,p+R@(c-d*.32),u.to_track_quat('Z','Y'))
     return p+R@(c+d*1.15)

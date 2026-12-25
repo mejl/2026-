@@ -337,6 +337,15 @@ def cyl(name,r,l,loc,m,axis='Z',parent=None,n=20,r2=None):
     f=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n))[::-1],tuple(range(n,2*n))]; R={'Z':Matrix.Identity(3),'X':ry(pi/2),'Y':rx(pi/2)}[axis]; o=mesh(name,[R@V(p) for p in v],f,m); o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=.7); o.location=loc
     if parent: o.parent=parent
     return o
+def ufo(scale=.034,n=18):
+    """the flying saucer with lamps around the rim; blink(h,t) lets them run"""
+    h=load('3e10fb1b',scale=scale,kill=('beam','Beam')); bpy.context.view_layer.update(); w=np.array([h.matrix_world.inverted()@(o.matrix_world@v.co) for o in parts(h) for v in o.data.vertices]); d=np.hypot(w[:,0],w[:,1]); r=float(d.max()); z=float(w[d>r*.95][:,2].mean()); _ul[h.name]=[]
+    for i in range(n):
+        m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.35,1,.55,1) if i%2 else (1,.75,.30,1)),Emission_Strength=30.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.24*scale/.027,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=h; o.location=(r*math.cos(i/n*2*pi),r*math.sin(i/n*2*pi),z); _ul[h.name].append(o)
+    return h
+_ul={}
+def blink(h,t):
+    for i,o in enumerate(_ul[h.name]): place(o,o.location,None,1.25 if (i-int(t*14))%6<2 else .55)
 def tint(h,sat=1.,val=1.):
     """less or more colour and light in all surfaces of a model"""
     for m in {sl.material for o in parts(h) for sl in o.material_slots if sl.material}:
