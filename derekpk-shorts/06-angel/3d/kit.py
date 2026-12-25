@@ -285,17 +285,30 @@ def spray(at,v=4.,up=2.2,size=(.35,1.5),life=1.1,drift=(0,0,0),wide=1.,g=-1.4):
     def fn(i,q,s):
         a=s[0]*6.283; k=(.3+.7*s[1])*(1-math.exp(-q*2.6))/2.6*v; return (at[0]+math.cos(a)*k*wide+drift[0]*q,at[1]+math.sin(a)*k*wide+drift[1]*q,max(.05,at[2]+.15+up*(s[2]*.9+.15)*(1-math.exp(-q*2.4))/1.4+g*.12*q*q+drift[2]*q)),lp(size[0],size[1],1-math.exp(-q*2.8))*(.6+.8*s[3]),cl(1-q/life/(.6+.7*s[2]))**1.3*cl(q*25+.2)
     return fn
+def rock(z,long,m,seed,soft=False):
+    """a broken piece of road, ice or concrete: a ball cut flat from many sides (a box looked like cardboard). soft: a clump of snow"""
+    r=random.Random(seed); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4 if not soft else 3,radius=1); o=bpy.context.object; j=V((seed*.37,1.7,seed*.11)); k=V((long*r.uniform(.8,1.1),r.uniform(.55,.85),r.uniform(.45,.75)))*z
+    C=[(V((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1))).normalized(),r.uniform(.52,.82)) for _ in range(13)]
+    for v in o.data.vertices:
+        q=v.co.copy()
+        if soft: q=q*(1+.35*noise.noise(q*1.3+j)+.16*noise.noise(q*3.7+j))
+        else:
+            for n,d in C: q=q-n*max(0,q.dot(n)-d)
+            q=q*(1+.05*noise.noise(q*6+j))
+        v.co=V((q.x*k.x,q.y*k.y,q.z*k.z))
+    (o.data.shade_smooth if soft else o.data.shade_flat)(); o.data.materials.append(m); return o
 class Chunks:
     """pieces that fly: wood, asphalt, snow lumps"""
     def __init__(s,n,mats,size=(.05,.18),seed=0,long=1.,lump=False):
         r=random.Random(seed); s.o=[]; s.p=[]
         for i in range(n):
             z=r.uniform(*size)
+            m=r.choice(mats) if not lump else None; nm=m.name.split('.')[0] if m else ''
             if lump:                                                      # a lump of snow, round and uneven
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=z); o=bpy.context.object; k=V((r.uniform(.8,1.3),r.uniform(.7,1.),r.uniform(.6,.95))); j=V((i*3.1,seed,0))
                 for v in o.data.vertices: q=v.co/z; v.co=V((v.co.x*k.x,v.co.y*k.y,v.co.z*k.z))*(1+.35*noise.noise(q*1.3+j)+.14*noise.noise(q*3.7+j))
                 o.data.shade_smooth(); o.data.materials.append(r.choice(mats)); s.o.append(o); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(3,9))); continue
-            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],r.choice(mats))); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
+            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(rock(z,long,m,seed*131+i,nm in ('ice','ic')) if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
     def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03):
         for o,(a,b,c,ax,w) in zip(s.o,s.p):
             if q<0: place(o,(at[0],at[1],-3)); continue
