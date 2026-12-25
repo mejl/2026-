@@ -124,7 +124,7 @@ CUTS=[
  Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
  Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=.20,mon=2),
  Shot(CUT[8],CUT[9],lambda t,f:dict(p=keys(t,(CUT[8],(-.4,-6.3,1.25)),(239.5,(-2.2,-7.0,1.9)),(CUT[9],(-8.5,-9.0,4.4))),to=keys(t,(CUT[8],(4.6,-2.6,1.75)),(239.6,(7.0,-.3,3.6)),(CUT[9],(16.,4.,10.5))),lens=keys(t,(CUT[8],34.),(CUT[9],27.)),f=8,focus=keys(t,(CUT[8],8.),(CUT[9],16.)),hand=.3),w='wide',clip=1.0,mon=3),
- Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.135),(TZ,.125)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.55),(TZ,2.45)))),lens=33,f=1.5,focus=.74,hand=.12),w='fe',clip=.05,smp=14,look=dict(exposure=.40)),
+ Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.135),(TZ,.125)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.55),(TZ,2.45)))),lens=33,f=1.5,focus=.74,hand=.12),w='fe',clip=.05,smp=7,look=dict(exposure=.40)),
 ]
 ANG=lambda a:[o for o in [a.root,*a.root.children_recursive] if o.type in ('MESH','CURVES')]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.85,look='AgX - Medium High Contrast'))

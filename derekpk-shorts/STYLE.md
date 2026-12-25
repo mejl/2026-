@@ -178,3 +178,8 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Many soft smoke or snow cards behind each other turn black when the renderer stops counting see-through layers: keep `transparent_max_bounces` at 64.
 - The angel is white, the snow is white: put sky, trees or dark road behind him, and go close enough to see his strained face.
 - A joke needs one clear picture: wide first, then push in on the face.
+
+## Sharpness (25 Dec 2026)
+
+- DerekPK: "The quality doesn't look 1080p." Pictures must be **made** in real full HD (1920 wide), not made smaller and enlarged. Never call an enlarged picture 1080p.
+- Little motion blur (0.3 of a frame), and in-between pictures as sharp as the real ones: check with zoomed pictures side by side.
