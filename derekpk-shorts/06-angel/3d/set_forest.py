@@ -8,7 +8,7 @@ def build():
     # 1 a big fir that falls across the road just behind him
     # ... and four more before and after it: they go down like dominoes, one on every half beat of the song
     wd=[mat('twig',(.10,.06,.035),.8),mat('twig2',(.03,.06,.03),.9)]; T_=trees()
-    for n,(b,side,z) in {'t2':(27.42,-1,.92),**{f'd{k}':(TIME[0](10.502+.452625*k),-1 if k%2 else 1,(.80,1.02,.92,.86,1.05)[(k+2)%5]) for k in range(-8,3)}}.items():
+    for n,(b,side,z) in {'t2':(27.42,1,.92),**{f'd{k}':(TIME[0](10.502+.452625*k),-1 if k%2 else 1,(.80,1.02,.92,.86,1.05)[(k+2)%5]) for k in range(-8,3)}}.items():
         o=link(bpy.data.objects.new('fall',T_[0].data)); o.scale=(z,)*3; O[n]=(o,b,side,Cloud(16,P,seed=len(n)+int(b*7)%9),Chunks(12,wd,(.05,.16),seed=int(b*10),long=3.2)); O.setdefault('fallen',[]).append(n)
     # 2 the giant snowball
     r=2.7; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=r); o=bpy.context.object
@@ -28,9 +28,9 @@ def build():
     global SKID; SKID=Cloud(22,P,seed=77)
 def fall_tree(t,cam):
     for n in O['fallen']:
-        o,T,side,c,ch=O[n]; q=t-T; x=X(T)-2.55; ch.set(q,(x,-1.5*side,.3),v=4.5,up=5.,drift=(3,0,0)); fallt=1.45; k=cl((q+fallt)/fallt); a=(k**2.6)*pi/2*.985; 
+        o,T,side,c,ch=O[n]; q=t-T; w=n=='t2'; x=X(T)-(3.0 if w else 6.85); ch.set(q,(x,4. if w else -1.5*side,.3),v=4.5,up=5.,drift=(3,0,0)); fallt=1.6; k=cl((q+fallt)/fallt); a=(k**4.6)*pi/2*.985        # far enough behind that no branch goes through the car (treefit); t2 = the last one: comes down right beside his window 
         if q>0: a=pi/2*.985+.035*math.exp(-q*5)*math.sin(q*26)
-        place(o,(x,side*7.6,-.1),rx(side*a) if side>0 else rx(-a)); c.set(q,cam,spray((x+.5,-1.2 if side>0 else 1.2,0),v=5.5,up=2.6,size=(.5,2.1),life=1.6,drift=(5,0,0),wide=1.25))
+        place(o,(x,13.6 if w else 7.6 if side>0 else -9.5,-.1),rx(side*a) if side>0 else rx(-a)); c.set(q,cam,spray((x+.5,4.5 if w else -1.2 if side>0 else 1.2,0),v=5.5,up=2.6,size=(.5,2.1),life=1.6,drift=(5,0,0),wide=1.25))
 def falling(t,cam):
     D0=[x-X(T) for _,T,x,*_ in O['drop']]
     for h,T,x,y,ch,cd,wood,i in O['drop']:
@@ -46,7 +46,7 @@ def snowball(t,cam):
     O['burst'].set(b,cam,boom); [q_.set(b,(cx,-1.9,2.6-1.2*k),v=9+4*k,up=6.5+1.5*k,drift=(13+7*k,0,0)) for k,q_ in enumerate(O['lumps'])]
 def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again
-    a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.62),(47.5,1.66),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
+    a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
     for i,d in enumerate(O['deer']): u=4.9+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),z+.10*math.sin(t*6+i*1.9)+.05-pi_*u*.95),rz(.06*math.sin(t*2.2+i))@ry(pi_+.05*math.sin(t*11+i)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
     q=t-48.42; SKID.set(q if q<3 else -1,cam,lambda i,qq,s_:((x-1.4-((t*2.2+s_[0])%1)*4.,y+(.55 if i%2 else -.55)+s_[4]*.5,.15+((t*2.2+s_[0])%1)*(.6+s_[1])),.18+.85*((t*2.2+s_[0])%1),.85*(1-((t*2.2+s_[0])%1))*cl(1.3-qq*.62)*(1 if z<.5 else .2)))
 def pose(t,c,ft):
@@ -59,7 +59,7 @@ def pose(t,c,ft):
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 CUTS=[
  # the whole forest from above, the camera sinks down to the car
- Shot(19.5,bt(43.0),lambda t,f:dict(p=at(t,keys(t,(19.5,(-34,15,19)),(22.7,(-10.5,3.4,6.2)))),to=at(t,keys(t,(19.5,(16,0,2)),(22.7,(-1,.1,.9)))),lens=keys(t,(19.5,30.),(22.7,34.)),f=5.6,focus=keys(t,(19.5,36.),(22.7,10.)),hand=.35)),
+ Shot(19.5,bt(43.0),lambda t,f:dict(p=at(t,keys(t,(19.5,(-34,15,19)),(22.7,(-17.5,3.6,6.6)))),to=at(t,keys(t,(19.5,(16,0,2)),(22.7,(-3,.1,.9)))),lens=keys(t,(19.5,30.),(22.7,37.)),f=5.6,focus=keys(t,(19.5,36.),(22.7,15.)),hand=.35)),
  # low in front of the car: the fir crashes down behind him
  Shot(bt(43.0),bt(48.5),lambda t,f:dict(p=(X(t)+lp(26.,6.3,(t-bt(43.0))/(bt(48.5)-bt(43.0))),LANE+3.3,lp(.95,1.35,(t-bt(43.0))/(bt(48.5)-bt(43.0)))),to=at(t,keys(t,(bt(43.0),(-3.,1.0,3.9)),(bt(48.5),(-2.5,.4,1.9)))),lens=lp(54.,27.,sm((t-bt(43.0))/(bt(48.5)-bt(43.0)))**.8),f=8,focus=lp(26.,6.5,(t-bt(43.0))/(bt(48.5)-bt(43.0))),hand=.5,shake=1.1*hit(t,*[O[n][1] for n in O['fallen'] if n!='t2']))),
  # inside: he sings, another one falls outside the back window

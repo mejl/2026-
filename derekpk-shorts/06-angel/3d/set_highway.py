@@ -3,6 +3,7 @@ from film import *
 V0=52.; SP=24.; X=lambda t:(t-V0)*SP; LANE=-1.9
 TM=56.05                                  # the truck is right above him (time in the set)
 TT=bt(130.0); XC=X(TT)-3.6                 # the train crosses just behind him
+NOSE=1.75                                 # its nose wheel goes past right beside him, then it slides over the car
 PL=64.6                                   # the jet is right above him
 HB=.45262; MET=[(69.8+HB*i,(1,-1,-1,1)[i%4]) for i in range(18)]        # meteors: one on every half beat, left, right, left...
 UF=79.4
@@ -120,10 +121,10 @@ def truck(t,cam,up=0.):
     q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,z+up)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
     for j,(l,a,r1,r2,r3) in enumerate(O['log']):
         # logs fall out and hop towards him, one on every beat, always just over the roof or just beside it
-        T=TM+.9+j*.263; d=t-T; hop=2.55 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.3 if j%4==1 else -2.9)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; b_=math.exp(-((x-cam[0])/2.6)**2)*cl(2.5-abs(yy-cam[1])*.3); zz+=b_*max(0,cam[2]+1.75-zz); on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
+        T=TM+.9+j*.263; d=t-T; hop=3.05 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.8 if j%4==1 else -3.7)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; b_=math.exp(-((x-cam[0])/2.6)**2)*cl(2.5-abs(yy-cam[1])*.3); zz+=b_*max(0,cam[2]+1.75-zz); on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
     O['tsnow'].set(q+.9,cam,spray((X(TM)+17,-1.5,0),v=5,up=2.4,size=(.5,2.3),life=1.5,drift=(-9,0,0))) if q<.8 else O['tsnow'].set(q-.86,cam,spray((X(TM)-17,-1.2,0),v=7,up=3.0,size=(.6,2.8),life=1.8,drift=(-9,0,0)))
 def jet(t,cam,c,up=0.):
-    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; h=O['jet']; place(h,(x,LANE+.25*math.sin(t*1.3),z),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))); show(h,-5<q<5 and not c.k.get('nojet'))
+    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; h=O['jet']; place(h,(x,LANE+.25*math.sin(t*1.3)+NOSE*(1-e(t,PL-.62,PL+.10)),z),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))); show(h,-5<q<5 and not c.k.get('nojet'))
     O['jsnow'].set(1 if -2.4<q<3 else -1,cam,lambda i,qq,s:((x-9-((t*1.4+s[0])%1)*16,LANE+(7.4 if i%2 else -7.4)+s[4]*(1.5+3*((t*1.4+s[0])%1)),.3+((t*1.4+s[0])%1)*2.6*s[1]),.8+2.6*((t*1.4+s[0])%1),.7*(1-((t*1.4+s[0])%1))*cl(((t*1.4+s[0])%1)*6)*cl((q+2.4)*1.5)*cl((3-q))))
 def train(t,cam):
     v=34.; y=(t-TT)*v; tr=O['train']; place(tr,(XC,-y+(-8.6)*-1-1.2,.12),rz(.004*math.sin(t*9))); on=TT-3.4<t<TT+2.6; show(tr,on); y0=-y+8.6-1.2

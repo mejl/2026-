@@ -90,6 +90,11 @@ def plate_img():
     if not os.path.exists(p):
         from PIL import Image,ImageDraw,ImageFont; im=Image.new('RGB',(1040,220),(236,236,230)); d=ImageDraw.Draw(im); d.rounded_rectangle((6,6,1034,214),22,outline=(15,15,18),width=8); f=ImageFont.truetype(next(q for q in ('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf','/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf') if os.path.exists(q)),168); d.text((520,108),'PS 91:11',font=f,fill=(12,12,16),anchor='mm'); im.save(p)
     return p
+CARNOW=[None]; INSIDE=[False]                                       # the car, and: is the camera in it? Splinters and smoke must never be inside the car
+def incar(p,x=2.35,y=.98,z=1.5):
+    c=CARNOW[0]
+    if c is None: return False
+    q=c.M.inverted()@V(p); return abs(q.x)<x and abs(q.y)<y and -.1<q.z<z
 class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
@@ -119,7 +124,7 @@ class Car:
         b=bounce; R=rz(yaw)@ry(pitch)@rx(roll); place(s.root,p,R); BR=ry(b*.008*nz(t,3,5))@rx(b*.010*nz(t,4,4.3)); bp=V((0,0,b*(.009*nz(t,1,7)+.005*nz(t,2,19)))); place(s.body,bp,BR); a=(p[0] if dist is None else dist)/s.R
         for i,w in enumerate(s.w): place(w,s.AX[i],rz(steer if i<2 else 0)@ry(a%(2*pi*1000)))
         place(s.t,s.SW,Matrix.Rotation(hand if hand is not None else steer*1.6,3,s.SN)); s.turned=hand if hand is not None else steer*1.6
-        place(s.cross,(.515,getattr(s,'cy',0.),1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR
+        place(s.cross,(.515,getattr(s,'cy',0.),1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR; CARNOW[0]=s
     def at(s,p): return s.M@V(p)
 # ---- people. Person space: they look towards +X, left is +Y, feet at z=0
 def inside_mouth(N,Lk,p,src):
@@ -264,7 +269,7 @@ class Cloud:
     def __init__(s,n,mats,seed=0): s.r=random.Random(seed); s.o=[]; s.n=n; q=bpy.data.meshes.new('card'); q.from_pydata([(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[],[(0,1,2,3)]); u=q.uv_layers.new(); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; M=[q.copy() for _ in mats]; [M[i].materials.append(m) for i,m in enumerate(mats)]; s.o=[link(bpy.data.objects.new('puff',M[i%len(M)])) for i in range(n)]; s.sp=[(s.r.random(),s.r.random(),s.r.random(),s.r.random(),s.r.uniform(-1,1)) for _ in range(n)]
     def set(s,q,cam,fn):
         for i,o in enumerate(s.o):
-            p,z,a=fn(i,q,s.sp[i]); a=0 if q<0 else a; Q=(V(cam)-V(p)).to_track_quat('Z','Y')@Quaternion((0,0,1),s.sp[i][3]*6.28+s.sp[i][4]*q*.8); place(o,p,Q,max(z,.001) if a>0.004 else .0001); o.color=(1,1,1,a); o.keyframe_insert('color',frame=F[0])
+            p,z,a=fn(i,q,s.sp[i]); a=0 if q<0 or (INSIDE[0] and incar(p,2.6+.5*z,1.0+.6*z,1.6+.5*z)) else a; Q=(V(cam)-V(p)).to_track_quat('Z','Y')@Quaternion((0,0,1),s.sp[i][3]*6.28+s.sp[i][4]*q*.8); place(o,p,Q,max(z,.001) if a>0.004 else .0001); o.color=(1,1,1,a); o.keyframe_insert('color',frame=F[0])
 def spray(at,v=4.,up=2.2,size=(.35,1.5),life=1.1,drift=(0,0,0),wide=1.,g=-1.4):
     """powder that is thrown up from the ground at `at`"""
     def fn(i,q,s):
@@ -286,7 +291,7 @@ class Chunks:
             if q<0: place(o,(at[0],at[1],-3)); continue
             k=v*(.25+.9*b); u=up*(.3+.9*c); T=2*u/9.81; h=u*q-4.9*q*q; qq=q
             if q>T: h=abs(math.sin((q-T)*9))*.18*u/6*math.exp(-(q-T)*4); qq=T+(1-math.exp(-(q-T)*3))/5
-            place(o,(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq,max(floor,at[2]+h)),Matrix.Rotation(w*min(q,T+.3),3,ax))
+            p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq,max(floor,at[2]+h)); place(o,p,Matrix.Rotation(w*min(q,T+.3),3,ax),.0001 if incar(p) else 1.)
 # ---- the camera
 class Cam:
     def __init__(s): c=bpy.data.cameras.new('cam'); s.o=link(bpy.data.objects.new('cam',c)); s.c=c; S.camera=s.o; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.sensor_width=27; c.clip_end=4000; c.clip_start=.03; c.dof.use_dof=True; c.dof.aperture_blades=7

@@ -123,7 +123,7 @@ def build():
         f.append(tuple(M*K+k for k in range(K))); O['ice'].append(mesh('icicle',v,f,ice,smooth=True))
     shard=[ice,mat('snowbit',(.80,.86,.95),.7)]; O['icd']=[]
     for n in range(ICE0,ICE1):
-        i=n-ICE0; T=hb(n); o=link(bpy.data.objects.new('icicle',O['ice'][i%3].data)); dx,y=((-3.5,-1.5),(4.6,1.0),(-3.9,-3.0),(2.0,-4.0),(-3.3,-2.1),(5.2,.6))[i%6]; O['icd'].append((o,T,X(T)+dx,y,Chunks(22,shard,(.06,.24) if T<82.4 else (.03,.085),seed=200+n,long=2.2 if T<82.4 else 1.5),Cloud(7,P,seed=300+n),i))
+        i=n-ICE0; T=hb(n); o=link(bpy.data.objects.new('icicle',O['ice'][i%3].data)); dx,y=((-4.4,-1.5),(4.6,1.0),(-4.7,-3.0),(2.0,-4.0),(-4.2,-2.1),(5.2,.6))[i%6]; O['icd'].append((o,T,X(T)+dx,y,Chunks(22,shard,(.06,.24) if T<82.4 else (.03,.085),seed=200+n,long=2.2 if T<82.4 else 1.5),Cloud(7,P,seed=300+n),i))
     # one white feather sails down beside the child (whose is it?), and a lantern that swings in the wind
     from feather import feather
     O['fe']=feather(.56,name='mangerfeather'); fr=mat('iron',(.03,.028,.025),.5,.8); gl_=mat('lglow',(1,.75,.4),.4,Emission_Color=(1,.62,.24,1),Emission_Strength=14); h=empty('lantern'); O['lan']=h
@@ -155,7 +155,7 @@ def rexpose(t,cam,c):
     O['foot'].set(q if act else -1,cam,spray((xx,yy,0),v=4.2,up=1.7,size=(.25,.85),life=.7,drift=(4,0,0))); O['slam'].set(q if act and q<.45 else -1,(xx,yy,.1),v=5,up=4.5,drift=(6,0,0))
 def stuff(t,cam):
     # a giant Christmas ball rolls out of the side street, in front of his bumper, and on under the T. rex
-    TB=hb(round((96.3-.5445)/H2)); q=t-TB; r=2.3; yb=LANE-q*9.5; xb=X(TB)+2.2+r+.25+q*3.0; on=94.<t<99.5 and abs(yb)<30; place(O['ball'],(xb if on else 0,yb if on else 0,r+.12*abs(math.sin(q*6)) if on else -20),rx(.35)@Matrix.Rotation(q*9.5/r,3,'X')@ry(.5)); O['ballc'].set(1 if on else -1,cam,lambda i,qq,s:((xb+(s[1]-.5)*3-1.5*((t*1.6+s[0])%1),yb+1.2+((t*1.6+s[0])%1)*4.5,.2+s[2]*1.2*((t*1.6+s[0])%1)),.4+1.1*((t*1.6+s[0])%1),.7*(1-((t*1.6+s[0])%1))))
+    TB=hb(round((96.3-.5445)/H2)); q=t-TB; r=2.3; yb=LANE-q*9.5; xb=X(TB)+2.2+r+1.2+q*3.0; on=94.<t<99.5 and abs(yb)<30; place(O['ball'],(xb if on else 0,yb if on else 0,r+.12*abs(math.sin(q*6)) if on else -20),rx(.35)@Matrix.Rotation(q*9.5/r,3,'X')@ry(.5)); O['ballc'].set(1 if on else -1,cam,lambda i,qq,s:((xb+(s[1]-.5)*3-1.5*((t*1.6+s[0])%1),yb+1.2+((t*1.6+s[0])%1)*4.5,.2+s[2]*1.2*((t*1.6+s[0])%1)),.4+1.1*((t*1.6+s[0])%1),.7*(1-((t*1.6+s[0])%1))))
     # the gingerbread man waddles after them all
     on=92.<t<116; w=sm(VEL(t)/6.); bow=e(t,104.2,107.8)*(1-e(t,113.2,114.4))
     for i,g in enumerate(O['ging']):

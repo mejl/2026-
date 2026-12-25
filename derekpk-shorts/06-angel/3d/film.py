@@ -46,7 +46,7 @@ def main(build,pose,cuts,look={},time=None):
     REP[0]=any('rep' in cuts[i].k for i,_ in jobs); t0=_tm.time(); build(); cams={}; tset=lambda c,f:c.warp(f/FPS) if 'film' in c.k else c.warp(f2s(f/FPS))
     for i,fr in jobs:
         c=cuts[i]; cams[i]=Cam(); cams[i].c.clip_start=c.k.get('clip',.03); need=sorted({f+d for f in fr for d in (-1,0,1)})
-        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
+        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); INSIDE[0]=bool(c.k.get('inside')); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
     linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
     for i,fr in jobs:
         s.camera=cams[i].o
