@@ -1,0 +1,56 @@
+# film.py : the film machine. A "set" is one place with everything that happens there: build() makes it, pose(t,cut) moves it, CUTS = cameras
+#   run:  python set_forest.py <out folder> [cut numbers or all] [step] [w h samples]
+from cast import *
+import time as _tm
+SONG=os.environ.get('SONG','/tmp/claude-0/s/249187554767/scratchpad/angel3d/song/'); FPS=30; END=269.93
+BEAT=.5262; bt=lambda n:.06+BEAT*n                                  # the song: 114 beats a minute
+beat=lambda t:math.exp(-(((t-.06)/BEAT)%1)*3.2)                    # 1 on the beat, falls off
+_j=json.load(open(SONG+'sing.json')); _A=_j['A']; WORDS=_j['W']
+VO=[(6.60,'pray1'),]
+def sing(t): i=t*FPS; k=int(i); return 0 if k<0 or k+1>=len(_A) else lp(_A[k],_A[k+1],i-k)
+_v=json.load(open(SONG+'voice.json')) if os.path.exists(SONG+'voice.json') else None
+def voice(t):
+    """how loud his spoken lines are"""
+    if not _v: return .35+.35*math.sin(t*17)*math.sin(t*5.3)
+    i=t*FPS; k=int(i); return 0 if k<0 or k+1>=len(_v['A']) else lp(_v['A'][k],_v['A'][k+1],i-k)
+def singer(t,**k):
+    a=sing(t); w=next((w for s,e_,w in WORDS if s-.05<=t<=e_+.05),''); o=.8 if any(c in w.lower() for c in ('o','u')) else 0; d=dict(talk=min(1,a*1.15),smile=.92,brow=.25*a+.12*math.sin(t*1.3),oo=o*a); d.update(k); return face(t,**d)
+class Shot:
+    """a: film second it starts, b: ends. cam(t)-> dict for Cam.set. warp: film time -> time in the set. on: things only seen in this shot"""
+    def __init__(s,a,b,cam,warp=None,**k): s.a,s.b,s.cam,s.warp,s.k=a,b,cam,warp or (lambda t:t),k
+def main(build,pose,cuts,look={}):
+    ar=sys.argv; out=ar[1]; which=range(len(cuts)) if len(ar)<3 or ar[2]=='all' else [int(x) for x in ar[2].split(',')]; step=int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
+    for i in which:
+        c=cuts[i]; fr=[f for f in range(math.ceil(c.a*FPS-1e-6),math.ceil(c.b*FPS-1e-6))]
+        if step<0: fr=[fr[int(len(fr)*(q+.5)/-step)] for q in range(-step)]          # a few pictures spread over the shot
+        elif step>1: fr=sorted(set(fr[::step])|{fr[-1]})      # the pictures in between come from tween.py
+        fr=[f for f in fr if not os.path.exists(f'{out}/{f:05d}.jpg')]
+        if fr: jobs.append((i,fr))
+    if not jobs: print('nothing to do'); return
+    t0=_tm.time(); build(); cams={}
+    for i,fr in jobs:
+        c=cuts[i]; cams[i]=Cam(); need=sorted({f+d for f in fr for d in (-1,0,1)})
+        for f in need: F[0]=f+i*4+10; t=f/FPS; q=c.warp(t); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
+    linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
+    for i,fr in jobs:
+        s.camera=cams[i].o
+        for f in fr: render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,smp,**{**look,**cuts[i].k.get('look',{})})
+def setup(w,h,samples,blur=.5,exposure=0.,look='AgX - Medium High Contrast',gi=6.,bounces=3):
+    s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=12; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
+def render_one(p,f,w,h,samples,**k):
+    setup(w,h,samples,**k); t=_tm.time(); s=bpy.context.scene; s.frame_set(f); s.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('FRAME',os.path.basename(p),round(_tm.time()-t,1),'s',flush=True)
+# ---- small camera helpers
+def orbit(c,r,a,z): return V((c[0]+r*math.cos(a),c[1]+r*math.sin(a),z))
+def keys(t,*k):
+    """keys(t,(t0,v0),(t1,v1),...) smooth between"""
+    if t<=k[0][0]: return V(k[0][1]) if hasattr(k[0][1],'__len__') else k[0][1]
+    for (a,u),(b,v) in zip(k,k[1:]):
+        if t<=b: q=sm((t-a)/(b-a)); return V(u).lerp(V(v),q) if hasattr(u,'__len__') else lp(u,v,q)
+    return V(k[-1][1]) if hasattr(k[-1][1],'__len__') else k[-1][1]
+def hit(t,*T):
+    """camera shake: sum of decaying kicks at the times T (or (time,strength))"""
+    r=0
+    for q in T:
+        a,s=(q if isinstance(q,tuple) else (q,1.)); 
+        if t>=a: r+=s*math.exp(-(t-a)*4.2)
+    return r
