@@ -172,7 +172,7 @@ def pose(t,c,ft):
     x=X(t); z=carz(x); pz=(carz(x+1.4)-carz(x-1.4))/2.8; st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz*.8+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); mist(t,C)
-    if c.k.get('rep') and ang: q=t-SHK; hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,SA+(-4.9*.84*q*q)),h=2.03,load=1.4,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8)))
+    if c.k.get('rep') and ang: q=t-SHK; hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,SA+(-4.9*.84*q*q)),h=2.03,load=1.4,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 SA=2.35                                    # how high the angel flies under the belly of the shark (over the roof)
