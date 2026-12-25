@@ -16,6 +16,6 @@ def tween(a,b,k=.5,s=None,why=False):
     U=lambda x,c:cv2.resize(x[:hh,:ww],(w,h),interpolation=cv2.INTER_LINEAR)*c; gx,gy=np.meshgrid(np.arange(w,dtype=np.float32),np.arange(h,dtype=np.float32)); r=[]
     for x,l in ((a,f0),(b,f1)): r.append(cv2.remap(x.astype(np.float32),gx+U(l[0,0],(W-1)/2*w/ww),gy+U(l[0,1],(H-1)/2*h/hh),cv2.INTER_CUBIC,borderMode=cv2.BORDER_REPLICATE))
     q=1/(1+np.exp(-U(m[0,0],1.)))[...,None]; G=lambda x:cv2.GaussianBlur(x,(0,0),1.5*w/1280); p=np.clip((q-.30)/.15,0,1)
-    z=(G(r[0]*q+r[1]*(1-q))+(r[0]-G(r[0]))*p+(r[1]-G(r[1]))*(1-p)+.5).clip(0,255).astype(np.uint8)
+    z=(G(r[0]*q+r[1]*(1-q))+((r[0]-G(r[0]))*p+(r[1]-G(r[1]))*(1-p))*1.08+.5).clip(0,255).astype(np.uint8)
     if not why: return z
     e=np.abs(r[0]-r[1]).mean(2)*4*(q*(1-q))[...,0]; e=cv2.resize(e,(32,18),interpolation=cv2.INTER_AREA); return z,float(e.mean()),float(np.sort(e.ravel())[-12:].mean())

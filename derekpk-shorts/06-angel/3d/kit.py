@@ -242,11 +242,21 @@ def ground(x0,x1,half=95,road=True,hole=None):
     ys=np.concatenate([-np.geomspace(1,half-3.4,80)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,80)+3.0]); xs=np.arange(x0,x1+.1,.5); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return o
-def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.011,free=1.65,fx=None):
+def _round():
+    """a little ball with 32 sides (8 sides looked like a diamond close to the camera)"""
+    V_=[(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)]; F_=[(0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5)]; M_={}; O_=[]
+    def mid(a,b):
+        k=(min(a,b),max(a,b))
+        if k not in M_: q=np.array(V_[a],float)+V_[b]; V_.append(tuple(q/np.linalg.norm(q))); M_[k]=len(V_)-1
+        return M_[k]
+    for a,b,c in F_: d,e_,f=mid(a,b),mid(b,c),mid(c,a); O_+=[(a,d,f),(d,b,e_),(f,e_,c),(d,e_,f)]
+    return np.array(V_,float),O_
+ROUND=_round()
+def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.008,free=1.65,fx=None):
     """snow in the air: hangs in the world, the car drives through it. No snow where the inside of the car passes (lane y=-1.9, up to height `free`; fx: only between these x)"""
     R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); bad=(np.abs(C[:,1]+1.9)<1.05)&(C[:,2]<free)
     if fx: bad&=(C[:,0]>fx[0])&(C[:,0]<fx[1])
-    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T=np.array([(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)],float)*r*1.15; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.7,1.2,(n,6,1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*6; f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in ((0,2,4),(2,1,4),(1,3,4),(3,0,4),(2,0,5),(1,2,5),(3,1,5),(0,3,5))]); return mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))
+    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T,TF=ROUND; T=T*r*1.05; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.84,1.12,(n,len(T),1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*len(T); f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in TF]); return mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))
 # ---- powder, dust and smoke: soft cards that always face the camera
 def puffs(seed=0,n=6,size=320):
     os.makedirs(A+'puff',exist_ok=True); r=[]
