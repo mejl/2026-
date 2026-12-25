@@ -6,12 +6,14 @@ def build():
     reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); ang=Angel(.4) if REP[0] else None; O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
     P=puffmat(); O['mat']=P
     # 1 a big fir that falls across the road just behind him
-    for n,(b,side) in {'t1':(24.263,1),'t2':(27.42,-1)}.items():
-        o=link(bpy.data.objects.new('fall',trees()[0].data)); o.scale=(.92,)*3; O[n]=(o,b,side,Cloud(16,P,seed=side+3)); 
+    # ... and four more before and after it: they go down like dominoes, one on every half beat of the song
+    wd=[mat('twig',(.10,.06,.035),.8),mat('twig2',(.03,.06,.03),.9)]; T_=trees()
+    for n,(b,side,z) in {'t2':(27.42,-1,.92),**{f'd{k}':(TIME[0](10.502+.452625*k),-1 if k%2 else 1,(.80,1.02,.92,.86,1.05)[k+2]) for k in range(-2,3)}}.items():
+        o=link(bpy.data.objects.new('fall',T_[0].data)); o.scale=(z,)*3; O[n]=(o,b,side,Cloud(16,P,seed=len(n)+int(b*7)%9),Chunks(12,wd,(.05,.16),seed=int(b*10),long=3.2)); O.setdefault('fallen',[]).append(n)
     # 2 the giant snowball
     r=2.7; bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=r); o=bpy.context.object
     for v in o.data.vertices: q=v.co.normalized(); v.co=q*r*(1+.05*noise.noise(q*3)+.03*noise.noise(q*8)+.012*noise.noise(q*22))
-    o.data.shade_smooth(); m=mat('ball',(.86,.89,.95),.75); N,L=nodes(m); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=5; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.6; bu.inputs['Distance'].default_value=.12; L.new(bu.outputs[0],bsdf(m).inputs['Normal']); o.data.materials.append(m); O['ball']=o; O['ballc']=Cloud(26,P,seed=9); O['burst']=Cloud(40,P,seed=10)
+    o.data.shade_smooth(); m=mat('ball',(.86,.89,.95),.75); N,L=nodes(m); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=5; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.6; bu.inputs['Distance'].default_value=.12; L.new(bu.outputs[0],bsdf(m).inputs['Normal']); o.data.materials.append(m); O['ball']=o; O['ballc']=Cloud(26,P,seed=9); O['burst']=Cloud(80,P,seed=10); O['lumps']=[Chunks(70,[mat('lump',(.86,.89,.95),.8)],(.07,.30),seed=40+i,lump=True) for i in range(2)]
     # 3 things that fall from the sky: (model, size, turn, beat they land, where: behind the car (+ in front) and to the side)
     wood=[mat('wood',(.06,.03,.015),.5),mat('wood2',(.16,.08,.035),.6),mat('ivory',(.8,.78,.7),.4)]; asp=[mat('asp',(.05,.05,.055),.9),mat('ice',(.8,.85,.92),.6)]
     O['drop']=[]
@@ -19,14 +21,14 @@ def build():
     # (model, size, beat it lands, dx from the car, y, pieces, breaks to bits)
     for i,(u,sz,n,dx,y,ch,wd) in enumerate([('8b6b1487',1.55,71,-3.35,-1.9,wood,1),('fe9bd661',1.9,72,7.0,.75,met,0),('3350f810',1.75,73,7.5,-4.1,por,1),('f8bd7243',5.2,74,6.5,3.3,met,0),('a35cfc03',1.05,75,5.5,.15,asp,0),('5c26a86f',9.0,76,-8.2,-.5,asp,0),
          ('8b6b1487',1.55,77.5,2.6,.75,wood,1),('f537e142',1.95,78.5,1.5,-3.95,met,0),('8b6b1487',1.55,79.5,-3.3,-2.2,wood,1),('90533f6a',1.0,80.5,2.2,.35,asp,0)]):
-        h=load(u,size=sz); T=bt(n); O['drop'].append((h,T,X(T)+dx,y,Chunks(30,ch,(.05,.16) if wd else (.03,.09),seed=i,long=2.4 if ch is wood else 1.),Cloud(12,P,seed=20+i),wd,i))
+        h=load(u,size=sz); tint(h,.55,.72) if u=='8b6b1487' else None; T=bt(n); O['drop'].append((h,T,X(T)+dx,y,Chunks(30,ch,(.05,.16) if wd else (.03,.09),seed=i,long=2.4 if ch is wood else 1.),Cloud(12,P,seed=20+i),wd,i))
     # 4 the sleigh
     O['sleigh']=load('00dfee50',size=3.9); O['deer']=[]
     for i in range(4): d=load('d0a1d64d',scale=.030,turn=pi/2); play(d,speed=1.35+.06*i,offset=i*7); O['deer'].append(d)
     global SKID; SKID=Cloud(22,P,seed=77)
 def fall_tree(t,cam):
-    for n in('t1','t2'):
-        o,T,side,c=O[n]; q=t-T; x=X(T)-2.55; fallt=1.45; k=cl((q+fallt)/fallt); a=(k**2.6)*pi/2*.985; 
+    for n in O['fallen']:
+        o,T,side,c,ch=O[n]; q=t-T; x=X(T)-2.55; ch.set(q,(x,-1.5*side,.3),v=4.5,up=5.,drift=(3,0,0)); fallt=1.45; k=cl((q+fallt)/fallt); a=(k**2.6)*pi/2*.985; 
         if q>0: a=pi/2*.985+.035*math.exp(-q*5)*math.sin(q*26)
         place(o,(x,side*7.6,-.1),rx(side*a) if side>0 else rx(-a)); c.set(q,cam,spray((x+.5,-1.2 if side>0 else 1.2,0),v=5.5,up=2.6,size=(.5,2.1),life=1.6,drift=(5,0,0),wide=1.25))
 def falling(t,cam):
@@ -37,7 +39,10 @@ def snowball(t,cam):
     T0=29.0; q=t-T0; o=O['ball']; r=2.7; T1=bt(67)     # 35.3
     y=keys(t,(27.6,24.),(29.0,2.2),(29.9,-1.9)); x=X(t)-4.9-.9*math.sin((t-29.5)*1.7)-9*(1-e(t,28.3,29.8))**2*0+keys(t,(28.2,0.),(30.6,-2.2),(33.6,.55),(34.6,.9),(35.2,-.4)); z=(r*.98 if abs(y)<4 else height(x,y)+r*.95)+.10*abs(math.sin(t*7)); al=27.4<t<T1; place(o,(x,y,z),Matrix.Rotation(t*8.2,3,'Y')@rx(-(24-y)/r),1 if al else .001); 
     O['ballc'].set(q if al else -1,cam,lambda i,qq,s:((x-1.5-((t*1.7+s[0])%1)*5,y+s[4]*2.6,.25+s[1]*1.0+((t*1.7+s[0])%1)*1.1),.5+1.3*((t*1.7+s[0])%1),.75*(1-((t*1.7+s[0])%1))*cl((t-27.6)*2)))
-    b=t-T1; O['burst'].set(b,cam,lambda i,qq,s:((X(T1)-3.2+(s[0]*2-1)*3.2*(1-math.exp(-qq*3))+11*qq*math.exp(-qq*.9)+ (3.5*s[3]),-1.9+s[4]*4.2*(1-math.exp(-qq*2.5)),1.0+s[1]*3.6*(1-math.exp(-qq*2))),1.2+2.4*(1-math.exp(-qq*2.2))*(.6+s[2]*.7),cl(1.15-qq/1.5)*(.55+.45*s[3])))
+    b=t-T1; cx=X(T1)-3.9
+    def boom(i,qq,s):
+        a=s[0]*6.283; h=math.asin(s[1]*1.6-.6); rr=2.3*(.35+.65*s[2])+(5.5+4*s[3])*(1-math.exp(-qq*2.6))*(.35+.65*s[2]); go=(8.+17.*s[3])*(1-math.exp(-qq*1.3))/1.3; return (cx+math.cos(a)*math.cos(h)*rr+go,-1.9+math.sin(a)*math.cos(h)*rr*.9,max(.3,2.4+math.sin(h)*rr*.75-.5*qq)),1.5+2.6*(1-math.exp(-qq*2.2))*(.6+s[2]*.7),cl(1.25-qq/(1.1+.7*s[1]))**1.2*(.70+.30*s[3])
+    O['burst'].set(b,cam,boom); [q_.set(b,(cx,-1.9,2.6-1.2*k),v=9+4*k,up=6.5+1.5*k,drift=(13+7*k,0,0)) for k,q_ in enumerate(O['lumps'])]
 def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again
     a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,10.),(52.8,24.)); z=keys(t,(44.2,17.),(46.6,1.62),(47.5,1.66),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.4,1.2),(53.2,8.)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.4,-.16),(52.6,-.24)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
@@ -55,7 +60,7 @@ CUTS=[
  # the whole forest from above, the camera sinks down to the car
  Shot(19.5,bt(43.0),lambda t,f:dict(p=at(t,keys(t,(19.5,(-34,15,19)),(22.7,(-9.5,3.0,2.3)))),to=at(t,keys(t,(19.5,(16,0,2)),(22.7,(2,.1,.9)))),lens=keys(t,(19.5,30.),(22.7,34.)),f=5.6,focus=keys(t,(19.5,36.),(22.7,10.)),hand=.35)),
  # low in front of the car: the fir crashes down behind him
- Shot(bt(43.0),bt(48.5),lambda t,f:dict(p=at(t,(7.4-.7*(t-22.7),1.5-.35*(t-22.7),.50)),to=at(t,(0,.15,1.15)),lens=32,f=3.2,focus=6.2-.5*(t-22.7),hand=.4,shake=1.6*hit(t,24.263))),
+ Shot(bt(43.0),bt(48.5),lambda t,f:dict(p=at(t,keys(t,(22.6,(8.8,3.7,1.15)),(25.6,(7.2,2.6,1.75)))),to=at(t,keys(t,(22.6,(-1.4,.5,2.5)),(25.6,(-3.2,.2,1.7)))),lens=27,f=6.3,focus=8.,hand=.5,shake=1.1*hit(t,*[O[n][1] for n in O['fallen'] if n!='t2']))),
  # inside: he sings, another one falls outside the back window
  Shot(bt(48.5),bt(53.0),lambda t,f:dict(p=car.at((.66,-.06,1.17)),to=car.at((-.25,.27,1.05)),lens=25,f=4.,focus=.95,hand=.22,shake=1.0*hit(t,27.42)),front=1,inside=1,cy=-.062,look=dict(exposure=-.22)),
  # the snowball rolls down the hill and takes the road behind him

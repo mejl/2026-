@@ -14,8 +14,8 @@ def build():
         for q in (9.5,): 
             if abs(x-XC)>6: cyl('pole',.13,8.4,(x,q,3.6),wood); box('arm',(.1,2.0,.12),(x,q,7.3),wood)
     # the log truck and its logs
-    O['truck']=load('7457a672',scale=1.); bark=mat('bark',(.10,.065,.04),.95); cut=mat('cut',(.55,.36,.18),.8); O['log']=[]; r=random.Random(3)
-    for i in range(11): h=empty('log'); a=.17+.07*r.random(); L_=3.0+2.0*r.random(); cyl('log',a,L_,(0,0,0),bark,'Y',h); [cyl('end',a*.98,.01,(0,q*L_/2,0),cut,'Y',h) for q in(1,-1)]; O['log'].append((h,a,r.random(),r.random(),r.random()))
+    O['truck']=load('7457a672',scale=1.); tint(O['truck'],.50,.78); bark=mat('bark',(.10,.065,.04),.95); cut=mat('cut',(.55,.36,.18),.8); O['log']=[]; r=random.Random(3)
+    for i in range(11): h=empty('log'); a=.17+.07*r.random(); L_=3.0+2.0*r.random(); log_(a,L_,h,seed=i); O['log'].append((h,a,r.random(),r.random(),r.random()))
     O['tsnow']=Cloud(26,P,seed=4)
     # the jet
     O['jet']=load('28e20104',scale=1.32,turn=pi,ground=False)
@@ -46,7 +46,7 @@ def build():
     # the UFO
     O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam'))
     b=cyl('beam',3.6,16,(0,0,0),bpy.data.materials.new('beam'),n=48,r2=1.7); O['beam']=b; m=b.data.materials[0]; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.45,1,.85,1); em.inputs[1].default_value=1.1; tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-8; mr.inputs[2].default_value=8; mr.inputs[3].default_value=.10; mr.inputs[4].default_value=.42; L.new(mr.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); b.visible_shadow=False
-    l=bpy.data.lights.new('ub','SPOT'); l.energy=9000; l.color=(.5,1,.85); l.spot_size=rad(34); l.spot_blend=.4; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33); twister()
+    l=bpy.data.lights.new('ub','SPOT'); l.energy=9000; l.color=(.5,1,.85); l.spot_size=rad(34); l.spot_blend=.4; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33); O['up']=Chunks(46,[mat('uplump',(.86,.89,.95),.8)],(.04,.20),seed=61,lump=True); twister()
 def twister():
     # it chases him from 83.9 on: a house, a tractor, a bathtub, a piano and five cows fly around in it
     TW['fun'],TW['turn']=funnel(r0=1.9,r1=20.,col=(.125,.110,.115),glow=.05,layers=((1.,2.6,.80),(1.3,1.9,.46),(.7,3.6,.8))); TW['dust']=Cloud(34,puffmat((.52,.47,.47),.55),seed=110); TW['deb']=Cloud(0,[bpy.data.materials.new('x')]) ; r=random.Random(8); dm=[mat('deb',(.10,.07,.05),.9),mat('deb2',(.35,.35,.36),.8),mat('deb3',(.30,.05,.04),.8)]
@@ -96,14 +96,18 @@ def meteors(t,cam,rep=False):
         place(o,p if on else (at[0],at[1],-5),rz(q*6)@rx(q*7+i)); 
         tr.set(1 if on else -1,cam,lambda j,qq,s:(p+d*(.35+j*.62)+V((s[4]*.12*j*.4,(s[1]-.5)*.2*j*.4,0)),.78-.045*j,.95*(1-j/9.5))); tk.set(1 if -1.6<q<1.4 else -1,cam,lambda j,qq,s:(V(at)+d*max(k*46,0)+d*(5+j*2.1+s[0])+V((s[4]*.5,(s[1]-.5)*.8,0)),.8+.16*j,.55*(1-j/12.5)*cl(1-max(q,0)/1.3))); b.set(t,cam)
 H0=16.2
+NB=[False]
 def ufo(t,cam):
     q=t-UF; h=O['ufo']; on=77.5<t<87; x=X(t)+keys(t,(77.6,60.),(79.0,0.),(83.0,0.),(84.4,30.),(85.4,160.)); z=keys(t,(77.6,40.),(79.0,0.),(83.0,0.),(84.0,8.),(85.4,60.)); place(h,(x,LANE+.15*math.sin(t*2.2),z+H0),rz(t*1.4)@rx(.05*math.sin(t*2.7))@ry(.05*math.cos(t*2.3))); show(h,on)
-    bz=z+H0; bk=cl((t-78.9)*4)*cl((82.75-t)*8); place(O['beam'],(x,LANE,bz-8.2) if bk>.01 else (0,0,-60),None,(max(bk,.01),max(bk,.01),1)); place(O['ulight'],(x,LANE,bz-.5) if bk>.01 else (0,0,-60),rz(0))
+    bz=z+H0; bk=cl((t-78.9)*4)*cl((82.75-t)*8); place(O['beam'],(x,LANE,bz-8.2) if bk>.01 and not NB[0] else (0,0,-60),None,(max(bk,.01),max(bk,.01),1)); place(O['ulight'],(x,LANE,bz-.5) if bk>.01 else (0,0,-60),rz(0))
+    # snow lumps from the road float up around the car in the light
+    for i,(o,(a,b_,c_,ax,w)) in enumerate(zip(O['up'].o,O['up'].p)):
+        u=((t-79.2)*(.16+.12*b_)+c_)%1; rr=1.6+1.7*((i*.618)%1); rise=max(0,t-79.1)*2.4; h=u*min(rise,8.2); up=bk>.5 and t<82.62; hh=h if up else max(-2.,h-4.9*max(0,t-82.62)**2); place(o,(x+rr*math.cos(a+t*.8),LANE+rr*.9*math.sin(a+t*.8),hh+.05) if 79.1<t<83.6 else (0,0,-30),Matrix.Rotation(t*w*.35,3,ax))
     O['drop'].set(t-83.02,cam,spray((X(83.02),LANE,0),v=6.5,up=1.5,size=(.4,1.7),life=1.2,drift=(9,0,0)))
 def lift(t): return keys(t,(79.3,0.),(80.4,2.4),(82.3,3.1),(82.62,2.95))*(1 if t<82.62 else max(0,1-((t-82.62)/.40)**2))+(.28*abs(math.sin((t-83.02)*9))*math.exp(-(t-83.02)*5) if t>83.02 else 0)
 def pose(t,c,ft):
     cars(t,c,ft); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
-    r=c.k.get('rep'); truck(t,C,1.05 if r=='truck' else 0.); jet(t,C,c,.98 if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
+    NB[0]=bool(c.k.get('nobeam')); r=c.k.get('rep'); truck(t,C,1.05 if r=='truck' else 0.); jet(t,C,c,.98 if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
 def mpos(t):
     """the way the angel flies from the first meteor to the second"""
     a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); return pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m)))
@@ -126,26 +130,26 @@ CUTS=[
  # behind him: headlights far away, the truck begins to swerve
  Shot(53.3,55.40,lambda t,f:dict(p=at(t,keys(t,(52.,(-7.6,2.6,2.2)),(55.4,(-6.2,3.1,1.7)))),to=at(t,(9,.5,.9)),lens=34,f=5.6,focus=9,hand=.5,shake=.2),lambda t:t-.0+0),
  # slow motion: the whole truck rolls through the air over his roof
- Shot(55.40,58.60,lambda t,f:dict(p=at(t,keys(f,(55.4,(10.5,-6.8,.75)),(58.6,(8.0,-8.2,1.0)))),to=at(t,keys(f,(55.4,(4.5,.2,2.7)),(58.6,(-1.0,.2,2.4)))),lens=22,f=8,focus=10.,hand=.35),slow),
+ Shot(55.40,58.60,lambda t,f:dict(p=at(t,keys(f,(55.4,(7.4,-3.6,.55)),(58.6,(5.4,-5.4,.75)))),to=at(t,keys(f,(55.4,(1.6,.2,2.5)),(58.6,(-1.0,.2,2.3)))),lens=24,f=8,focus=6.5,hand=.35),slow),
  # the logs hop over him, the truck lands on its wheels and drives on
  Shot(58.60,61.40,lambda t,f:dict(p=at(t,keys(f,(58.6,(15.,1.5,.6)),(61.4,(12.5,.4,.6)))),to=at(t,(0,.45,1.45)),lens=52,f=6.3,focus=13,hand=.5,shake=.5),aft),
  # the jet comes down behind him
  Shot(61.40,64.00,lambda t,f:dict(p=at(t,keys(t,(61.4,(11.5,-2.2,.55)),(64.,(9.6,-1.4,.5)))),to=at(t,keys(t,(61.4,(-6,.4,3.4)),(64.,(-1.5,.2,3.9)))),lens=30,f=8,focus=9,hand=.5,shake=keys(t,(61.4,.1),(64.,1.1)))),
  # from the side: the belly one centimetre over the roof, an engine on each side
- Shot(64.00,66.70,lambda t,f:dict(p=at(t,keys(t,(64.,(15.5,-11.5,1.3)),(66.7,(20.,-12.5,1.5)))),to=at(t,keys(t,(64.,(-1,.6,3.0)),(66.7,(9.0,.6,3.4)))),lens=24,f=8,focus=15,hand=.5,shake=.8)),
+ Shot(64.00,66.70,lambda t,f:dict(p=at(t,keys(t,(64.,(7.0,-4.4,.50)),(66.7,(8.4,-4.8,.60)))),to=at(t,keys(t,(64.,(-1.2,.3,1.9)),(65.4,(-.6,.3,2.2)),(66.7,(2.4,.3,2.6)))),lens=25,f=8,focus=7,hand=.5,shake=.8)),
  # the crossing: the train is as close as a train can be
- Shot(66.70,69.90,lambda t,f:dict(p=(XC+keys(t,(66.7,13.5),(68.4,16.5),(69.9,19.5)),keys(t,(66.7,3.1),(69.9,2.7)),.75),to=(XC-2,-1.6,keys(t,(66.7,1.2),(68.8,2.0))),lens=27,f=8,focus=15,hand=.5,shake=1.8*hit(t,(TT,1.5),(TT+.3,1.))),nojet=1),
+ Shot(66.70,69.90,lambda t,f:dict(p=at(t,keys(t,(66.7,(8.6,-3.0,.85)),(68.6,(7.2,-3.2,.95)),(69.9,(8.4,-2.9,.9)))),to=at(t,keys(t,(66.7,(-1.5,1.6,1.35)),(TT,(-1.5,1.0,1.5)),(69.9,(-3.,.2,1.5)))),lens=24,f=8,focus=8,hand=.5,shake=1.8*hit(t,(TT,1.5),(TT+.3,1.))),nojet=1),
  # meteors: he swings left and right with the music
  Shot(69.90,72.60,lambda t,f:dict(p=at(t,keys(t,(69.9,(17.5,.6,.9)),(72.6,(14.,-.4,.8)))),to=at(t,(0,.1,1.5)),lens=42,f=6.3,focus=14,hand=.5,shake=1.3*hit(t,*[m[0] for m in MET]))),
  Shot(72.60,75.20,lambda t,f:dict(p=car.at((.62,.10,1.18)),to=car.at((-.25,.33,1.06)),lens=26,f=5.6,focus=.85,hand=.3,shake=.6*hit(t,*[m[0] for m in MET])),front=1,inside=1,dance=2.2),
  Shot(75.20,78.10,lambda t,f:dict(p=at(t,keys(t,(75.2,(15.5,-4.5,6.8)),(78.1,(17.5,3.5,5.2)))),to=at(t,(1.5,.4,.4)),lens=30,f=8,focus=16,hand=.5,shake=1.0*hit(t,*[m[0] for m in MET]))),
  # the UFO picks him up, turns him around once, and puts him back
- Shot(78.10,80.70,lambda t,f:dict(p=at(t,keys(t,(78.1,(12.5,-6.5,1.0)),(80.7,(11.5,-9.5,1.4)))),to=at(t,keys(t,(78.1,(2,0,8.)),(80.7,(0,0,7.6)))),lens=17,f=8,focus=14,hand=.4)),
- Shot(80.70,82.40,lambda t,f:dict(p=car.at((1.72,.30,1.30)),to=car.at((-.2,.33,1.08)),lens=34,f=6.3,focus=1.9,hand=.3),front=1),
+ Shot(78.10,80.70,lambda t,f:dict(p=at(t,keys(t,(78.1,(7.6,-3.8,.60)),(80.7,(6.6,-5.4,.75)))),to=at(t,keys(t,(78.1,(.5,0,5.6)),(80.7,(0,0,5.8)))),lens=17,f=8,focus=8,hand=.4)),
+ Shot(80.70,82.40,lambda t,f:dict(p=car.at((keys(t,(80.7,.52),(82.4,.44)),-.40,1.20)),to=car.at((-.16,.42,1.14)),lens=23,f=5.6,focus=.95,hand=.3),front=1,inside=1,nobeam=1,look=dict(exposure=-.10)),
  Shot(82.40,83.90,lambda t,f:dict(p=at(t,(8.6,3.4,.5)),to=at(t,(0,0,1.7)),lens=30,f=6.3,focus=8.,hand=.4,shake=2.2*hit(t,83.02))),
  # the tornado comes up behind him with half a farm in it
- Shot(83.90,86.20,lambda t,f:dict(p=at(t,keys(t,(83.9,(13.5,-3.8,.6)),(86.2,(11.,-3.0,.6)))),to=at(t,keys(t,(83.9,(-6,.5,6.8)),(86.2,(-4,.4,5.4)))),lens=20,f=8,focus=12,hand=.6,shake=.5)),
- Shot(86.20,88.30,lambda t,f:dict(p=at(t,keys(t,(86.2,(-3.5,-14.5,4.6)),(88.3,(3.5,-15.5,3.0)))),to=at(t,(-5.,0,4.2)),lens=22,f=8,focus=15,hand=.6,shake=.6)),
+ Shot(83.90,86.20,lambda t,f:dict(p=at(t,keys(t,(83.9,(8.0,-2.8,.5)),(86.2,(6.8,-2.2,.5)))),to=at(t,keys(t,(83.9,(-3,.4,4.6)),(86.2,(-2.5,.3,3.6)))),lens=20,f=8,focus=7.6,hand=.6,shake=.5)),
+ Shot(86.20,88.30,lambda t,f:dict(p=at(t,keys(t,(86.2,(-1.0,-9.2,2.4)),(88.3,(4.2,-9.4,1.5)))),to=at(t,keys(t,(86.2,(-4.5,0,3.4)),(88.3,(-3.5,0,3.2)))),lens=22,f=8,focus=10,hand=.6,shake=.6)),
  # inside: he prays again. A cow looks in through the side window
  Shot(88.30,92.50,lambda t,f:dict(p=car.at((.60,.44,1.22)),to=car.at((-.30,.06,1.08)),lens=22,f=5.6,focus=.84,hand=.25,shake=.25),front=1,inside=1,cowin=1,pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
 # ---- the same moments again, much later in the film: now we see who did it

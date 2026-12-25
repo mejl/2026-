@@ -268,10 +268,15 @@ def spray(at,v=4.,up=2.2,size=(.35,1.5),life=1.1,drift=(0,0,0),wide=1.,g=-1.4):
     return fn
 class Chunks:
     """pieces that fly: wood, asphalt, snow lumps"""
-    def __init__(s,n,mats,size=(.05,.18),seed=0,long=1.):
+    def __init__(s,n,mats,size=(.05,.18),seed=0,long=1.,lump=False):
         r=random.Random(seed); s.o=[]; s.p=[]
         for i in range(n):
-            z=r.uniform(*size); d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],r.choice(mats))); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
+            z=r.uniform(*size)
+            if lump:                                                      # a lump of snow, round and uneven
+                bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=z); o=bpy.context.object; k=V((r.uniform(.8,1.3),r.uniform(.7,1.),r.uniform(.6,.95))); j=V((i*3.1,seed,0))
+                for v in o.data.vertices: q=v.co/z; v.co=V((v.co.x*k.x,v.co.y*k.y,v.co.z*k.z))*(1+.35*noise.noise(q*1.3+j)+.14*noise.noise(q*3.7+j))
+                o.data.shade_smooth(); o.data.materials.append(r.choice(mats)); s.o.append(o); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(3,9))); continue
+            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],r.choice(mats))); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
     def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03):
         for o,(a,b,c,ax,w) in zip(s.o,s.p):
             if q<0: place(o,(at[0],at[1],-3)); continue
@@ -331,6 +336,38 @@ def cyl(name,r,l,loc,m,axis='Z',parent=None,n=20,r2=None):
     for k,(q,z) in enumerate(((r,-l/2),(r2,l/2))): v+=[(q*math.cos(i/n*2*pi),q*math.sin(i/n*2*pi),z) for i in range(n)]
     f=[(i,(i+1)%n,n+(i+1)%n,n+i) for i in range(n)]+[tuple(range(n))[::-1],tuple(range(n,2*n))]; R={'Z':Matrix.Identity(3),'X':ry(pi/2),'Y':rx(pi/2)}[axis]; o=mesh(name,[R@V(p) for p in v],f,m); o.data.shade_smooth(); o.data.set_sharp_from_angle(angle=.7); o.location=loc
     if parent: o.parent=parent
+    return o
+def tint(h,sat=1.,val=1.):
+    """less or more colour and light in all surfaces of a model"""
+    for m in {sl.material for o in parts(h) for sl in o.material_slots if sl.material}:
+        N,L=nodes(m); k=bsdf(m).inputs['Base Color']; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=sat; hs.inputs['Value'].default_value=val
+        if k.is_linked: L.new(k.links[0].from_socket,hs.inputs['Color'])
+        else: hs.inputs['Color'].default_value=k.default_value
+        L.new(hs.outputs[0],k)
+_bk={}
+def barkmat():
+    """real pine bark that sits on the log itself (box projection in the logs own space)"""
+    if 'b' in _bk and _bk['b'] in list(bpy.data.materials): return _bk['b'],_bk['c']
+    m=mat('realbark',(.2,.15,.1),.95); N,L=nodes(m); p=bsdf(m); tc=N.new('ShaderNodeTexCoord'); mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.05,.62,1.05); L.new(tc.outputs['Object'],mp.inputs[0])
+    for f,cs in (('Diffuse','sRGB'),('nor_gl','Non-Color')):
+        i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(A+f'ph/bark/{f}.jpg',check_existing=True); i.image.colorspace_settings.name=cs; i.projection='BOX'; i.projection_blend=.25; L.new(mp.outputs[0],i.inputs[0])
+        if f=='Diffuse': hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.55; hs.inputs['Value'].default_value=.80; L.new(i.outputs[0],hs.inputs['Color']); L.new(hs.outputs[0],p.inputs['Base Color'])
+        else: bu=N.new('ShaderNodeBump'); bw=N.new('ShaderNodeRGBToBW'); L.new(i.outputs[0],bw.inputs[0]); L.new(bw.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.9; bu.inputs['Distance'].default_value=.03; L.new(bu.outputs[0],p.inputs['Normal'])
+    c=mat('cutwood',(.5,.36,.2),.8); N,L=nodes(c); tc=N.new('ShaderNodeTexCoord'); w=N.new('ShaderNodeTexWave'); w.wave_type='RINGS'; w.rings_direction='Y'; w.inputs['Scale'].default_value=9.; w.inputs['Distortion'].default_value=2.2; w.inputs['Detail'].default_value=3; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(.30,.19,.10,1); mx.inputs[7].default_value=(.60,.44,.27,1); L.new(tc.outputs['Object'],w.inputs[0]); L.new(w.outputs[1],mx.inputs[0]); L.new(mx.outputs[2],bsdf(c).inputs['Base Color']); _bk['b'],_bk['c']=m,c; return m,c
+def log_(a,L_,parent=None,seed=0):
+    """a tree trunk along Y: uneven, a little thinner at one end, with stumps of branches"""
+    n,K=28,int(L_*7); m,c=barkmat(); v=[]; f=[]; bend=lambda y:(.05*math.sin(y*.9+seed),.04*math.sin(y*.7+seed*2))
+    for k in range(K+1):
+        y=L_*(k/K-.5); r=a*(1.05-.16*k/K); bx,bz=bend(y)
+        for i in range(n): u=i/n*2*pi; q=V((math.cos(u)*2.2,y*1.1,math.sin(u)*2.2)); w=r*(1+.10*noise.noise(q+V((seed*7,0,0)))+.045*noise.noise(q*3.1)); v.append((bx+w*math.cos(u),y,bz+w*math.sin(u)))
+        if k<K: f+=[(k*n+i,(k+1)*n+i,(k+1)*n+(i+1)%n,k*n+(i+1)%n) for i in range(n)]
+    r=random.Random(seed)
+    for _ in range(5):
+        y=r.uniform(-.42,.42)*L_; u=r.uniform(0,2*pi); d=V((math.cos(u),.35,math.sin(u))).normalized(); s1=d.cross(V((0,1,0))).normalized(); s2=d.cross(s1); b=len(v); bx,bz=bend(y); q0=V((bx,y,bz))+V((math.cos(u),0,math.sin(u)))*a*.8; ln=a*r.uniform(.5,1.1); rr=a*r.uniform(.16,.26)
+        for z,w in ((0,1.25),(ln*.6,1.),(ln,.8)): v+=[tuple(q0+d*z+(s1*math.cos(j/7*2*pi)+s2*math.sin(j/7*2*pi))*rr*w) for j in range(7)]
+        f+=[(b+7*g+j,b+7*g+(j+1)%7,b+7*g+7+(j+1)%7,b+7*g+7+j) for g in (0,1) for j in range(7)]+[tuple(b+14+j for j in range(7))]
+    o=mesh('log',v,f,m,smooth=True); o.parent=parent; o.data.materials.append(c); b=len(v); e_=[mesh('logend',[v[k*n+i] for i in range(n)]+[(bend(L_*(k/K-.5))[0],L_*(k/K-.5),bend(L_*(k/K-.5))[1])],[(i,(i+1)%n,n) if k else ((i+1)%n,i,n) for i in range(n)],c) for k in (0,K)]
+    for q in e_: q.parent=parent
     return o
 def firemat(): return puffmat((1.,.30,.045),9.)
 def smokemat(c=.16,glow=.55): return puffmat((c,c*.95,c*.92),glow)
