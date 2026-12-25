@@ -7,8 +7,8 @@ PL=64.6                                   # the jet is right above him
 HB=.45262; MET=[(69.8+HB*i,(-1)**i) for i in range(18)]        # meteors: one on every half beat, left, right, left...
 UF=79.4
 def build():
-    global car,man,O
-    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
+    global car,man,O,ang
+    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
     P=puffmat((.90,.86,.90),.85); fi=firemat(); sk=smokemat(); wood=mat('pole',(.07,.05,.035),.9); O['P']=P
     for i,x in enumerate(np.arange(x0,x1,34.)):
         for q in (9.5,): 
@@ -63,19 +63,19 @@ def storm(t,cam,c):
         a=-(t-84)*sp*1.35+ph; z=hh+1.0*math.sin(t*1.3+i*2); p=V((x+rr*math.cos(a),y+rr*math.sin(a),z)); R=rz(a*1.2)@rx(.35*math.sin(t*1.1+i)+(t*1.3 if i>1 else .25))@ry(.4*math.sin(t*.9+i*1.7)); place(m,p,R); show(m,on)
     for i,(w,hh,rr,sp,ph) in enumerate(TW['cow']):
         a=-(t-84)*sp*1.35+ph; p=V((x+rr*math.cos(a),y+rr*math.sin(a),hh+.8*math.sin(t*1.6+i*2))); R=rz(a-pi/2)@rx(.8*math.sin(t*.8+i*1.3))@ry(.7*math.sin(t*1.0+i)-t*.6*(i%2))
-        if i==0 and c.k.get('cowin'): k=t-89.4; p=car.at((lp(-3.6,-1.02,e(k,0,2.2)),-1.90-.10*math.sin(t*2.1),-.06+.07*math.sin(t*1.7))); R=rz(.42+.10*math.sin(t*1.3))@rx(.16*math.sin(t*1.1))@ry(.10*math.sin(t*1.9)-.06)
-        w.set(t,p,R,kick=1.,sp=8+i*.7,seed=i*3,look=((.55,.1) if i==0 and c.k.get('cowin') else (0,0))); show(w.root,on)
+        if i==0 and c.k.get('cowin'): k=t-89.4; p=car.at((lp(-4.2,-1.72,e(k,0,1.9)),-1.95-.10*math.sin(t*2.1),-.06+.07*math.sin(t*1.7))); R=rz(.30+.10*math.sin(t*1.3))@rx(.16*math.sin(t*1.1))@ry(.10*math.sin(t*1.9)-.06)
+        w.set(t,p,R,kick=1.,sp=8+i*.7,seed=i*3,look=((.95,.05) if i==0 and c.k.get('cowin') else (0,0))); show(w.root,on)
 def pathy(t):
     """he steers with the music: that is what saves him from the meteors"""
     k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return k*1.15*math.sin((t-MET[0][0])/HB*pi+pi/2)*-1
-def truck(t,cam):
-    q=t-TM; k=cl((q+.85)/1.7); z=2.75+2.35*max(0,1-(q/.85)**2) if abs(q)<.85 else 0; roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-1.0,-1.0),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,z if abs(q)<.85 else 2.62)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
+def truck(t,cam,up=0.):
+    q=t-TM; k=cl((q+.85)/1.7); z=2.75+2.35*max(0,1-(q/.85)**2) if abs(q)<.85 else 0; roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-1.0,-1.0),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,(z if abs(q)<.85 else 2.62)+up)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
     for j,(l,a,r1,r2,r3) in enumerate(O['log']):
         # logs fall out and hop towards him, one on every beat, always just over the roof or just beside it
         T=TM+.9+j*.263; d=t-T; hop=2.55 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.3 if j%4==1 else -2.9)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
     O['tsnow'].set(q+.9,cam,spray((X(TM)+17,-1.5,0),v=5,up=2.4,size=(.5,2.3),life=1.5,drift=(-9,0,0))) if q<.8 else O['tsnow'].set(q-.86,cam,spray((X(TM)-17,-1.2,0),v=7,up=3.0,size=(.6,2.8),life=1.8,drift=(-9,0,0)))
-def jet(t,cam,c):
-    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40)); h=O['jet']; place(h,(x,LANE+.25*math.sin(t*1.3),z),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))); show(h,-5<q<5 and not c.k.get('nojet'))
+def jet(t,cam,c,up=0.):
+    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; h=O['jet']; place(h,(x,LANE+.25*math.sin(t*1.3),z),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))); show(h,-5<q<5 and not c.k.get('nojet'))
     O['jsnow'].set(1 if -2.4<q<3 else -1,cam,lambda i,qq,s:((x-9-((t*1.4+s[0])%1)*16,LANE+(7.4 if i%2 else -7.4)+s[4]*(1.5+3*((t*1.4+s[0])%1)),.3+((t*1.4+s[0])%1)*2.6*s[1]),.8+2.6*((t*1.4+s[0])%1),.7*(1-((t*1.4+s[0])%1))*cl(((t*1.4+s[0])%1)*6)*cl((q+2.4)*1.5)*cl((3-q))))
 def train(t,cam):
     v=27.; y=(t-TT)*v; tr=O['train']; place(tr,(XC,-y+(-8.6)*-1-1.2,.12),rz(.004*math.sin(t*9))); on=TT-4<t<TT+4; show(tr,on); y0=-y+8.6-1.2
@@ -83,9 +83,17 @@ def train(t,cam):
     for o,q in O['lamp']: o.hide_render=False; place(o,o.location if False else o.location,None,1. if (math.sin(t*12)>0)==(q>0) else .25)
     O['steam'].set(1 if on else -1,cam,lambda i,qq,s:((XC+s[4]*.7*(1+3*((t*.8+s[0])%1)),y0-5.6+((t*.8+s[0])%1)*21,4.9+((t*.8+s[0])%1)*(2.4+2.4*s[1])),.55+2.7*((t*.8+s[0])%1),.85*(1-((t*.8+s[0])%1))**.8*cl(((t*.8+s[0])%1)*9)))
     O['tr2'].set(t-TT+.15,cam,spray((XC,-1.,0),v=6,up=1.6,size=(.5,2.0),life=1.6,drift=(1,-9,0)))
-def meteors(t,cam):
+HITM={4:.165,5:.165}              # in the memory he hits these two away, so many seconds before they land
+def block(i):
+    """where and how the angel meets meteor i: (second, place, direction it comes from)"""
+    o,T,at,d=O['met'][i][:4]; C=V(at)+d*(HITM[i]*46); u=(V((X(T-HITM[i]),LANE,1.2))-C).normalized(); return T-HITM[i],C,u
+def meteors(t,cam,rep=False):
     for i,(o,T,at,d,tr,tk,b) in enumerate(O['met']):
-        q=t-T; k=max(0,-q); on=-1.6<q<0; p=V(at)+d*(k*46); place(o,p if on else (at[0],at[1],-5),rz(q*6)@rx(q*7+i)); 
+        q=t-T; k=max(0,-q); on=-1.6<q<0; p=V(at)+d*(k*46)
+        if rep and i in HITM:
+            Tc,C,u=block(i)
+            if t<Tc: p=C-u*46*(Tc-t); d=-u
+        place(o,p if on else (at[0],at[1],-5),rz(q*6)@rx(q*7+i)); 
         tr.set(1 if on else -1,cam,lambda j,qq,s:(p+d*(.35+j*.62)+V((s[4]*.12*j*.4,(s[1]-.5)*.2*j*.4,0)),.78-.045*j,.95*(1-j/9.5))); tk.set(1 if -1.6<q<1.4 else -1,cam,lambda j,qq,s:(V(at)+d*max(k*46,0)+d*(5+j*2.1+s[0])+V((s[4]*.5,(s[1]-.5)*.8,0)),.8+.16*j,.55*(1-j/12.5)*cl(1-max(q,0)/1.3))); b.set(t,cam)
 H0=16.2
 def ufo(t,cam):
@@ -95,7 +103,17 @@ def ufo(t,cam):
 def lift(t): return keys(t,(79.3,0.),(80.4,2.4),(82.3,3.1),(82.62,2.95))*(1 if t<82.62 else max(0,1-((t-82.62)/.40)**2))+(.28*abs(math.sin((t-83.02)*9))*math.exp(-(t-83.02)*5) if t>83.02 else 0)
 def pose(t,c,ft):
     cars(t,c,ft); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
-    truck(t,C); jet(t,C,c); train(t,C); meteors(t,C); ufo(t,C); storm(t,C,c)
+    r=c.k.get('rep'); truck(t,C,1.05 if r=='truck' else 0.); jet(t,C,c,.98 if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
+def mpos(t):
+    """the way the angel flies from the first meteor to the second"""
+    a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); return pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m)))
+def angel(t,c,ft):
+    r=c.k.get('rep')
+    if not ang: return
+    if r=='truck': hold(ang,ft,car,at=(-.25,.05),h=2.03+.02*math.sin(ft*9),load=1.6)
+    elif r=='jet': press(ang,ft,car,x=.55,k=.95+.05*math.sin(ft*7))
+    elif r=='met':
+        a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); p=pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m))); u=(-a_[2]).lerp(-b_[2],m); yw=lp(math.atan2(-a_[2].y,-a_[2].x),math.atan2(-b_[2].y,-b_[2].x)-(0 if True else 0),m); k=max(math.exp(-((t-a_[0]+.005)/.05)**2),math.exp(-((t-b_[0]+.005)/.05)**2)); R=rz(yw)@ry(-.45); shield(ang,ft,p-R@V((0,0,1.25)),R,k=k,flap=7)
 def cars(t,c,ft):
     y=LANE+.10*nz(t,3,.35)+pathy(t); dy=(pathy(t+.02)-pathy(t-.02))/.04; yaw=.010*nz(t,4,.4)+math.atan2(dy,SP)*1.6; L_=lift(t); air=cl(L_/1.2); sp=2*pi*sm((t-79.8)/2.5) if t>79.8 else 0; k=hit(t,*[(m[0],.30) for m in MET],(TT,.5),(83.02,1.6)); car.set(t,(X(t),y,L_),yaw=yaw+sp,pitch=air*.10*math.sin(t*2.3),roll=air*.16*math.sin(t*1.9)-dy*.010,dist=X(t),steer=dy*.028,hand=dy*.13+.08*math.sin(t*1.7),bounce=1+2.5*k)
     pr=c.k.get('pray',lambda t:0)(ft); tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.08))
@@ -130,6 +148,10 @@ CUTS=[
  Shot(86.20,88.30,lambda t,f:dict(p=at(t,keys(t,(86.2,(-3.5,-14.5,4.6)),(88.3,(3.5,-15.5,3.0)))),to=at(t,(-5.,0,4.2)),lens=22,f=8,focus=15,hand=.6,shake=.6)),
  # inside: he prays again. A cow looks in through the side window
  Shot(88.30,92.50,lambda t,f:dict(p=car.at((.60,.44,1.22)),to=car.at((-.30,.06,1.08)),lens=22,f=5.6,focus=.84,hand=.25,shake=.25),front=1,inside=1,cowin=1,pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
+# ---- the same moments again, much later in the film: now we see who did it
+ Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(4.4,-2.6,1.5)),(162.3,(3.6,-3.2,1.9))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=.1)),
+ Memory(166.36,168.22,TM-.27,TM+.29,lambda t,f:dict(p=at(t,keys(f,(166.36,(3.9,-2.5,1.85)),(168.22,(3.1,-3.1,2.05)))),to=at(t,(-.2,.05,2.75)),lens=22,f=8,focus=4.4,hand=.3,shake=.3),'truck',look=dict(exposure=.1)),
+ Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(2.9,-1.7,2.15)),(169.92,(2.2,-2.2,2.2)))),to=at(t,(-.35,.0,1.95)),lens=25,f=8,focus=3.0,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
 ]
 TIME=fit(38.84,53.3,78.10,92.5,[TT]+[m[0] for m in MET]+[83.02])
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'),TIME)

@@ -27,29 +27,35 @@ def voice(t):
     i=rt(t)*FPS; k=int(i); return 0 if k<0 or k+1>=len(_v['A']) else lp(_v['A'][k],_v['A'][k+1],i-k)
 def singer(t,**k):
     a=sing(t); q=rt(t); w=next((w for s,e_,w in WORDS if s-.05<=q<=e_+.05),''); o=.8 if any(c in w.lower() for c in ('o','u')) else 0; d=dict(talk=min(1,a*1.15),smile=.92,brow=.25*a+.12*math.sin(t*1.3),oo=o*a); d.update(k); return face(t,**d)
+REP=[False]                                                       # True when one of the pictures to make is a memory (then the angel is needed)
+HOOKS=[]                                                          # things that make their shape anew right before a picture: fn(t, cut, camera position, camera object)
 class Shot:
     """a: film second it starts, b: ends. cam(t)-> dict for Cam.set. warp: film time -> time in the set. on: things only seen in this shot"""
     def __init__(s,a,b,cam,warp=None,**k): s.a,s.b,s.cam,s.warp,s.k=a,b,cam,warp or (lambda t:t),k
 def main(build,pose,cuts,look={},time=None):
     f2s,s2f=time[:2] if time else (lambda t:t,lambda t:t)
-    ar=sys.argv; out=ar[1]; which=range(len(cuts)) if len(ar)<3 or ar[2]=='all' else [int(x) for x in ar[2].split(',')]; step=int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
+    ar=sys.argv; out=ar[1]; which=[i for i in range(len(cuts)) if 'film' not in cuts[i].k] if len(ar)<3 or ar[2]=='all' else [i for i in range(len(cuts)) if 'film' in cuts[i].k] if ar[2]=='mem' else [int(x) for x in ar[2].split(',')]; step=int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
     for i in which:
-        c=cuts[i]; fr=[f for f in range(math.ceil(s2f(c.a)*FPS-1e-6),math.ceil(s2f(c.b)*FPS-1e-6))]
+        c=cuts[i]; fa,fb=c.k.get('film') or (s2f(c.a),s2f(c.b)); fr=[f for f in range(math.ceil(fa*FPS-1e-6),math.ceil(fb*FPS-1e-6))]
         if step<0: fr=[fr[int(len(fr)*(q+.5)/-step)] for q in range(-step)]          # a few pictures spread over the shot
         elif step>1: fr=sorted(set(fr[::step])|{fr[-1]})      # the pictures in between come from tween.py
         fr=[f for f in fr if not os.path.exists(f'{out}/{f:05d}.jpg')]
         if fr: jobs.append((i,fr))
     if not jobs: print('nothing to do'); return
-    t0=_tm.time(); build(); cams={}
+    REP[0]=any('rep' in cuts[i].k for i,_ in jobs); t0=_tm.time(); build(); cams={}; tset=lambda c,f:c.warp(f/FPS) if 'film' in c.k else c.warp(f2s(f/FPS))
     for i,fr in jobs:
         c=cuts[i]; cams[i]=Cam(); need=sorted({f+d for f in fr for d in (-1,0,1)})
-        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f2s(f/FPS); q=c.warp(t); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
+        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
     linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
     for i,fr in jobs:
         s.camera=cams[i].o
-        for f in fr: render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,smp,**{**look,**cuts[i].k.get('look',{})})
+        for f in fr:
+            if HOOKS:
+                s.frame_set(f+i*4+10); RT[0]=f/FPS; t=tset(cuts[i],f); m=cams[i].o.matrix_world.copy()
+                for hk in HOOKS: hk(t,cuts[i],m.translation,cams[i].o)
+            render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,smp,**{**look,**cuts[i].k.get('look',{})})
 def setup(w,h,samples,blur=.5,exposure=0.,look='AgX - Medium High Contrast',gi=6.,bounces=3):
-    s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=12; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
+    s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='FAST'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=64; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
 def render_one(p,f,w,h,samples,**k):
     setup(w,h,samples,**k); t=_tm.time(); s=bpy.context.scene; s.frame_set(f); s.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('FRAME',os.path.basename(p),round(_tm.time()-t,1),'s',flush=True)
 # ---- small camera helpers
@@ -67,3 +73,7 @@ def hit(t,*T):
         a,s=(q if isinstance(q,tuple) else (q,1.)); 
         if t>=a: r+=s*math.exp(-(t-a)*4.2)
     return r
+
+def Memory(fa,fb,q0,q1,cam,rep,pin=None,**k):
+    """a shot that shows an older moment again, slowly, now with the angel. fa..fb film seconds, q0..q1 set seconds; pin=(film,set): this moment lands on this film second"""
+    v=(q1-q0)/(fb-fa); w=(lambda f:pin[1]+(f-pin[0])*v) if pin else (lambda f:q0+(f-fa)*v); return Shot(fa,fb,cam,w,film=(fa,fb),rep=rep,**k)

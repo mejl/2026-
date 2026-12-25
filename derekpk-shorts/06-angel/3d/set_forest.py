@@ -2,8 +2,8 @@
 from film import *
 V0=19.; SP=21.; X=lambda t:(t-V0)*SP; LANE=-1.9
 def build():
-    global car,man,O
-    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
+    global car,man,O,ang
+    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); ang=Angel(.4) if REP[0] else None; O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
     P=puffmat(); O['mat']=P
     # 1 a big fir that falls across the road just behind him
     for n,(b,side) in {'t1':(24.263,1),'t2':(27.42,-1)}.items():
@@ -44,10 +44,12 @@ def sleigh(t,cam):
     for i,d in enumerate(O['deer']): u=4.3+2.5*(i//2); place(d,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),z+.10*math.sin(t*6+i*1.9)+.05-pi_*u*.95),rz(.06*math.sin(t*2.2+i))@ry(pi_+.05*math.sin(t*6+i))); show(d,v)
     q=t-48.42; SKID.set(q if q<3 else -1,cam,lambda i,qq,s_:((x-1.4-((t*2.2+s_[0])%1)*4.,y+(.55 if i%2 else -.55)+s_[4]*.5,.15+((t*2.2+s_[0])%1)*(.6+s_[1])),.18+.85*((t*2.2+s_[0])%1),.85*(1-((t*2.2+s_[0])%1))*cl(1.3-qq*.62)*(1 if z<.5 else .2)))
 def pose(t,c,ft):
-    y=LANE+.12*nz(t,3,.35); yaw=.012*nz(t,4,.4); shake=hit(t,(24.263,.5),(27.42,.4),*[(d[1],.45) for d in O['drop']]); car.set(t,(X(t),y,0),yaw=yaw,dist=X(t),steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=1+2.5*shake); C=c.cam(t,ft)['p']
+    y=LANE+.12*nz(t,3,.35); yaw=.012*nz(t,4,.4); car.cy=c.k.get('cy',0.); shake=hit(t,(24.263,.5),(27.42,.4),*[(d[1],.45) for d in O['drop']]); car.set(t,(X(t),y,0),yaw=yaw,dist=X(t),steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=1+2.5*shake); C=c.cam(t,ft)['p']
     tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0)); man.sit(t,car,turn=tu,nod=.05,beat=beat(t),tap=1,one=c.k.get('one',0),f=singer(t,look=(.5*tu,.08)))
     show(car.o['B_glass'],not c.k.get('inside'))
     fall_tree(t,C); snowball(t,C); falling(t,C); sleigh(t,C)
+    if c.k.get('rep') and ang:
+        th=e(ft,163.42,163.80); kn=.10*math.sin(ft*5.)+.07*nz(ft,130,3); h=1.93+kn-.0*th+.12*th; hold(ang,ft,car,at=(-.2,.02),h=h,load=1.8*(1-th*.5),lean=-.10*th,push=(-.25*th,0)); q=max(0,ft-163.62); hh=O['drop'][0][0]; place(hh,car.at((-.12-.25*th-9*q,.0,ROOF+h+.03+3.2*q-6*q*q)),car.MR@rz(pi/2+.12*nz(ft,131,2)+.8*q)@rx(.10*nz(ft,132,3)+.10*math.sin(ft*4))@ry(-3.*q),1.); show(hh,True)
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 CUTS=[
  # the whole forest from above, the camera sinks down to the car
@@ -55,7 +57,7 @@ CUTS=[
  # low in front of the car: the fir crashes down behind him
  Shot(bt(43.0),bt(48.5),lambda t,f:dict(p=at(t,(7.4-.7*(t-22.7),1.5-.35*(t-22.7),.50)),to=at(t,(0,.15,1.15)),lens=32,f=3.2,focus=6.2-.5*(t-22.7),hand=.4,shake=1.6*hit(t,24.263))),
  # inside: he sings, another one falls outside the back window
- Shot(bt(48.5),bt(53.0),lambda t,f:dict(p=car.at((.66,-.06,1.17)),to=car.at((-.25,.27,1.05)),lens=25,f=4.,focus=.95,hand=.22,shake=1.0*hit(t,27.42)),front=1,inside=1),
+ Shot(bt(48.5),bt(53.0),lambda t,f:dict(p=car.at((.66,-.06,1.17)),to=car.at((-.25,.27,1.05)),lens=25,f=4.,focus=.95,hand=.22,shake=1.0*hit(t,27.42)),front=1,inside=1,cy=-.062,look=dict(exposure=-.22)),
  # the snowball rolls down the hill and takes the road behind him
  Shot(bt(53.0),bt(58.5),lambda t,f:dict(p=at(t,keys(t,(27.9,(5.5,-6.6,1.1)),(30.9,(6.3,-4.6,1.35)))),to=at(t,(-3.0,.5,1.5)),lens=30,f=4.,focus=7.,hand=.5,shake=.35)),
  # right behind his head: the ball fills the back window
@@ -76,6 +78,8 @@ CUTS=[
  Shot(bt(91.0),bt(96.5),lambda t,f:dict(p=at(t,keys(t,(47.9,(-3.2,5.2,2.1)),(50.7,(-5.4,4.4,2.5)))),to=at(t,(6.5,-.2,.9)),lens=27,f=5.6,focus=8,hand=.5,shake=1.5*hit(t,48.42,(49.3,.5)))),
  # inside: he sings to the windscreen while it takes off into the sky
  Shot(bt(96.5),53.3,lambda t,f:dict(p=car.at((-.42,-.02,1.21)),to=car.at((1.2,.25,1.10)),lens=24,f=5.6,focus=1.4,hand=.3),inside=1),
+# ---- much later in the film: who held the piano
+ Memory(162.30,164.00,bt(71)-.55,bt(71)-.12,lambda t,f:dict(p=at(t,keys(f,(162.3,(4.0,1.9,1.75)),(163.2,(2.5,1.5,2.6)),(164.,(2.0,1.5,2.85)))),to=at(t,(-.2,0,3.0)),lens=keys(f,(162.3,22.),(163.2,28.),(164.,30.)),f=5.6,focus=keys(f,(162.3,4.2),(163.2,2.9),(164.,2.6)),hand=.3),'piano'),
 ]
 HITS=[24.263,27.42]+[bt(n) for n in (67,71,72,73,74,75,76,77.5,78.5,79.5,80.5)]+[48.42]
 TIME=fit(6.0,19.5,38.84,53.3,HITS)                     # film 6.0 - 38.84 s

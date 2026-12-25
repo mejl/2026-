@@ -63,7 +63,7 @@ def play(h,act=None,start=0,speed=1.,offset=0.):
         if not ad: continue
         ad.action=None
         for tr in list(ad.nla_tracks): ad.nla_tracks.remove(tr)
-    for o in arm: o.animation_data_create(); tr=o.animation_data.nla_tracks.new(); st=tr.strips.new('s',int(start-60),a); st.scale=1/speed; st.repeat=60; st.frame_start=start-60-offset; st.extrapolation='HOLD'
+    for o in arm: o.animation_data_create(); tr=o.animation_data.nla_tracks.new(); st=tr.strips.new('s',int(start-60),a); st.scale=1/speed; st.repeat=400; st.frame_start=start-60-offset; st.extrapolation='HOLD'
 def copy(h,name):
     n=empty(name); m={}; 
     def rec(o,p):
@@ -119,7 +119,7 @@ class Car:
         b=bounce; R=rz(yaw)@ry(pitch)@rx(roll); place(s.root,p,R); BR=ry(b*.008*nz(t,3,5))@rx(b*.010*nz(t,4,4.3)); bp=V((0,0,b*(.009*nz(t,1,7)+.005*nz(t,2,19)))); place(s.body,bp,BR); a=(p[0] if dist is None else dist)/s.R
         for i,w in enumerate(s.w): place(w,s.AX[i],rz(steer if i<2 else 0)@ry(a%(2*pi*1000)))
         place(s.t,s.SW,Matrix.Rotation(hand if hand is not None else steer*1.6,3,s.SN)); s.turned=hand if hand is not None else steer*1.6
-        place(s.cross,(.515,0,1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR
+        place(s.cross,(.515,getattr(s,'cy',0.),1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR
     def at(s,p): return s.M@V(p)
 # ---- people. Person space: they look towards +X, left is +Y, feet at z=0
 class Man:
@@ -143,7 +143,7 @@ class Man:
         for q in 'LR': w=h[f'Bip01 {q} Hand']; d=(h[f'Bip01 {q} Finger2']-w).normalized(); ip=(h[f'Bip01 {q} Finger4']-h[f'Bip01 {q} Finger1']).normalized(); n_=d.cross(ip).normalized(); n_=n_ if n_.z<0 else -n_; s.hand[q]=(d,n_)
     @staticmethod
     def frame(d,n): d=d.normalized(); n=(n-d*n.dot(d)).normalized(); return Matrix((d,n,d.cross(n))).transposed()
-    def pose(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.5,.5),pelvis=(0,0,0),face={},spread=0.):
+    def pose(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.5,.5),pelvis=(0,0,0),face={},spread=0.,thumb=(None,None)):
         """p,R: where he stands and how he is turned (with the parent's space already in). rot: {bone: 3x3 turn in person space, added to what the parent does}
         L,Rr: (wrist position, finger direction, palm direction, elbow hint); lL,lR: (ankle position, knee hint, foot pitch) - all in person space"""
         place(s.root,p,R); D={}; H={}; n=s.N
@@ -162,7 +162,7 @@ class Man:
                 Q=D[f'{n}{q} Hand']; sp=Matrix.Rotation((f-2.5)*spread,3,n0)
                 for j,am in (('',.75),('1',1.0),('2',.8)): Q=Q@Matrix.Rotation(g*am*1.5,3,ax)@(sp if j=='' else Matrix.Identity(3)); D[f'{n}{q} Finger{f}{j}']=Q
             Q=D[f'{n}{q} Hand']
-            for j,am in (('',.25),('1',.45),('2',.5)): Q=Q@Matrix.Rotation(g*am*1.0,3,ax); D[f'{n}{q} Finger0{j}']=Q
+            for j,am in (('',.25),('1',.45),('2',.5)): Q=Q@Matrix.Rotation((g if thumb[q=='R'] is None else thumb[q=='R'])*am*1.0,3,ax); D[f'{n}{q} Finger0{j}']=Q
         for q,X in (('L',lL),('R',lR)):
             if X is None: continue
             W,hint,fp=X; ik(f'{q} Thigh',f'{q} Calf',f'{q} Foot',W,hint,(-1,0,0)); D[f'{n}{q} Foot']=ry(fp)

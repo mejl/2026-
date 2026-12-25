@@ -169,3 +169,12 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Jesus is shown with respect: calm, smiling, open arms, nothing flies in front of him, no joke at his expense.
 - Raised hands go out wide, or they disappear behind the big round head. Speech bubbles never cover a face.
 - Someone acts in every shot here too: the guide on the map points, cheers and sulks; while others walk in, he waves.
+
+## Realistic 3D film (from the angel car video, 25 Dec 2026)
+- The director wants it "super realistic like it's real life" and filmed "super cinematic and cool angles", 16:9 widescreen, a white Toyota Prius, and something insane going on all the time. Christian, no bad stuff; nobody is hurt.
+- The video is exactly as long as his own song; crashes land on the half beats of the song.
+- Look at the finished clip, not only at the rendered pictures: the first clip came out purple because the glow was blended in YUV. Force RGB (`format=gbrp`) before every blend, and compare the average colour before and after.
+- Nothing hangs or passes in front of his face when he sings, not even the cross on the mirror.
+- Many soft smoke or snow cards behind each other turn black when the renderer stops counting see-through layers: keep `transparent_max_bounces` at 64.
+- The angel is white, the snow is white: put sky, trees or dark road behind him, and go close enough to see his strained face.
+- A joke needs one clear picture: wide first, then push in on the face.

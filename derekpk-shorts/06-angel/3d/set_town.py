@@ -62,8 +62,8 @@ def star(size,m,n=4,thin=.30):
 def ornament(r):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=96,ring_count=48); o=bpy.context.object; o.data.shade_smooth(); m=mat('ball',(.62,.012,.02),.08,1.); N,L=nodes(m); tc=N.new('ShaderNodeTexCoord'); s=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],s.inputs[0]); w=N.new('ShaderNodeMath'); w.operation='MULTIPLY'; L.new(s.outputs[2],w.inputs[0]); w.inputs[1].default_value=5.2/r; c=N.new('ShaderNodeMath'); c.operation='COSINE'; L.new(w.outputs[0],c.inputs[0]); f=N.new('ShaderNodeMapRange'); L.new(c.outputs[0],f.inputs[0]); f.inputs[1].default_value=.70; f.inputs[2].default_value=.76; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(f.outputs[0],mx.inputs['Factor']); mx.inputs[6].default_value=(.62,.012,.02,1); mx.inputs[7].default_value=(1.,.66,.22,1); L.new(mx.outputs[2],bsdf(m).inputs['Base Color']); o.data.materials.append(m); cyl('cap',r*.14,r*.16,(0,0,r*1.04),mat('gold',(1,.66,.25),.2,1.),parent=o,n=32); return o
 def build():
-    global car,man,O,rx_,LP
-    reset('belfast_sunset_puresky',.5,0,((.55,-.35,.55),1.25,(.52,.66,1.),5.)); dusk(low=(.62,.40,.36),mid=(.16,.25,.50),top=(.020,.045,.15),strength=.80,gdir=(1,.05,.02)); O={}; car=Car(); man=Driver(); rx_=Rex(4.2); x0,x1=-70,X(115)+210; gap=(XS-13,XS+17,1); field(x0-200,x1+300,half=160,amp=.2); mountains(x0-900,x1+1500,haze=(.16,.22,.38),hz=.5,h=300); O['H']=houses(x0,x1,gap); O['lamps'],O['lg']=lamps(x0,x1,gap=gap); garland(x0+6,x1); flakes(-40,x1,n=16000,h=13,w=9,r=.014)
+    global car,man,O,rx_,LP,ang
+    reset('belfast_sunset_puresky',.5,0,((.55,-.35,.55),1.25,(.52,.66,1.),5.)); dusk(low=(.62,.40,.36),mid=(.16,.25,.50),top=(.020,.045,.15),strength=.80,gdir=(1,.05,.02)); O={}; car=Car(); man=Driver(); ang=Angel(.7) if REP[0] else None; rx_=Rex(4.2); x0,x1=-70,X(115)+210; gap=(XS-13,XS+17,1); field(x0-200,x1+300,half=160,amp=.2); mountains(x0-900,x1+1500,haze=(.16,.22,.38),hz=.5,h=300); O['H']=houses(x0,x1,gap); O['lamps'],O['lg']=lamps(x0,x1,gap=gap); garland(x0+6,x1); flakes(-40,x1,n=16000,h=13,w=9,r=.014)
     P=puffmat((.62,.70,.88),.42); O['P']=P
     L_=O['lamps']; v=[]
     # one glowing globe in every lamp (one mesh) + four real lights that follow the car from lamp to lamp
@@ -115,7 +115,9 @@ GAP=lambda t:keys(t,(80.5,60.),(83.2,24.),(83.6,21.),(85.0,12.),(86.0,10.4),(87.
 SNAP=[hb(round((q-.5445)/H2)) for q in (90.45,91.35,92.7,94.0)]
 def rexpose(t,cam,c):
     v=VEL(t); gp=GAP(t); x=X(t)-gp; y=LANE+keys(t,(86,.9),(89.5,-.2),(97.,.8),(101.,2.6))+.35*math.sin(t*1.3); on=80.4<t<116 and not c.k.get('norex'); w=sm(v/9.); ph=(t-.5445)/B2*40+6; bow=e(t,103.6,107.6)*(1-e(t,113.2,114.4)); sn=sum(math.exp(-((t-q+.10)/.17)**2) for q in SNAP); cls=sum(math.exp(-((t-q-.05)/.07)**2) for q in SNAP); rr=e(t,87.1,87.7)*(1-e(t,89.1,89.7))+e(t,114.0,114.6); low=e(t,89.6,90.3)*(1-e(t,94.6,95.4))
-    jaw=.10+.07*math.sin(t*5)+.75*rr+.85*cl(sn)*(1-.0)-.95*cl(cls)*cl(sn)-.12*bow; jaw=max(-.02,jaw); nod={'Spine1':.10*low+.14*bow,'Spine2':.16*low+.16*bow-.10*rr,'Neck':.26*low+.22*bow-.26*rr,'Neck1':.10*low+.12*bow-.10*rr,'Neck2':-.10*low+.12*bow,'Head':-.40*low+.34*bow+.10*rr+.05*nz(t,31,1.2)}; yaw={'Neck':.10*nz(t,32,.7)+.30*e(t,100.5,103)*(1-e(t,113.,114.))*1.,'Head':.10*nz(t,33,.9)+.18*e(t,100.5,103)*(1-e(t,113.,114.))}
+    jaw=.10+.07*math.sin(t*5)+.75*rr+.85*cl(sn)*(1-.0)-.95*cl(cls)*cl(sn)-.12*bow; jaw=max(-.02,jaw)
+    if c.k.get('rep'): jaw=.86+.07*math.sin(t*31)+.05*nz(t,33,9); low=1.; y=LANE+.1
+    nod={'Spine1':.10*low+.14*bow,'Spine2':.16*low+.16*bow-.10*rr,'Neck':.26*low+.22*bow-.26*rr,'Neck1':.10*low+.12*bow-.10*rr,'Neck2':-.10*low+.12*bow,'Head':-.40*low+.34*bow+.10*rr+.05*nz(t,31,1.2)}; yaw={'Neck':.10*nz(t,32,.7)+.30*e(t,100.5,103)*(1-e(t,113.,114.))*1.,'Head':.10*nz(t,33,.9)+.18*e(t,100.5,103)*(1-e(t,113.,114.))}
     lid=e(t,104.6,107.0)*(1-e(t,113.1,113.5)); rx_.set(t,(x,y,.0),rz(.05*math.sin(t*1.3)+.10*e(t,99,102)*(1-e(t,113,115))),[('run',ph%40,w),('idle',(t*24)%340,1-w+1e-4)],jaw=jaw,nod=nod,yaw=yaw,pray=e(t,105.6,108.4)*(1-e(t,113.2,114.0)),tail=1.,lid=lid); show(rx_.h,on)
     for o,q in ((O['rl'],(9.,-5.5,7.5)),(O['rr'],(-7.5,5.5,8.))): p=V((x,y,0))+V(q); place(o,p if on else (0,0,-40),(V((x+2.,y,2.8))-p).to_track_quat('-Z','Y'))
     # snow and asphalt fly up where a foot lands, every half beat
@@ -144,8 +146,10 @@ def pose(t,c,ft):
     f=singer(ft,look=(.5*tu,.08)); 
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
     man.sit(ft,car,pray=pr,turn=tu,nod=.05+.02*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); lights(t)
+    if c.k.get('rep') and ang: hold(ang,ft,car,at=(RA[0],0.,RA[1]),h=RA[2]+.05*math.sin(ft*6),load=1.7,yaw=pi,push=(RA[3],0))
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 thud=lambda t:sum(math.exp(-(t-hb(n))*8) for n in [math.floor((t-.5445)/H2)])
+RA=(-.95,.0,1.62,.30)                          # the angel in the jaws: place on the roof, height, how high his hands are, how far they reach
 CUTS=[
  # the town: the camera sinks from the roofs down to the car
  Shot(78.10,80.75,lambda t,f:dict(p=at(t,keys(t,(78.1,(-22,5.5,12.5)),(80.75,(-9.,2.6,3.0)))),to=at(t,keys(t,(78.1,(14,1.5,4.)),(80.75,(8,.8,1.6)))),lens=24,f=5.6,focus=keys(t,(78.1,25.),(80.75,9.5)),hand=.4),norex=1),
@@ -173,5 +177,7 @@ CUTS=[
  Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,7.4),(112.45,6.9)),LANE+2.6-2.9,1.15),to=(X(t)-GAP(t)+3.2,LANE+2.6+.1,2.35),lens=30,f=5.6,focus=5.2,hand=.2)),
  # everybody. Then one eye opens
  Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,9.5),(114.9,10.6)),LANE-1.4,.9),to=(XS-4.,LANE+1.6,2.5),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5))),
+# ---- much later in the film: who stood in the jaws
+ Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(-.6,-3.9,1.9)),(171.72,(-1.3,-3.4,2.0)))),to=at(t,(-2.2,.1,2.3)),lens=25,f=6.3,focus=4.6,hand=.3,shake=.6),'jaws'),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.35,look='AgX - Medium High Contrast'))

@@ -42,9 +42,40 @@ class Angel(Man):
             m=y.objects[0].data.materials[0].copy(); [o.data.materials.__setitem__(0,m) for o in y.objects]; N,L=nodes(m); k=bsdf(m).inputs['Base Color']; src=k.links[0].from_socket; x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(src,x.inputs[6]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=4; nt.inputs['Detail'].default_value=3; r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.40; r.inputs[2].default_value=.62; r.inputs[3].default_value=lp(1,.10,dirt); L.new(r.outputs[0],x.inputs[7]); L.new(x.outputs[2],k)
         s.hb=hb; s.sp=sp; bpy.ops.mesh.primitive_torus_add(major_radius=.135,minor_radius=.0085,major_segments=64,minor_segments=12); h=bpy.context.object; h.data.shade_smooth(); h.data.materials.append(mat('halo',(1,.6,.1),.3,Emission_Color=(1,.50,.07,1),Emission_Strength=3.2)); s.halo=h; h.parent=s.root
     def loc(s,p,R,w): return (R.to_3x3() if isinstance(R,Matrix) else R).transposed()@(V(w)-V(p))
-    def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None):
+    def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03):
         """wing: (folded back 0..1.4, raised/lowered -1..1) and flick: extra per wing"""
-        s.pose(t,p,R,rot,L,Rr,lL,lR,grip,pelvis,face_ or face(t,smile=.3,seed=3)); D=s.D['Bip01 Spine2']; H=s.H['Bip01 Spine2']
+        s.pose(t,p,R,rot,L,Rr,lL,lR,grip,pelvis,face_ or face(t,smile=.3,seed=3),spread,thumb); D=s.D['Bip01 Spine2']; H=s.H['Bip01 Spine2']
         for i,(w,q) in enumerate(s.wg):
             a,b=wing[0],wing[1]+flick[i]; X=D@(rz(-q*-1*a) if False else rz(q*a))@rx(q*b)@ry(-.10); place(w,H+D@(s.sp-s.hb+V((0,-q*.045,0))),X)
         h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; place(s.halo,h+Dh@V((-.02,0,.335+.012*math.sin(t*3))),Dh@rx(.12+halo[0])@ry(-.10+halo[1])@rz(t))
+
+ROOF=1.47
+def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.):
+    """the angel lies flat on the roof, holds on to its front edge; look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
+    s_=.03*math.sin(t*2*pi*.9)*tired; R0=ry(pi/2-.10-.55*up+s_*.5)@rz(0); fx=-1.28-.10*slip; p=V((fx,.10*math.sin(t*1.3)*wind*.4,ROOF+.16+.10*up)); w=lambda x,y,z:R0.transposed()@(V((x,y,z))-p)
+    h=lambda q:(w(.44-.02*slip,q*.50,ROOF+.035),R0.transposed()@V((.93,q*.12,-.35)),R0.transposed()@V((-.25,0,-1)),R0.transposed()@V((-.3,q*1.,.45)))
+    L,Rr=h(1),h(-1); sh=lambda q:(V((-.02+.10*max(0,math.sin(t*7.3+q*2))*wind,q*(.16+.03*math.sin(t*5.1+q)),.10+.02*math.sin(t*6+q))),V((.6,q*.3,.2)),.9)
+    if one>0: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
+    fl=.16*wind; rot={'Spine':ry(-.10-.10*up),'Spine1':ry(-.12-.12*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.10),'Neck':ry(-.34+.05*s_*8)@rx(-look*.2),'Head':ry(-.52+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}
+    a.act(t,car.at(p),car.MR@R0,rot,L,Rr,sh(1),sh(-1),(.55,.55 if one<.5 else .2),f or face(t,smile=.0,worry=.7*tired,talk=.25+.25*math.sin(t*2*pi*.9),seed=3,eyes=.72),wing or (.55+fl*math.sin(t*8.1),-1.0+fl*math.sin(t*6.7)),(.35,.25),(0,0,0),(fl*nz(t,82,5),-.22+fl*nz(t,83,5)))
+def hold(a,t,car,at=(0,0),h=2.02,load=1.,f=None,lean=0.,wing=None,yaw=0.,push=(0,0)):
+    """he stands on the roof and holds something heavy over his head. h: height of the hands over his feet, load: how much he shakes, push: hands forward/side"""
+    j=lambda n,k=1.:.016*load*k*nz(t,n,13); sq=max(0,2.06-h); fz=at[2] if len(at)>2 else 0.; p=car.at((at[0],at[1],ROOF+.01+fz)); R=car.MR@rz(yaw); arm=lambda q:(V((.12+push[0]+j(90+q),q*.30+push[1]+j(92+q),h)),V((-.35,q*.25,.55)),V((.05,0,1)),V((-.35,q*1.,-.25))); ft=lambda q:(V((.10*q,q*.24,.09)),V((1,q*.35,0)),0.) if not fz else (V((-.12+.20*math.sin(t*8+q*1.5),q*.14,.12+.06*math.sin(t*7+q))),V((1,q*.2,0)),.8)
+    a.act(t,p,R,{'Pelvis':ry(.10+j(95)),'Spine':ry(-.10+lean),'Spine1':ry(-.08+lean)@rx(j(96,2)),'Neck':ry(-.12),'Head':ry(-.18+j(97,2))@rz(j(98,3))},arm(1),arm(-1),ft(1),ft(-1),(.12,.12),f or face(t,smile=.0,worry=.9,talk=.55+.3*nz(t,99,6),seed=3,eyes=.45),wing or (.25+.20*math.sin(t*9),.25+.28*math.sin(t*9-.9)),(.1,.1),(0,0,-sq*.92+j(94)))
+def fly(a,t,p,R,flap=7.,amp=.45,arms=None,legs=.15,f=None,rot={},fold=.10,grip=(.15,.15)):
+    """he flies, body in the direction of R's +X lying flat; arms: None=stretched forward or (L,R) targets in person space"""
+    R0=R@ry(pi/2-.12); w=math.sin(t*flap); arm=lambda q:(V((.14,q*.22,1.98)),V((.1,0,1)),V((1,0,.1)),V((.4,q,.2))); A_=arms or (arm(1),arm(-1)); lg=lambda q:(V((-.05+legs*math.sin(t*5+q*1.5),q*.11,.06)),V((.6,q*.2,.2)),1.0)
+    r={'Spine1':ry(-.10),'Neck':ry(-.30),'Head':ry(-.55)}; r.update(rot); a.act(t,p,R0,r,A_[0],A_[1],lg(1),lg(-1),grip,f or face(t,smile=.1,worry=.4,seed=3),(fold,amp*w+.05),(.05,0),(0,0,0),(0,0))
+def kneel(a,t,car,k=1.,f=None,spread_=1.,look=0.,head=0.):
+    """kneels on the roof with open wings, hands together over the driver"""
+    b=.02*math.sin(t*2.2); p=car.at((-.55,.10,ROOF+.01)); R=car.MR; arm=lambda q:(V((.28,q*.018,1.10+b)),V((.25,0,.97)),V((0,-q,0)),V((-.1,q*1.,-.7)))
+    a.act(t,p,R,{'Pelvis':ry(.05),'Spine1':ry(.10+b),'Neck':ry(.10+head*.4),'Head':ry(.12+head)@rz(look)},arm(1),arm(-1),(V((-.36,.17,.10)),V((1,.12,-.35)),1.1),(V((-.36,-.17,.10)),V((1,-.12,-.35)),1.1),(.05,.05),f or face(t,smile=.35,eyes=.25,seed=3),(.05,(.32+.10*math.sin(t*1.7))*spread_),(0,0),(0,0,-.46+b))
+
+def press(a,t,car,x=.55,k=1.,f=None):
+    """on his back on the roof, pushes up with hands and feet. k: how far the legs are stretched"""
+    j=lambda n:.014*nz(t,n,13); p=car.at((x,.02,ROOF+.14)); R=car.MR@ry(-pi/2); lg=lambda q:(V((.50+.33*k+j(100+q),q*.17,.93+j(103+q))),V((.6,q*.7,.8)),-1.45); ar=lambda q:(V((.36+.20*k+j(106+q),q*.34,1.42)),V((.15,q*.15,1)),V((1,0,0)),V((-.1,q*1.,-.5)))
+    a.act(t,p,R,{'Neck':ry(.22),'Head':ry(.30+j(109)*2)@rz(j(110)*3)},ar(1),ar(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0.,worry=.95,talk=.6+.3*nz(t,99,6),seed=3,eyes=.35),(-.10+.05*math.sin(t*6),.15+.12*math.sin(t*7)),(.1,.1))
+def shield(a,t,p,R,k=0.,flap=9.,f=None):
+    """he flies upright and hits something away: k 0..1 the wings close in front of him"""
+    w=math.sin(t*flap); arm=lambda q:(V((lp(.12,.42,k),q*lp(.62,.20,k),lp(1.45,1.36,k))),V((.3,q*.5,.8)),V((1,0,0)),V((-.3,q*1.,-.4))); lg=lambda q:(V((-.18+.16*math.sin(t*5+q*1.6),q*.14,.10)),V((1,q*.3,0)),.7)
+    a.act(t,p,R,{'Spine1':ry(.12*k-.10),'Head':ry(.15*k)@rz(.10*w)},arm(1),arm(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0,worry=.5,talk=.4+.4*k,seed=3,eyes=1-.6*k),(lp(.25,-1.15,k),(.40*w+.10)*(1-k)+.12*k),(.05,0))
