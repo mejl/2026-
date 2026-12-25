@@ -181,27 +181,27 @@ def under(t):
     q=t-SHK; return at(t,(-3.6+.8*q,2.0+q*9.,1.48+SA-4.116*q*q))
 CUTS=[
  # the bridge from the air; behind him it starts to fall
- Shot(114.90,119.05,lambda t,f:dict(p=at(t,keys(t,(114.9,(-46,-40,27)),(119.05,(-30,-24,8.5)))),to=at(t,keys(t,(114.9,(34,6,3)),(119.05,(-3,1,.5)))),lens=keys(t,(114.9,26.),(119.,24.)),f=11,focus=50,hand=.4)),
+ Shot(114.90,119.05,lambda t,f:dict(p=at(t,keys(t,(114.9,(-30,-25,15)),(117.0,(-13.5,-13,5.2)),(119.05,(-3.5,-10.2,2.3)))),to=at(t,keys(t,(114.9,(14,4,1.)),(117.0,(-1,1,.6)),(119.05,(-4.2,.5,.7)))),lens=24,f=11,focus=keys(t,(114.9,40.),(117.,17.),(119.05,10.)),hand=.4)),
  # the back wheel: the road breaks off right behind it
  Shot(119.05,121.75,lambda t,f:dict(p=at(t,keys(t,(119.05,(4.4,1.5,3.9)),(121.75,(3.0,.9,3.1)))),to=at(t,(-6.,.3,-1.3)),lens=21,f=9,focus=5.,hand=.5,shake=.6)),
  # megalodon
- Shot(121.75,126.30,lambda t,f:dict(p=at(t,keys(t,(121.75,(13.5,3.4,1.0)),(126.3,(9.5,2.4,.8)))),to=at(t,keys(t,(121.75,(-4,-1.5,1.6)),(123.9,(-3,.6,4.4)),(126.3,(-2,2.4,2.0)))),lens=23,f=8,focus=11,hand=.5,shake=.5+1.1*hit(t,SHK)),front=1),
+ Shot(121.75,126.30,lambda t,f:dict(p=at(t,keys(t,(121.75,(8.6,3.0,.85)),(126.3,(6.4,2.3,.70)))),to=at(t,keys(t,(121.75,(-4,-1.5,1.6)),(123.9,(-3,.6,4.4)),(126.3,(-2,2.4,2.0)))),lens=20,f=8,focus=7,hand=.5,shake=.5+1.1*hit(t,SHK)),front=1),
  # inside: an eye at the window
  Shot(126.30,128.55,lambda t,f:dict(p=car.at((.60,-.18,1.18)),to=car.at((-.25,.62,1.14)),lens=24,f=9,focus=.95,hand=.3,shake=.35),front=1,inside=1,look=dict(exposure=.1)),
  # the whale falls on the bridge
- Shot(128.55,131.60,lambda t,f:dict(p=at(t,keys(t,(128.55,(2,-30,8.5)),(131.6,(5,-23,7.5)))),to=at(t,keys(t,(128.55,(-10,6,5.0)),(130.4,(-7,0,2.4)),(131.6,(-5,0,0)))),lens=25,f=11,focus=30,hand=.5,shake=1.8*hit(t,WHI))),
+ Shot(128.55,131.60,lambda t,f:dict(p=at(t,keys(t,(128.55,(3,-18.5,5.6)),(131.6,(6,-13.5,4.6)))),to=at(t,keys(t,(128.55,(-10,6,5.0)),(130.4,(-7,0,2.4)),(131.6,(-5,0,0)))),lens=20,f=11,focus=17,hand=.5,shake=1.8*hit(t,WHI))),
  # pirates
- Shot(131.60,134.20,lambda t,f:dict(p=at(t,keys(t,(131.6,(15,-6.5,3.2)),(134.2,(11,-4.0,2.4)))),to=at(t,(-13,3.4,3.6)),lens=24,f=9,focus=14,hand=.5,shake=1.1*hit(t,*CAN))),
+ Shot(131.60,134.20,lambda t,f:dict(p=at(t,keys(t,(131.6,(9.2,-5.0,2.3)),(134.2,(6.6,-3.4,1.7)))),to=at(t,(-13,3.6,4.0)),lens=22,f=9,focus=9,hand=.5,shake=1.1*hit(t,*CAN))),
  # tentacles: left, right, left
- Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-30,4.5,17.5)),(136.95,(-27,3.5,14.5)))),to=at(t,(4,1.2,1.0)),lens=24,f=11,focus=24,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
+ Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-18.5,3.6,10.8)),(136.95,(-15.,2.8,8.2)))),to=at(t,(4,1.2,1.0)),lens=21,f=11,focus=17,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
  # the submarine
- Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(8.,3.0,.6)),(139.1,(10.5,3.6,.7)))),to=at(t,keys(t,(136.95,(-6,.6,2.2)),(138.4,(-6,1.,5.0)))),lens=21,f=8,focus=9,hand=.5,shake=1.6*hit(t,SUB))),
+ Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(6.6,2.7,.6)),(139.1,(8.2,3.1,.65)))),to=at(t,keys(t,(136.95,(-6,.6,2.2)),(138.4,(-6,1.,5.0)))),lens=21,f=8,focus=9,hand=.5,shake=1.6*hit(t,SUB))),
  # a rubber duck
- Shot(139.10,141.05,lambda t,f:dict(p=at(t,keys(t,(139.1,(15,-17,5.8)),(141.05,(12,-14,4.6)))),to=at(t,(-7,3,2.6)),lens=22,f=11,focus=22,hand=.5,shake=1.4*hit(t,DUK))),
+ Shot(139.10,141.05,lambda t,f:dict(p=at(t,keys(t,(139.1,(10,-11.5,3.9)),(141.05,(7.5,-9.2,3.1)))),to=at(t,(-7,3,2.6)),lens=20,f=11,focus=14,hand=.5,shake=1.4*hit(t,DUK))),
  # the tower leans
- Shot(141.05,142.90,lambda t,f:dict(p=at(t,keys(t,(141.05,(27,-22,13)),(142.9,(20,-15,7)))),to=at(t,(-13,2,14)),lens=19,f=11,focus=45,hand=.5)),
+ Shot(141.05,142.90,lambda t,f:dict(p=at(t,keys(t,(141.05,(18,-14,8)),(142.9,(11,-9.,3.6)))),to=at(t,(-13,2,14)),lens=19,f=11,focus=45,hand=.5)),
  # and comes down behind him
- Shot(142.90,145.85,lambda t,f:dict(p=at(t,keys(t,(142.9,(11.,2.8,.55)),(145.85,(9.2,2.4,.60)))),to=at(t,keys(t,(142.9,(-9,.9,9.)),(144.,(-5,.8,3.2)),(145.8,(-4,.6,1.4)))),lens=19,f=9,focus=10,hand=.5,shake=2.4*hit(t,TOP)),front=1),
+ Shot(142.90,145.85,lambda t,f:dict(p=at(t,keys(t,(142.9,(8.2,2.6,.55)),(145.85,(6.8,2.2,.60)))),to=at(t,keys(t,(142.9,(-9,.9,9.)),(144.,(-5,.8,3.2)),(145.8,(-4,.6,1.4)))),lens=19,f=9,focus=10,hand=.5,shake=2.4*hit(t,TOP)),front=1),
  # the hole
  Shot(f2s(145.85),f2s(147.85),lambda t,f:dict(p=at(t,keys(f,(145.85,(7.5,-15.,1.2)),(147.85,(3.,-12.5,-.2)))),to=at(t,keys(f,(145.85,(1,0,-.9)),(147.85,(-.5,0,-1.2)))),lens=23,f=9,focus=13,hand=.4),nocab=-1),
  # inside he floats a little

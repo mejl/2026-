@@ -13,7 +13,11 @@ put(2.36,syn_shimmer(2.6),-5,0,rev=.6); whoosh(3.02,-3,-.2,.1,d=.9,f0=500,f1=260
 fallwhistle(5.07,-4,0,.8); crash(5.07,4,0,1.8,'stone',4); put(5.07,clang,3,0,rev=.4); put(5.09,syn_clang(143,3.),0,0,rev=.4); crash(5.62,-5,0,.6,'stone',0)
 # ---- forest 6 - 38.8
 put(6.,drive(3.,260,300),-15,0); whoosh(8.95,-8,0,0,d=1.4)
-for q,p in zip(E['f_tree'],(-.2,.1)): put(q-1.05,smp('metalwood/wood_squeak_01',.45),-5,p); put(q-.55,smp('metalwood/wood_cracking_04',.6),-2,p); put(q-.25,smp('metalwood/wood_cracking_02',.6),-1,p); whoosh(q-.05,-4,p,p,d=.8,f0=200,f1=900); crash(q,3,p,1.4,'wood',3)
+# trees that go down like dominoes, one on every half beat (the last one alone, seen through the back window)
+for i,(q,p) in enumerate(zip(E['f_tree'],(-.4,.4,-.2,.3,-.3,.1))):
+    one=i==len(E['f_tree'])-1; k=0 if one or i==0 else -4
+    if one or i==0: put(q-1.05,smp('metalwood/wood_squeak_01',.45),-5,p)
+    put(q-.45,smp(f'metalwood/wood_cracking_0{1+i%4}',.6+.04*i),-2+k*.5,p); whoosh(q-.05,-4+k*.5,p,p,d=.6,f0=200,f1=900); crash(q,2.5 if one else 1.+.4*i,p,1.4,'wood',2 if not one else 3)
 rumble(14.5,E['f_burst'][0],-1,105,.6,3.2,.7,0); whoosh(15.6,-3,.8,-.5,d=1.1,f0=90,f1=420); [put(q,syn_boom(.6,80,45),-4,0) for q in beats(16.,21.2,2)]
 crash(E['f_burst'][0],5,0,2.2,'snow',4.5); put(E['f_burst'][0],norm(sweepnoise(1.8,K((0,3000),(1,500)),1.,lambda u:np.exp(-u*3.2))),1,0,rev=.3)
 D_=E['f_drop']; fallwhistle(D_[0],-3,.2,1.1)
@@ -41,6 +45,10 @@ w=syn_wind(9.0,330,.9,.42)+.7*bp(ns(9.0),None,120)/.4*.1; bed(69.2,78.2,norm(w),
 # ---- the old town 78.1 - 114.9
 for i,q in enumerate(beats(80.9,98.6)): near=float(np.interp(q,(80.9,84,86,97,98.6),(-9,-1,1.8,1.5,-5))); put(q,syn_boom(.8,78,36,5.),near,.15*(-1)**i,duck=1.2 if near>0 else 0); put(q+.01,syn_crunch(.3),near-9,.2*(-1)**i)
 put(82.0,syn_roar(1.5,70),-7,.1,rev=.6); put(87.1,syn_roar(2.5,52),6,0,rev=.5,duck=4); put(87.12,smp('creature/monster_07',.55),3,0,rev=.4); put(87.1,smp('creature/roar_02',.45),3,0,rev=.4)
+# icicles as long as a car that smash on the road, one on every half beat
+for i,q in enumerate(E['t_ice']):
+    p=(-.35,.3,-.5,.45,-.25,.2)[i%6]; whoosh(q-.04,-7,p,p,d=.45,f0=700,f1=2600); put(q,smp(f'sfx2/sfx100v2_glass_0{1+i%6}',.62+.05*(i%4)),1.5,p,rev=.3); put(q+.035,smp(f'sfx2/sfx100v2_glass_0{1+(i+2)%6}',.9),-3,p,rev=.3); put(q,syn_boom(.45,85,45),-3,p); put(q+.10,syn_shimmer(.7),-15,p)
+put(108.30,syn_shimmer(1.6),-13,.2,rev=.5)                  # the feather lands beside the child
 for i,q in enumerate(E['t_snap']): whoosh(q-.03,-2,.2,-.1,d=.4,f0=200,f1=1200); put(q,smp('metalwood/wood_slam_04',.7),4,0,duck=1.5); put(q,smp('metalwood/wood_hit_04',.8),1,0); put(q+.08,syn_roar(.7,75),-3,0)
 rumble(95.0,98.6,0,120,.6,3.,.8,-.5); [crash(q,0,p,.9,'snow',1) for q,p in ((95.6,.6),(96.3,0),(97.2,-.4))]; put(97.6,syn_roar(1.,66),-2,-.2,rev=.5)
 put(99.3,syn_crunch(1.2),-9,0); put(101.15,syn_shimmer(3.6),-10,0,rev=.8); put(104.8,syn_wind(8.5,300,.3,.2)*np.clip(T(8.5)/2,0,1)*np.clip((8.5-T(8.5))/2,0,1),-19,0); put(110.7,smp('creature/monster_04',.7),-12,.3); put(113.9,syn_roar(1.1,60),2.5,0,rev=.5,duck=2)
