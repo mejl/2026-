@@ -16,7 +16,7 @@ class Rex:
         for b in s.pb: b.rotation_mode='QUATERNION'
         # stand with the feet on z=0, hips over the origin (measured in the standing pose)
         for b,q in zip(s.pb,s.A['idle'][0]): b.rotation_quaternion=Quaternion(q[:4]); b.location=q[4:]
-        bpy.context.view_layer.update(); W=s.arm.matrix_world; z=min((W@b.matrix).to_translation().z for b in s.pb if 'Foot' in b.name or 'Ball' in b.name)-.10*scale/4.2; hip=(W@s.pb[1].matrix).to_translation(); i=s.h.children[0]; i.matrix_local=Matrix.Translation((-hip.x,-hip.y,-z))@i.matrix_local; bpy.context.view_layer.update(); s.reach=(s.arm.matrix_world@s.pb[s.n.index('LeftInnerLip')].matrix).to_translation()
+        bpy.context.view_layer.update(); W=s.arm.matrix_world; z=min((W@b.matrix).to_translation().z for b in s.pb if 'Foot' in b.name or 'Ball' in b.name)-.10*scale/4.2; hip=(W@s.pb[1].matrix).to_translation(); i=s.h.children[0]; i.matrix_local=Matrix.Translation((-hip.x,-hip.y,-z))@i.matrix_local; bpy.context.view_layer.update(); s.lip=(s.arm.matrix_world@s.pb[s.n.index('LeftInnerLip')].matrix).to_translation(); s.lip.y=0; s.reach=(s.arm.matrix_world@s.pb[s.n.index('LeftInnerLip')].matrix).to_translation()
         # which local axis of each bone is the sideways one (= nodding up and down)
         s.R0=[(b.bone.matrix_local.to_3x3()) for b in s.pb]; W=s.arm.matrix_world.to_3x3().normalized(); s.side=[(r.transposed()@(W.transposed()@V((0,1,0)))).normalized() for r in s.R0]; s.up=[(r.transposed()@(W.transposed()@V((0,0,1)))).normalized() for r in s.R0]; s.fw=[(r.transposed()@(W.transposed()@V((1,0,0)))).normalized() for r in s.R0]
         for m in {sl.material for o in parts(s.h) for sl in o.material_slots if sl.material}:

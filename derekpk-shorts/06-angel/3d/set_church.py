@@ -38,7 +38,7 @@ def build():
     O['one']=feather(.31); n_=150; q=np.linspace(-1.5,1.5,n_); c0=V(FE)+FD*.75; vv=[(c0.x+x,c0.y+y,hg(c0.x+x,c0.y+y)+.03+.030*noise.noise(V((x*2.2,y*2.2,3)))+.012*noise.noise(V((x*8,y*8,1)))+.0045*noise.noise(V((x*31,y*31,5)))-.10*sm((math.hypot(x,y)-1.05)/.45)) for x in q for y in q]; O['patch']=mesh('patch',vv,[(i*n_+j,(i+1)*n_+j,(i+1)*n_+j+1,i*n_+j+1) for i in range(n_-1) for j in range(n_-1)],mat('patch',(.84,.88,.95),.7),smooth=True); L0=V(FE)+FD*.74+FR_*.05; i,j=(int(round((k+1.5)/3*(n_-1))) for k in (L0.x-c0.x,L0.y-c0.y)); O['land']=V((L0.x,L0.y,vv[i*n_+j][2]+.012)); O['cz']=hg(FE[0],FE[1])+.03
     O['sp']=Cloud(46,puffmat((1.,.66,.22),9.),seed=21)
     # everybody who waits for the way home
-    O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam')); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=19); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
+    O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam')); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=89); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
     for n in ('key','rim','warm','back','tower'): l=bpy.data.lights.new(n,'AREA'); l.size=1.; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
 FE=(4.0,-5.2,0); FA=rad(15); FD=V((math.cos(FA),math.sin(FA),0)); FR_=V((math.sin(FA),-math.cos(FA),0)); TV,TL,TZ=241.70,246.05,249.57       # the feather: camera place, view, start, when it lands
 def onefeather(t):
@@ -106,7 +106,7 @@ def pose(t,c,ft):
         for i,g in enumerate(O['ging']):
             show(g.o,True); q=((-9.0,-6.2),(-10.5,9.3))[i]; g.set(t,V((*q,height(*q)-.05)),rz(.10*math.sin(t*1.4+i)+(.25,-.35)[i]),ph=t*2.4+i,run=.12,seed=20+i*5)
             for n,v in (('AR' if i==0 else 'AL',-1.25+.35*math.sin(t*7.5+i)),): g.k[n].value=v; g.k[n].keyframe_insert('value',frame=F[0])
-        put(O['ball'],(-14.,-3.6+.15*math.sin(t*2.2),2.62),rx(.06*math.sin(t*2.2))); put(O['ufo'],(-21+1.2*math.sin(t*.9),-9.5+1.5*math.sin(t*.7),9.6+.5*math.sin(t*1.9)),rz(t*1.3)@rx(.08*math.sin(t*1.7))); put(O['cat'],(-34,8.0,.6),rz(-.45)); put(O['train'],(-24,-.6,.05),rz(.004*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(V((-17.5-r[4]*.6,-.6+(r[1]-.5)*.8,4.9+((t*.4+r[0])%1)*4)),.5+1.8*((t*.4+r[0])%1),.7*(1-((t*.4+r[0])%1))))
+        put(O['ball'],(-14.,-3.6+.15*math.sin(t*2.2),2.62),rx(.06*math.sin(t*2.2))); put(O['ufo'],(-25+1.2*math.sin(t*.9),-15.5+1.5*math.sin(t*.7),11.0+.5*math.sin(t*1.9)),rz(t*1.3)@rx(.08*math.sin(t*1.7))); put(O['cat'],(-32,7.0,.6),rz(-.38)); tz=height(-17.5,18.5); put(O['train'],(-17.5,18.5,tz+.05),rz(-.72+.004*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(V((-12.6-r[4]*.6,14.2+(r[1]-.5)*.8,tz+4.9+((t*.4+r[0])%1)*4)),.5+1.8*((t*.4+r[0])%1),.7*(1-((t*.4+r[0])%1))))
         show(O['shark'].h,True); O['shark'].set(t,(-10.5,-11.0+.3*math.sin(t*.8),1.0+.35*math.sin(t*1.3)),rz(.42+.06*math.sin(t*.9))@ry(-.42),jaw=.35+.25*math.sin(t*2.6),sw=.25,sp=2.4)
 AN=lambda t:V((FR+.17,LANE+.05,0))
 CUTS=[
