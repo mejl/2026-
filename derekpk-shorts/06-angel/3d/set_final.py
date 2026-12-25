@@ -171,14 +171,14 @@ at=lambda t,p:V((X(t),LANE,0))+V(p)
 def orb(t,f):
     k=(f-CG)/(CH-CG); an=lp(rad(38),rad(-142),sm(k)*.35+k*.65); r=lp(8.2,7.4,k); return at(t,(r*math.cos(an),r*math.sin(an),lp(1.0,3.0,math.sin(k*pi*.9))))
 CUTS=[
- Shot(T0,CB,lambda t,f:dict(p=at(t,keys(t,(T0,(4.3,1.3,2.3)),(T0+1.3,(5.2,1.3,2.05)),(CB,(11.,.6,1.5)))),to=at(t,keys(t,(T0,(-.3,0,2.5)),(T0+1.3,(-1.8,.3,2.9)),(CB,(-7.,.5,3.9)))),lens=keys(t,(T0,32.),(CB,21.)),f=8,focus=keys(t,(T0,4.4),(CB,11.)),hand=.5,shake=.5),w='A'),
+ Shot(T0,CB,lambda t,f:dict(p=at(t,keys(t,(T0,(4.3,1.3,2.3)),(T0+1.3,(5.2,1.3,2.05)),(CB,(7.4,1.1,1.75)))),to=at(t,keys(t,(T0,(-.3,0,2.5)),(T0+1.3,(-1.8,.3,2.9)),(CB,(-6.,.5,3.5)))),lens=keys(t,(T0,32.),(CB,21.)),f=8,focus=keys(t,(T0,4.4),(CB,7.6)),hand=.5,shake=.5),w='A'),
  Shot(CB,CC,lambda t,f:dict(p=at(t,keys(t,(CB,(4.5,2.0,2.35)),(CC,(3.7,2.7,2.75)))),to=at(t,(.35,-.15,2.45)),lens=23,f=8,focus=4.6,hand=.5,shake=1.2*hit(t,*HIT_)),w='B'),
- Shot(CC,CD,lambda t,f:dict(p=at(t,keys(t,(CC,(6.6,2.6,1.55)),(CD,(5.6,1.6,1.45)))),to=at(t,(-.3,-2.1,2.05)),lens=24,f=9,focus=6.2,hand=.4),w='C'),
+ Shot(CC,CD,lambda t,f:dict(p=at(t,keys(t,(CC,(5.6,2.4,1.5)),(CD,(4.7,1.6,1.45)))),to=at(t,(-.3,-2.1,2.05)),lens=24,f=9,focus=6.2,hand=.4),w='C'),
  Shot(CD,CE,lambda t,f:dict(p=(XCAT+keys(t,(CD,9.8),(CE,12.)),-6.3,1.15),to=(XCAT+keys(t,(CD,-2.),(CATT,-1.),(CE,.5)),keys(t,(CD,1.4),(CE,.8)),keys(t,(CD,6.0),(CATT,5.2),(CE,4.8))),lens=17,f=11,focus=9.5,hand=.4,shake=1.2*hit(t,CATT+.1)),w='D'),
- Shot(CE,CF,lambda t,f:dict(p=at(t,keys(t,(CE,(6.4,2.7,1.2)),(CF,(12.5,3.4,1.0)))),to=at(t,keys(t,(CE,(-.4,0,2.9)),(CF,(-3.,0,6.6)))),lens=keys(t,(CE,26.),(CF,19.)),f=8,focus=keys(t,(CE,7.),(CF,12.)),hand=.5,shake=.9),w='E'),
+ Shot(CE,CF,lambda t,f:dict(p=at(t,keys(t,(CE,(6.4,2.7,1.2)),(CF,(8.4,3.0,.95)))),to=at(t,keys(t,(CE,(-.4,0,2.9)),(CF,(-3.,0,6.6)))),lens=keys(t,(CE,26.),(CF,19.)),f=8,focus=keys(t,(CE,7.),(CF,8.6)),hand=.5,shake=.9),w='E'),
  Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((-.04,.72,1.12)),lens=25,f=8,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.2),
  Shot(CG,CH,lambda t,f:dict(p=orb(t,f),to=at(t,(0,0,keys(f,(CG,2.1),(CH,2.3)))),lens=20,f=11,focus=7.5,hand=.15),BT,w='G'),
- Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(9.,-4.4,2.6)),(CH+1.1,(15.,-3.4,2.0)),(CI,(20.,-2.2,1.6)))),to=at(t,keys(t,(CH,(0,0,2.2)),(CH+1.1,(-3.,0,8.)),(CI,(-3.,0,8.8)))),lens=19,f=9,focus=keys(t,(CH,11.),(CI,24.)),hand=.4,shake=2.*hit(t,CH)),w='H'),
+ Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(8.2,-4.2,2.5)),(CH+1.1,(11.,-3.4,2.0)),(CI,(13.5,-2.4,1.6)))),to=at(t,keys(t,(CH,(0,0,2.2)),(CH+1.1,(-3.,0,8.)),(CI,(-3.,0,8.8)))),lens=19,f=9,focus=keys(t,(CH,9.),(CI,14.)),hand=.4,shake=2.*hit(t,CH)),w='H'),
  Shot(CI,CZ,lambda t,f:dict(p=at(t,keys(t,(CI,(1.6,-3.1,2.6)),(CI+1.7,(-1.3,-2.35,2.35)),(CI+2.7,(-1.9,-2.2,2.45)),(CZ,(-9.5,-3.4,5.0)))),to=at(t,keys(t,(CI,(-.4,0,2.2)),(CI+1.7,(-.55,0,1.72)),(CI+2.7,(-.2,.1,1.8)),(CZ,(14.,1.9,3.4)))),lens=keys(t,(CI,30.),(CI+1.7,33.),(CZ,30.)),f=7,focus=keys(t,(CI,4.),(CI+1.7,2.6),(CI+2.7,2.8),(CZ,14.)),hand=.35),w='I'),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.75,look='AgX - Medium High Contrast'))
