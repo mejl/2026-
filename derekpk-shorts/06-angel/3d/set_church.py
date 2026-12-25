@@ -67,16 +67,16 @@ def angel(t,c):
         p,r=slide(t); X=car.at(p)
         lie(a,t,X,R@ry(r),f=fc(smile=0,worry=.6+.3*e(t,TS,TS+.3),talk=.4+.25*math.sin(t*3.6)+.35*e(t,TS+.1,TS+.4),eyes=.25+.75*e(t,TS+.05,TS+.35)))
     elif t<217.35:
-        p,r=slide(t); blend(a,t,lambda b:lie(b,t,car.at(p),R@ry(r)),lambda b:sit(b,t,G,R,nod=.35,wing=(-.15,-.90),flick=(0,.30)),sm((t-TS-1.10)/.62))
+        p,r=slide(t); blend(a,t,lambda b:lie(b,t,car.at(p),R@ry(r)),lambda b:sit(b,t,G,R,nod=.35,wing=(.20,-.90),flick=(0,.30)),sm((t-TS-1.10)/.62))
     elif t<CUT[6]:
         w=e(t,HO+1.15,HO+1.5); th=e(t,TH+1.25,TH+2.1)*(1-w)     # thank you -> a tired smile; "protect me" -> his eyes open
         tn=.95*e(t,228.6,229.5); f=fc(smile=.75*th,worry=lp(.55,.25,th)+.40*e(t,227.9,228.2)+.35*w,talk=lp(.42+.22*math.sin(t*3.9),.05,max(th,w))+.60*e(t,227.95,228.35),eyes=lp(lp(.30,.12,th),1.,w),wide=w,brow=.6*w,look=(0,0))
-        sit(a,t,G,R,f=f,nod=lp(lp(.35,-.05,th),-.12,w),turn=tn,breath=lp(1.,.25,w),hands=.0+.9*e(t,228.2,228.9),up=w,wing=(-.15+.03*math.sin(t*1.2),-.90+.05*math.sin(t*3.9)*(1-w)-.10*w),flick=(.03*nz(t,71,1.5),.30+.05*nz(t,72,1.7)))
+        sit(a,t,G,R,f=f,nod=lp(lp(.35,-.05,th),-.12,w),turn=tn,breath=lp(1.,.25,w),hands=.0+.9*e(t,228.2,228.9),up=w,wing=(.20+.03*math.sin(t*1.2),-.90+.05*math.sin(t*3.9)*(1-w)-.10*w),flick=(.03*nz(t,71,1.5),.30+.05*nz(t,72,1.7)))
     elif t<CUT[7]:
-        sit(a,t,G,R,nod=0,turn=keys(t,(230.5,1.30),(231.75,1.32),(232.45,-.42),(233.4,-.50))+.03*math.sin(t*3),hands=1,up=1,wing=(-.18,-1.0+.03*math.sin(t*2)),flick=(0,.3),f=fc(smile=0,worry=.95,talk=.62+.06*math.sin(t*5),eyes=1,wide=1))
+        sit(a,t,G,R,nod=0,turn=keys(t,(230.5,1.30),(231.75,1.32),(232.45,-.42),(233.4,-.50))+.03*math.sin(t*3),hands=1,up=1,wing=(.18,-1.0+.03*math.sin(t*2)),flick=(0,.3),f=fc(smile=0,worry=.95,talk=.62+.06*math.sin(t*5),eyes=1,wide=1))
     elif t<CUT[8]:
         sg=e(t,233.7,234.3)*(1-e(t,234.6,235.2)); lk=e(t,234.9,235.8); sm_=e(t,235.9,236.8); th=e(t,236.9,237.35)
-        sit(a,t,G,R,f=fc(smile=.95*sm_,worry=.6*(1-lk),talk=.40*sg+.05,eyes=lp(1.,.12,sg)*(1-.15*sm_)+0.,look=(0,.6*lk*(1-th)),brow=.35*lk),nod=.42*sg-.48*lk*(1-.75*th),turn=.10*lk*(1-th),breath=.5+1.6*sg,hands=1-0*th,up=1-sg,thumb=th,wing=(-.15+.04*math.sin(t*1.3),-.90+.14*sg-.12*sm_+.03*math.sin(t*2.4)),flick=(0,.30*(1-.7*sm_)))
+        sit(a,t,G,R,f=fc(smile=.95*sm_,worry=.6*(1-lk),talk=.40*sg+.05,eyes=lp(1.,.12,sg)*(1-.15*sm_)+0.,look=(0,.6*lk*(1-th)),brow=.35*lk),nod=.42*sg-.48*lk*(1-.75*th),turn=.10*lk*(1-th),breath=.5+1.6*sg,hands=1-0*th,up=1-sg,thumb=th,wing=(.20+.04*math.sin(t*1.3),-.90+.14*sg-.12*sm_+.03*math.sin(t*2.4)),flick=(0,.30*(1-.7*sm_)))
     else:
         o=e(t,238.2,240.0); stand(a,t,V((G.x+.55,G.y-1.55,-.02)),R@rz(-.25),f=fc(smile=.7,eyes=.8,look=(0,.5)),open_=o,nod=-.30*e(t,238.1,239.),arms=.85*o)
 def pose(t,c,ft):

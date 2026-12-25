@@ -88,11 +88,13 @@ class Angel(Man):
         op=cl(wing[2]) if len(wing)>2 else 0.; dt=t-s.wl[0] if s.wl else 0.; ok=1e-4<abs(dt)<.12
         s.pose(t,p,R,rot,L,Rr,lL,lR,grip,pelvis,face_ or face(t,smile=.3,seed=3),spread,thumb,flat); D=s.D['Bip01 Spine2']; H=s.H['Bip01 Spine2']
         for i,(w,q) in enumerate(s.wg):
-            a,b=wing[0],wing[1]+flick[i]; X=D@rz(q*a)@rx(q*b)@ry(-.10); place(w,H+D@(s.sp-s.hb+V((0,-q*.045,0))),X)
+            a,b=wing[0],wing[1]+flick[i]; X=D@rz(q*a)@rx(q*b)@ry(-.10); bk=.045*cl(-b); place(w,H+D@(s.sp-s.hb+V((-bk,-q*.045,0))),X)
             vb=(b-s.wl[1][i])/dt if ok else 0.; va=(a-s.wl[2][i])/dt if ok else 0.; oo=cl(op+.05*op*math.sin(t*2.1+i)); fx=max(-1.1,min(1.1,.10*vb+.10*va+.10*nz(t,170+i,2.2))); g_=.55+.25*nz(t,176+i,.8)          # the tips stay behind when he flaps, and the wind is always in the feathers
             for n,v_ in (('half',1-abs(2*oo-1)),('open',max(0,2*oo-1)),('flex',fx),('r1',g_*math.sin(t*11.3+i*1.7)),('r2',g_*math.sin(t*7.9+i*2.3+1))): kb=s.wk[i][n]; kb.value=v_; kb.keyframe_insert('value',frame=F[0])
         s.wl=(t,[wing[1]+flick[i] for i in (0,1)],[wing[0]]*2)
-        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; place(s.halo,h+Dh@V((-.02,0,.335+.012*math.sin(t*3))),Dh@rx(.12+halo[0])@ry(-.10+halo[1])@rz(t))
+        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; hp=h+Dh@V((.0,0,.335+.012*math.sin(t*3))); need=(s.sp-s.hb).x+.215-(D.transposed()@(hp-H)).x          # raised wings stand right behind his head: the halo keeps in front of them
+        if need>0: hp=hp+D@V((min(need,.15)*sm((-min(wing[1]+flick[0],wing[1]+flick[1])-.15)/.45),0,0))
+        place(s.halo,hp,Dh@rx(.12+halo[0])@ry(-.10+halo[1])@rz(t))
 
 ROOF=1.47
 def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.):

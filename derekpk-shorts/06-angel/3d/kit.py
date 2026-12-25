@@ -32,13 +32,14 @@ def mesh(name,v,f,m=None,uv=None,smooth=False):
     if m: d.materials.append(m)
     if smooth: d.shade_smooth()
     return o
-def pbr(name,folder,scale,**k):
+def pbr(name,folder,scale,relief=1.,**k):
     """a Poly Haven surface laid over the world, one tile every `scale` metres"""
     m=mat(name,**k); nt=m.node_tree; N=nt.nodes; p=bsdf(m); g=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeVectorMath'); s.operation='SCALE'; s.inputs['Scale'].default_value=1/scale; nt.links.new(g.outputs['Position'],s.inputs[0]); r={}
     for f,cs in (('Diffuse','sRGB'),('Rough','Non-Color'),('nor_gl','Non-Color')):
         if os.path.exists(A+f'ph/{folder}/{f}.jpg'): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(A+f'ph/{folder}/{f}.jpg',check_existing=True); i.image.colorspace_settings.name=cs; nt.links.new(s.outputs[0],i.inputs[0]); r[f]=i.outputs[0]
     nt.links.new(r['Diffuse'],p.inputs['Base Color']); nt.links.new(r['Rough'],p.inputs['Roughness'])
-    q=N.new('ShaderNodeNormalMap'); nt.links.new(r['nor_gl'],q.inputs['Color']); nt.links.new(q.outputs[0],p.inputs['Normal']); return m,r,g
+    q=N.new('ShaderNodeNormalMap'); nt.links.new(r['nor_gl'],q.inputs['Color']); q.space='WORLD'             # the ground has no UV map: in tangent space every little square got its own direction and the snow looked like a chessboard
+    sb=N.new('ShaderNodeVectorMath'); sb.operation='SUBTRACT'; nt.links.new(q.outputs[0],sb.inputs[0]); sb.inputs[1].default_value=(0,0,1); ad=N.new('ShaderNodeVectorMath'); ad.operation='MULTIPLY_ADD'; nt.links.new(sb.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=(relief,relief,.0); nt.links.new(g.outputs['Normal'],ad.inputs[2]); nz_=N.new('ShaderNodeVectorMath'); nz_.operation='NORMALIZE'; nt.links.new(ad.outputs[0],nz_.inputs[0]); nt.links.new(nz_.outputs[0],p.inputs['Normal']); return m,r,g
 def nodes(m): return m.node_tree.nodes,m.node_tree.links
 # ---- models
 def drop_anim(o): o.animation_data_clear()
@@ -223,8 +224,9 @@ class Man:
 nq=lambda x,y,z:noise.noise(V((x,y,z)),noise_basis='PERLIN_NEW')          # the smooth kind: the old one shows a square grid when the sun is low
 def height(x,y):
     a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*nq(x*.13,y*.2,1.3)+.075*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.04*nq(x*.93-y*1.21,y*.93+x*1.21,7.61)); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035*(1-sm((a-4.05)/.35))
+SNOW=float(os.environ.get('SNOW','3'))
 def snow_mat():
-    m,r,g=pbr('snow','snow_02',3.2); p=bsdf(m); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color']); return m
+    m,r,g=pbr('snow','snow_02',3.2,relief=SNOW); p=bsdf(m); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color']); return m
 def road_mat():
     m,r,g=pbr('road','asphalt_02',3.0); N,L=nodes(m); p=bsdf(m); sep=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sep.inputs[0])
     def mth(op,a,b=None,c=None):
@@ -262,6 +264,11 @@ def forest(x0,x1,seed=1,near=8.5,dens=1.,far=46,skip=None):
 def soft_edge(o,g=.35,s=.12):
     """with a low sun a coarse mesh throws square shadows on itself: these two settings of Cycles smooth them"""
     o.cycles.shadow_terminator_geometry_offset=g; o.cycles.shadow_terminator_offset=s
+    su=bpy.data.objects.get('sun')
+    if su:                                                 # and the snow throws no sun shadow on itself at all (in full HD the squares were still there); trees, cars and people still do
+        c=su.light_linking.blocker_collection
+        if not c: c=su.light_linking.blocker_collection=bpy.data.collections.new('noself')
+        c.objects.link(o); c.collection_objects[len(c.objects)-1].light_linking.link_state='EXCLUDE'
 def ground(x0,x1,half=95,road=True,hole=None):
     ys=np.concatenate([-np.geomspace(1,half-3.4,80)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,80)+3.0]); xs=np.arange(x0,x1+.1,.5); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
