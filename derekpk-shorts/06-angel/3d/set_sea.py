@@ -205,7 +205,7 @@ CUTS=[
  # the hole
  Shot(f2s(145.85),f2s(147.85),lambda t,f:dict(p=at(t,keys(f,(145.85,(5.5,-10.5,1.5)),(147.85,(2.6,-8.2,.6)))),to=at(t,keys(f,(145.85,(.6,0,-.4)),(147.85,(-.2,0,-.5)))),lens=22,f=9,focus=9,hand=.4),nocab=2),
  # inside he floats a little
- Shot(f2s(147.85),f2s(148.80),lambda t,f:dict(p=car.at((.60,.05,1.17)),to=car.at((-.5,.30,1.12)),lens=25,f=9,focus=1.,hand=.3),front=1,inside=1,fly=1,look=dict(exposure=.1)),
+ Shot(f2s(147.85),f2s(148.80),lambda t,f:dict(p=car.at((.60,.10,1.215)),to=car.at((-.5,.29,1.17)),lens=30,f=9,focus=.9,hand=.3),front=1,inside=1,fly=1,cy=-.12,look=dict(exposure=.1)),
  # and lands on the other side
  Shot(f2s(148.80),f2s(149.95),lambda t,f:dict(p=(735.,1.7,.55),to=(X(t),LANE,.9+carz(X(t))),lens=22,f=8,focus=max(4,(V((735,1.7,.5))-V((X(t),LANE,1))).length),hand=.4,shake=1.2*hit(t,X_(720.6)))),
  # everything together in one wave; it stops at the end of the bridge

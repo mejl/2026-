@@ -191,8 +191,9 @@ class Man:
         """o follows a bone; M: its place in person space when he stands in the rest pose, seen from the bone"""
         o.parent=s.root; s.att.append((o,bone,M))
 # ---- the road in the winter forest
+nq=lambda x,y,z:noise.noise(V((x,y,z)),noise_basis='PERLIN_NEW')          # the smooth kind: the old one shows a square grid when the sun is low
 def height(x,y):
-    a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*noise.noise(V((x*.13,y*.2,1.3)))+.10*noise.noise(V((x*.9,y*.9,4)))); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035*(1-sm((a-4.05)/.35))
+    a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*nq(x*.13,y*.2,1.3)+.075*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.04*nq(x*.93-y*1.21,y*.93+x*1.21,7.61)); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035*(1-sm((a-4.05)/.35))
 def snow_mat():
     m,r,g=pbr('snow','snow_02',3.2); p=bsdf(m); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color']); return m
 def road_mat():
@@ -229,8 +230,11 @@ def forest(x0,x1,seed=1,near=8.5,dens=1.,far=46,skip=None):
         q=r.choice((-1,1)); y=q*(near+(far-near)*r.random()**1.5); x=r.uniform(x0,x1)
         if skip and skip(x,y): continue
         s=r.uniform(.55,1.15)*(.75 if abs(y)<11 else 1); o=link(bpy.data.objects.new('tree',r.choice(T).data)); o.location=(x,y,height(x,y)-.22-.50*s); o.rotation_euler=(r.uniform(-.04,.04),r.uniform(-.04,.04),r.uniform(0,6.28)); o.scale=(s,s,s*r.uniform(.95,1.2))
+def soft_edge(o,g=.35,s=.12):
+    """with a low sun a coarse mesh throws square shadows on itself: these two settings of Cycles smooth them"""
+    o.cycles.shadow_terminator_geometry_offset=g; o.cycles.shadow_terminator_offset=s
 def ground(x0,x1,half=95,road=True,hole=None):
-    ys=np.concatenate([-np.geomspace(1,half-3.4,46)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,46)+3.0]); xs=np.arange(x0,x1+.1,.8); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True)
+    ys=np.concatenate([-np.geomspace(1,half-3.4,80)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,80)+3.0]); xs=np.arange(x0,x1+.1,.5); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return o
 def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.011,free=1.65,fx=None):
@@ -321,9 +325,9 @@ def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,s
     return r
 def field(x0,x1,half=230,road=True,amp=1.):
     """open snowy fields"""
-    ys=np.concatenate([-np.geomspace(1,half-3.4,42)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,42)+3.0]); xs=np.arange(x0,x1+.1,1.6)
-    def hh(x,y): a=abs(y); return -.035*(1-sm((a-4.05)/.35))+(0 if a<4.05 else sm((a-4.05)/2.3)*(.30+.22*noise.noise(V((x*.13,y*.2,1.3)))+.07*noise.noise(V((x*.9,y*.9,4))))+amp*max(0,a-8)*.012*(1+1.2*noise.noise(V((x*.012,y*.012,9)))))
-    v=[(x,y,hh(x,y)) for x in xs for y in ys]; m=len(ys); o=mesh('snowground',v,[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)],snow_mat(),smooth=True)
+    ys=np.concatenate([-np.geomspace(1,half-3.4,84)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,84)+3.0]); xs=np.arange(x0,x1+.1,.75)
+    def hh(x,y): a=abs(y); return -.035*(1-sm((a-4.05)/.35))+(0 if a<4.05 else sm((a-4.05)/2.3)*(.30+.22*nq(x*.13,y*.2,1.3)+.055*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.03*nq(x*.93-y*1.21,y*.93+x*1.21,7.61))+amp*max(0,a-8)*.012*(1+1.2*noise.noise(V((x*.012,y*.012,9)))))
+    v=[(x,y,hh(x,y)) for x in xs for y in ys]; m=len(ys); o=mesh('snowground',v,[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)],snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return hh
 def box(name,size,loc,m,parent=None,rot=None):

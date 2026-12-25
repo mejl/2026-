@@ -14,10 +14,10 @@ fallwhistle(5.07,-4,0,.8); crash(5.07,4,0,1.8,'stone',4); put(5.07,clang,3,0,rev
 # ---- forest 6 - 38.8
 put(6.,drive(3.,260,300),-15,0); whoosh(8.95,-8,0,0,d=1.4)
 # trees that go down like dominoes, one on every half beat (the last one alone, seen through the back window)
-for i,(q,p) in enumerate(zip(E['f_tree'],(-.4,.4,-.2,.3,-.3,.1))):
-    one=i==len(E['f_tree'])-1; k=0 if one or i==0 else -4
+for i,(q,p) in enumerate(zip(E['f_tree'],(-.5,.5,-.4,.5,-.3,.4,-.4,.4,-.2,.3,-.3,.1))):
+    one=i==len(E['f_tree'])-1; k=0 if one or i==0 else -4-3.*(i<5)
     if one or i==0: put(q-1.05,smp('metalwood/wood_squeak_01',.45),-5,p)
-    put(q-.45,smp(f'metalwood/wood_cracking_0{1+i%4}',.6+.04*i),-2+k*.5,p); whoosh(q-.05,-4+k*.5,p,p,d=.6,f0=200,f1=900); crash(q,2.5 if one else 1.+.4*i,p,1.4,'wood',2 if not one else 3)
+    put(q-.45,smp(f'metalwood/wood_cracking_0{1+i%4}',.6+.04*i),-2+k*.5,p); whoosh(q-.05,-4+k*.5,p,p,d=.6,f0=200,f1=900); crash(q,2.5 if one else -4.+.9*i if i<6 else 1.+.4*(i-6),p,1.4,'wood',2 if not one else 3)
 rumble(14.5,E['f_burst'][0],-1,105,.6,3.2,.7,0); whoosh(15.6,-3,.8,-.5,d=1.1,f0=90,f1=420); [put(q,syn_boom(.6,80,45),-4,0) for q in beats(16.,21.2,2)]
 crash(E['f_burst'][0],5,0,2.2,'snow',4.5); put(E['f_burst'][0],norm(sweepnoise(1.8,K((0,3000),(1,500)),1.,lambda u:np.exp(-u*3.2))),1,0,rev=.3)
 D_=E['f_drop']; fallwhistle(D_[0],-3,.2,1.1)
@@ -27,7 +27,7 @@ for i,(q,m,b,p) in enumerate(zip(D_,('wood','metal','stone','metal','metal','met
     if i in (1,3,4,5): put(q,syn_clang((330,520,240,96)[(1,3,4,5).index(i)],1.6+1.0*(i==5)),0,p)
     if i==7: [put(q+.05+.09*j,smp(f'glass_0{j+1}',.9),0,p+.1*j) for j in range(5)]
     if i==9: put(q,clang,2.5,p)
-put(30.7,syn_jingle(5.6),-9,-.6,.8,rev=.3); whoosh(32.6,-3,-.3,.3,d=1.3,f0=200,f1=1300); q=E['f_sleigh'][0]; crash(q,3,.1,1.3,'wood',3); put(q+.02,smp('metalwood/metal_falling_01',.8),-5,.2); crash(E['f_sleigh'][1],-2,.1,.7,'snow',1); whoosh(35.4,-1,.1,.7,d=1.2,f0=300,f1=2400); put(36.45,syn_jingle(2.),-10,.4,.9)
+put(30.7,syn_jingle(5.6),-9,-.6,.8,rev=.3); whoosh(32.6,-3,-.3,.3,d=1.3,f0=200,f1=1300); q=E['f_sleigh'][0]; crash(q,3,.1,1.3,'wood',3); put(q+.02,smp('metalwood/metal_falling_01',.8),-5,.2); crash(E['f_sleigh'][1],-2,.1,.7,'snow',1); whoosh(35.4,-1,.1,.7,d=1.2,f0=300,f1=2400); put(36.45,syn_jingle(2.2),-7,-.3,.2); whoosh(38.02,2.5,-.2,.6,d=1.4,f0=240,f1=2000); put(37.95,syn_boom(.7,70,40),-5,0)
 # ---- the open road 38.8 - 78.1
 truck=lambda d,s=1.:norm(np.tanh(sum(sum(np.sin(2*np.pi*f*s*k*T(d))/k**.7 for k in range(1,10)) for f in (185,233,277))*.3)*np.clip(T(d)/.03,0,1)*np.clip((d-T(d))/.1,0,1))
 put(39.2,truck(.35),-3,-.1,rev=.3); put(39.7,truck(1.1),0,-.1,0,rev=.3); put(40.0,norm(sweepnoise(1.1,K((0,1500),(.5,1900),(1,1200)),.16,ad(.1,.3))),-6,-.2)
@@ -65,7 +65,7 @@ for i,q in enumerate(E['s_can']): p=(-.6,-.3,-.7,-.4)[i]; put(q-.42,smp(('bang/c
 for i,q in enumerate(E['s_ten']): p=.6*(-1)**(i+1); whoosh(q-.05,1,p*1.3,0,d=.8,f0=110,f1=700); put(q,smp('water/slime_10',.6),3,p*.5); crash(q,3.5,p*.4,1.6,'stone',3.5); splash(q+.1,-2,p)
 q=E['s_sub'][0]; crash(q,4,-.1,1.8,'metal',4); put(q,syn_clang(88,3.),2,-.1,rev=.4); splash(q+.08,1,.2); [put(q+.75+.9*i,syn_ping(1180),-3-2*i,-.2,rev=.8) for i in range(2)]
 q=E['s_duk'][0]; put(q-.9,syn_quack(.36,560),1,.7,.4,rev=.25); put(q-.45,syn_quack(.36,560),2,.5,.2,rev=.25); splash(q,2.5,.2,.6,2.5); put(q+.05,smp('spring_01',.7),-2,.1); put(q+.45,syn_quack(.5,430),2.5,0,-.4,rev=.25)
-put(141.1,smp('metalwood/wood_squeak_01',.22),0,-.3,rev=.5); put(141.9,smp('metalwood/metal_open_01',.35),0,-.2,rev=.5); put(143.0,syn_whoosh(1.1,90,600,.93),1,0,at=.1); q=E['s_top'][0]; crash(q,6,0,2.6,'metal',5.5); put(q,syn_clang(70,3.4),4,0,rev=.4); crash(q+.45,2,.3,1.2,'stone',1); splash(q+.6,2,-.4,.5,0)
+q=E['s_top'][0]; put(q-2.93,smp('metalwood/wood_squeak_01',.22),0,-.3,rev=.5); put(q-2.13,smp('metalwood/metal_open_01',.35),0,-.2,rev=.5); put(q-1.03,syn_whoosh(1.1,90,600,.93),1,0,at=.1); crash(q,6,0,2.6,'metal',5.5); put(q,syn_clang(70,3.4),4,0,rev=.4); crash(q+.45,2,.3,1.2,'stone',1); splash(q+.6,2,-.4,.5,0)
 put(145.85,drive(.9,300,900),-4,-.3,.2); put(146.27,syn_whoosh(3.0,160,900,.5),0,-.2,.2,rev=.4); put(146.9,syn_whale(2.6,230),1,0,rev=.7); put(148.0,syn_shimmer(1.4),-11,0,rev=.5); q=E['s_land'][0]; crash(q,3,0,1.3,'stone',3); put(q+.03,smp('spring_05',.75),0,0)
 q=E['s_wav'][0]; put(q-1.95,norm(sweepnoise(2.6,K((0,180),(.7,900),(1,2600)),1.3,lambda u:np.where(u<.75,(u/.75)**1.7,np.exp(-(u-.75)*11)))),7,0,at=0,duck=4); splash(q,4,0,.45,3); put(q+.1,norm(bp(ns(1.3),2500,12000)*np.exp(-T(1.3)*3.)),-7,0)
 # ---- the quiet part 152.5 - 180.7

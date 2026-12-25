@@ -6,6 +6,22 @@ TT=bt(130.0); XC=X(TT)-3.6                 # the train crosses just behind him
 PL=64.6                                   # the jet is right above him
 HB=.45262; MET=[(69.8+HB*i,(1,-1,-1,1)[i%4]) for i in range(18)]        # meteors: one on every half beat, left, right, left...
 UF=79.4
+def shutdoor(h):
+    """the plane model stands at the airport with its stairs out and the front door open: the stairs go, the door is shut"""
+    import bmesh; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    bpy.context.view_layer.update()
+    for o in parts(h):
+        if not any(s.material and s.material.name=='DefaultWhite' for s in o.material_slots): continue
+        w=np.array([o.matrix_world@v.co for v in o.data.vertices])*(-1,-1,1)
+        if w[:,1].min()>-1.95: continue
+        e=np.array([d.vertices[:] for d in o.data.edges]); k=np.unique((w*500).round().astype(int),axis=0,return_inverse=True)[1].ravel(); n=k.max()+1; c=connected_components(coo_matrix((np.ones(len(e)),(k[e[:,0]],k[e[:,1]])),shape=(n,n)))[1][k]; kill=np.zeros(len(w),bool); inv=o.matrix_world.to_3x3().inverted()
+        for q in range(c.max()+1):
+            m=c==q; a,b=w[m].min(0),w[m].max(0)
+            if a[0]>-13.2 and b[0]<-11.4 and a[1]<-2.05 and b[1]<1.6: kill|=m
+            elif -14.1<a[0]<-13.7 and b[0]<-12.6 and b[1]<-1.8 and a[2]<-3.4:                     # the door
+                for i in np.nonzero(m)[0]: o.data.vertices[i].co+=inv@V((-1.07,-.20,0))
+        if kill.any():
+            bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.verts[i] for i in np.nonzero(kill)[0]],context='VERTS'); bm.to_mesh(o.data); bm.free(); print('stairs gone',o.name,int(kill.sum()))
 def build():
     global car,man,O,ang
     reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
@@ -17,8 +33,9 @@ def build():
     O['truck']=load('7457a672',scale=1.); tint(O['truck'],.50,.78); bark=mat('bark',(.10,.065,.04),.95); cut=mat('cut',(.55,.36,.18),.8); O['log']=[]; r=random.Random(3)
     for i in range(11): h=empty('log'); a=.17+.07*r.random(); L_=3.0+2.0*r.random(); log_(a,L_,h,seed=i); O['log'].append((h,a,r.random(),r.random(),r.random()))
     O['tsnow']=Cloud(26,P,seed=4)
+    xs_=np.linspace(0,1,40); ys_=np.linspace(-1,1,30); rx0=X(TM)+17.; prof=lambda u:1.25*sm(u/.80)*(1-sm((u-.86)/.14)); v=[(rx0+10.5-u*11.5,1.55+w*2.25*(1+.06*noise.noise(V((u*5,w,2.)))),prof(u)*(1-abs(w)**3.2)*(1+.12*noise.noise(V((u*7,w*4,5.))))-.03) for u in xs_ for w in ys_]; mesh('ramp',v,[(i*30+j,(i+1)*30+j,(i+1)*30+j+1,i*30+j+1) for i in range(39) for j in range(29)],snow_mat(),smooth=True)
     # the jet
-    O['jet']=load('28e20104',scale=1.32,turn=pi,ground=False)
+    O['jet']=load('28e20104',scale=1.32,turn=pi,ground=False); shutdoor(O['jet'])
     for m in bpy.data.materials:
         if m.name=='DefaultWhite' and m.node_tree:
             for n in m.node_tree.nodes:
@@ -100,7 +117,7 @@ def pathy(t):
     """he steers with the music: that is what saves him from the meteors"""
     k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return -k*1.45*math.cos((t-MET[0][0])/HB*pi/2)
 def truck(t,cam,up=0.):
-    q=t-TM; k=cl((q+.85)/1.7); z=2.75+2.35*max(0,1-(q/.85)**2) if abs(q)<.85 else 0; roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-1.0,-1.0),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,(z if abs(q)<.85 else 2.62)+up)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
+    q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,z+up)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
     for j,(l,a,r1,r2,r3) in enumerate(O['log']):
         # logs fall out and hop towards him, one on every beat, always just over the roof or just beside it
         T=TM+.9+j*.263; d=t-T; hop=2.55 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.3 if j%4==1 else -2.9)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; b_=math.exp(-((x-cam[0])/2.6)**2)*cl(2.5-abs(yy-cam[1])*.3); zz+=b_*max(0,cam[2]+1.75-zz); on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
@@ -173,7 +190,7 @@ CUTS=[
  # the jet comes down behind him
  Shot(61.40,64.00,lambda t,f:dict(p=at(t,keys(t,(61.4,(11.5,-2.2,.55)),(64.,(9.6,-1.4,.5)))),to=at(t,keys(t,(61.4,(-6,.4,3.4)),(64.,(-1.5,.2,3.9)))),lens=30,f=8,focus=9,hand=.5,shake=keys(t,(61.4,.1),(64.,1.1)))),
  # from the side: the belly one centimetre over the roof, an engine on each side
- Shot(64.00,66.70,lambda t,f:dict(p=at(t,keys(t,(64.,(7.0,-4.4,.50)),(66.7,(8.4,-4.8,.60)))),to=at(t,keys(t,(64.,(-1.2,.3,1.9)),(65.4,(-.6,.3,2.2)),(66.7,(2.4,.3,2.6)))),lens=25,f=8,focus=7,hand=.5,shake=.8)),
+ Shot(64.00,66.70,lambda t,f:dict(p=at(t,keys(t,(64.,(6.6,-5.55,.42)),(65.4,(7.3,-5.6,.50)),(66.7,(8.0,-5.75,.95)))),to=at(t,keys(t,(64.,(-1.2,.3,1.9)),(65.4,(-.6,.3,2.2)),(66.7,(2.4,.3,2.6)))),lens=25,f=8,focus=7,hand=.5,shake=.8)),
  # the crossing: the train is as close as a train can be
  Shot(66.70,69.90,lambda t,f:dict(p=at(t,keys(t,(66.7,(8.6,-3.0,.85)),(68.6,(7.2,-3.2,.95)),(69.9,(8.4,-2.9,.9)))),to=at(t,keys(t,(66.7,(-1.5,1.6,1.35)),(TT,(-1.5,1.0,1.5)),(69.9,(-3.,.2,1.5)))),lens=24,f=8,focus=8,hand=.5,shake=1.8*hit(t,(TT,1.5),(TT+.3,1.))),nojet=1),
  # meteors: he swings left and right with the music
@@ -190,9 +207,9 @@ CUTS=[
  # inside: he prays again. A cow looks in through the side window
  Shot(88.30,92.50,lambda t,f:dict(p=car.at(keys(t,(88.3,(.61,.06,1.17)),(92.5,(.55,.04,1.13)))),to=car.at((-.26,.10,1.135)),lens=26,f=5.6,focus=.80,hand=.25,shake=.25),front=1,inside=1,cowin=1,cy=-.34,bow=.45,look=dict(exposure=-.30),pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
 # ---- the same moments again, much later in the film: now we see who did it
- Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(4.4,-2.6,1.5)),(162.3,(3.6,-3.2,1.9))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=.1)),
- Memory(166.36,168.22,TM-.27,TM+.29,lambda t,f:dict(p=at(t,keys(f,(166.36,(3.9,-2.5,1.85)),(168.22,(3.1,-3.1,2.05)))),to=at(t,(-.2,.05,2.75)),lens=22,f=8,focus=4.4,hand=.3,shake=.3),'truck',look=dict(exposure=.1)),
- Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(2.9,-1.7,2.15)),(169.92,(2.2,-2.2,2.2)))),to=at(t,(-.35,.0,1.95)),lens=25,f=8,focus=3.0,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
+ Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(3.0,1.7,.5)),(162.3,(2.5,2.2,1.1))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=.1)),
+ Memory(166.36,168.22,TM-.27,TM+.29,lambda t,f:dict(p=at(t,keys(f,(166.36,(3.0,-1.9,1.75)),(168.22,(2.2,-2.4,1.95)))),to=at(t,(-.2,.05,2.85)),lens=22,f=8,focus=3.5,hand=.3,shake=.3),'truck',look=dict(exposure=.1)),
+ Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(1.5,-2.5,1.66)),(169.92,(.5,-2.2,1.86)))),to=at(t,keys(f,(168.22,(.0,.0,2.0)),(169.92,(-.35,.0,1.98)))),lens=keys(f,(168.22,24.),(169.92,29.)),f=8,focus=2.5,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
 ]
 TIME=fit(38.84,53.3,78.10,92.5,[TT]+[m[0] for m in MET]+[83.02])
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'),TIME)

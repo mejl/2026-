@@ -159,7 +159,7 @@ def stuff(t,cam):
     # the gingerbread man waddles after them all
     on=92.<t<116; w=sm(VEL(t)/6.); bow=e(t,104.2,107.8)*(1-e(t,113.2,114.4))
     for i,g in enumerate(O['ging']):
-        gx=X(t)-keys(t,(92,60.),(95.,33.),(97.8,24.),(101.5,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(-1.3 if i==0 else 5.2),.05),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
+        gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-4.7),(101.4,-1.3)) if i==0 else keys(t,(99.6,7.2),(101.4,5.2))),.05),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
 def crib(t):
     # the feather swings from side to side like a real one, slower and lower, and lies still in the straw; the lantern swings and flickers
     c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.52,c[1]-.52,.93)); p=land+V((.62*math.sin(ph)*dc+.25*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
@@ -200,7 +200,7 @@ CUTS=[
  # inside: teeth in the back window
  Shot(92.25,94.75,lambda t,f:dict(p=car.at((.60,.50,1.23)),to=car.at((-.62,-.12,1.15)),lens=27,f=13.,focus=.95,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.10),
  # the giant ball and the gingerbread man
- Shot(94.75,98.45,lambda t,f:dict(p=at(t,keys(t,(94.75,(13.0,4.4,3.4)),(98.45,(8.6,3.7,2.0)))),to=at(t,keys(t,(94.75,(-2,-.2,1.6)),(98.45,(-3.,.1,2.)))),lens=26,f=8,focus=11.,hand=.5,shake=.5*thud(t))),
+ Shot(94.75,98.45,lambda t,f:dict(p=at(t,keys(t,(94.75,(9.5,1.6,10.5)),(96.4,(9.0,1.4,8.6)),(98.45,(8.4,3.2,2.0)))),to=at(t,keys(t,(94.75,(-3.2,.6,.4)),(96.4,(-1.2,.5,.6)),(98.45,(-3.,.3,2.1)))),lens=24,f=8,focus=11.,hand=.5,shake=.5*thud(t))),
  # warm light falls on the car, he stops
  Shot(98.45,101.15,lambda t,f:dict(p=(XS+7.2,LANE-2.6,1.0),to=(X(t)+.3,LANE+.3,1.25),lens=30,f=4.,focus=max(3.,(V((XS+7.2,LANE-2.6,1.))-V((X(t)+1.5,LANE,1.))).length),hand=.35,shake=.3*thud(t)*(1-e(t,99,100.5)))),
  # one bright star, way up high
