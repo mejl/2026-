@@ -34,11 +34,12 @@ class Shot:
     def __init__(s,a,b,cam,warp=None,**k): s.a,s.b,s.cam,s.warp,s.k=a,b,cam,warp or (lambda t:t),k
 def main(build,pose,cuts,look={},time=None):
     f2s,s2f=time[:2] if time else (lambda t:t,lambda t:t)
-    ar=sys.argv; out=ar[1]; which=[i for i in range(len(cuts)) if 'film' not in cuts[i].k] if len(ar)<3 or ar[2]=='all' else [i for i in range(len(cuts)) if 'film' in cuts[i].k] if ar[2]=='mem' else [int(x) for x in ar[2].split(',')]; step=int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
+    ar=sys.argv; out=ar[1]; which=[i for i in range(len(cuts)) if 'film' not in cuts[i].k] if len(ar)<3 or ar[2]=='all' else [i for i in range(len(cuts)) if 'film' in cuts[i].k] if ar[2]=='mem' else [int(x) for x in ar[2].split(',')]; only={int(x) for x in open(ar[3][1:]).read().split()} if len(ar)>3 and ar[3][0]=='@' else None; step=1 if only is not None else int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
     for i in which:
         c=cuts[i]; fa,fb=c.k.get('film') or (s2f(c.a),s2f(c.b)); fr=[f for f in range(math.ceil(fa*FPS-1e-6),math.ceil(fb*FPS-1e-6))]
         if step<0: fr=[fr[int(len(fr)*(q+.5)/-step)] for q in range(-step)]          # a few pictures spread over the shot
         elif step>1: fr=sorted(set(fr[::step])|{fr[-1]})      # the pictures in between come from tween.py
+        if only is not None: fr=[f for f in fr if f in only]          # step = @file: only the pictures named in that file
         fr=[f for f in fr if not os.path.exists(f'{out}/{f:05d}.jpg')]
         if fr: jobs.append((i,fr))
     if not jobs: print('nothing to do'); return

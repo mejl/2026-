@@ -6,12 +6,11 @@ for f in range(a,b):
     p=have(f)
     if not p:
         p=f'{TW}/{f:05d}.jpg'
-        if not os.path.exists(p):
-            u,v=have(f-1),have(f+1)
-            if not u or not v: print('missing',f); p=L[-1] if L else None
-            else:
-                from tween import tween
-                Image.fromarray(tween(load(u),load(v))).save(p,quality=96)
+        u,v=have(f-1),have(f+1); mt=os.path.getmtime
+        if not u or not v: print('missing',f); p=L[-1] if L else None
+        elif not os.path.exists(p) or mt(p)<max(mt(u),mt(v)):          # also made anew when a neighbour is newer
+            from tween import tween
+            z,e,t=tween(load(u),load(v),why=True); Image.fromarray(z).save(p,quality=96); open(TW+'/score.txt','a').write(f'{f} {e:.2f} {t:.2f}\n')      # high score = torn, see hard.py
     L.append(p)
 if '--only' in sys.argv: sys.exit()
 TT=os.environ.get('TT','/tmp/claude-0/s/249187554767/scratchpad/3d/tt'); T0=7236; ti=['-framerate','30','-start_number',str(max(a,T0)),'-itsoffset',str(max(0,T0-a)/30),'-i',TT+'/%05d.png'] if b>T0 and os.path.exists(f'{TT}/{T0:05d}.png') else []; tail='format=yuv420p[v]' if not ti else "format=yuv420p[v0];[2:v]format=rgba[tt];[v0][tt]overlay=eof_action=pass:format=auto,format=yuv420p[v]"
