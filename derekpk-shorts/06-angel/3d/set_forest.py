@@ -1,4 +1,4 @@
-# verse 1: the forest road. 19.5 - 53.3 s. He sings, the world falls down behind him
+# verse 1: the forest road. Film 6.0 - 38.8 s (set time 19.5 - 53.3). He sings, the world falls down behind him
 from film import *
 V0=19.; SP=21.; X=lambda t:(t-V0)*SP; LANE=-1.9
 def build():
@@ -77,4 +77,6 @@ CUTS=[
  # inside: he sings to the windscreen while it takes off into the sky
  Shot(bt(96.5),53.3,lambda t,f:dict(p=car.at((-.42,-.02,1.21)),to=car.at((1.2,.25,1.10)),lens=24,f=5.6,focus=1.4,hand=.3),inside=1),
 ]
-if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.15))
+HITS=[24.263,27.42]+[bt(n) for n in (67,71,72,73,74,75,76,77.5,78.5,79.5,80.5)]+[48.42]
+TIME=fit(6.0,19.5,38.84,53.3,HITS)                     # film 6.0 - 38.84 s
+if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.15),TIME)

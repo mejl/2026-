@@ -12,12 +12,12 @@ class Driver(Man):
         if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.attach(s.hat,'Head',Matrix.Translation(V((-.004,0,.156)))@Matrix.Rotation(rad(-11),4,'Y'))
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
-        g=groove; sway=.05*g*math.sin(t*2*pi*.81)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))
+        g=groove; sway=.055*g*math.sin(t*2*pi*.552)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))
         sp=rx(sway*.6)@ry(-.12+bob*.25+pray*.10+.012*math.sin(t*1.7)); hd=rz(turn*.62+.04*nz(t,62,.8))@ry(.03+bob+nod*.75+pray*.56+.03*nz(t,63,1.2))@rx(-sway*1.3+.03*nz(t,64,.9))
         rot={'Pelvis':ry(-.24),'Spine':ry(.05)@rx(sway*.4),'Spine1':sp@ry(.16),'Spine2':ry(.09)@rx(sway*.3),'Neck':rz(turn*.38)@ry(.05+nod*.25+pray*.26),'Head':hd}
         nn=car.SN; u=V((0,1,0)); v=V((.423,0,.906)); W=[]; wheel=getattr(car,'turned',0)
         for q,a in ((1,rad(157)),(-1,rad(23))):
-            a-=wheel; d=(-u*math.cos(a)+v*math.sin(a)); tp=.014*max(0,math.sin(t*10.2+q))*tap; rim=car.SW-o+d*car.SR; W.append((rim+d*(.026+tp)+nn*(.082+tp),(-nn+d*.10).normalized(),-d,V((-.15,q*.75,-1))))
+            a-=wheel; d=(-u*math.cos(a)+v*math.sin(a)); tp=.014*max(0,math.sin(t*6.94+q))*tap; rim=car.SW-o+d*car.SR; W.append((rim+d*(.026+tp)+nn*(.082+tp),(-nn+d*.10).normalized(),-d,V((-.15,q*.75,-1))))
         P=[(V((.225+.006*nz(t,65,2),q*.021,1.335+.012*nz(t,66,1.5)+.014*g*beat)),V((.10,-q*.02,.99)),V((.02,-q,0)),V((.05,q*.95,-.75))) for q in (1,-1)]; L=mixp(W[0],P[0],sm(pray)); R=mixp(W[1],P[1],sm(pray))
         if one>0: R=mixp(R,(V((.33,-.30,.93)),V((.95,.12,-.25)),V((0,.25,-1)),V((-.5,-.8,-.4))),sm(one))
         if wave>0: L=mixp(L,(V((.20,.34,1.42)),V((.05,.25,1)).normalized(),V((1,-.1,0)),V((-.2,.9,-.6))),sm(wave))

@@ -67,7 +67,7 @@ def play(h,act=None,start=0,speed=1.,offset=0.):
 def copy(h,name):
     n=empty(name); m={}; 
     def rec(o,p):
-        q=o.copy(); link(q); q.parent=p; q.matrix_parent_inverse=o.matrix_parent_inverse.copy(); q.matrix_local=o.matrix_local.copy()
+        q=o.copy(); link(q); q.parent=p; q.matrix_parent_inverse=o.matrix_parent_inverse.copy(); q.matrix_basis=o.matrix_basis.copy()
         for c in o.children: rec(c,q)
     for c in h.children: rec(c,n)
     return n
@@ -333,3 +333,63 @@ class Blast:
         s.f.set(q if q<.9 else -1,cam,lambda i,qq,r:((x+(r[0]-.5)*2.6*z*(1-math.exp(-qq*7)),y+(r[1]-.5)*2.6*z*(1-math.exp(-qq*7)),h+(.3+2.6*r[2])*z*(1-math.exp(-qq*5))),z*(.5+1.5*(1-math.exp(-qq*8)))*(.6+.6*r[3]),cl(1-qq/(.30+.42*r[3]))))
         s.s.set(q if q<3.2 else -1,cam,lambda i,qq,r:((x+(r[0]-.5)*4*z*(1-math.exp(-qq*4))+drift[0]*qq,y+(r[1]-.5)*4*z*(1-math.exp(-qq*4)),h+(.4+4.2*r[2])*z*(1-math.exp(-qq*2.2))+.5*qq),z*(.6+2.2*(1-math.exp(-qq*3)))*(.6+.6*r[3]),cl((qq-.05)*7)*cl(1.1-qq/2.6)*.85))
         s.w.set(q if q<2 else -1,cam,spray((x,y,h),v=6*z,up=1.6*z,size=(.4*z,1.7*z),life=1.0,wide=1.3)); s.c.set(q if q<3 else -1,(x,y,h+.2),v=9*z,up=8*z)
+# ---- animals (Rocketbox, MIT) and the tornado
+class Beast:
+    """an animal that looks towards +X, feet at z=0. kick: legs paddle in the air"""
+    def __init__(s,path,name='beast',scale=1.):
+        b=set(bpy.data.objects); n=path; bpy.ops.import_scene.fbx(filepath=f'{RB}Animals/{n}/Export/{n}.fbx'); new=[o for o in bpy.data.objects if o not in b]; T=glob.glob(f'{RB}Animals/{n}/Textures/*_color.tga'); s.arm=next(o for o in new if o.type=='ARMATURE'); 
+        for o in new: drop_anim(o)
+        for o in new:
+            if o.type!='MESH': continue
+            for sl in o.material_slots: m=sl.material; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); p=N.new('ShaderNodeBsdfPrincipled'); L.new(p.outputs[0],ou.inputs[0]); c=N.new('ShaderNodeTexImage'); c.image=bpy.data.images.load(T[0],check_existing=True); L.new(c.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=.85; p.inputs['Specular IOR Level'].default_value=.15
+        s.root=empty(name); i=empty(name+'_in'); i.parent=s.root; i.matrix_local=Matrix.Rotation(pi/2,4,'Z')@Matrix.Scale(scale,4); s.arm.parent=i; s.B=s.arm.pose.bones; s.pre=s.arm.data.bones[0].name.split(' ')[0]+' '; s.new=new
+        for q in s.B: q.rotation_mode='QUATERNION'
+    def turn(s,b,ax,a):
+        q=s.B.get(s.pre+b)
+        if q: q.rotation_quaternion=Quaternion(ax,a); q.keyframe_insert('rotation_quaternion',frame=F[0])
+    def set(s,t,p,R,kick=0.,sp=9.,look=(0,0),graze=0.,seed=0,size=1.):
+        place(s.root,p,R,size); z=(0,0,1); y=(0,1,0); k=kick
+        for i,(a,b,c) in enumerate((('L UpperArm','L Forearm','L Hand'),('R UpperArm','R Forearm','R Hand'),('L Thigh','L Calf','L Foot'),('R Thigh','R Calf','R Foot'))): f=t*sp+i*2.1+seed; s.turn(a,z,k*.55*math.sin(f)); s.turn(b,z,k*.5*math.sin(f+1.1)); s.turn(c,z,k*.4*math.sin(f+2.))
+        s.turn('Neck',z,graze+.05*nz(t,seed+1,.8)+k*.12*math.sin(t*5+seed)); s.turn('Neck1',y,look[0]*.5+.08*nz(t,seed+2,.6)); s.turn('Head',y,look[0]*.5+.10*nz(t,seed+3,.7)); s.turn('Neck2',z,.05*nz(t,seed+4,.9)+look[1])
+        for j,b in enumerate(('Tail','Tail1','Tail2','Tail3')): s.turn(b,y,.22*math.sin(t*(3+3*k)+j*.7+seed))
+        for j,b in enumerate(('Ear L','Ear R')): s.turn(b,y,.25*max(0,nz(t,seed+5+j,2.2)))
+def funnel(H=46,r0=1.3,r1=17.,col=(.30,.27,.27),glow=.10,n=72,m_=60,layers=((1.,2.6,.62),(1.25,1.9,.42),(.72,3.6,.55))):
+    """a tornado: skins of smoke that spin inside each other. Returns (handle, turn(t))"""
+    h=empty('twister'); V_=[]
+    for k,(s_,w,al) in enumerate(layers):
+        m=bpy.data.materials.new('twist'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); an=N.new('ShaderNodeMath'); an.operation='MULTIPLY_ADD'; L.new(sx.outputs[2],an.inputs[0]); an.inputs[1].default_value=-.16; V_.append((an,w)); vr=N.new('ShaderNodeVectorRotate'); vr.rotation_type='Z_AXIS'; L.new(tc.outputs['Object'],vr.inputs['Vector']); L.new(an.outputs[0],vr.inputs['Angle']); sc=N.new('ShaderNodeVectorMath'); sc.operation='MULTIPLY'; L.new(vr.outputs[0],sc.inputs[0]); sc.inputs[1].default_value=(.42,.42,.20); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=1.; nt.inputs['Detail'].default_value=9; nt.inputs['Roughness'].default_value=.62; L.new(sc.outputs[0],nt.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.36; mr.inputs[2].default_value=.62; mr.inputs[4].default_value=al*1.6; lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; iv=N.new('ShaderNodeMapRange'); L.new(lw.outputs['Facing'],iv.inputs[0]); iv.inputs[1].default_value=.45; iv.inputs[2].default_value=.98; iv.inputs[3].default_value=1; iv.inputs[4].default_value=0; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.use_clamp=True; L.new(mr.outputs[0],mu.inputs[0]); L.new(iv.outputs[0],mu.inputs[1]); tp=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],tp.inputs[0]); tp.inputs[1].default_value=H*.55; tp.inputs[2].default_value=H*.98; tp.inputs[3].default_value=1; tp.inputs[4].default_value=0; mu2=N.new('ShaderNodeMath'); mu2.operation='MULTIPLY'; L.new(mu.outputs[0],mu2.inputs[0]); L.new(tp.outputs[0],mu2.inputs[1]); d=N.new('ShaderNodeBsdfDiffuse'); cr=N.new('ShaderNodeMix'); cr.data_type='RGBA'; L.new(nt.outputs[0],cr.inputs['Factor']); cr.inputs[6].default_value=(*[c*.35 for c in col],1); cr.inputs[7].default_value=(*[min(1,c*2.1) for c in col],1); L.new(cr.outputs[2],d.inputs[0]); em=N.new('ShaderNodeEmission'); L.new(cr.outputs[2],em.inputs[0]); em.inputs[1].default_value=glow*4; ad=N.new('ShaderNodeAddShader'); L.new(d.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(mu2.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(ad.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); v=[]
+        for i in range(m_):
+            q=i/(m_-1); z=q*H; r=s_*(r0+(r1-r0)*(.18*q+.82*q**3.2))*(1+.10*math.sin(q*19+k)); cx,cy=2.6*math.sin(q*4.2)*q,2.0*math.sin(q*3.1+1)*q
+            for j in range(n): a=j/n*2*pi; v.append((cx+r*math.cos(a),cy+r*math.sin(a),z))
+        o=mesh('twist',v,[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(m_-1) for j in range(n)],m,smooth=True); o.parent=h; o.visible_shadow=False
+    def turn(t):
+        for an,w in V_: an.inputs[2].default_value=-t*w; an.inputs[2].keyframe_insert('default_value',frame=F[0])
+    return h,turn
+def dusk(low=(.60,.42,.40),mid=(.17,.26,.50),top=(.018,.040,.13),strength=1.,stars=.9,glow=(1,.45,.2),gdir=(1,.2,0),gsize=.35):
+    """a painted evening sky: light at the horizon, deep blue above, stars"""
+    w=bpy.context.scene.world; N,L=w.node_tree.nodes,w.node_tree.links; N.clear(); ou=N.new('ShaderNodeOutputWorld'); bg=N.new('ShaderNodeBackground'); L.new(bg.outputs[0],ou.inputs[0]); bg.inputs[1].default_value=strength; tc=N.new('ShaderNodeTexCoord'); nm=N.new('ShaderNodeVectorMath'); nm.operation='NORMALIZE'; L.new(tc.outputs['Generated'],nm.inputs[0]); sx=N.new('ShaderNodeSeparateXYZ'); L.new(nm.outputs[0],sx.inputs[0]); r=N.new('ShaderNodeValToRGB'); e_=r.color_ramp.elements; e_[0].position=.0; e_[0].color=(*low,1); e_[1].position=1; e_[1].color=(*top,1); q=e_.new(.10); q.color=(*[lp(a,b,.55) for a,b in zip(low,mid)],1); q=e_.new(.30); q.color=(*mid,1); q=e_.new(.62); q.color=(*[lp(a,b,.7) for a,b in zip(mid,top)],1); L.new(sx.outputs[2],r.inputs[0])
+    d=N.new('ShaderNodeVectorMath'); d.operation='DOT_PRODUCT'; L.new(nm.outputs[0],d.inputs[0]); d.inputs[1].default_value=V(gdir).normalized(); g=N.new('ShaderNodeMapRange'); g.interpolation_type='SMOOTHERSTEP'; L.new(d.outputs['Value'],g.inputs[0]); g.inputs[1].default_value=1-gsize*1.6; g.inputs[2].default_value=1; a=N.new('ShaderNodeMix'); a.data_type='RGBA'; a.blend_type='ADD'; L.new(g.outputs[0],a.inputs['Factor']); L.new(r.outputs[0],a.inputs[6]); a.inputs[7].default_value=(*[c*.8 for c in glow],1)
+    # thin clouds
+    sc=N.new('ShaderNodeVectorMath'); sc.operation='MULTIPLY'; L.new(nm.outputs[0],sc.inputs[0]); sc.inputs[1].default_value=(1.6,2.4,7); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=1.7; nt.inputs['Detail'].default_value=9; nt.inputs['Roughness'].default_value=.58; L.new(sc.outputs[0],nt.inputs['Vector']); cm=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],cm.inputs[0]); cm.inputs[1].default_value=.50; cm.inputs[2].default_value=.72; cm.inputs[4].default_value=.55; cl_=N.new('ShaderNodeMix'); cl_.data_type='RGBA'; L.new(cm.outputs[0],cl_.inputs['Factor']); L.new(a.outputs[2],cl_.inputs[6]); cl_.inputs[7].default_value=(*[lp(m,l,.38)*.9 for m,l in zip(mid,low)],1); out=cl_.outputs[2]
+    if stars:
+        vo=N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=95; L.new(nm.outputs[0],vo.inputs['Vector']); st=N.new('ShaderNodeMapRange'); L.new(vo.outputs['Distance'],st.inputs[0]); st.inputs[1].default_value=.045; st.inputs[2].default_value=.0; st.inputs[4].default_value=stars*7; hz=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],hz.inputs[0]); hz.inputs[1].default_value=.12; hz.inputs[2].default_value=.5; co=N.new('ShaderNodeSeparateColor'); L.new(vo.outputs['Color'],co.inputs[0]); m1=N.new('ShaderNodeMath'); m1.operation='MULTIPLY'; L.new(st.outputs[0],m1.inputs[0]); L.new(hz.outputs[0],m1.inputs[1]); m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(m1.outputs[0],m2.inputs[0]); pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(co.outputs[0],pw.inputs[0]); pw.inputs[1].default_value=3; L.new(pw.outputs[0],m2.inputs[1]); ad=N.new('ShaderNodeMix'); ad.data_type='RGBA'; ad.blend_type='ADD'; ad.inputs['Factor'].default_value=1; L.new(out,ad.inputs[6]); cb=N.new('ShaderNodeCombineColor'); [L.new(m2.outputs[0],cb.inputs[i]) for i in range(3)]; L.new(cb.outputs[0],ad.inputs[7]); lpn=N.new('ShaderNodeLightPath'); L.new(lpn.outputs['Is Camera Ray'],ad.inputs['Factor']); out=ad.outputs[2]
+    L.new(out,bg.inputs[0]); return bg
+class Cookie:
+    """a giant gingerbread man that can run: legs, arms and a bow are shape keys. Looks towards +X, feet at z=0"""
+    def __init__(s,h=5.5,i=0):
+        n=f'gingerbreadman00{i}_gingerbreadman_0'
+        if not any(o.name.startswith('_ging') for o in bpy.data.objects):
+            b=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=A+'glb/0d7cdb8a.glb'); bpy.context.view_layer.update()
+            for o in [o for o in bpy.data.objects if o not in b]:
+                if o.type=='MESH' and 'gingerbread' in o.name: o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix.Identity(4); o.name='_'+o.name[:17]; o.hide_render=True; o.location=(0,0,-80)
+        src=next(o for o in bpy.data.objects if o.name.startswith(f'_gingerbreadman00{i}')); s.o=link(bpy.data.objects.new('cookie',src.data.copy())); P=np.array([v.co for v in s.o.data.vertices]); a=rad(-30 if i==0 else 31); c=(P.min(0)+P.max(0))/2; Q=P-c; x=Q[:,0]*math.cos(a)-Q[:,1]*math.sin(a); y=Q[:,0]*math.sin(a)+Q[:,1]*math.cos(a); W=np.stack([Q[:,2],x,y],1); k=h/(W[:,2].max()-W[:,2].min()); W*=k; W[:,2]-=W[:,2].min(); W[:,1]-=np.median(W[:,1]); s.h=h; s.o.data.vertices.foreach_set('co',W.astype(np.float32).ravel()); s.o.data.update(); s.o.shape_key_add(name='Basis'); s.k={}
+        def key(n,w,piv,ax,ang):
+            R=np.array(Matrix.Rotation(ang,3,ax)); D=(W-np.array(piv))@R.T+np.array(piv); q=s.o.shape_key_add(name=n); co=W+(D-W)*w[:,None]; q.data.foreach_set('co',co.astype(np.float32).ravel()); q.slider_min=-1.5; q.slider_max=1.5; s.k[n]=q
+        sg=lambda v,a,b:np.clip((v-a)/(b-a),0,1); z=W[:,2]/h; yy=W[:,1]/h
+        for n,q in (('LL',1),('LR',-1)): key(n,sg(-z,-.40,-.24)*sg(yy*q,-.02,.03),(0,q*.12*h,.36*h),'Y',-.75)
+        for n,q in (('AL',1),('AR',-1)): key(n,sg(yy*q,.17,.24)*sg(z,.36,.42)*sg(-z,-.68,-.62),(0,q*.19*h,.55*h),'Y',-.9)
+        key('bow',sg(z,.40,.80)**1.3,(0,0,.40*h),'Y',.75); key('lean',sg(z,.0,1.)**1.,(0,0,0),'X',.22)
+    def set(s,t,p,R,ph=0.,run=0.,bow=0.,seed=0):
+        """ph: where in the step (radians), run 0..1"""
+        a=math.sin(ph); place(s.o,V(p)+V((0,0,run*.30*abs(math.cos(ph))+run*.06)),R@rx(.10*run*a)@ry(.16*run)); v=dict(LL=a*run,LR=-a*run,AL=-a*run*.9+.12*nz(t,seed,.9),AR=a*run*.9+.12*nz(t,seed+1,.9),bow=bow+.03*nz(t,seed+2,.8),lean=.25*nz(t,seed+3,.7)+.35*run*a)
+        for n,x in v.items(): s.k[n].value=x; s.k[n].keyframe_insert('value',frame=F[0])

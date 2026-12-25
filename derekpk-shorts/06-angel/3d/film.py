@@ -2,26 +2,39 @@
 #   run:  python set_forest.py <out folder> [cut numbers or all] [step] [w h samples]
 from cast import *
 import time as _tm
-SONG=os.environ.get('SONG','/tmp/claude-0/s/249187554767/scratchpad/angel3d/song/'); FPS=30; END=269.93
-BEAT=.5262; bt=lambda n:.06+BEAT*n                                  # the song: 114 beats a minute
-beat=lambda t:math.exp(-(((t-.06)/BEAT)%1)*3.2)                    # 1 on the beat, falls off
+SONG=os.environ.get('SONG','/tmp/claude-0/s/249187554767/scratchpad/angel3d/song2/'); FPS=30; END=249.57
+BEAT=.5262; bt=lambda n:.06+BEAT*n                                  # the grid the first two sets were built on ("set time")
+B2=.90525; hb=lambda n:.5445+B2/2*n                                # the song itself: 66.28 beats a minute; hb = half beats (film time)
+RT=[None]                                                          # the real film time of the picture that is being made
+rt=lambda t:t if RT[0] is None else RT[0]
+beat=lambda t:math.exp(-(((rt(t)-.5445)/B2)%1)*2.6)                # 1 on the beat, falls off
+def fit(f0,s0,f1,s1,hits=(),lo=.80,hi=1.27):
+    """film time -> set time: from f0 to f1 the set runs from s0 to s1, bent a little so that every crash lands exactly on a beat of the song"""
+    A=[(f0,s0)]
+    for h in sorted(hits):
+        n=f0+(h-s0)*(f1-f0)/(s1-s0); g=hb(round((n-hb(0))/(B2/2))); 
+        for q in sorted((g,g-B2/2,g+B2/2),key=lambda q:abs(q-n)):
+            r=(h-A[-1][1])/max(q-A[-1][0],1e-3); r2=(s1-h)/max(f1-q,1e-3)
+            if lo<=r<=hi and lo<=r2<=hi: A.append((q,h)); break
+    A.append((f1,s1)); from scipy.interpolate import PchipInterpolator; F_=PchipInterpolator(*zip(*A)); d0=(A[1][1]-A[0][1])/(A[1][0]-A[0][0]); d1=(A[-1][1]-A[-2][1])/(A[-1][0]-A[-2][0]); f=lambda t:s0+(t-f0)*d0 if t<f0 else s1+(t-f1)*d1 if t>f1 else float(F_(t)); g=np.arange(f0,f1+.004,.004); v=np.array([f(x) for x in g]); inv=lambda q:float(np.interp(q,v,g)); return f,inv,A
 _j=json.load(open(SONG+'sing.json')); _A=_j['A']; WORDS=_j['W']
 VO=[(6.60,'pray1'),]
-def sing(t): i=t*FPS; k=int(i); return 0 if k<0 or k+1>=len(_A) else lp(_A[k],_A[k+1],i-k)
+def sing(t): i=rt(t)*FPS; k=int(i); return 0 if k<0 or k+1>=len(_A) else lp(_A[k],_A[k+1],i-k)
 _v=json.load(open(SONG+'voice.json')) if os.path.exists(SONG+'voice.json') else None
 def voice(t):
     """how loud his spoken lines are"""
     if not _v: return .35+.35*math.sin(t*17)*math.sin(t*5.3)
-    i=t*FPS; k=int(i); return 0 if k<0 or k+1>=len(_v['A']) else lp(_v['A'][k],_v['A'][k+1],i-k)
+    i=rt(t)*FPS; k=int(i); return 0 if k<0 or k+1>=len(_v['A']) else lp(_v['A'][k],_v['A'][k+1],i-k)
 def singer(t,**k):
-    a=sing(t); w=next((w for s,e_,w in WORDS if s-.05<=t<=e_+.05),''); o=.8 if any(c in w.lower() for c in ('o','u')) else 0; d=dict(talk=min(1,a*1.15),smile=.92,brow=.25*a+.12*math.sin(t*1.3),oo=o*a); d.update(k); return face(t,**d)
+    a=sing(t); q=rt(t); w=next((w for s,e_,w in WORDS if s-.05<=q<=e_+.05),''); o=.8 if any(c in w.lower() for c in ('o','u')) else 0; d=dict(talk=min(1,a*1.15),smile=.92,brow=.25*a+.12*math.sin(t*1.3),oo=o*a); d.update(k); return face(t,**d)
 class Shot:
     """a: film second it starts, b: ends. cam(t)-> dict for Cam.set. warp: film time -> time in the set. on: things only seen in this shot"""
     def __init__(s,a,b,cam,warp=None,**k): s.a,s.b,s.cam,s.warp,s.k=a,b,cam,warp or (lambda t:t),k
-def main(build,pose,cuts,look={}):
+def main(build,pose,cuts,look={},time=None):
+    f2s,s2f=time[:2] if time else (lambda t:t,lambda t:t)
     ar=sys.argv; out=ar[1]; which=range(len(cuts)) if len(ar)<3 or ar[2]=='all' else [int(x) for x in ar[2].split(',')]; step=int(ar[3]) if len(ar)>3 else 1; w,h,smp=(int(x) for x in ar[4:7]) if len(ar)>6 else (1280,720,6); os.makedirs(out,exist_ok=True); jobs=[]; at=ar[7] if len(ar)>7 else None
     for i in which:
-        c=cuts[i]; fr=[f for f in range(math.ceil(c.a*FPS-1e-6),math.ceil(c.b*FPS-1e-6))]
+        c=cuts[i]; fr=[f for f in range(math.ceil(s2f(c.a)*FPS-1e-6),math.ceil(s2f(c.b)*FPS-1e-6))]
         if step<0: fr=[fr[int(len(fr)*(q+.5)/-step)] for q in range(-step)]          # a few pictures spread over the shot
         elif step>1: fr=sorted(set(fr[::step])|{fr[-1]})      # the pictures in between come from tween.py
         fr=[f for f in fr if not os.path.exists(f'{out}/{f:05d}.jpg')]
@@ -30,7 +43,7 @@ def main(build,pose,cuts,look={}):
     t0=_tm.time(); build(); cams={}
     for i,fr in jobs:
         c=cuts[i]; cams[i]=Cam(); need=sorted({f+d for f in fr for d in (-1,0,1)})
-        for f in need: F[0]=f+i*4+10; t=f/FPS; q=c.warp(t); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
+        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f2s(f/FPS); q=c.warp(t); r=pose(q,c,t) or {}; cams[i].set(t,**{**c.cam(q,t),**r})
     linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
     for i,fr in jobs:
         s.camera=cams[i].o

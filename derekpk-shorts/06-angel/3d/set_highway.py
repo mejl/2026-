@@ -1,14 +1,14 @@
-# chorus 1: the open road. 53.3 - 86.3 s. Truck, jet, train, meteors, UFO
+# chorus 1: the open road. Film 38.8 - 78.1 s (set time 53.3 - 92.5). Truck, jet, train, meteors, UFO, tornado
 from film import *
 V0=52.; SP=24.; X=lambda t:(t-V0)*SP; LANE=-1.9
 TM=56.05                                  # the truck is right above him (time in the set)
 TT=bt(130.0); XC=X(TT)-3.6                 # the train crosses just behind him
 PL=64.6                                   # the jet is right above him
-MET=[(bt(132.5+i),(-1)**i) for i in range(16)]        # meteors: one on every beat, left, right, left...
+HB=.45262; MET=[(69.8+HB*i,(-1)**i) for i in range(18)]        # meteors: one on every half beat, left, right, left...
 UF=79.4
 def build():
     global car,man,O
-    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); x0,x1=-80,X(87)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
+    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
     P=puffmat((.90,.86,.90),.85); fi=firemat(); sk=smokemat(); wood=mat('pole',(.07,.05,.035),.9); O['P']=P
     for i,x in enumerate(np.arange(x0,x1,34.)):
         for q in (9.5,): 
@@ -46,10 +46,28 @@ def build():
     # the UFO
     O['ufo']=load('3e10fb1b',scale=.034,kill=('beam','Beam'))
     b=cyl('beam',3.6,16,(0,0,0),bpy.data.materials.new('beam'),n=48,r2=1.7); O['beam']=b; m=b.data.materials[0]; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.45,1,.85,1); em.inputs[1].default_value=1.1; tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-8; mr.inputs[2].default_value=8; mr.inputs[3].default_value=.10; mr.inputs[4].default_value=.42; L.new(mr.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); b.visible_shadow=False
-    l=bpy.data.lights.new('ub','SPOT'); l.energy=9000; l.color=(.5,1,.85); l.spot_size=rad(34); l.spot_blend=.4; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33)
+    l=bpy.data.lights.new('ub','SPOT'); l.energy=9000; l.color=(.5,1,.85); l.spot_size=rad(34); l.spot_blend=.4; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33); twister()
+def twister():
+    # it chases him from 83.9 on: a house, a tractor, a bathtub, a piano and five cows fly around in it
+    TW['fun'],TW['turn']=funnel(r0=1.9,r1=20.,col=(.125,.110,.115),glow=.05,layers=((1.,2.6,.80),(1.3,1.9,.46),(.7,3.6,.8))); TW['dust']=Cloud(34,puffmat((.52,.47,.47),.55),seed=110); TW['deb']=Cloud(0,[bpy.data.materials.new('x')]) ; r=random.Random(8); dm=[mat('deb',(.10,.07,.05),.9),mat('deb2',(.35,.35,.36),.8),mat('deb3',(.30,.05,.04),.8)]
+    TW['bits']=[(box('bit',(r.uniform(.05,.12),r.uniform(.1,.35),r.uniform(.3,1.6)),(0,0,-9),r.choice(dm)),r.uniform(.6,15),r.uniform(1.2,2.3),r.random()*6.28,r.uniform(.8,1.3)) for _ in range(46)]
+    # model, size, height in the storm, radius, speed around, start angle
+    TW['o']=[(load(u,size=sz,ground=False,kill=k),hh,rr,sp,ph,i) for i,(u,sz,hh,rr,sp,ph,k) in enumerate((('b8375c5e',10.5,15.5,9.5,.75,.4,('grass','Grass','ground','Ground','Plane')),('278fc1e0',5.2,6.6,7.6,1.0,2.6,()),('3350f810',1.75,4.6,5.2,1.7,4.1,()),('fe9bd661',1.9,6.6,6.0,1.5,1.0,()),('5a0d2e4d',1.6,3.4,4.8,1.8,2.9,()),('f537e142',1.95,11.,7.6,1.25,5.2,())))]
+    TW['cow']=[(Beast('Cow_Black_01' if i%2 else 'Cow_Brown_01','cow'),2.6+1.9*i,4.6+.8*i,1.55-.12*i,i*1.9+.6) for i in range(5)]
+TW={}
+def storm(t,cam,c):
+    on=c.k.get('storm',t>78); q=t-83.9; x=X(t)+keys(t,(83.9,-26.),(86.0,-12.5),(92.5,-10.5)); y=LANE+2.0*math.sin(t*1.1); h=TW['fun']; place(h,(x,y,-.2),rx(.05*math.sin(t*1.7))@ry(.10+.04*math.sin(t*1.3))); show(h,on); TW['turn'](t)
+    TW['dust'].set(1 if on else -1,cam,lambda i,qq,s:((x+(2.+5.5*((t*.9+s[0])%1))*math.cos(-t*3.4+s[1]*6.28),y+(2.+5.5*((t*.9+s[0])%1))*math.sin(-t*3.4+s[1]*6.28),.4+2.8*((t*.9+s[0])%1)*s[2]),1.+2.3*((t*.9+s[0])%1),.75*(1-((t*.9+s[0])%1))*cl(((t*.9+s[0])%1)*6)))
+    for o,hh,w,ph,rr in TW['bits']: a=-t*w*1.9+ph; r=(2.2+hh*.42)*rr; z=hh+1.2*math.sin(t*.9+ph); place(o,(x+r*math.cos(a),y+r*math.sin(a),z) if on else (0,0,-9),rz(a)@rx(t*5*rr)@ry(t*3.3+ph))
+    for m,hh,rr,sp,ph,i in TW['o']:
+        a=-(t-84)*sp*1.35+ph; z=hh+1.0*math.sin(t*1.3+i*2); p=V((x+rr*math.cos(a),y+rr*math.sin(a),z)); R=rz(a*1.2)@rx(.35*math.sin(t*1.1+i)+(t*1.3 if i>1 else .25))@ry(.4*math.sin(t*.9+i*1.7)); place(m,p,R); show(m,on)
+    for i,(w,hh,rr,sp,ph) in enumerate(TW['cow']):
+        a=-(t-84)*sp*1.35+ph; p=V((x+rr*math.cos(a),y+rr*math.sin(a),hh+.8*math.sin(t*1.6+i*2))); R=rz(a-pi/2)@rx(.8*math.sin(t*.8+i*1.3))@ry(.7*math.sin(t*1.0+i)-t*.6*(i%2))
+        if i==0 and c.k.get('cowin'): k=t-89.4; p=car.at((lp(-3.6,-1.02,e(k,0,2.2)),-1.90-.10*math.sin(t*2.1),-.06+.07*math.sin(t*1.7))); R=rz(.42+.10*math.sin(t*1.3))@rx(.16*math.sin(t*1.1))@ry(.10*math.sin(t*1.9)-.06)
+        w.set(t,p,R,kick=1.,sp=8+i*.7,seed=i*3,look=((.55,.1) if i==0 and c.k.get('cowin') else (0,0))); show(w.root,on)
 def pathy(t):
     """he steers with the music: that is what saves him from the meteors"""
-    k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return k*1.15*math.sin((t-MET[0][0])/BEAT*pi+pi/2)*-1
+    k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return k*1.15*math.sin((t-MET[0][0])/HB*pi+pi/2)*-1
 def truck(t,cam):
     q=t-TM; k=cl((q+.85)/1.7); z=2.75+2.35*max(0,1-(q/.85)**2) if abs(q)<.85 else 0; roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-1.0,-1.0),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,z if abs(q)<.85 else 2.62)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
     for j,(l,a,r1,r2,r3) in enumerate(O['log']):
@@ -77,7 +95,7 @@ def ufo(t,cam):
 def lift(t): return keys(t,(79.3,0.),(80.4,2.4),(82.3,3.1),(82.62,2.95))*(1 if t<82.62 else max(0,1-((t-82.62)/.40)**2))+(.28*abs(math.sin((t-83.02)*9))*math.exp(-(t-83.02)*5) if t>83.02 else 0)
 def pose(t,c,ft):
     cars(t,c,ft); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
-    truck(t,C); jet(t,C,c); train(t,C); meteors(t,C); ufo(t,C)
+    truck(t,C); jet(t,C,c); train(t,C); meteors(t,C); ufo(t,C); storm(t,C,c)
 def cars(t,c,ft):
     y=LANE+.10*nz(t,3,.35)+pathy(t); dy=(pathy(t+.02)-pathy(t-.02))/.04; yaw=.010*nz(t,4,.4)+math.atan2(dy,SP)*1.6; L_=lift(t); air=cl(L_/1.2); sp=2*pi*sm((t-79.8)/2.5) if t>79.8 else 0; k=hit(t,*[(m[0],.30) for m in MET],(TT,.5),(83.02,1.6)); car.set(t,(X(t),y,L_),yaw=yaw+sp,pitch=air*.10*math.sin(t*2.3),roll=air*.16*math.sin(t*1.9)-dy*.010,dist=X(t),steer=dy*.028,hand=dy*.13+.08*math.sin(t*1.7),bounce=1+2.5*k)
     pr=c.k.get('pray',lambda t:0)(ft); tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.08))
@@ -107,7 +125,11 @@ CUTS=[
  Shot(78.10,80.70,lambda t,f:dict(p=at(t,keys(t,(78.1,(12.5,-6.5,1.0)),(80.7,(11.5,-9.5,1.4)))),to=at(t,keys(t,(78.1,(2,0,8.)),(80.7,(0,0,7.6)))),lens=17,f=8,focus=14,hand=.4)),
  Shot(80.70,82.40,lambda t,f:dict(p=car.at((1.72,.30,1.30)),to=car.at((-.2,.33,1.08)),lens=34,f=6.3,focus=1.9,hand=.3),front=1),
  Shot(82.40,83.90,lambda t,f:dict(p=at(t,(8.6,3.4,.5)),to=at(t,(0,0,1.7)),lens=30,f=6.3,focus=8.,hand=.4,shake=2.2*hit(t,83.02))),
- # inside: he prays again
- Shot(83.90,86.30,lambda t,f:dict(p=car.at((.64,.12,1.20)),to=car.at((-.18,.35,1.07)),lens=30,f=4,focus=.84,hand=.22),front=1,inside=1,pray=lambda t:e(t,83.9,84.35)*(1-e(t,86.0,86.4))),
+ # the tornado comes up behind him with half a farm in it
+ Shot(83.90,86.20,lambda t,f:dict(p=at(t,keys(t,(83.9,(13.5,-3.8,.6)),(86.2,(11.,-3.0,.6)))),to=at(t,keys(t,(83.9,(-6,.5,6.8)),(86.2,(-4,.4,5.4)))),lens=20,f=8,focus=12,hand=.6,shake=.5)),
+ Shot(86.20,88.30,lambda t,f:dict(p=at(t,keys(t,(86.2,(-3.5,-14.5,4.6)),(88.3,(3.5,-15.5,3.0)))),to=at(t,(-5.,0,4.2)),lens=22,f=8,focus=15,hand=.6,shake=.6)),
+ # inside: he prays again. A cow looks in through the side window
+ Shot(88.30,92.50,lambda t,f:dict(p=car.at((.60,.44,1.22)),to=car.at((-.30,.06,1.08)),lens=22,f=5.6,focus=.84,hand=.25,shake=.25),front=1,inside=1,cowin=1,pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
 ]
-if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'))
+TIME=fit(38.84,53.3,78.10,92.5,[TT]+[m[0] for m in MET]+[83.02])
+if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'),TIME)
