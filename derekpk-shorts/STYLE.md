@@ -187,3 +187,8 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Look at the skin, closed eyelids and lashes in full size before rendering a close-up. People need real eyelashes (`06-angel/3d/lash.py`): without them closed eyes look like empty ovals. Look into the open mouth too: single teeth and a tongue (`06-angel/3d/mouth.py`), never one white band.
 - Look at the hands zoomed in: fingers must never go through each other. Praying hands: palms flat together, fingers straight and side by side.
 - Nothing half cut off at the edge that the viewer cannot recognise (the hanging cross is whole or not there).
+- Wings are made feather by feather in the order of a real wing (`06-angel/3d/wings.py`): long feathers at the hand and arm, rows of smaller and smaller cover feathers on both sides. They fan out when he opens them, the tips stay behind when he flaps, and wind moves them in every picture. Never cut-out picture cards: zoomed in they look like torn paper.
+- Wings must never hide his face, cut through the halo or go through the car. Lying on the roof: wings folded back, streaming with the wind.
+- A surface pattern on snow needs a fixed direction. Without it every little square of the ground got its own and the snow looked like a chessboard in full HD.
+- Give people a skin tone and side light that show the shape of the face; a strong light from the front makes it white and flat.
+- Look at every scene again in full HD after each change to shared code, also the scenes that were fine before.
