@@ -58,7 +58,7 @@ class Burst:
         m=bpy.data.materials.new('burst'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); s.e=N.new('ShaderNodeEmission'); s.e.inputs[0].default_value=(*col,1); L.new(s.e.outputs[0],ou.inputs[0]); s.o=mesh('burst',v,f,m); s.o.visible_shadow=False; s.o.visible_diffuse=False; s.c=col
     def set(s,q,p,R=13.):
         on=0<q<1.9; k=1-math.exp(-max(q,0)*2.5); place(s.o,V(p)+V((0,0,-1.9*max(q,0)**2)) if on else HID,rz(.3),max(R*k,.01)); show(s.o,on); e_=46*math.exp(-max(q,0)*1.5)*cl((1.9-q)/.8)*(1+.25*math.sin(q*61)) if on else 0; s.e.inputs[1].default_value=e_; s.e.inputs[1].keyframe_insert('default_value',frame=F[0])
-def fur(h,n=20000,kids=9):
+def fur(h,n=20000,kids=9,w=1.):
     """a real coat: ginger with soft darker stripes, white chest, and hundreds of thousands of hairs"""
     big=max(parts(h),key=lambda o:len(o.data.vertices)); small=min(parts(h),key=lambda o:len(o.data.vertices)); W=lambda o:np.array([o.matrix_world@v.co for v in o.data.vertices]); B_=W(big); E_=W(small); eye=[E_[E_[:,1]>=E_[:,1].mean()].mean(0),E_[E_[:,1]<E_[:,1].mean()].mean(0)]; mid=(eye[0]+eye[1])/2; ew=np.linalg.norm(eye[0]-eye[1]); c_=B_[(abs(B_[:,1]-mid[1])<ew*.25)&(B_[:,2]<mid[2])&(B_[:,2]>mid[2]-ew*1.2)]; nose=c_[c_[:,0].argmax()]; print('cat face',eye,nose,ew)
     de=np.min([np.linalg.norm(B_-e_,axis=1) for e_ in eye],0)/ew; dn=np.linalg.norm(B_-nose,axis=1)/ew; dens=np.clip((de-.15)/.09,0,1)*np.clip((dn-.09)/.07,0,1); ln_=np.clip(.30+.70*(np.minimum(de,dn)-.30)/1.1,.30,1); g1=big.vertex_groups.new(name='hair'); g2=big.vertex_groups.new(name='long')
@@ -73,7 +73,7 @@ def fur(h,n=20000,kids=9):
             if k.is_linked: L.new(k.links[0].from_socket,ti.inputs[6]); L.new(ti.outputs[2],mx.inputs[6])
             else: mx.inputs[6].default_value=k.default_value
             L.new(r.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],k); p.inputs['Roughness'].default_value=.75; p.inputs['Metallic'].default_value=0
-        s=1/abs(o.matrix_world.to_scale().x); md=o.modifiers.new('fur','PARTICLE_SYSTEM'); st=md.particle_system.settings; st.type='HAIR'; st.count=n; st.hair_length=.34*s; st.hair_step=3; st.render_step=3; st.display_step=2; st.child_type='INTERPOLATED'; st.rendered_child_count=kids; st.child_percent=1; st.root_radius=1.; st.tip_radius=.1; st.radius_scale=.027*s; st.brownian_factor=.03*s; st.tangent_factor=0; st.roughness_1=.03*s; st.roughness_2=.05*s; st.clump_factor=.25; st.child_length=1.; st.material=1
+        s=w/abs(o.matrix_world.to_scale().x); md=o.modifiers.new('fur','PARTICLE_SYSTEM'); st=md.particle_system.settings; st.type='HAIR'; st.count=n; st.hair_length=.34*s; st.hair_step=3; st.render_step=3; st.display_step=2; st.child_type='INTERPOLATED'; st.rendered_child_count=kids; st.child_percent=1; st.root_radius=1.; st.tip_radius=.1; st.radius_scale=.027*s; st.brownian_factor=.03*s; st.tangent_factor=0; st.roughness_1=.03*s; st.roughness_2=.05*s; st.clump_factor=.25; st.child_length=1.; st.material=1
         st.effector_weights.gravity=0; md.particle_system.vertex_group_density='hair'; md.particle_system.vertex_group_length='long'
 def rockat(i,p,d,t,C,k=1.):
     """a burning stone with its tail; d: where the tail points"""
