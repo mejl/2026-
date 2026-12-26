@@ -1,5 +1,6 @@
 # the last chorus: everything at once, and now we see the angel at work. Film 180.74 - 209.66
 from night import *
+import catpaint
 from sea import Shark
 from rex import Rex
 from church import church
@@ -59,22 +60,53 @@ class Burst:
     def set(s,q,p,R=13.):
         on=0<q<1.9; k=1-math.exp(-max(q,0)*2.5); place(s.o,V(p)+V((0,0,-1.9*max(q,0)**2)) if on else HID,rz(.3),max(R*k,.01)); show(s.o,on); e_=46*math.exp(-max(q,0)*1.5)*cl((1.9-q)/.8)*(1+.25*math.sin(q*61)) if on else 0; s.e.inputs[1].default_value=e_; s.e.inputs[1].keyframe_insert('default_value',frame=F[0])
 def fur(h,n=20000,kids=9,w=1.):
-    """a real coat: ginger with soft darker stripes, white chest, and hundreds of thousands of hairs"""
-    big=max(parts(h),key=lambda o:len(o.data.vertices)); small=min(parts(h),key=lambda o:len(o.data.vertices)); W=lambda o:np.array([o.matrix_world@v.co for v in o.data.vertices]); B_=W(big); E_=W(small); eye=[E_[E_[:,1]>=E_[:,1].mean()].mean(0),E_[E_[:,1]<E_[:,1].mean()].mean(0)]; mid=(eye[0]+eye[1])/2; ew=np.linalg.norm(eye[0]-eye[1]); c_=B_[(abs(B_[:,1]-mid[1])<ew*.25)&(B_[:,2]<mid[2])&(B_[:,2]>mid[2]-ew*1.2)]; nose=c_[c_[:,0].argmax()]; print('cat face',eye,nose,ew)
-    de=np.min([np.linalg.norm(B_-e_,axis=1) for e_ in eye],0)/ew; dn=np.linalg.norm(B_-nose,axis=1)/ew; dens=np.clip((de-.15)/.09,0,1)*np.clip((dn-.09)/.07,0,1); ln_=np.clip(.30+.70*(np.minimum(de,dn)-.30)/1.1,.30,1); g1=big.vertex_groups.new(name='hair'); g2=big.vertex_groups.new(name='long')
+    """the giant cat: orange and white like a real house cat (markings from its own skin picture), pink nose, short coat on the body, bare face, whiskers; the head follows a point (catlook)"""
+    P=parts(h); big=max(P,key=lambda o:len(o.data.vertices)); small=min(P,key=lambda o:len(o.data.vertices)); W=lambda o:np.array([o.matrix_world@v.co for v in o.data.vertices]); B_=W(big); E_=W(small)
+    eye=[E_[E_[:,1]>=E_[:,1].mean()].mean(0),E_[E_[:,1]<E_[:,1].mean()].mean(0)]; mid=(eye[0]+eye[1])/2; ew=np.linalg.norm(eye[0]-eye[1]); c_=B_[(abs(B_[:,1]-mid[1])<ew*.25)&(B_[:,2]<mid[2])&(B_[:,2]>mid[2]-ew*1.2)]; nose=c_[c_[:,0].argmax()]
+    gi={g.index:g.name for g in big.vertex_groups}; G={}
+    for i,v in enumerate(big.data.vertices):
+        for g in v.groups: G.setdefault(gi[g.group],np.zeros(len(B_)))[i]=g.weight
+    grp=lambda *k: sum((v for q,v in G.items() if any(x in q for x in k)),np.zeros(len(B_))); sm_=lambda a,lo,hi: (lambda u:u*u*(3-2*u))(np.clip((a-lo)/(hi-lo),0,1))
+    dm=np.linalg.norm(B_-mid,axis=1)/ew; dn=np.linalg.norm(B_-nose,axis=1)/ew; ear=np.clip(grp('_ear_')*1.6,0,1); face=np.clip(grp('head','jaw','eyelid','eyebrow','tongue'),0,1)
+    de=np.min([np.linalg.norm(B_-e_,axis=1) for e_ in eye],0)/ew; dens=np.clip(sm_(de,.40,.55)*sm_(dn,.30,.45),0,1)*(1-.75*ear); ln_=np.clip(.20+.80*sm_(dm,1.2,3.0),.20,1); g1=big.vertex_groups.new(name='hair'); g2=big.vertex_groups.new(name='long')
     for i in range(len(B_)): g1.add([i],float(dens[i]),'REPLACE'); g2.add([i],float(ln_[i]),'REPLACE')
-    for o in parts(h):
-        if o in (big,small): continue
+    white=np.clip(np.maximum(np.maximum(sm_(.74-dn,0,.26),grp('jaw')*1.3),grp('finger','palm','_ball_','toe')*1.4),0,1); chest=np.clip(grp('chest','neck')*1.2,0,1)*sm_(B_[:,0],np.percentile(B_[:,0],70),np.percentile(B_[:,0],84)); white=np.maximum(white,chest*.95); pink=sm_(.17-dn,0,.05); leg=np.clip(grp('humerous','elbow','wrist','knee','ankle','forearm','femur')*1.2,0,1); tail=np.clip(grp('_tail_')*1.2,0,1)
+    im=[n_ for sl in big.material_slots for n_ in sl.material.node_tree.nodes if n_.type=='TEX_IMAGE'][0].image; w_,h_=im.size; px=np.empty(w_*h_*4,np.float32); im.pixels.foreach_get(px); lum=px.reshape(h_,w_,4)[:,:,:3].mean(2); me=big.data; me.calc_loop_triangles(); tri=np.array([t_.loops for t_ in me.loop_triangles]); li=np.array([l.vertex_index for l in me.loops]); uv=np.empty(len(li)*2,np.float32); me.uv_layers.active.data.foreach_get('uv',uv)
+    col=catpaint.paint(lum,uv.reshape(-1,2),tri,((B_-mid)/ew)[li],np.stack([white,pink,face,leg,tail],1)[li]); ni=bpy.data.images.new('catskin',catpaint.N,catpaint.N,float_buffer=True); ni.colorspace_settings.name='Linear Rec.709'; q_=np.ones((catpaint.N,catpaint.N,4),np.float32); q_[:,:,:3]=col; ni.pixels.foreach_set(q_.ravel()); ni.update(); ni.pack()
+    def coat(o,skin):
         for sl in o.material_slots:
-            m=sl.material; N,L=nodes(m); p=bsdf(m); k=p.inputs['Base Color']; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; L.new(k.links[0].from_socket,mx.inputs[6]) if k.is_linked else None; mx.inputs[7].default_value=(8.,3.0,.95,1); L.new(mx.outputs[2],k); p.inputs['Metallic'].default_value=0; p.inputs['Roughness'].default_value=.7
-    for o in [big]:
-        for sl in o.material_slots:
-            m=sl.material; N,L=nodes(m); p=bsdf(m); k=p.inputs['Base Color']; uvm=None; ge=N.new('ShaderNodeTexCoord'); wv=N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value=.30; wv.inputs['Distortion'].default_value=9.; wv.inputs['Detail'].default_value=4; wv.inputs['Detail Scale'].default_value=1.1; L.new(ge.outputs['Generated'],wv.inputs['Vector']); wv.inputs['Scale'].default_value=2.6; r=N.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.10; r.color_ramp.elements[0].color=(.11,.030,.008,1); r.color_ramp.elements[1].position=.62; r.color_ramp.elements[1].color=(.66,.28,.085,1); L.new(wv.outputs[0],r.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.55; ti=N.new('ShaderNodeMix'); ti.data_type='RGBA'; ti.blend_type='MULTIPLY'; ti.inputs['Factor'].default_value=1; ti.inputs[7].default_value=(9.5,3.5,1.0,1)
-            if k.is_linked: L.new(k.links[0].from_socket,ti.inputs[6]); L.new(ti.outputs[2],mx.inputs[6])
-            else: mx.inputs[6].default_value=k.default_value
-            L.new(r.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],k); p.inputs['Roughness'].default_value=.75; p.inputs['Metallic'].default_value=0
-        s=w/abs(o.matrix_world.to_scale().x); md=o.modifiers.new('fur','PARTICLE_SYSTEM'); st=md.particle_system.settings; st.type='HAIR'; st.count=n; st.hair_length=.34*s; st.hair_step=3; st.render_step=3; st.display_step=2; st.child_type='INTERPOLATED'; st.rendered_child_count=kids; st.child_percent=1; st.root_radius=1.; st.tip_radius=.1; st.radius_scale=.027*s; st.brownian_factor=.03*s; st.tangent_factor=0; st.roughness_1=.03*s; st.roughness_2=.05*s; st.clump_factor=.25; st.child_length=1.; st.material=1
-        st.effector_weights.gravity=0; md.particle_system.vertex_group_density='hair'; md.particle_system.vertex_group_length='long'
+            m=sl.material; N,L=nodes(m); p=bsdf(m); k=p.inputs['Base Color']; src=k.links[0].from_socket if k.is_linked else None
+            if src is None: continue
+            if skin: tx=N.new('ShaderNodeTexImage'); tx.image=ni; L.new(tx.outputs[0],k)
+            else:
+                bw=N.new('ShaderNodeRGBToBW'); L.new(src,bw.inputs[0]); r=N.new('ShaderNodeValToRGB'); el=r.color_ramp.elements; el[0].position=0; el[0].color=(.30,.15,.07,1); el[1].position=.12; el[1].color=(.80,.72,.62,1); L.new(bw.outputs[0],r.inputs[0]); W_=W(o); pa=list(range(len(W_)))   # single bits: broad tufts on the cheeks are orange, whiskers and the hair in the ears are cream
+                def root(i):
+                    while pa[i]!=i: pa[i]=pa[pa[i]]; i=pa[i]
+                    return i
+                for e_ in o.data.edges: a_,b_=root(e_.vertices[0]),root(e_.vertices[1]); pa[a_]=b_
+                rt=np.array([root(i) for i in range(len(W_))]); tint=np.zeros(len(W_)); ar_={}
+                for f_ in o.data.polygons: ar_[rt[f_.vertices[0]]]=ar_.get(rt[f_.vertices[0]],0)+f_.area*o.matrix_world.to_scale().x**2
+                for c0,ar0 in ar_.items(): j_=rt==c0; ext=np.linalg.norm(W_[j_].max(0)-W_[j_].min(0)); tint[j_]=1. if ar0>.12*ext*ext and W_[j_][:,2].mean()<mid[2]+.7*ew else 0.
+                print('cat tufts',len(ar_),int(tint.sum())); ca=o.data.color_attributes.new(name='tuft',type='FLOAT_COLOR',domain='POINT'); ca.data.foreach_set('color',np.repeat(tint[:,None],4,1).ravel()); vc=N.new('ShaderNodeVertexColor'); vc.layer_name='tuft'; r2=N.new('ShaderNodeValToRGB'); e2=r2.color_ramp.elements; e2[0].position=0; e2[0].color=(.26,.085,.02,1); e2[1].position=.10; e2[1].color=(.62,.29,.09,1); L.new(bw.outputs[0],r2.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(vc.outputs[0],mx.inputs['Factor']); L.new(r.outputs[0],mx.inputs[6]); L.new(r2.outputs[0],mx.inputs[7]); L.new(mx.outputs[2],k)
+            for q in ('Metallic','Roughness'):
+                for l in list(p.inputs[q].links): L.remove(l)
+            p.inputs['Metallic'].default_value=0; p.inputs['Roughness'].default_value=.62
+    for o in P:
+        if o is small:
+            for sl in o.material_slots: m=sl.material; N,L=nodes(m); p=bsdf(m); k=p.inputs['Base Color']; src=k.links[0].from_socket; br=N.new('ShaderNodeMix'); br.data_type='RGBA'; br.blend_type='MULTIPLY'; br.inputs['Factor'].default_value=1; br.inputs[7].default_value=(2.0,2.3,1.5,1); L.new(src,br.inputs[6]); L.new(br.outputs[2],k); [L.remove(l) for q in ('Metallic','Roughness') for l in list(p.inputs[q].links)]; p.inputs['Metallic'].default_value=0; p.inputs['Roughness'].default_value=.12; p.inputs['Coat Weight'].default_value=1; p.inputs['Coat Roughness'].default_value=.03
+        else: coat(o,o is big)
+    o=big; s=w/abs(o.matrix_world.to_scale().x); md=o.modifiers.new('fur','PARTICLE_SYSTEM'); st=md.particle_system.settings; st.type='HAIR'; st.count=n; st.hair_length=.24*s; st.hair_step=3; st.render_step=3; st.display_step=2; st.child_type='INTERPOLATED'; st.rendered_child_count=kids; st.child_percent=1; st.root_radius=1.; st.tip_radius=.1; st.radius_scale=.022*s; st.brownian_factor=.02*s; st.tangent_factor=0; st.roughness_1=.02*s; st.roughness_2=.035*s; st.clump_factor=.2; st.child_length=1.; st.material=1
+    st.effector_weights.gravity=0; md.particle_system.vertex_group_density='hair'; md.particle_system.vertex_group_length='long'
+    A=parts(h,'ARMATURE')[0]; pb=A.pose.bones; fb=lambda k: next(b for b in pb if k in b.name); T={'to':empty('cat_to'),'eye':empty('cat_eye')}
+    for k,tg,ax,q in (('j_neck_1','to','TRACK_X',.0),('j_head','to','TRACK_X',1.),('j_l_eye','eye','TRACK_X',1.),('j_r_eye','eye','TRACK_NEGATIVE_X',1.)):
+        if q: c=fb(k).constraints.new('DAMPED_TRACK'); c.target=T[tg]; c.track_axis=ax; c.influence=q
+    for k in ('j_l_upper_eyelid','j_r_upper_eyelid','j_jaw','j_l_ear','j_r_ear'): e_=empty('cat_'+k); c=fb(k).constraints.new('COPY_ROTATION'); c.target=e_; c.mix_mode='AFTER'; c.owner_space='LOCAL'; c.target_space='WORLD'; T[k]=e_
+    global KIT; KIT=T
+def catlook(t,to,eye=None,wide=.8,jaw=-.3,ears=1.):
+    """head towards `to`, eyes towards `eye`; wide 0..1 = how far the eyes are open; jaw -.3 shut, +.3 open; now and then a blink"""
+    T=KIT; b=max(0.,1-abs(((t+.7)%2.6)-1.3)/.07); lid=-wide*(1-b)+.45*b; f=F[0]
+    for k,p in (('to',to),('eye',eye or to)): T[k].location=V(p); T[k].keyframe_insert('location',frame=f)
+    for k,r in (('j_l_upper_eyelid',(0,lid,0)),('j_r_upper_eyelid',(0,lid,0)),('j_jaw',(0,jaw,0)),('j_l_ear',(0,.10*ears*math.sin(t*5.1)+.18*ears*max(0,math.sin(t*2.3))**6,0)),('j_r_ear',(0,.10*ears*math.sin(t*4.3+1),0))): T[k].rotation_euler=r; T[k].keyframe_insert('rotation_euler',frame=f)
 def rockat(i,p,d,t,C,k=1.):
     """a burning stone with its tail; d: where the tail points"""
     o=O['roc'][i]; fi,sk=O['roct'][i]
@@ -124,9 +156,10 @@ def pose(t,c,ft):
         light('fx1',q+V((6.5,-1.5,4.5)),q+V((.6,0,1.6)),6000); light('fx2',car.at((3.,3.,3.2)),car.at((.2,0,1.3)),420); gk=60.
     elif s=='D':
         q=t-CATT; u=e(t,CD+.1,CATT-.4); cp=V((XCAT-1.,6.8,-.2)); put(O['cat'],cp,rz(-pi/2+.05*math.sin(t*1.2))@ry(.05*math.sin(t*1.6)+.06*math.exp(-(q/.25)**2)))
-        hv=V((XCAT+keys(t,(CD,5.4),(CE,7.2))+.35*math.sin(t*3.1),-5.75+.25*math.sin(t*2.2),lp(1.45,2.0,u)+.28*math.sin(t*4.1))); R=rz(pi/2+.3*math.sin(t*2)); arm=(V((.35,.30,1.75)),V((.5,.2,.8)),V((1,0,0)),V((-.3,1,-.3))); h_=V((.45+.10*math.sin(t*9),-.30+.18*math.cos(t*9),1.95+.18*math.sin(t*9)))
+        hv=V((XCAT+keys(t,(CD,5.4),(CE,7.2))+.35*math.sin(t*3.1),-5.75+.25*math.sin(t*2.2),lp(1.45,2.0,u)+.28*math.sin(t*4.1))); R=rz(pi/2-.50+.2*math.sin(t*2)); arm=(V((.35,.30,1.75)),V((.5,.2,.8)),V((1,0,0)),V((-.3,1,-.3))); h_=V((.45+.10*math.sin(t*9),-.30+.18*math.cos(t*9),1.95+.18*math.sin(t*9)))
         a.act(ft,hv,R,{'Spine1':ry(-.05),'Head':ry(-.05)},arm,(h_,V((.3,0,1)),V((1,0,0)),V((-.3,-1,-.3))),(V((-.18+.16*math.sin(t*6),.14,.10)),V((1,.3,0)),.7),(V((-.18-.16*math.sin(t*6),-.14,.10)),V((1,-.3,0)),.7),(.2,.5),face(ft,smile=.4,worry=.5,talk=.4,seed=3,wide=.5),(.10,.25+.45*math.sin(t*9)),(.05,0)); w=hv+R@(h_+V((0,0,.22))); place(a.halo,R.transposed()@(w-hv),rx(t*11)@ry(.5)); gk=0.
-        place(gl.l[0][0],w); gl.l[0][1].energy=900; O['pow'][0].set(q+.0 if q<1.2 else -1,C,spray((XCAT-1.5,-1.,0),v=9,up=2.2,size=(.5,2.4),life=1.3)); light('fx1',(XCAT+7,-3.5,14),(XCAT-1,5,6),7000); light('fx2',(XCAT-12,-13,7),(XCAT,4,7),5200); light('fx3',hv+V((3.2,-2.2,2.6)),hv+V((0,0,1.)),170,1.2); used|=set()
+        catlook(t,hv.lerp(w,.4)+V((0,0,.2)),w,wide=.8,jaw=-.3+.34*e(t,CATT+.5,CATT+.8)*abs(math.sin(t*19)))
+        place(gl.l[0][0],w); gl.l[0][1].energy=900; O['pow'][0].set(q+.0 if q<1.2 else -1,C,spray((XCAT-1.5,-1.,0),v=9,up=2.2,size=(.5,2.4),life=1.3)); light('fx1',(XCAT+11,-9.5,13),(XCAT-1,1,8),8200,6.); light('fx2',(XCAT-12,-13,7),(XCAT,4,7),5200); light('fx3',hv+V((3.2,-2.2,2.6)),hv+V((0,0,1.)),170,1.2); used|=set()
     elif s=='E':
         rs=e(t,CF-.95,CF-.05); up=26*rs*rs; press_=.10*math.sin(ft*7)+.05*nz(ft,9,7); mc=P0+V((-7.75-9*rs,.25,11.0+up+press_*.6)); put(O['moon'],mc,ry(t*2.1),10.5/22.); hold(a,ft,car,at=(-.30,.02),h=2.02+press_-.14*(1-rs)-.0,load=2.2,f=face(ft,smile=0.,worry=1.,talk=.75+.25*nz(ft,99,7),seed=3,eyes=.25)); gk=90.
         O['pow'][0].set(1,C,lambda j,q,r:(P0+V((-7-((t*1.4+r[0])%1)*7,r[4]*4,.3+((t*1.4+r[0])%1)*(1.5+2*r[1]))),.8+2.*((t*1.4+r[0])%1),.65*(1-rs)*(1-((t*1.4+r[0])%1)))); O['pow'][1].set(1,C,lambda j,q,r:(P0+V((-6-((t*1.7+r[0])%1)*6,r[4]*6,.3+((t*1.7+r[0])%1)*1.5)),.7+1.6*((t*1.7+r[0])%1),.6*(1-rs)*(1-((t*1.7+r[0])%1))))

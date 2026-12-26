@@ -204,3 +204,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Eyes never snap open from one picture to the next: closing or opening takes about a quarter of a second (7 to 8 pictures). Look at the last ten pictures of every shot too, not only the middle.
 - Clouds, smoke and fire are flat pictures: where a big one goes through the road or the snow you see a hard straight line. The lower it hangs, the smaller it must be (size up to about 1 x its height over the ground). Zoom in where a cloud touches the ground.
 - Giant waves are dark grey-green, never turquoise: white water tumbling from the crest, a marbled web of foam on the face, spray and mist blowing off. Even stripes look like a curtain or like hair.
+- Giant animals must be recognised at once: face towards the camera, eyes wide open and following something, real markings, no thick hair over the face. Look at the bare model first; a good face may be hidden under added hair.

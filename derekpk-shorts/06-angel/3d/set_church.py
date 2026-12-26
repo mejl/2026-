@@ -4,7 +4,7 @@ from church import church,mound
 from rex import Rex
 from sea import Shark
 from feather import feather
-from set_final import fur,HID,put,off
+from set_final import fur,catlook,HID,put,off
 from firework import *
 T0=209.66; TS=214.90; TE=241.70; CX=27.; FR=2.36
 xc=lambda t:-33.*(1-cl((t-T0)/(TS-T0)))**1.9
@@ -113,6 +113,7 @@ def pose(t,c,ft):
         for i,g in enumerate(O['ging']):
             show(g.o,True); q=((8.6,-9.4),(8.2,6.4))[i] if Z3 else ((-9.0,-6.2),(-10.5,9.3))[i]; hz=O['hg'](*q) if Z3 else height(*q); g.set(t,V((q[0]-far*1.1,q[1],hz-.05)),rz(.08*math.sin(t*1.4+i)+((.55,-.12)[i] if Z3 else (.25,-.35)[i])),ph=t*(2.4+5*go)+i,run=.12+.88*go,seed=20+i*5)
             for n,v in (('AR' if i==0 else 'AL',-1.25+.35*math.sin(t*7.5+i)),): g.k[n].value=v; g.k[n].keyframe_insert('value',frame=F[0])
+        catlook(t,A+V((.5*math.sin(t*.6),.6*math.sin(t*.45),1.2+.4*math.sin(t*.7))),A+V((0,0,.9)),wide=.62+.10*math.sin(t*.8),jaw=-.3,ears=1.2)   # the cat keeps its eyes on the angel
         if Z3: put(O['cat'],(39.,-13.5,O['hg'](39.,-13.5)-.1),rz(2.95)); put(O['ufo'],(44+1.2*math.sin(t*.9),-27+1.5*math.sin(t*.7),19.+.5*math.sin(t*1.9)),rz(t*1.3)@rx(.08*math.sin(t*1.7)))
         else:
             put(O['ball'],(-14.-far,-3.6+.15*math.sin(t*2.2),2.62),ry(-far*.38)@rx(.06*math.sin(t*2.2))); put(O['ufo'],(-25-far+1.2*math.sin(t*.9),-15.5+1.5*math.sin(t*.7),11.0+.5*math.sin(t*1.9)),rz(t*1.3)@rx(.08*math.sin(t*1.7))); put(O['cat'],(-32,7.0,.6),rz(-.38)); tz=height(-17.5,18.5); put(O['train'],(-17.5,18.5,tz+.05),rz(-.72+.004*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(V((-12.6-r[4]*.6,14.2+(r[1]-.5)*.8,tz+4.9+((t*.4+r[0])%1)*4)),.5+1.8*((t*.4+r[0])%1),.7*(1-((t*.4+r[0])%1))))
