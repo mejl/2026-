@@ -51,7 +51,12 @@ def mound(root,ob,far=10.,x_free=None,lift=.02,top=False):
         for j in range(ny):
             x,y=X0+i*st,Y0+j*st; h=T.ray_cast(V((x,y,zmin-5)),V((0,0,1)))      # seen from below: the land itself, not the roofs
             if h[0] is not None and h[0].z<zmin+LAND+.75*top: Z[i,j]=h[0].z
-    Z-=.08*top; ok=~np.isnan(Z); print('church land',np.nanmin(Z),np.nanmax(Z),ok.sum()); d,(ii,jj)=distance_transform_edt(~ok,return_indices=True); E_=gaussian_filter(Z[ii,jj],1.2); k=np.clip(d*st/far,0,1); k=1-k*k*(3-2*k)
+    ok=~np.isnan(Z); din=distance_transform_edt(ok)*st; rim=ok&(din<=1.3)               # the upper side of the land along its edge (its dark side wall showed like the edge of a plate)
+    for i,j in zip(*np.nonzero(rim)):
+        h=T.ray_cast(V((X0+i*st,Y0+j*st,Z[i,j]+2.4)),V((0,0,-1)))
+        if h[0] is not None: Z[i,j]=max(Z[i,j],h[0].z)
+    deep=ok&~rim; _,(a_,b_)=distance_transform_edt(~rim,return_indices=True); Z[deep]=np.minimum(Z[deep],Z[a_,b_][deep]-np.clip((din[deep]-1.2)*.55,.0,1.2))
+    Z-=.08*top; lift=max(lift,.17); print('church land',np.nanmin(Z),np.nanmax(Z),ok.sum()); d,(ii,jj)=distance_transform_edt(~ok,return_indices=True); E_=gaussian_filter(Z[ii,jj],1.2); k=np.clip(d*st/far,0,1); k=1-k*k*(3-2*k)
     def f(x,y):
         b=height(x,y); i,j=(x-X0)/st,(y-Y0)/st
         if not(0<=i<nx-1 and 0<=j<ny-1): return b

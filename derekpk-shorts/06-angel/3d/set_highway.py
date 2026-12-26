@@ -1,5 +1,7 @@
 # chorus 1: the open road. Film 38.8 - 78.1 s (set time 53.3 - 92.5). Truck, jet, train, meteors, UFO, tornado
 from film import *
+import touch
+from cast import ROOF
 V0=52.; SP=24.; X=lambda t:(t-V0)*SP; LANE=-1.9
 TM=56.05                                  # the truck is right above him (time in the set)
 TT=bt(130.0); XC=X(TT)-3.6                 # the train crosses just behind him
@@ -12,31 +14,60 @@ def shutdoor(h):
     import bmesh; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     bpy.context.view_layer.update()
     for o in parts(h):
-        if not any(s.material and s.material.name=='DefaultWhite' for s in o.material_slots): continue
+        nm={s.material.name for s in o.material_slots if s.material}; ins='DefaultWhite_interior.png' in nm; gls='transparentExt' in nm          # the inside panel of the open door goes, its window moves with it
+        if not ('DefaultWhite' in nm or ins or gls): continue
         w=np.array([o.matrix_world@v.co for v in o.data.vertices])*(-1,-1,1)
-        if w[:,1].min()>-1.95: continue
+        if w[:,1].min()>-1.95 or not len(o.data.edges): continue
         e=np.array([d.vertices[:] for d in o.data.edges]); k=np.unique((w*500).round().astype(int),axis=0,return_inverse=True)[1].ravel(); n=k.max()+1; c=connected_components(coo_matrix((np.ones(len(e)),(k[e[:,0]],k[e[:,1]])),shape=(n,n)))[1][k]; kill=np.zeros(len(w),bool); inv=o.matrix_world.to_3x3().inverted()
         for q in range(c.max()+1):
             m=c==q; a,b=w[m].min(0),w[m].max(0)
-            if a[0]>-13.2 and b[0]<-11.4 and a[1]<-2.05 and b[1]<1.6: kill|=m
+            if ins: kill|=m&(a[0]>-13.95 and b[0]<-12.7 and a[1]<-2.45)
+            elif gls: [setattr(o.data.vertices[i],'co',o.data.vertices[i].co+inv@V((-1.06,.12,0))) for i in np.nonzero(m)[0]] if -13.7<a[0]<-13.4 and b[1]<-1.9 else None
+            elif a[0]>-13.2 and b[0]<-11.4 and a[1]<-2.05 and b[1]<1.6: kill|=m
             elif -14.1<a[0]<-13.7 and b[0]<-12.6 and b[1]<-1.8 and a[2]<-3.4:                     # the door
                 for i in np.nonzero(m)[0]: o.data.vertices[i].co+=inv@V((-1.07,-.20,0))
         if kill.any():
             bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.verts[i] for i in np.nonzero(kill)[0]],context='VERTS'); bm.to_mesh(o.data); bm.free(); print('stairs gone',o.name,int(kill.sum()))
+def poles(x0,x1,hh):
+    """a real power line, far enough from the road for the wings of the jet: grey poles, two arms, insulators and hanging wires (bare poles with one arm looked like crosses on graves)"""
+    w=mat('pole',(.15,.135,.12),.95); g=mat('insul',(.55,.60,.58),.2); b=mat('wire',(.03,.03,.032),.5,.6); Y=27.; X_=np.arange(x0,x1,42.); T=[(-1.05,8.75),(-.42,8.75),(.42,8.75),(1.05,8.75),(-.75,7.75),(.75,7.75)]; v=[]; f=[]
+    for x in X_:
+        z=hh(x,Y); cyl('pole',.15,9.8,(x,Y,z+4.4),w,r2=.105)
+        for h,l in((8.55,2.5),(7.55,1.9)): box('arm',(.11,l,.13),(x+.12,Y,z+h),w); [box('stay',(.03,.85,.05),(x+.15,Y+q*.36,z+h-.33),w,rot=(q*-.75,0,0)) for q in(1,-1)]
+        for q,h in T: cyl('ins',.045,.16,(x+.12,Y+q,z+h-.06),g,r2=.03)
+    for q,h in T:
+        for k in range(len(X_)-1):
+            a,c=X_[k],X_[k+1]; za,zc=hh(a,Y)+h+.02,hh(c,Y)+h+.02; n=len(v)
+            for i in range(13): u=i/12; z=za+(zc-za)*u-(.95+.12*q)*4*u*(1-u); v+=[(a+(c-a)*u+.12,Y+q+.016*math.cos(o),z+.016*math.sin(o)) for o in(0,2.094,4.189)]
+            f+=[(n+i*3+m,n+i*3+(m+1)%3,n+i*3+3+(m+1)%3,n+i*3+3+m) for i in range(12) for m in range(3)]
+    mesh('wires',v,f,b)
+def timber(h):
+    """the load of the model was smooth plastic beams: they go, three stacks of real trunks lie there now"""
+    import bmesh; from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    bpy.context.view_layer.update(); o=parts(h)[0]; I=h.matrix_world.inverted()@o.matrix_world; w=np.array([I@v.co for v in o.data.vertices]); e=np.array([d.vertices[:] for d in o.data.edges]); k=np.unique((w*1000).round().astype(int),axis=0,return_inverse=True)[1].ravel(); n=k.max()+1; c=connected_components(coo_matrix((np.ones(len(e)),(k[e[:,0]],k[e[:,1]])),shape=(n,n)))[1][k]; kill=np.zeros(len(w),bool)
+    for q in range(c.max()+1):
+        m=c==q; a,b=w[m].min(0),w[m].max(0)
+        if b[0]-a[0]>10 and a[2]>1.5: kill|=m
+    bm=bmesh.new(); bm.from_mesh(o.data); bm.verts.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.verts[i] for i in np.nonzero(kill)[0]],context='VERTS'); bm.to_mesh(o.data); bm.free(); print('beams gone',int(kill.sum()))
+    r=random.Random(12); O['load']=[]; st=mat('stake',(.05,.05,.055),.45,.8)
+    for g,x in enumerate((-8.7,-3.25,2.2)):
+        for i,(y,z) in enumerate(((-1.18,2.08),(-.40,2.06),(.38,2.09),(1.17,2.07),(-.80,2.74),(-.02,2.73),(.78,2.75),(-.42,3.40),(.37,3.41),(-.02,4.05))): q=empty('load'); q.parent=h; log_(.375+.035*r.random(),5.0+.35*r.random(),q,seed=40+g*10+i); place(q,(x+r.uniform(-.12,.12),y+r.uniform(-.03,.03),z+r.uniform(-.02,.03)),rz(pi/2+r.uniform(-.012,.012)+(pi if r.random()<.5 else 0))); O['load'].append((q,i))
+        for d in(-1.5,1.5):
+            box('bunk',(.16,3.3,.16),(x+d,0,1.62),st,parent=h)
+            for y in(-1.66,1.66): box('stake',(.12,.09,2.3),(x+d,y,2.75),st,parent=h)
 def build():
     global car,man,O,ang
-    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9)
+    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60,hh=hh); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9); SOFTZ[0]=.45
     P=puffmat((.90,.86,.90),.85); fi=firemat(); sk=smokemat(); wood=mat('pole',(.07,.05,.035),.9); O['P']=P
-    for i,x in enumerate(np.arange(x0,x1,34.)):
-        for q in (9.5,): 
-            if abs(x-XC)>6: cyl('pole',.13,8.4,(x,q,3.6),wood); box('arm',(.1,2.0,.12),(x,q,7.3),wood)
+    poles(x0,x1,hh)
     # the log truck and its logs
-    O['truck']=load('7457a672',scale=1.); tint(O['truck'],.50,.78); bark=mat('bark',(.10,.065,.04),.95); cut=mat('cut',(.55,.36,.18),.8); O['log']=[]; r=random.Random(3)
-    for i in range(11): h=empty('log'); a=.17+.07*r.random(); L_=3.0+2.0*r.random(); log_(a,L_,h,seed=i); O['log'].append((h,a,r.random(),r.random(),r.random()))
+    O['truck']=load('7457a672',scale=1.); timber(O['truck']); tint(O['truck'],.50,.78); O['log']=[]; r=random.Random(3)
+    for i in range(11): h=empty('log'); a=.20+.07*r.random(); L_=3.8+1.2*r.random(); log_(a,L_,h,seed=i); O['log'].append((h,a,r.random(),r.random(),r.random()))
     O['tsnow']=Cloud(26,P,seed=4)
     xs_=np.linspace(0,1,40); ys_=np.linspace(-1,1,30); rx0=X(TM)+17.; prof=lambda u:1.25*sm(u/.80)*(1-sm((u-.86)/.14)); v=[(rx0+10.5-u*11.5,1.55+w*2.25*(1+.06*noise.noise(V((u*5,w,2.)))),prof(u)*(1-abs(w)**3.2)*(1+.12*noise.noise(V((u*7,w*4,5.))))-.03) for u in xs_ for w in ys_]; mesh('ramp',v,[(i*30+j,(i+1)*30+j,(i+1)*30+j+1,i*30+j+1) for i in range(39) for j in range(29)],snow_mat(),smooth=True)
     # the jet
     O['jet']=load('28e20104',scale=1.32,turn=pi,ground=False); shutdoor(O['jet'])
+    if REP[0]: O['U']=touch.Under(O['truck']); O['UJ']=touch.Under(O['jet'])
     for m in bpy.data.materials:
         if m.name=='DefaultWhite' and m.node_tree:
             for n in m.node_tree.nodes:
@@ -44,7 +75,7 @@ def build():
             bsdf(m).inputs['Roughness'].default_value=.3
     O['jsnow']=Cloud(34,P,seed=5)
     # railway and train
-    iron=mat('iron',(.35,.30,.27),.35,1.); bal=mat('ballast',(.16,.15,.15),.95); red=mat('redl',(1,.05,.02),.4,Emission_Color=(1,.03,.01,1),Emission_Strength=8); wh=mat('sign',(.85,.85,.83),.5); rd=mat('signred',(.6,.02,.02),.5); O['lamp']=[]
+    iron=mat('iron',(.35,.30,.27),.35,1.); bal=mat('ballast',(.16,.15,.15),.95); red=mat('redl',(1,.05,.02),.4,Emission_Color=(1,.03,.01,1),Emission_Strength=8); wh=mat('sign',(.85,.85,.83),.5); rd=mat('signred',(.6,.02,.02),.5); O['lamp']=[]; axl=mat('blackm',(.02,.02,.022),.5)
     for q in(-.72,.72): box('rail',(.08,17,.16),(XC+q,0,.05),iron)
     for sg in (1,-1):                      # a track bed that climbs a little beside the road, with drifts of snow at its sides
         L_=130.; h_=lambda y:.62*sm((y-5.)/9.); ys_=np.concatenate([np.linspace(4.5,16,14),np.linspace(20,L_,20)]); pr=((-3.4,-.5),(-1.75,.0),(1.75,.0),(3.4,-.5)); mesh('bed',[(XC+a,sg*y,h_(y)+b+.02) for y in ys_ for a,b in pr],[(i*4+j,i*4+j+1,i*4+j+5,i*4+j+4) if sg<0 else (i*4+j,i*4+j+4,i*4+j+5,i*4+j+1) for i in range(len(ys_)-1) for j in range(3)],bal,smooth=False)
@@ -53,7 +84,8 @@ def build():
     for y,x in ((-5.4,XC-3.4),(5.4,XC+3.4)):
         cyl('post',.06,3.4,(x,y,1.7),wh)
         for a in(.6,-.6): box('cross',(.03,1.5,.2),(x,y,3.2),wh,rot=(a,0,0))
-        for q in(.32,-.32): o=cyl('lamp',.11,.08,(x,y+q,2.45),red,'X'); O['lamp'].append((o,q))
+        box('lampbar',(.05,.95,.07),(x,y,2.45),axl); sg=1 if x>XC else -1
+        for q in(.32,-.32): cyl('plate',.20,.03,(x+.045*sg,y+q,2.45),axl,'X'); o=cyl('lamp',.12,.06,(x+.09*sg,y+q,2.45),red,'X'); O['lamp'].append((o,q)); cyl('hood',.135,.16,(x+.10*sg,y+q,2.50),axl,'X')
     O['train']=load('d89f7d5a',scale=1.12,turn=-pi/2); w=load('5c26a86f',size=12.2,turn=pi/2); O['wag']=[]; axle=mat('axle',(.03,.028,.026),.6,.3); wm=parts(w)[0].material_slots[0].material
     for i,(hu,sa,va) in enumerate(((.5,1.,.75),(.83,.9,.42),(.62,.75,.75),(.5,1.,.62))):
         g=copy(w,f'wag{i}'); m=wm.copy(); N,L=nodes(m); k=bsdf(m).inputs['Base Color']; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Hue'].default_value=hu; hs.inputs['Saturation'].default_value=sa; hs.inputs['Value'].default_value=va
@@ -69,12 +101,11 @@ def build():
         O['wag'].append(g)
     place(w,(0,0,-60)); show(w,False); O['plow']=Cloud(18,P,seed=9); O['skid']=Cloud(16,P,seed=10); O['steam']=Cloud(30,puffmat((.93,.93,.96),.9),seed=6); O['tr2']=Cloud(16,P,seed=8)
     # meteors
-    lava=mat('lava',(.05,.03,.025),.9); N,L=nodes(lava); v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=3.2; mr=N.new('ShaderNodeMapRange'); L.new(v.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.0; mr.inputs[2].default_value=.16; mr.inputs[3].default_value=14.; mr.inputs[4].default_value=0; p=bsdf(lava); p.inputs['Emission Color'].default_value=(1,.27,.03,1); L.new(mr.outputs[0],p.inputs['Emission Strength'])
-    O['met']=[]; rock=[mat('rock',(.05,.045,.045),.95),mat('rock2',(.12,.11,.11),.9),lava]
+    lava=lavamat()
+    O['met']=[]; bits=[mat('rock',(.05,.045,.045),.95),mat('rock2',(.12,.11,.11),.9),lava]
     for i,(T,s) in enumerate(MET):
-        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=.62); o=bpy.context.object
-        for vv in o.data.vertices: vv.co*=1+.22*noise.noise(vv.co*2.3+V((i,0,0)))
-        o.data.materials.append(lava); dx=(6.5,3.8,7.5,2.6)[i%4]; at=(X(T)+dx,LANE+pathy(T+dx/SP)-0+s*2.35,0); O['met'].append((o,T,at,V((-.35,s*.55,1)).normalized(),Cloud(9,fi,seed=40+i),Cloud(12,sk,seed=60+i),Blast(T,at,fi,sk,P,rock,1.15,seed=80+i)))
+        o=meteor(.78,lava,700+i)
+        dx=(6.5,3.8,7.5,2.6)[i%4]; at=(X(T)+dx,LANE+pathy(T+dx/SP)-0+s*2.35,0); O['met'].append((o,T,at,V((-.35,s*.55,1)).normalized(),Cloud(9,fi,seed=40+i),Cloud(12,sk,seed=60+i),Blast(T,at,fi,sk,P,bits,1.15,seed=80+i)))
     # small things that float in the car when it hangs in the beam: candy canes, a present, a paper cup, a gingerbread man
     cw=mat('cane',(.92,.90,.88),.25); N,L=nodes(cw); tc=N.new('ShaderNodeTexCoord'); wv=N.new('ShaderNodeTexWave'); wv.bands_direction='DIAGONAL'; wv.inputs['Scale'].default_value=9.; L.new(tc.outputs['Object'],wv.inputs['Vector']); cr=N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation='CONSTANT'; cr.color_ramp.elements[0].color=(.90,.88,.86,1); cr.color_ramp.elements[1].position=.5; cr.color_ramp.elements[1].color=(.62,.012,.018,1); L.new(wv.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],bsdf(cw).inputs['Base Color'])
     def cane(h):
@@ -90,16 +121,19 @@ def build():
         else: cyl('cup',.030,.095,(0,0,0),pc_,parent=h,r2=.041); cyl('band',.0355,.03,(0,0,.004),rc,parent=h,r2=.0385); cyl('lid',.043,.008,(0,0,.05),rc,parent=h)
     # the UFO
     O['ufo']=load('3e10fb1b',scale=.027,kill=('beam','Beam')); bpy.context.view_layer.update(); ub=np.array([O['ufo'].matrix_world.inverted()@(o.matrix_world@v.co) for o in parts(O['ufo']) for v in o.data.vertices]); print('UFO',ub.min(0).round(2),ub.max(0).round(2)); O['ur']=float(np.hypot(ub[:,0],ub[:,1]).max()); rim=ub[np.hypot(ub[:,0],ub[:,1])>O['ur']*.95][:,2].mean(); O['ul']=[]
-    for i in range(18): m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.35,1,.55,1) if i%2 else (1,.75,.30,1)),Emission_Strength=30.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.24,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=O['ufo']; o.location=(O['ur']*1.0*math.cos(i/18*2*pi),O['ur']*1.0*math.sin(i/18*2*pi),rim); O['ul'].append(o)
-    b=cyl('beam',3.6,16,(0,0,0),bpy.data.materials.new('beam'),n=48,r2=1.7); O['beam']=b; m=b.data.materials[0]; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.30,1,.55,1); em.inputs[1].default_value=1.5; tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-8; mr.inputs[2].default_value=8; mr.inputs[3].default_value=.10; mr.inputs[4].default_value=.62; lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; iv=N.new('ShaderNodeMath'); iv.operation='SUBTRACT'; iv.inputs[0].default_value=1.; L.new(lw.outputs['Facing'],iv.inputs[1]); pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(iv.outputs[0],pw.inputs[0]); pw.inputs[1].default_value=1.8; ns=N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.8; ns.inputs['Detail'].default_value=4; sv=N.new('ShaderNodeVectorMath'); sv.operation='MULTIPLY'; sv.inputs[1].default_value=(1,1,.12); L.new(tc.outputs['Object'],sv.inputs[0]); L.new(sv.outputs[0],ns.inputs['Vector']); nr=N.new('ShaderNodeMapRange'); L.new(ns.outputs[0],nr.inputs[0]); nr.inputs[1].default_value=.3; nr.inputs[2].default_value=.7; nr.inputs[3].default_value=.55; m1=N.new('ShaderNodeMath'); m1.operation='MULTIPLY'; L.new(mr.outputs[0],m1.inputs[0]); L.new(pw.outputs[0],m1.inputs[1]); m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(m1.outputs[0],m2.inputs[0]); L.new(nr.outputs[0],m2.inputs[1]); L.new(m2.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); b.visible_shadow=False
+    for i in range(18): m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.10,1,.35,1) if i%2 else (1,.42,.06,1)),Emission_Strength=9.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.15,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=O['ufo']; o.location=(O['ur']*.975*math.cos(i/18*2*pi),O['ur']*.975*math.sin(i/18*2*pi),rim); O['ul'].append(o)
+    b=cyl('beam',3.6,16,(0,0,0),bpy.data.materials.new('beam'),n=48,r2=1.7); nolid(b); O['beam']=b; m=b.data.materials[0]; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.30,1,.55,1); em.inputs[1].default_value=1.5; tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-8; mr.inputs[2].default_value=8; mr.inputs[3].default_value=.10; mr.inputs[4].default_value=.62; lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; iv=N.new('ShaderNodeMath'); iv.operation='SUBTRACT'; iv.inputs[0].default_value=1.; L.new(lw.outputs['Facing'],iv.inputs[1]); pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(iv.outputs[0],pw.inputs[0]); pw.inputs[1].default_value=1.8; ns=N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.8; ns.inputs['Detail'].default_value=4; sv=N.new('ShaderNodeVectorMath'); sv.operation='MULTIPLY'; sv.inputs[1].default_value=(1,1,.12); L.new(tc.outputs['Object'],sv.inputs[0]); L.new(sv.outputs[0],ns.inputs['Vector']); nr=N.new('ShaderNodeMapRange'); L.new(ns.outputs[0],nr.inputs[0]); nr.inputs[1].default_value=.3; nr.inputs[2].default_value=.7; nr.inputs[3].default_value=.55; m1=N.new('ShaderNodeMath'); m1.operation='MULTIPLY'; L.new(mr.outputs[0],m1.inputs[0]); L.new(pw.outputs[0],m1.inputs[1]); m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(m1.outputs[0],m2.inputs[0]); L.new(nr.outputs[0],m2.inputs[1]); L.new(m2.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); b.visible_shadow=False
     l=bpy.data.lights.new('ub','SPOT'); l.energy=42000; l.color=(.30,1,.52); l.spot_size=rad(36); l.spot_blend=.7; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33); O['up']=Chunks(46,[mat('uplump',(.86,.89,.95),.8)],(.03,.12),seed=61,lump=True); twister()
+def nolid(o):
+    """an open tube: the beam showed a hard plate at its top"""
+    import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if len(f.verts)>4],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
 def twister():
     # it chases him from 83.9 on: a house, a tractor, a bathtub, a piano and five cows fly around in it
-    TW['fun'],TW['turn']=funnel(r0=1.7,r1=24.,col=(.20,.205,.235),glow=.05,n=96,m_=90,layers=((1.,2.6,.62),(1.35,1.9,.34),(.66,3.6,.70)),rag=.55); TW['dust']=Cloud(56,puffmat((.80,.80,.86),.62),seed=110); TW['deb']=Cloud(0,[bpy.data.materials.new('x')]) ; r=random.Random(8); dm=[mat('deb',(.10,.07,.05),.9),mat('deb2',(.35,.35,.36),.8),mat('deb3',(.30,.05,.04),.8)]
+    TW['fun'],TW['turn']=funnel(r0=1.7,r1=24.,col=(.20,.205,.235),glow=.05,n=96,m_=90,layers=((1.,2.6,.62),(1.35,1.9,.34),(.66,3.6,.70)),rag=.24); TW['dust']=Cloud(56,puffmat((.80,.80,.86),.62),seed=110); TW['deb']=Cloud(0,[bpy.data.materials.new('x')]) ; r=random.Random(8); dm=[mat('deb',(.10,.07,.05),.9),mat('deb2',(.35,.35,.36),.8),mat('deb3',(.30,.05,.04),.8)]
     TW['bits']=[(box('bit',(r.uniform(.05,.12),r.uniform(.1,.35),r.uniform(.3,1.6)),(0,0,-9),r.choice(dm)),r.uniform(.6,15),r.uniform(1.2,2.3),r.random()*6.28,r.uniform(.8,1.3)) for _ in range(24)]
     # model, size, height in the storm, radius, speed around, start angle
-    TW['o']=[(load(u,size=sz,ground=False,kill=k),hh,rr,sp,ph,i) for i,(u,sz,hh,rr,sp,ph,k) in enumerate((('b8375c5e',10.5,13.5,9.5,.75,.4,()),('278fc1e0',5.2,6.6,7.6,1.0,2.6,()),('3350f810',1.75,4.6,5.2,1.7,4.1,()),('fe9bd661',1.9,6.6,6.0,1.5,1.0,()),('5a0d2e4d',1.6,3.4,4.8,1.8,2.9,()),('f537e142',1.95,11.,7.6,1.25,5.2,())))]
-    TW['cow']=[(Beast('Cow_Black_01' if i%2 else 'Cow_Brown_01','cow'),2.6+1.9*i,4.6+.8*i,1.55-.12*i,i*1.9+.6) for i in range(5)]
+    TW['o']=[(load(u,size=sz,ground=False,kill=k),hh,rr,sp,ph,i) for i,(u,sz,hh,rr,sp,ph,k) in enumerate((('b8375c5e',10.5,15.6,9.8,.75,.4,()),('278fc1e0',5.2,6.6,7.6,1.0,2.6,()),('3350f810',1.75,4.6,5.2,1.7,4.1,()),('fe9bd661',1.9,6.6,6.0,1.5,1.0,()),('5a0d2e4d',1.6,3.4,4.8,1.8,2.9,()),('f537e142',1.95,8.8,4.6,1.25,5.2,())))]
+    TW['cow']=[(Beast('Cow_Black_01' if i%2 else 'Cow_Brown_01','cow'),2.4+1.25*i,4.6+.8*i,1.55-.12*i,i*1.9+.6) for i in range(5)]
 TW={}
 def storm(t,cam,c):
     on=c.k.get('storm',t>78); q=t-83.9; x=X(t)+keys(t,(83.9,-26.),(86.0,-12.5),(92.5,-10.5)); y=LANE+2.0*math.sin(t*1.1); h=TW['fun']; place(h,(x,y,-.2),rx(.05*math.sin(t*1.7))@ry(.08+.05*math.sin(t*1.3))@rz(-t*1.1)); show(h,on); TW['turn'](t)
@@ -117,14 +151,26 @@ def storm(t,cam,c):
 def pathy(t):
     """he steers with the music: that is what saves him from the meteors"""
     k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return -k*1.45*math.cos((t-MET[0][0])/HB*pi/2)
+TUP={}
+def tup(t):
+    """in the memory the truck lies on his hands: so much higher (or lower) than in the first film"""
+    k=round(t,4)
+    if k not in TUP: z=O['U'].soft(lambda q:tpose(q,1.05),t,lambda q:X(q)-.13,lambda q:LANE+.05,w=.11,r=.42); TUP[k]=1.05-((z or ROOF+3.4)-ROOF-2.07)
+    return TUP[k]
+def tpose(t,up=0.):
+    q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); return V((X(TM)-20*q,y,z+up))-R@V((0,0,2.62)),R
 def truck(t,cam,up=0.):
-    q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); c=V((X(TM)-20*q,y,z+up)); h=O['truck']; place(h,c-R@V((0,0,2.62)),R); show(h,q>-6 and q<5)
+    q=t-TM; p,R=tpose(t,up); h=O['truck']; place(h,p,R); show(h,q>-6 and q<5)
+    for l,i in O['load']: show(l,q>-6 and q<(5 if i<4 else .30+(9-i)*.10))
     for j,(l,a,r1,r2,r3) in enumerate(O['log']):
         # logs fall out and hop towards him, one on every beat, always just over the roof or just beside it
         T=TM+.9+j*.263; d=t-T; hop=3.05 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.8 if j%4==1 else -3.7)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; b_=math.exp(-((x-cam[0])/2.6)**2)*cl(2.5-abs(yy-cam[1])*.3); zz+=b_*max(0,cam[2]+1.75-zz); on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
     O['tsnow'].set(q+.9,cam,spray((X(TM)+17,-1.5,0),v=5,up=2.4,size=(.5,2.3),life=1.5,drift=(-9,0,0))) if q<.8 else O['tsnow'].set(q-.86,cam,spray((X(TM)-17,-1.2,0),v=7,up=3.0,size=(.6,2.8),life=1.8,drift=(-9,0,0)))
+JUP=.57                                     # in the memory there is just room for him under the belly
+def jpose(t,up=0.):
+    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; return V((x,LANE+.25*math.sin(t*1.3)+NOSE*(1-e(t,PL-.62,PL+.10)),z)),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))
 def jet(t,cam,c,up=0.):
-    q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; h=O['jet']; place(h,(x,LANE+.25*math.sin(t*1.3)+NOSE*(1-e(t,PL-.62,PL+.10)),z),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))); show(h,-5<q<5 and not c.k.get('nojet'))
+    q=t-PL; h=O['jet']; place(h,*jpose(t,up)); show(h,-5<q<5 and not c.k.get('nojet'))
     O['jsnow'].set(1 if -2.4<q<3 else -1,cam,lambda i,qq,s:((x-9-((t*1.4+s[0])%1)*16,LANE+(7.4 if i%2 else -7.4)+s[4]*(1.5+3*((t*1.4+s[0])%1)),.3+((t*1.4+s[0])%1)*2.6*s[1]),.8+2.6*((t*1.4+s[0])%1),.7*(1-((t*1.4+s[0])%1))*cl(((t*1.4+s[0])%1)*6)*cl((q+2.4)*1.5)*cl((3-q))))
 def train(t,cam):
     v=34.; y=(t-TT)*v; tr=O['train']; place(tr,(XC,-y+(-8.6)*-1-1.2,.12),rz(.004*math.sin(t*9))); on=TT-3.4<t<TT+2.6; show(tr,on); y0=-y+8.6-1.2
@@ -158,15 +204,15 @@ def ufo(t,cam):
 def lift(t): return keys(t,(79.3,0.),(80.4,2.4),(82.3,3.1),(82.62,2.95))*(1 if t<82.62 else max(0,1-((t-82.62)/.40)**2))+(.28*abs(math.sin((t-83.02)*9))*math.exp(-(t-83.02)*5) if t>83.02 else 0)
 def pose(t,c,ft):
     cars(t,c,ft); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
-    NB[0]=bool(c.k.get('nobeam')); r=c.k.get('rep'); truck(t,C,1.05 if r=='truck' else 0.); jet(t,C,c,.98 if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
+    NB[0]=bool(c.k.get('nobeam')); r=c.k.get('rep'); truck(t,C,tup(t) if r=='truck' else 0.); jet(t,C,c,JUP if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
 def mpos(t):
     """the way the angel flies from the first meteor to the second"""
     a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); return pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m)))
 def angel(t,c,ft):
     r=c.k.get('rep')
     if not ang: return
-    if r=='truck': hold(ang,ft,car,at=(-.25,.05),h=2.03+.02*math.sin(ft*9),load=1.6)
-    elif r=='jet': press(ang,ft,car,x=.55,k=.95+.05*math.sin(ft*7))
+    if r=='truck': u_=tup(t); hz=[O['U'].soft(lambda q:tpose(q,u_),t,lambda q:X(q)-.13,lambda q:LANE+.05+.30*s_,w=.03,none=ROOF+2.05)-ROOF for s_ in (1,-1)]; hold(ang,ft,car,at=(-.25,.05),load=1.0,hs=hz,wing=(.05,-.35+.24*math.sin(ft*9),.72+.2*math.sin(ft*9-.3)))
+    elif r=='jet': press(ang,ft,car,x=.55,k=.95,low=lambda n,s_:O['UJ'].soft(lambda q:jpose(q,JUP),t,lambda q:X(q)+(-.38 if n=='foot' else -.87),lambda q:LANE+s_*(.17 if n=='foot' else .34),w=.03,r=.09,none=ROOF+.80))
     elif r=='met':
         a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); p=pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m))); u=(-a_[2]).lerp(-b_[2],m); yw=lp(math.atan2(-a_[2].y,-a_[2].x),math.atan2(-b_[2].y,-b_[2].x)-(0 if True else 0),m); k=max(math.exp(-((t-a_[0]+.005)/.05)**2),math.exp(-((t-b_[0]+.005)/.05)**2)); R=rz(yw)@ry(-.45); shield(ang,ft,p-R@V((0,0,1.25)),R,k=k,flap=7)
 def cars(t,c,ft):
@@ -181,6 +227,9 @@ def cars(t,c,ft):
 def talkv(t): return voice(t)
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 SL=(55.40,58.60,TM-.62,TM+.62); slow=lambda t:lp(SL[2],SL[3],(t-SL[0])/(SL[1]-SL[0])); aft=lambda t:t-58.60+TM+.62
+def crossx(t):
+    """the camera at the crossing stands still, then it speeds up softly and rolls along in front of him"""
+    a,D=TT-.35,1.17; u=cl((t-a)/D); return XC+17.5+SP*(D*(u**3-u**4/2)+max(0,t-a-D))
 CUTS=[
  # behind him: headlights far away, the truck begins to swerve
  Shot(53.3,55.40,lambda t,f:dict(p=at(t,keys(t,(52.,(-7.6,2.6,2.2)),(55.4,(-6.2,3.1,1.7)))),to=at(t,(9,.5,.9)),lens=34,f=5.6,focus=9,hand=.5,shake=.2),lambda t:t-.0+0),
@@ -193,7 +242,8 @@ CUTS=[
  # from the side: the belly one centimetre over the roof, an engine on each side
  Shot(64.00,66.70,lambda t,f:dict(p=at(t,keys(t,(64.,(6.6,-5.55,.42)),(65.4,(7.3,-5.6,.50)),(66.7,(8.0,-5.75,.95)))),to=at(t,keys(t,(64.,(-1.2,.3,1.9)),(65.4,(-.6,.3,2.2)),(66.7,(2.4,.3,2.6)))),lens=25,f=8,focus=7,hand=.5,shake=.8)),
  # the crossing: the train is as close as a train can be
- Shot(66.70,69.90,lambda t,f:dict(p=at(t,keys(t,(66.7,(8.6,-3.0,.85)),(68.6,(7.2,-3.2,.95)),(69.9,(8.4,-2.9,.9)))),to=at(t,keys(t,(66.7,(-1.5,1.6,1.35)),(TT,(-1.5,1.0,1.5)),(69.9,(-3.,.2,1.5)))),lens=24,f=8,focus=8,hand=.5,shake=1.8*hit(t,(TT,1.5),(TT+.3,1.))),nojet=1),
+ # (the camera waits behind the crossing: from the left comes the car, from the right the train)
+ Shot(66.70,69.90,lambda t,f:dict(p=(crossx(t),LANE-3.2,keys(t,(66.7,1.60),(TT+.8,.95))),to=V(keys(t,(66.7,(XC-6.,9.3,1.7)),(TT-.45,(XC-4.,2.2,1.6)),(TT+.3,(X(TT)+4.,-.6,1.5)))).lerp(at(t,(-2.2,.4,1.5)),e(t,TT-.25,TT+.45)),lens=keys(t,(66.7,29.),(TT,25.),(69.9,24.)),f=8,focus=max(6.,crossx(t)-X(t)),hand=.5,shake=1.8*hit(t,(TT,1.5),(TT+.3,1.))),nojet=1),
  # meteors: he swings left and right with the music
  Shot(69.90,72.60,lambda t,f:dict(p=at(t,keys(t,(69.9,(17.5,.6,.9)),(72.6,(14.,-.4,.8)))),to=at(t,(0,.1,1.5)),lens=42,f=6.3,focus=14,hand=.5,shake=1.3*hit(t,*[m[0] for m in MET]))),
  Shot(72.60,75.20,lambda t,f:dict(p=car.at(keys(t,((72.6),(.60,.10,1.215)),((75.2),(.48,.13,1.215)))),to=car.at((-.2,.36,1.185)),lens=41,f=4,focus=keys(t,((72.6),.78),((75.2),.68)),hand=.3,shake=.6*hit(t,*[m[0] for m in MET])),front=1,inside=1,dance=2.2,cy=-.10),

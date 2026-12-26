@@ -32,12 +32,7 @@ def snowball(r=2.7,name='ball'):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=r); o=bpy.context.object
     for v in o.data.vertices: q=v.co.normalized(); v.co=q*r*(1+.05*noise.noise(q*3)+.03*noise.noise(q*8)+.012*noise.noise(q*22))
     o.data.shade_smooth(); m=mat(name,(.86,.89,.95),.75); N,L=nodes(m); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=5; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.6; bu.inputs['Distance'].default_value=.12; L.new(bu.outputs[0],bsdf(m).inputs['Normal']); o.data.materials.append(m); return o
-def lavamat():
-    m=mat('lava',(.05,.03,.025),.9); N,L=nodes(m); v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=3.2; mr=N.new('ShaderNodeMapRange'); L.new(v.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.0; mr.inputs[2].default_value=.16; mr.inputs[3].default_value=14.; mr.inputs[4].default_value=0; p=bsdf(m); p.inputs['Emission Color'].default_value=(1,.27,.03,1); L.new(mr.outputs[0],p.inputs['Emission Strength']); return m
-def rock(m,r=.62,seed=0):
-    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=4,radius=r); o=bpy.context.object
-    for v in o.data.vertices: v.co*=1+.22*noise.noise(v.co/r*1.4+V((seed,0,0)))
-    o.data.shade_smooth(); o.data.materials.append(m); return o
+def rock(m,r=.62,seed=0): return meteor(r*1.25,m,800+seed)
 class Aurora:
     """northern lights: a few long curtains in the sky that wave slowly"""
     def __init__(s,x,y=0,dist=1500.,n=3,power=1.,az=(-2.6,2.6)):

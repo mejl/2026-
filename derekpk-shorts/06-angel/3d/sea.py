@@ -157,7 +157,7 @@ class Bridge:
     def hits(s): return [(n,T+1.78) for n,T in s.fall.items()]
     def cz(s,x): u=((x-s.t0)%TW_)/TW_; return 5.+45.*(2*u-1)**2
     def cables(s,t,cut,cam,co):
-        v=[];f=[]; X0=max(s.x0,cam.x-1300); X1=min(s.x1+1,cam.x+1700); xs=np.arange(math.ceil(X0/6)*6,X1,6.); P=[]
+        v=[];f=[]; X0=max(s.x0,cam.x-1300); X1=min(s.x1+1,cam.x+1700); xs=np.arange(math.ceil(X0/12)*12,X1,6.); P=[]
         def tube(pts,r,k=5):
             pts=np.array(pts); d=np.gradient(pts,axis=0); d/=np.linalg.norm(d,axis=1,keepdims=True)+1e-9; u=np.cross(d,[[.05,1.,.1]]); u/=np.linalg.norm(u,axis=1,keepdims=True)+1e-9; w=np.cross(d,u); a=np.arange(k)*2*pi/k; q=pts[:,None]+r*(np.cos(a)[None,:,None]*u[:,None]+np.sin(a)[None,:,None]*w[:,None]); b=sum(len(x) for x in v); v.append(q.reshape(-1,3)); m=len(pts); i=(np.arange(m-1)[:,None]*k+np.arange(k)[None]).ravel(); j=(np.arange(m-1)[:,None]*k+(np.arange(k)+1)[None]%k).ravel(); f.append(np.stack([i,j,j+k,i+k],1)+b)
         def drop(x):
@@ -170,9 +170,9 @@ class Bridge:
             G=np.array(L); G_=np.vstack([2*G[:1]-G[1:2],G,2*G[-1:]-G[-2:-1]]); k=np.arange(4)[:,None,None]/4; p0,p1,p2,p3=G_[:-3],G_[1:-2],G_[2:-1],G_[3:]; tube(np.vstack([(.5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k**3)).transpose(1,0,2).reshape(-1,3),G[-1:]]),.30,7)
             for x in xs[::2]:
                 d=drop(x); z=s.cz(x); w=max(0,d-.3)
-                if d==0: tube([L[int((x-xs[0])/6)],(x,q*6.9,-.7)],.055,4)
+                if d==0: tube([L[int(round((x-xs[0])/6))],(x,q*6.9,-.7)],.055,4); tube([(x,q*6.9,.55),(x,q*6.9,.10),(x,q*6.9,-.35),(x,q*6.9,-.95)],.13,6)
                 else:
-                    i=int((x-xs[0])/6); top=L[i]; ln=z*.96; sw=1.25*math.exp(-w*.35)*math.sin(w*2.6+x); tube([top,(top[0]+sw*ln*.18,top[1]+q*ln*.05*math.sin(w*3),top[2]-ln*.5),(top[0]+sw*ln*.52,top[1]+q*ln*.16*math.sin(w*3-.6),top[2]-ln*.92)],.055,4)
+                    i=int(round((x-xs[0])/6)); top=L[i]; ln=z*.96; sw=1.25*math.exp(-w*.35)*math.sin(w*2.6+x); tube([top,(top[0]+sw*ln*.18,top[1]+q*ln*.05*math.sin(w*3),top[2]-ln*.5),(top[0]+sw*ln*.52,top[1]+q*ln*.16*math.sin(w*3-.6),top[2]-ln*.92)],.055,4)
         if not v: tube([(0,0,-300),(1,0,-300)],.1)
         v=np.concatenate(v).astype(np.float32); f=np.concatenate(f).astype(np.int32); me=s.cab.data; me.clear_geometry(); me.vertices.add(len(v)); me.loops.add(f.size); me.polygons.add(len(f)); me.vertices.foreach_set('co',v.ravel()); me.loops.foreach_set('vertex_index',f.ravel()); me.polygons.foreach_set('loop_start',np.arange(0,f.size,4,dtype=np.int32)); me.update(calc_edges=True); me.polygons.foreach_set('use_smooth',np.ones(len(f),bool))
 class Shark:

@@ -97,7 +97,7 @@ def manger(nv,c):
 def build():
     global car,man,O,rx_,LP,ang
     reset('belfast_sunset_puresky',.5,0,((.55,-.35,.55),1.25,(.52,.66,1.),5.)); dusk(low=(.62,.40,.36),mid=(.16,.25,.50),top=(.020,.045,.15),strength=.80,gdir=(1,.05,.02)); O={}; car=Car(); man=Driver(); ang=Angel(.6) if REP[0] else None; rx_=Rex(4.2); x0,x1=-70,X(115)+210; gap=(XS-13,XS+17,1); field(x0-200,x1+300,half=160,amp=.2); mountains(x0-900,x1+1500,haze=(.16,.22,.38),hz=.5,h=300); O['H']=houses(x0,x1,gap); O['lamps'],O['lg']=lamps(x0,x1,gap=gap); garland(x0+6,x1,gap=(XS-13,XS+17)); flakes(-40,x1,n=16000,h=13,w=9,r=.010)
-    P=puffmat((.62,.70,.88),.42); O['P']=P
+    SOFTZ[0]=.40; P=puffmat((.62,.70,.88),.42); O['P']=P
     L_=O['lamps']; v=[]
     # one glowing globe in every lamp (one mesh) + four real lights that follow the car from lamp to lamp
     for p in L_: n=link(bpy.data.objects.new('globe',O['lg'].data)); n.location=p
@@ -146,15 +146,15 @@ def build():
     # the giant Christmas ball and the gingerbread man
     O['ball']=ornament(2.3); O['ballc']=Cloud(18,P,seed=9); O['ging']=[Cookie(5.2,0),Cookie(4.6,1)]
     # giant icicles: they fall from the garlands on every half beat, always just where he is not
-    ice=mat('ice',(.70,.84,.95),.08,Transmission_Weight=.45,IOR=1.31,Emission_Color=(.45,.70,1.,1),Emission_Strength=.16); r=random.Random(77); O['ice']=[]
+    ice=mat('ice',(.80,.91,.97),.06,Transmission_Weight=.86,IOR=1.31,Emission_Color=(.45,.70,1.,1),Emission_Strength=.07); capm=mat('icecap',(.84,.89,.96),.85); r=random.Random(77); O['ice']=[]
     for i in range(3):
         v=[];f=[]; M=22; K=12; L_=(3.4,2.7,3.0)[i]
         for a in range(M+1):
-            u=a/M; R_=.34*(u**.72)*(1+.13*math.sin(u*31+i)+.06*math.sin(u*67+2*i))+.004
-            for k in range(K): h=k/K*2*pi; j=1+.16*noise.noise(V((math.cos(h)*1.4+i*5,math.sin(h)*1.4,u*4))); v.append((R_*j*math.cos(h)+.05*math.sin(u*5+i),R_*j*math.sin(h),u*L_))
+            u=a/M; R_=.34*(u**.72)*(1+.13*math.sin(u*31+i)+.06*math.sin(u*67+2*i))*(1-max(0,(u-.90)/.10)**2*.93)+.004
+            for k in range(K): h=k/K*2*pi; j=1+.16*noise.noise(V((math.cos(h)*1.4+i*5,math.sin(h)*1.4,u*4))); v.append((R_*j*math.cos(h)+.05*math.sin(u*5+i),R_*j*math.sin(h),u*L_+max(0,(u-.86)/.14)*.30*noise.noise(V((math.cos(h)*2.1+i*3,math.sin(h)*2.1,4.)))))
         for a in range(M):
             for k in range(K): f.append((a*K+k,a*K+(k+1)%K,(a+1)*K+(k+1)%K,(a+1)*K+k))
-        f.append(tuple(M*K+k for k in range(K))); O['ice'].append(mesh('icicle',v,f,ice,smooth=True))
+        f.append(tuple(M*K+k for k in range(K))); q=mesh('icicle',v,f,ice,smooth=True); q.data.materials.append(capm); [setattr(z_,'material_index',1) for z_ in q.data.polygons if min(v[k_][2] for k_ in z_.vertices)>L_*(.945+.02*math.sin(z_.index*2.3))]; O['ice'].append(q)
     shard=[ice,mat('snowbit',(.80,.86,.95),.7)]; O['icd']=[]
     for n in range(ICE0,ICE1):
         i=n-ICE0; T=hb(n); o=link(bpy.data.objects.new('icicle',O['ice'][i%3].data)); dx,y=((-4.4,-1.5),(4.6,1.0),(-4.7,-3.0),(2.0,-4.0),(-4.2,-2.1),(5.2,.6))[i%6]; O['icd'].append((o,T,X(T)+dx,y,Chunks(22,shard,(.06,.24) if T<82.4 else (.03,.085),seed=200+n,long=2.2 if T<82.4 else 1.5),Cloud(7,P,seed=300+n),i))
@@ -163,8 +163,8 @@ def build():
     O['fe']=feather(.56,name='mangerfeather'); fr=mat('iron',(.03,.028,.025),.5,.8); gl_=mat('lglow',(1,.75,.4),.4,Emission_Color=(1,.62,.24,1),Emission_Strength=14); h=empty('lantern'); O['lan']=h
     for o in (cyl('l1',.10,.025,(0,0,-.50),fr,n=20),cyl('l2',.115,.02,(0,0,-.235),fr,n=20),cyl('l3',.11,.09,(0,0,-.18),fr,n=20,r2=.03),cyl('l4',.055,.20,(0,0,-.37),gl_,n=20),cyl('l5',.006,.16,(0,0,-.07),fr,n=6),*[cyl('lp',.007,.26,(.092*math.cos(a),.092*math.sin(a),-.37),fr,n=6) for a in (.4,1.97,3.54,5.11)]): o.parent=h
     sn=mat('sn',(.80,.86,.95),.85); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5,radius=1.); b=bpy.context.object
-    for v_ in b.data.vertices: q=v_.co.copy(); v_.co=V((q.x*3.5,q.y*.45,q.z*.27))*(1+.22*noise.noise(V((q.x*5,q.y*2,q.z*2)))+.06*noise.noise(V((q.x*17,q.y*7,q.z*5))))
-    b.data.shade_smooth(); b.data.materials.append(sn); b.location=(c[0],fy+c[1]+.66,.36)
+    for v_ in b.data.vertices: q=v_.co.copy(); v_.co=V((q.x*3.9*(1+.10*noise.noise(V((q.y*2,1,7)))),q.y*(.80+.30*noise.noise(V((q.x*4,3,1)))),max(0,q.z)*(.20+.10*noise.noise(V((q.x*5,q.y*1.5,2)))+.035*noise.noise(V((q.x*16,q.y*5,3))))-.05))
+    b.data.shade_smooth(); b.data.materials.append(snow_mat()); b.location=(c[0],fy+c[1]+.52,.30)
     O['foot']=Cloud(20,P,seed=12); O['slam']=Chunks(18,[mat('ic',(.72,.78,.88),.6),mat('asp',(.05,.05,.055),.9)],(.04,.14),seed=3)
 ICE0,ICE1=172,186                          # half beats 78.4 - 84.3 s
 def icicles(t,cam):
@@ -177,13 +177,13 @@ def rexpose(t,cam,c):
     v=VEL(t); gk=c.k.get('gap'); gp=keys(t,*gk) if gk else GAP(t); peek=c.k.get('peek',0); x=X(t)-gp; y=LANE+keys(t,(86,.9),(89.5,-.2),(97.,.8),(101.,2.6))+.35*math.sin(t*1.3); y=lp(y,LANE-2.95,peek); on=80.4<t<116 and not c.k.get('norex'); w=sm(v/9.); ph=(t-.5445)/B2*40+6; bow=(.30*e(t,103.6,107.)+.38*e(t,110.75,112.1))*(1-e(t,113.2,114.4)); sn=sum(math.exp(-((t-q+.10)/.17)**2) for q in SNAP); cls=sum(math.exp(-((t-q-.05)/.07)**2) for q in SNAP); rr=e(t,87.1,87.7)*(1-e(t,89.1,89.7))+e(t,114.0,114.6); low=lp(e(t,89.6,90.3)*(1-e(t,94.6,95.4)),0.,peek)
     jaw=.10+.07*math.sin(t*5)+.75*rr+.85*cl(sn)*(1-.0)-.95*cl(cls)*cl(sn)-.12*bow; jaw=max(-.02,jaw); jaw=lp(jaw,.10+.16*max(0,math.sin(t*2.4)),peek)
     if c.k.get('rep'): jaw=.86+.07*math.sin(t*31)+.05*nz(t,33,9); low=.55; y=LANE+.05; x+=.35
-    nod={'Spine1':.10*low+.14*bow,'Spine2':.16*low+.16*bow-.10*rr,'Neck':.26*low+.22*bow-.26*rr,'Neck1':.10*low+.12*bow-.10*rr,'Neck2':-.10*low+.12*bow,'Head':-.40*low+.34*bow+.10*rr+.05*nz(t,31,1.2)}; yaw={'Neck':.10*nz(t,32,.7)+.30*e(t,100.5,103)*(1-e(t,113.,114.))*1.,'Head':.10*nz(t,33,.9)+.18*e(t,100.5,103)*(1-e(t,113.,114.))}
+    nod={'Spine1':.10*low+.14*bow,'Spine2':.16*low+.16*bow-.10*rr,'Neck':.26*low+.22*bow-.26*rr,'Neck1':.10*low+.12*bow-.10*rr,'Neck2':-.10*low+.12*bow,'Head':-.40*low+.34*bow+.10*rr+.05*nz(t,31,1.2)}; ah=.15 if c.k.get('ahead') else 1.; yaw={'Neck':.10*nz(t,32,.7)+.30*ah*e(t,100.5,103)*(1-e(t,113.,114.))*1.,'Head':.10*nz(t,33,.9)+.18*ah*e(t,100.5,103)*(1-e(t,113.,114.))}
     if peek:                                # he looks in through the passenger window, straight into the car
         sn_=V((X(t)-.92+.10*math.sin(t*1.9),LANE-keys(t,(92.25,4.2),(92.95,2.25),(93.9,1.75),(94.75,2.0)),1.16+.06*math.sin(t*2.7))); R=rz(pi/2+.10*math.sin(t*1.4))@rx(.16*math.sin(t*1.7)); q=sn_-R@rx_.lip; rx_.set(t,q,R,[('idle',9+8*math.sin(t*2.3),1.)],jaw=jaw,nod={'Head':.05*math.sin(t*2.2)},yaw={'Head':.12*math.sin(t*1.6)},tail=1.,lid=.9*math.exp(-((t-93.55)/.07)**2)); show(rx_.h,on)
         for o,q_ in ((O['rl'],(4.6,1.2,3.6)),(O['rr'],(-5.,-1.,4.2))): p=sn_+V(q_); place(o,p,(sn_+V((0,-1.2,.2))-p).to_track_quat('-Z','Y'))
         O['foot'].set(-1,cam,lambda i,q,s:((0,0,-50),.1,0)); O['slam'].set(-1,(0,0,0)); return
     lid=(.35*e(t,104.6,107.0)+.65*e(t,111.2,111.9))*(1-e(t,113.1,113.5)); rx_.set(t,(x,y,-1.0*peek),rz(.05*math.sin(t*1.3)+.10*e(t,99,102)*(1-e(t,113,115))),[('run',ph%40,w),('idle',(t*24)%340,1-w+1e-4)],jaw=jaw,nod=nod,yaw=yaw,pray=e(t,110.6,111.5)*(1-e(t,113.2,114.0)),tail=1.,lid=lid); show(rx_.h,on)
-    for o,q in ((O['rl'],(10.5,4.2,3.6) if c.k.get('face') else (8.5,-1.2,2.6) if peek else (9.,-5.5,7.5)),(O['rr'],(-7.5,5.5,8.))): p=V((x,y,0))+V(q); place(o,p if on else (0,0,-40),(V((x+2.,y,2.8))-p).to_track_quat('-Z','Y'))
+    for o,q in ((O['rl'],(9.5,-4.4,3.2) if c.k.get('face') else (8.5,-1.2,2.6) if peek else (9.,-5.5,7.5)),(O['rr'],(-7.5,5.5,8.))): p=V((x,y,0))+V(q); place(o,p if on else (0,0,-40),(V((x+2.,y,2.8))-p).to_track_quat('-Z','Y'))
     # snow and asphalt fly up where a foot lands, every half beat
     n=math.floor((t-.5445)/H2); tn=hb(n); q=t-tn; xx=X(tn)-GAP(tn)+1.6; yy=y+(.95 if n%2 else -.95); act=on and v>6 and t>82
     O['foot'].set(q if act else -1,cam,spray((xx,yy,0),v=4.2,up=1.7,size=(.25,.85),life=.7,drift=(4,0,0))); O['slam'].set(q if act and q<.45 else -1,(xx,yy,.1),v=5,up=4.5,drift=(6,0,0))
@@ -193,7 +193,7 @@ def stuff(t,cam):
     # the gingerbread man waddles after them all
     on=92.<t<116; w=sm(VEL(t)/6.); bow=e(t,104.2,107.8)*(1-e(t,113.2,114.4))
     for i,g in enumerate(O['ging']):
-        gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-4.7),(101.4,-1.3)) if i==0 else keys(t,(99.6,7.2),(101.4,5.2))),.05),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
+        gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-1.9),(101.4,-1.3)) if i==0 else keys(t,(99.6,5.5),(101.4,5.2))),.05),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
 def crib(t):
     # the feather swings from side to side like a real one, slower and lower, and lies still in the straw; the lantern swings and flickers
     c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.52,c[1]-.52,.93)); p=land+V((.62*math.sin(ph)*dc+.25*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
@@ -242,9 +242,9 @@ CUTS=[
  # shining down on a quiet child
  Shot(104.75,108.85,lambda t,f:dict(p=(O['c'][0]+keys(t,(104.75,-1.5),(108.85,-.15)),O['c'][1]-keys(t,(104.75,5.4),(108.85,2.75)),keys(t,(104.75,1.55),(108.85,1.75))),to=(O['c'][0]+.05,O['c'][1]+.4,keys(t,(104.75,1.25),(108.85,1.12))),lens=33,f=2.8,focus=keys(t,(104.75,5.6),(108.85,3.0)),hand=.15)),
  # he bows his head. Behind him the T. rex does the same
- Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(3.0,2.35,1.35)),(110.55,(2.8,2.2,1.32)))),to=car.at((-1.4,.35,1.72)),lens=30,f=8,focus=3.1,hand=.2),front=1),
+ Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(2.62,1.72,1.47)),(110.55,(2.40,1.60,1.44)))),to=car.at((-1.3,.40,1.60)),lens=33,f=9,focus=2.9,hand=.2),front=1,face=1,ahead=1),
  # tiny arms, folded; behind it two gingerbread men, very quiet
- Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,9.0),(112.45,8.4)),LANE+2.6+keys(t,(110.55,2.9),(112.45,2.5)),1.9),to=(X(t)-GAP(t)+3.6,LANE+2.6,keys(t,(110.55,2.75),(112.45,2.05))),lens=31,f=5.6,focus=5.2,hand=.2),face=1),
+ Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,9.0),(112.45,8.4)),LANE+2.6-keys(t,(110.55,4.3),(112.45,3.7)),keys(t,(110.55,.95),(112.45,.85))),to=(X(t)-GAP(t)+2.7,LANE+2.6,keys(t,(110.55,2.45),(112.45,2.15))),lens=33,f=5.6,focus=5.6,hand=.2),face=1,ahead=1),
  # everybody. Then one eye opens
  Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE-1.8,.95),to=(XS-4.,LANE+2.6,2.6),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5))),
 # ---- much later in the film: who stood in the jaws

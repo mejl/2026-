@@ -15,7 +15,7 @@ def layout(seed=4):
     for i in range(28):
         s=(np.linspace(.03,.23,6)[i] if i<6 else np.linspace(.265,.625,13)[i-6] if i<19 else np.linspace(.655,1.,9)[i-19]); l=_lerp(s,((0,.40),(.12,.52),(.25,.64),(.45,.76),(.60,.88),(.72,1.06),(.84,1.20),(.92,1.16),(1,.94))); L.append((s,.030,l*R.uniform(.985,1.015),_lerp(s,((0,.115),(.6,.128),(.72,.120),(.85,.108),(1,.084))),0,0.,30,3,1))
     for sd in (1,-1):
-        for g,l,w,n,h in ((.120,.400,.118,24,0),(.092,.270,.102,27,1),(.068,.185,.086,30,2),(.047,.132,.070,34,3),(.029,.098,.058,38,4),(.013,.072,.047,43,5),(.001,.052,.038,48,6)):
+        for g,l,w,n,h in ((.120,.400,.090,33,0),(.092,.270,.076,38,1),(.068,.185,.064,42,2),(.047,.132,.054,46,3),(.029,.098,.058,38,4),(.013,.072,.047,43,5),(.001,.052,.038,48,6)):
             for i in range(n): s=(i+.5+R.uniform(-.22,.22))/n*.985+.01; c=_lerp(s,((0,.92),(.5,1.),(.8,1.02),(1,.66))); L.append((s,g*c,l*c*R.uniform(.92,1.08),w*c**.5*R.uniform(.94,1.06),sd,h,12 if l>.12 else 8,2,0))
     return L
 def _thick(g,s):
@@ -58,10 +58,10 @@ def material():
             else: Lk.new(x,n.inputs[i])
         return n.outputs[0]
     au=M('ABSOLUTE',u); ph=M('SUBTRACT',M('MULTIPLY',v,1.),M('MULTIPLY',au,.55)); nz=N.new('ShaderNodeTexNoise'); nz.noise_dimensions='2D'; cb=N.new('ShaderNodeCombineXYZ'); Lk.new(M('MULTIPLY',ph,16.),cb.inputs[0]); Lk.new(M('MULTIPLY_ADD',r,37.,M('MULTIPLY',u,.5)),cb.inputs[1]); Lk.new(cb.outputs[0],nz.inputs['Vector']); nz.inputs['Scale'].default_value=1.; nz.inputs['Detail'].default_value=3.; line=nz.outputs[0]
-    sh=M('SMOOTH_MIN',M('MULTIPLY',au,9.),1.,.3) if 0 else M('MINIMUM',M('MULTIPLY',au,11.),1.); tone=M('MULTIPLY',M('MULTIPLY_ADD',r,.16,.84),M('MULTIPLY_ADD',line,.34,.83)); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; Lk.new(sh,mx.inputs['Factor']); mx.inputs[6].default_value=(.80,.70,.54,1); mx.inputs[7].default_value=(.93,.92,.90,1); sc=N.new('ShaderNodeMix'); sc.data_type='RGBA'; sc.blend_type='MULTIPLY'; sc.inputs['Factor'].default_value=1; Lk.new(mx.outputs[2],sc.inputs[6]); Lk.new(tone,sc.inputs[7]); Lk.new(sc.outputs[2],p.inputs['Base Color']); Lk.new(sc.outputs[2],p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value=.075;          # a hint of own light, otherwise the shaded front edge turns black
+    sh=M('SMOOTH_MIN',M('MULTIPLY',au,9.),1.,.3) if 0 else M('MINIMUM',M('MULTIPLY',au,11.),1.); tone=M('MULTIPLY',M('MULTIPLY_ADD',r,.13,.87),M('MULTIPLY_ADD',line,.15,.925)); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; Lk.new(sh,mx.inputs['Factor']); mx.inputs[6].default_value=(.86,.81,.72,1); mx.inputs[7].default_value=(.95,.95,.945,1); sc=N.new('ShaderNodeMix'); sc.data_type='RGBA'; sc.blend_type='MULTIPLY'; sc.inputs['Factor'].default_value=1; Lk.new(mx.outputs[2],sc.inputs[6]); Lk.new(tone,sc.inputs[7]); Lk.new(sc.outputs[2],p.inputs['Base Color']); Lk.new(sc.outputs[2],p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value=.075;          # a hint of own light, otherwise the shaded front edge turns black
     p.inputs['Roughness'].default_value=.62; p.inputs['Specular IOR Level'].default_value=.25; p.inputs['Sheen Weight'].default_value=.12
-    bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.0015; Lk.new(M('ADD',line,M('MULTIPLY',M('SUBTRACT',1.,sh),1.5)),bu.inputs['Height']); Lk.new(bu.outputs[0],p.inputs['Normal'])
-    ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); tr=N.new('ShaderNodeBsdfTranslucent'); Lk.new(sc.outputs[2],tr.inputs[0]); ms=N.new('ShaderNodeMixShader'); ms.inputs[0].default_value=.22; Lk.new(p.outputs[0],ms.inputs[1]); Lk.new(tr.outputs[0],ms.inputs[2]); Lk.new(ms.outputs[0],ou.inputs['Surface']); return m
+    bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.22; bu.inputs['Distance'].default_value=.0015; Lk.new(M('ADD',line,M('MULTIPLY',M('SUBTRACT',1.,sh),1.5)),bu.inputs['Height']); Lk.new(bu.outputs[0],p.inputs['Normal'])
+    ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); tr=N.new('ShaderNodeBsdfTranslucent'); Lk.new(sc.outputs[2],tr.inputs[0]); ms=N.new('ShaderNodeMixShader'); ms.inputs[0].default_value=.30; Lk.new(p.outputs[0],ms.inputs[1]); Lk.new(tr.outputs[0],ms.inputs[2]); Lk.new(ms.outputs[0],ou.inputs['Surface']); return m
 def wing(q,m,L=None):
     """q=1: his right wing (-y), q=-1: the left one"""
     L=L or layout(4 if q>0 else 9); sd=4 if q>0 else 9; f=lambda **k:shape(L,seed=sd,**k)*(1,q,1); B=f(); F_,U=faces(L); F_=F_ if q>0 else [x[::-1] for x in F_]

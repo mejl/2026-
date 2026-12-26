@@ -142,9 +142,10 @@ def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.
     if one>0: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
     fl=.16*wind; rot={'Spine':ry(-.13-.26*up),'Spine1':ry(-.16-.26*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.13-.14*up),'Neck':ry(-.34+.05*s_*8)@rx(-look*.2),'Head':ry(-.52+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}
     a.act(t,car.at(p),car.MR@R0,rot,L,Rr,sh(1),sh(-1),(.55,.55 if one<.5 else .2),f or face(t,smile=.0,worry=.7*tired,talk=.25+.25*math.sin(t*2*pi*.9),seed=3,eyes=.72),wing or (-.48+fl*math.sin(t*8.1),.34+fl*math.sin(t*6.7),.28+.14*math.sin(t*6.7-.6)),(.35,.25),(0,0,0),(fl*nz(t,82,5),-.22+fl*nz(t,83,5)))
-def hold(a,t,car,at=(0,0),h=2.02,load=1.,f=None,lean=0.,wing=None,yaw=0.,push=(0,0)):
-    """he stands on the roof and holds something heavy over his head. h: height of the hands over his feet, load: how much he shakes, push: hands forward/side"""
-    j=lambda n,k=1.:.016*load*k*nz(t,n,13); sq=max(0,2.06-h); fz=at[2] if len(at)>2 else 0.; p=car.at((at[0],at[1],ROOF+.01+fz)); R=car.MR@rz(yaw); arm=lambda q:(V((.12+push[0]+j(90+q),q*.30+push[1]+j(92+q),h)),V((-.35,q*.25,.55)),V((.05,0,1)),V((-.35,q*1.,-.25))); ft=lambda q:(V((.10*q,q*.24,.09)),V((1,q*.35,0)),0.) if not fz else (V((-.12+.20*math.sin(t*8+q*1.5),q*.14,.12+.06*math.sin(t*7+q))),V((1,q*.2,0)),.8)
+def hold(a,t,car,at=(0,0),h=2.02,load=1.,f=None,lean=0.,wing=None,yaw=0.,push=(0,0),hs=None):
+    """he stands on the roof and holds something heavy over his head. h: height of the hands over his feet, load: how much he shakes, push: hands forward/side, hs: the real height of the thing over his left and right hand (over the roof): then his palms lie on it, and he takes off a little when it is too high"""
+    if hs: m_=sum(hs)/2; up_=cl(m_-2.07,0,.9); at=(at[0],at[1],(at[2] if len(at)>2 else 0.)+up_+1e-4); hs=[cl(q-up_-.02,1.70,2.15) for q in hs]; h=min(hs)+.02
+    j=lambda n,k=1.:.016*load*k*nz(t,n,13); sq=max(0,2.06-h); fz=at[2] if len(at)>2 else 0.; p=car.at((at[0],at[1],ROOF+.01+fz)); R=car.MR@rz(yaw); arm=lambda q:(V((.12+push[0]+j(90+q),q*.30+push[1]+j(92+q),h if not hs else hs[0] if q>0 else hs[1])),V((-.35,q*.25,.55)),V((.05,0,1)),V((-.35,q*1.,-.25))); fw=sm(fz/.22) if hs else float(bool(fz)); ft=lambda q:(V((.10*q,q*.24,.09-fz*(1-fw))).lerp(V((-.12+.20*math.sin(t*8+q*1.5),q*.14,.12+.06*math.sin(t*7+q))),fw),V((1,q*(.35-.15*fw),0)),.8*fw)
     a.act(t,p,R,{'Pelvis':ry(.10+j(95)),'Spine':ry(-.10+lean),'Spine1':ry(-.08+lean)@rx(j(96,2)),'Neck':ry(-.12),'Head':ry(-.18+j(97,2))@rz(j(98,3))},arm(1),arm(-1),ft(1),ft(-1),(.12,.12),f or face(t,smile=.0,worry=.9,talk=.55+.3*nz(t,99,6),seed=3,eyes=.45),wing or (.25+.20*math.sin(t*9),.25+.28*math.sin(t*9-.9),.62+.25*math.sin(t*9-.3)),(.1,.1),(0,0,-sq*.92+j(94)))
 def fly(a,t,p,R,flap=7.,amp=.45,arms=None,legs=.15,f=None,rot={},fold=.10,grip=(.15,.15)):
     """he flies, body in the direction of R's +X lying flat; arms: None=stretched forward or (L,R) targets in person space"""
@@ -155,9 +156,10 @@ def kneel(a,t,car,k=1.,f=None,spread_=1.,look=0.,head=0.):
     b=.02*math.sin(t*2.2); p=car.at((-.55,.10,ROOF+.01)); R=car.MR; arm=lambda q:(V((.265,q*(.0215+.0010*nz(t,121,1.1)),.855+b+.006*nz(t,122,1.4))),V((.22+.03*nz(t,123,.7),-q*.060,.97)),V((.02,-q,0)),V((-.1,q*1.,-.7)))
     a.act(t,p,R,{'Pelvis':ry(.05),'Spine1':ry(.10+b),'Neck':ry(.10+head*.4),'Head':ry(.12+head)@rz(look)},arm(1),arm(-1),(V((-.36,.17,.10)),V((1,.12,-.35)),1.1),(V((-.36,-.17,.10)),V((1,-.12,-.35)),1.1),(.05,.05),f or face(t,smile=.35,eyes=.25,seed=3),(.05,.10-(.36+.07*math.sin(t*1.7))*spread_,cl(spread_*.9-.3)),(0,0),(0,0,-.46+b),flat=1.)
 
-def press(a,t,car,x=.55,k=1.,f=None):
+def press(a,t,car,x=.55,k=1.,f=None,low=None):
     """on his back on the roof, pushes up with hands and feet. k: how far the legs are stretched"""
-    j=lambda n:.014*nz(t,n,13); p=car.at((x,.02,ROOF+.14)); R=car.MR@ry(-pi/2); lg=lambda q:(V((.50+.33*k+j(100+q),q*.17,.93+j(103+q))),V((.6,q*.7,.8)),-1.45); ar=lambda q:(V((.36+.20*k+j(106+q),q*.34,1.42)),V((.15,q*.15,1)),V((1,0,0)),V((-.1,q*1.,-.5)))
+    j=lambda n:.014*nz(t,n,13); p=car.at((x,.02,ROOF+.14)); R=car.MR@ry(-pi/2); fh=lambda n,q,o,c,d:o if not low else cl(low(n,q)-ROOF-.14-c,*d)          # low(what,side) = height of the underside over his foot / his hand
+    lg=lambda q:(V((fh('foot',q,.50+.33*k,.095,(.30,.86))+j(100+q)*(not low),q*.17,.93+j(103+q))),V((.6,q*.7,.8)),-1.45); ar=lambda q:(V((fh('hand',q,.36+.20*k,.03,(.30,.66))+j(106+q)*(not low),q*.34,1.42)),V((.15,q*.15,1)),V((1,0,0)),V((-.1,q*1.,-.5)))
     a.act(t,p,R,{'Neck':ry(.22),'Head':ry(.30+j(109)*2)@rz(j(110)*3)},ar(1),ar(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0.,worry=.95,talk=.6+.3*nz(t,99,6),seed=3,eyes=.35),(-.10+.05*math.sin(t*6),.15+.12*math.sin(t*7),.45+.15*math.sin(t*7-.5)),(.1,.1))
 def shield(a,t,p,R,k=0.,flap=9.,f=None):
     """he flies upright and hits something away: k 0..1 the wings close in front of him"""
@@ -204,11 +206,12 @@ def lie(a,t,p,R,f=None,wave=0.,head=.45,spread_=1.):
     """flat on his back; p: where his feet are, R: which way the feet point"""
     b=.5+.5*math.sin(t*2*pi*.55); arm=lambda q:(V((-.12+.02*b,q*(.72+.02*math.sin(t*1.7+q)),1.30)),V((-.55,q*.7,-.2)),V((.8,0,.1)),V((-.5,q*.6,0))); Rr=arm(-1); lg=lambda q:(V((-.10+.02*math.sin(t*1.3+q),q*.20,.03)),V((1,q*.3,0)),-.6)
     a.act(t,p,R@ry(-pi/2+.03),{'Spine1':ry(-.05-.05*b),'Neck':ry(.05),'Head':ry(.08+.05*math.sin(t*.9))@rz(head+.10*math.sin(t*.7))},arm(1),Rr,lg(1),lg(-1),(.25,.25),f or face(t,smile=0.,worry=.5,talk=.45+.35*b,seed=3,eyes=.25),(-.05,-.42+.02*b,.70*spread_),(.10,.05),(0,0,0))
-def sit(a,t,p,R,f=None,lean=.28,nod=0.,turn=0.,breath=1.,thumb=0.,wing=(-.35,-.42),hands=0.,up=0.,flick=(0,0)):
+def sit(a,t,p,R,f=None,lean=.28,nod=0.,turn=0.,breath=1.,thumb=0.,wave=0.,wing=(-.35,-.42),hands=0.,up=0.,flick=(0,0)):
     """he sits on the ground with straight legs and leans back. thumb 0..1: shaky thumbs-up, hands 0..1: from the snow to his knees, up: straightens"""
     b=math.sin(t*2*pi*.62)*breath; le=lean-.10*up; z=-.83
     arm=lambda q:(V((lp(.02,.34,hands)+.01*b,q*lp(.44,.17,hands),lp(.17,.33,hands)+.012*b)),V((lp(.7,.9,hands),q*lp(.6,.1,hands),lp(-.25,-.35,hands))),V((0,0,-1)),V((-.6,q*.8,.1))); L_=arm(1); Rr=arm(-1)
     if thumb>0: w=sm(thumb); T=(V((.40+.012*math.sin(t*23),-.20+.014*math.sin(t*19),.62+.012*math.sin(t*27))),V((.55,.80,.10)),V((-.7,.45,0)),V((-.2,-1,-.5))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
+    if wave>0: w=sm(wave); g=math.sin(t*10.5); T=(V((.36+.02*g,-.40+.05*g,.80+.012*math.sin(t*21))),V((.10,.30*g-.05,1)),V((1,.10,0)),V((-.25,-1,-.55))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
     a.act(t,p,R,{'Pelvis':ry(-le*.8),'Spine':ry(-le*.35+.03*b),'Spine1':ry(-le*.1+.04*b)@rx(.03*math.sin(t*.9)),'Neck':ry(le*.5+nod*.4)@rz(turn*.4),'Head':ry(le*.45+nod*.6)@rz(turn*.6)@rx(.05*math.sin(t*.8))},L_,Rr,(V((.80,.20+.01*math.sin(t*1.9),.09)),V((.2,.25,1)),-1.05),(V((.76,-.16,.09)),V((.2,-.25,1)),-.95),(.25,lp(.25,.95,thumb)),f or face(t,smile=0.,worry=.6,talk=.45+.35*b,seed=3,eyes=.35),wing,(.12,.05),(0,0,z),flick,thumb=(None,-.35 if thumb>.4 else None))
 def stand(a,t,p,R,f=None,thumb=0.,open_=0.,nod=0.,turn=0.,arms=0.):
     """he stands in the snow; open_: wings unfold, arms 0..1: hands lift a little to the sides, palms forward"""

@@ -277,12 +277,13 @@ def trees():
         if not p or not p.inputs['Base Color'].is_linked: continue
         src=p.inputs['Base Color'].links[0].from_socket; g=N.new('ShaderNodeNewGeometry'); z=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['True Normal'],z.inputs[0]); az=N.new('ShaderNodeMath'); az.operation='ABSOLUTE'; L.new(z.outputs[2],az.inputs[0]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=1.6; L.new(g.outputs['Position'],nt.inputs['Vector']); ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L.new(nt.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=1.3; ad.inputs[2].default_value=-.62; a2=N.new('ShaderNodeMath'); a2.operation='ADD'; L.new(az.outputs[0],a2.inputs[0]); L.new(ad.outputs[0],a2.inputs[1]); f=N.new('ShaderNodeMapRange'); L.new(a2.outputs[0],f.inputs[0]); f.inputs[1].default_value=.42; f.inputs[2].default_value=.85; f.inputs[4].default_value=.9; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(f.outputs[0],mx.inputs['Factor']); L.new(src,mx.inputs[6]); mx.inputs[7].default_value=(.88,.92,.98,1); L.new(mx.outputs[2],p.inputs['Base Color'])
     return TREES
-def forest(x0,x1,seed=1,near=8.5,dens=1.,far=46,skip=None):
+def forest(x0,x1,seed=1,near=8.5,dens=1.,far=46,skip=None,hh=None):
+    """hh: the ground of this set (without it the trees on the open fields hung 2 m over the snow and showed their roots)"""; hh=hh or height
     r=random.Random(seed); T=trees(); n=int((x1-x0)*dens*.95)
     for i in range(n):
         q=r.choice((-1,1)); y=q*(near+(far-near)*r.random()**1.5); x=r.uniform(x0,x1)
         if skip and skip(x,y): continue
-        s=r.uniform(.55,1.15)*(.75 if abs(y)<11 else 1); o=link(bpy.data.objects.new('tree',r.choice(T).data)); o.location=(x,y,height(x,y)-.22-.50*s); o.rotation_euler=(r.uniform(-.04,.04),r.uniform(-.04,.04),r.uniform(0,6.28)); o.scale=(s,s,s*r.uniform(.95,1.2))
+        s=r.uniform(.55,1.15)*(.75 if abs(y)<11 else 1); o=link(bpy.data.objects.new('tree',r.choice(T).data)); o.location=(x,y,hh(x,y)-.22-.50*s); o.rotation_euler=(r.uniform(-.04,.04),r.uniform(-.04,.04),r.uniform(0,6.28)); o.scale=(s,s,s*r.uniform(.95,1.2))
 def soft_edge(o,g=.35,s=.12):
     """with a low sun a coarse mesh throws square shadows on itself: these two settings of Cycles smooth them"""
     o.cycles.shadow_terminator_geometry_offset=g; o.cycles.shadow_terminator_offset=s
@@ -321,11 +322,14 @@ def puffs(seed=0,n=6,size=320):
         for o,k in ((4,1),(8,.55),(16,.32),(32,.2),(64,.12),(128,.06)): a+=k*zoom(g.standard_normal((o+3,o+3)),size/(o+3)+.02,order=3)[:size,:size]
         a=(a-a.min())/(a.max()-a.min()); d=np.sqrt(x*x+y*y); al=np.clip(a*1.5-.25-d**2*1.15+.30,0,1); al=al**1.25*np.clip((1-d)*3,0,1); al=gaussian_filter(al,2.2)*.92; hgt=gaussian_filter(a,5); gy,gx=np.gradient(hgt); li=np.clip(.86-gy*13-gx*7,.62,1.0); im=np.stack([li*.985,li*.992,li,al],-1); from PIL import Image; Image.fromarray((im.clip(0,1)*255).astype(np.uint8)).save(p)
     return r
+SOFTZ=[0.]     # over so many metres every puff fades out towards the road at z=0 (a card cut by the road showed a hard straight line). 0: off (sea, church hill)
 def puffmat(col=(.80,.86,.95),glow=.95,dens=1.):
     """soft powder: it shines by itself a little, so that it is never dirty grey. glow = how bright"""
     r=[]
     for i,p in enumerate(puffs()):
-        m=bpy.data.materials.new('puff'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(p,check_existing=True); mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs['Factor'].default_value=1; L.new(im.outputs[0],mu.inputs[6]); mu.inputs[7].default_value=(*col,1); oi=N.new('ShaderNodeObjectInfo'); al=N.new('ShaderNodeMath'); al.operation='MULTIPLY'; L.new(im.outputs[1],al.inputs[0]); a2=N.new('ShaderNodeMath'); a2.operation='MULTIPLY'; L.new(oi.outputs['Alpha'],a2.inputs[0]); a2.inputs[1].default_value=dens; L.new(a2.outputs[0],al.inputs[1]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(al.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); em=N.new('ShaderNodeEmission'); em.inputs[1].default_value=glow; L.new(mu.outputs[2],em.inputs[0]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); r.append(m)
+        m=bpy.data.materials.new('puff'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(p,check_existing=True); mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs['Factor'].default_value=1; L.new(im.outputs[0],mu.inputs[6]); mu.inputs[7].default_value=(*col,1); oi=N.new('ShaderNodeObjectInfo'); al=N.new('ShaderNodeMath'); al.operation='MULTIPLY'; L.new(im.outputs[1],al.inputs[0]); a2=N.new('ShaderNodeMath'); a2.operation='MULTIPLY'; L.new(oi.outputs['Alpha'],a2.inputs[0]); a2.inputs[1].default_value=dens; L.new(a2.outputs[0],al.inputs[1]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader')
+        if SOFTZ[0]: gp=N.new('ShaderNodeNewGeometry'); gz=N.new('ShaderNodeSeparateXYZ'); L.new(gp.outputs['Position'],gz.inputs[0]); fz=N.new('ShaderNodeMapRange'); fz.interpolation_type='SMOOTHSTEP'; L.new(gz.outputs[2],fz.inputs[0]); fz.inputs[1].default_value=-.02; fz.inputs[2].default_value=SOFTZ[0]; a3=N.new('ShaderNodeMath'); a3.operation='MULTIPLY'; L.new(al.outputs[0],a3.inputs[0]); L.new(fz.outputs[0],a3.inputs[1]); al=a3
+        L.new(al.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); em=N.new('ShaderNodeEmission'); em.inputs[1].default_value=glow; L.new(mu.outputs[2],em.inputs[0]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); r.append(m)
     return r
 class Cloud:
     """a burst of soft cards. fn(i,q)->(position,size,opacity) with q=time since the burst"""
@@ -350,6 +354,15 @@ def rock(z,long,m,seed,soft=False):
             q=q*(1+.05*noise.noise(q*6+j))
         v.co=V((q.x*k.x,q.y*k.y,q.z*k.z))
     (o.data.shade_smooth if soft else o.data.shade_flat)(); o.data.materials.append(m); return o
+def lavamat():
+    """black rock that glows in fine cracks and in a few hot spots (wide even lines made it a football)"""
+    lava=mat('lava',(.035,.028,.026),.92); N,L=nodes(lava); tc=N.new('ShaderNodeTexCoord'); nz_=N.new('ShaderNodeTexNoise'); nz_.inputs['Scale'].default_value=3.; nz_.inputs['Detail'].default_value=5; L.new(tc.outputs['Object'],nz_.inputs['Vector']); wa=N.new('ShaderNodeVectorMath'); wa.operation='MULTIPLY_ADD'; L.new(nz_.outputs[1],wa.inputs[0]); wa.inputs[1].default_value=(.35,.35,.35); L.new(tc.outputs['Object'],wa.inputs[2]); v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=5.2; L.new(wa.outputs[0],v.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); L.new(v.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.0; mr.inputs[2].default_value=.055; mr.inputs[3].default_value=1.; mr.inputs[4].default_value=0
+    n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=1.7; n2.inputs['Detail'].default_value=6; L.new(tc.outputs['Object'],n2.inputs['Vector']); hot=N.new('ShaderNodeMapRange'); L.new(n2.outputs[0],hot.inputs[0]); hot.inputs[1].default_value=.44; hot.inputs[2].default_value=.70; su=N.new('ShaderNodeMath'); su.operation='MULTIPLY_ADD'; L.new(mr.outputs[0],su.inputs[0]); L.new(hot.outputs[0],su.inputs[1]); m3=N.new('ShaderNodeMath'); m3.operation='POWER'; L.new(hot.outputs[0],m3.inputs[0]); m3.inputs[1].default_value=2.2; L.new(m3.outputs[0],su.inputs[2]); st_=N.new('ShaderNodeMath'); st_.operation='MULTIPLY'; L.new(su.outputs[0],st_.inputs[0]); st_.inputs[1].default_value=9.; p=bsdf(lava); p.inputs['Emission Color'].default_value=(1,.20,.022,1); L.new(st_.outputs[0],p.inputs['Emission Strength']); return lava
+def meteor(r,m,seed=0):
+    """a broken stone, no ball: flat sides, then two sizes of bumps"""
+    o=rock(r,1.05,m,seed)
+    for v in o.data.vertices: q=v.co*(.78/r); v.co*=1+.16*noise.noise(q*3.1+V((seed%50,0,0)))+.07*noise.noise(q*8.+V((seed%50,5,0)))
+    return o
 class Chunks:
     """pieces that fly: wood, asphalt, snow lumps"""
     def __init__(s,n,mats,size=(.05,.18),seed=0,long=1.,lump=False):
@@ -361,7 +374,7 @@ class Chunks:
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=z); o=bpy.context.object; k=V((r.uniform(.8,1.3),r.uniform(.7,1.),r.uniform(.6,.95))); j=V((i*3.1,seed,0))
                 for v in o.data.vertices: q=v.co/z; v.co=V((v.co.x*k.x,v.co.y*k.y,v.co.z*k.z))*(1+.35*noise.noise(q*1.3+j)+.14*noise.noise(q*3.7+j))
                 o.data.shade_smooth(); o.data.materials.append(r.choice(mats)); s.o.append(o); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(3,9))); continue
-            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(rock(z,long,m,seed*131+i,nm in ('ice','ic')) if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
+            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(rock(z,long,m,seed*131+i,nm=='ic') if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
     def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03):
         for o,(a,b,c,ax,w) in zip(s.o,s.p):
             if q<0: place(o,(at[0],at[1],-3)); continue
@@ -454,6 +467,12 @@ def ufo(scale=.034,n=18):
         m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.35,1,.55,1) if i%2 else (1,.75,.30,1)),Emission_Strength=30.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.24*scale/.027,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=h; o.location=(r*math.cos(i/n*2*pi),r*math.sin(i/n*2*pi),z); _ul[h.name].append(o)
     return h
 _ul={}
+def xmastree(size=4.6,glow=16.):
+    """a thick snowy spruce with lamps on its branches and a star"""
+    k=size/4.6; t=load('037e1ac7',size=size); bulbs=mat('tb',(1,.7,.3),.3,Emission_Color=(1,.58,.2,1),Emission_Strength=glow); r=random.Random(5); v=[]; f=[]
+    for i in range(150):
+        z=.55+3.85*(1-r.random()**.55); rad_=(4.75-z)*.36*r.uniform(.92,1.06); a=r.random()*6.28; q=.035; c=(rad_*math.cos(a),rad_*math.sin(a),z); n=len(v); v+=[(c[0]+q,c[1],c[2]),(c[0]-q,c[1],c[2]),(c[0],c[1]+q,c[2]),(c[0],c[1]-q,c[2]),(c[0],c[1],c[2]+q),(c[0],c[1],c[2]-q)]; f+=[(n+a_,n+b_,n+c_) for a_ in(0,1) for b_ in(2,3) for c_ in(4,5)]
+    bb=mesh('tb',[(a*k,b*k,c*k) for a,b,c in v],f,bulbs); bb.parent=t; sv=[(0,0,.03),(0,0,-.03)]+[((.34 if i%2==0 else .15)*math.cos(i*pi/5+pi/2),(.34 if i%2==0 else .15)*math.sin(i*pi/5+pi/2),0) for i in range(10)]; st=mesh('star5',sv,[(0,2+i,2+(i+1)%10) for i in range(10)]+[(1,2+(i+1)%10,2+i) for i in range(10)],mat('ts',(1,.7,.3),.3,Emission_Color=(1,.62,.25,1),Emission_Strength=9)); st.parent=t; st.location=(0,0,4.75*k); st.rotation_euler=(pi/2,0,pi/2); st.scale=(k,)*3; return t
 def blink(h,t):
     for i,o in enumerate(_ul[h.name]): place(o,o.location,None,1.25 if (i-int(t*14))%6<2 else .55)
 def tint(h,sat=1.,val=1.):
