@@ -45,7 +45,7 @@ rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave 
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(16000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
     def hh(x,y):
@@ -85,9 +85,9 @@ def build():
     ev(SHK-2.15,(X(SHK-2.0)-2,-19,LEVEL),17,4.5,2600,(14,5,0)); ev(SHK+2.1,(X(SHK+1.7),20,LEVEL),16,5,2400,(9,2,0)); ev(126.6,(X(127.0),13,LEVEL),19,4.5,2600,(19,-1,0)); ev(WHI-3.2,(X(WHI)-13-44,27,LEVEL),18,5,2400,(12,-5,0)); ev(WHI+.02,(X(WHI)-13,-1,-.5),7,6,1800,(5,0,0),11.,9.); ev(WHI+1.7,(X(WHI)-9,-4,LEVEL),22,8,3200,(4,0,0)); 
     for T,s in TEN: ev(T-1.35,(X(T)-9,s*13,LEVEL),15,4,1500,(3,0,0))
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
-    for i in range(26): T=145.2+i*.17; D.go(T,(wave(T)+4,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
-    for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=2300,v=11.,up=21.,drift=(5,0,1),size=(.05,.30),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
-    ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['mist']=Cloud(46,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+    for i in range(34): T=143.84+i*.17; D.go(T,(wave(T)+4,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
+    for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
+    ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.
 def hide(h,on): show(h,on)
 def drops(t,cam):
@@ -99,7 +99,7 @@ def drops(t,cam):
     for T,at,h,r_,dr,c in O['ev']: q=t-T; c.set(q if 0<=q<3.6 else -1,cam,column(at,h,r_,3.0,(dr[0]*.5,dr[1]*.5,0)) if 0<=q<3.6 else (lambda i,q,s:((0,0,-300),.1,0)))
 def mist(t,cam):
     # white mist that blows off the last wave
-    on=t>144.6; a=amp(t); xw=wave(t); th=sm((t-WAV)/.5)
+    on=t>143.5; a=amp(t); xw=wave(t); th=sm((t-WAV)/.5)
     def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (xw+5+11*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))
     O['mist'].set(1 if on else -1,cam,fn)
 def foam(t,cut,cam,co):
