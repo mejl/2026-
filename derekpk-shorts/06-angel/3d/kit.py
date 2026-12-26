@@ -34,12 +34,14 @@ def mesh(name,v,f,m=None,uv=None,smooth=False):
     return o
 def pbr(name,folder,scale,relief=1.,**k):
     """a Poly Haven surface laid over the world, one tile every `scale` metres"""
-    m=mat(name,**k); nt=m.node_tree; N=nt.nodes; p=bsdf(m); g=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeVectorMath'); s.operation='SCALE'; s.inputs['Scale'].default_value=1/scale; nt.links.new(g.outputs['Position'],s.inputs[0]); r={}
+    m=mat(name,**k); return (m,)+laid(m,bsdf(m),folder,scale,relief)
+def laid(m,p,folder,scale,relief=1.):
+    nt=m.node_tree; N=nt.nodes; g=N.new('ShaderNodeNewGeometry'); s=N.new('ShaderNodeVectorMath'); s.operation='SCALE'; s.inputs['Scale'].default_value=1/scale; nt.links.new(g.outputs['Position'],s.inputs[0]); r={}
     for f,cs in (('Diffuse','sRGB'),('Rough','Non-Color'),('nor_gl','Non-Color')):
         if os.path.exists(A+f'ph/{folder}/{f}.jpg'): i=N.new('ShaderNodeTexImage'); i.image=bpy.data.images.load(A+f'ph/{folder}/{f}.jpg',check_existing=True); i.image.colorspace_settings.name=cs; nt.links.new(s.outputs[0],i.inputs[0]); r[f]=i.outputs[0]
     nt.links.new(r['Diffuse'],p.inputs['Base Color']); nt.links.new(r['Rough'],p.inputs['Roughness'])
     q=N.new('ShaderNodeNormalMap'); nt.links.new(r['nor_gl'],q.inputs['Color']); q.space='WORLD'             # the ground has no UV map: in tangent space every little square got its own direction and the snow looked like a chessboard
-    sb=N.new('ShaderNodeVectorMath'); sb.operation='SUBTRACT'; nt.links.new(q.outputs[0],sb.inputs[0]); sb.inputs[1].default_value=(0,0,1); ad=N.new('ShaderNodeVectorMath'); ad.operation='MULTIPLY_ADD'; nt.links.new(sb.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=(relief,relief,.0); nt.links.new(g.outputs['Normal'],ad.inputs[2]); nz_=N.new('ShaderNodeVectorMath'); nz_.operation='NORMALIZE'; nt.links.new(ad.outputs[0],nz_.inputs[0]); nt.links.new(nz_.outputs[0],p.inputs['Normal']); return m,r,g
+    sb=N.new('ShaderNodeVectorMath'); sb.operation='SUBTRACT'; nt.links.new(q.outputs[0],sb.inputs[0]); sb.inputs[1].default_value=(0,0,1); ad=N.new('ShaderNodeVectorMath'); ad.operation='MULTIPLY_ADD'; nt.links.new(sb.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=(relief,relief,.0); nt.links.new(g.outputs['Normal'],ad.inputs[2]); nz_=N.new('ShaderNodeVectorMath'); nz_.operation='NORMALIZE'; nt.links.new(ad.outputs[0],nz_.inputs[0]); nt.links.new(nz_.outputs[0],p.inputs['Normal']); return r,g
 def nodes(m): return m.node_tree.nodes,m.node_tree.links
 # ---- models
 def drop_anim(o): o.animation_data_clear()
@@ -233,8 +235,10 @@ YS=lambda half,n:(lambda g:np.concatenate([-g[::-1],-np.linspace(3.2,3.98,11)[::
 def height(x,y):
     a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*nq(x*.13,y*.2,1.3)+.075*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.04*nq(x*.93-y*1.21,y*.93+x*1.21,7.61)); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035+.035*bank(x,y)[0]+bank(x,y)[1]
 SNOW=float(os.environ.get('SNOW','3'))
-def snow_mat():
-    m,r,g=pbr('snow','snow_02',3.2,relief=SNOW); p=bsdf(m); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color']); return m
+def snow_mat(): m=mat('snow'); snow_on(m,bsdf(m)); return m
+def snow_on(m,p):
+    """the same snow everywhere: beside the road and on it"""
+    r,g=laid(m,p,'snow_02',3.2,SNOW); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color'])
 def road_mat():
     m,r,g=pbr('road','asphalt_02',3.0); N,L=nodes(m); p=bsdf(m); sep=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Position'],sep.inputs[0])
     def mth(op,a,b=None,c=None):
@@ -249,8 +253,8 @@ def road_mat():
     edge=mth('SMOOTHSTEP' if False else 'SUBTRACT',ay,3.05); w=mth('ADD',mth('MULTIPLY',edge,1.15),mth('MULTIPLY',mth('SUBTRACT',nt.outputs[0],.5),2.2)); track=mth('MULTIPLY',mth('COSINE',mth('MULTIPLY',mth('SUBTRACT',ay,1.95),3.9)),-.20); w=mth('ADD',w,mth('ADD',track,mth('MULTIPLY',mth('SUBTRACT',n2.outputs[0],.56),2.4))); w=mth('ADD',w,mth('MULTIPLY',mth('MAXIMUM',mth('SUBTRACT',ay,3.22),0),3.1)); f=N.new('ShaderNodeMapRange'); f.inputs[1].default_value=.02; f.inputs[2].default_value=.42; L.new(w,f.inputs[0]); snow=f.outputs[0]                                  # at the edge the snow buries the painted line
     # painted lines
     mod=mth('FLOORED_MODULO',sep.outputs[0],6.0); dash=mth('MULTIPLY',mth('LESS_THAN',mod,3.2),mth('LESS_THAN',ay,.07)); side=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',ay,3.55)),.07); wear=mth('GREATER_THAN',nt.outputs[0],.42); paint=mth('MAXIMUM',mth('MULTIPLY',dash,wear),mth('MULTIPLY',side,mth('GREATER_THAN',nt.outputs[0],.50)))
-    dk=N.new('ShaderNodeMix'); dk.data_type='RGBA'; dk.blend_type='MULTIPLY'; dk.inputs['Factor'].default_value=1; L.new(r['Diffuse'],dk.inputs[6]); dk.inputs[7].default_value=(.42,.43,.47,1); a=N.new('ShaderNodeMix'); a.data_type='RGBA'; L.new(paint,a.inputs['Factor']); L.new(dk.outputs[2],a.inputs[6]); a.inputs[7].default_value=(.75,.72,.62,1); b=N.new('ShaderNodeMix'); b.data_type='RGBA'; L.new(snow,b.inputs['Factor']); L.new(a.outputs[2],b.inputs[6]); b.inputs[7].default_value=(.80,.84,.90,1); L.new(b.outputs[2],p.inputs['Base Color'])
-    ro=N.new('ShaderNodeMapRange'); L.new(n2.outputs[0],ro.inputs[0]); ro.inputs[1].default_value=.35; ro.inputs[2].default_value=.65; ro.inputs[3].default_value=.16; ro.inputs[4].default_value=.5; rr=mth('ADD',ro.outputs[0],mth('MULTIPLY',snow,.45)); L.new(rr,p.inputs['Roughness']); return m
+    dk=N.new('ShaderNodeMix'); dk.data_type='RGBA'; dk.blend_type='MULTIPLY'; dk.inputs['Factor'].default_value=1; L.new(r['Diffuse'],dk.inputs[6]); dk.inputs[7].default_value=(.42,.43,.47,1); a=N.new('ShaderNodeMix'); a.data_type='RGBA'; L.new(paint,a.inputs['Factor']); L.new(dk.outputs[2],a.inputs[6]); a.inputs[7].default_value=(.75,.72,.62,1); L.new(a.outputs[2],p.inputs['Base Color']); p2=N.new('ShaderNodeBsdfPrincipled'); snow_on(m,p2); sh=N.new('ShaderNodeMixShader'); ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); L.new(snow,sh.inputs[0]); L.new(p.outputs[0],sh.inputs[1]); L.new(p2.outputs[0],sh.inputs[2]); L.new(sh.outputs[0],ou.inputs[0])
+    ro=N.new('ShaderNodeMapRange'); L.new(n2.outputs[0],ro.inputs[0]); ro.inputs[1].default_value=.35; ro.inputs[2].default_value=.65; ro.inputs[3].default_value=.16; ro.inputs[4].default_value=.5; L.new(ro.outputs[0],p.inputs['Roughness']); return m
 TREES=[]
 def trees():
     if TREES and TREES[0].name in bpy.data.objects: return TREES
