@@ -10,7 +10,22 @@ class Driver(Man):
     """the man with the Santa hat. sit(): in the Prius, hands on the wheel <-> folded in prayer"""
     def __init__(s,hat=True):
         super().__init__('Adults/Male_Adult_13','driver'); s.lean=0
-        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat()
+        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.nodisc(); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat()
+    def nodisc(s):
+        """the hat model is closed inside with a black disc; it showed above his forehead"""
+        import bmesh
+        for o in parts(s.hat):
+            b=bmesh.new(); b.from_mesh(o.data); seen=set(); dead=[]
+            for v0 in b.verts:
+                if v0 in seen: continue
+                st=[v0]; seen.add(v0); I=[]
+                while st:
+                    q=st.pop(); I.append(q)
+                    for e in q.link_edges:
+                        w=e.other_vert(q)
+                        if w not in seen: seen.add(w); st.append(w)
+                if len(I)==51: dead+=I
+            bmesh.ops.delete(b,geom=dead,context='VERTS'); b.to_mesh(o.data); b.free(); s.disc=len(dead)
     def under_hat(s):
         """hair and skin that would come out through the hat are pressed in under it: the head gets narrower and lower from 1 cm above the edge of the hat"""
         bpy.context.view_layer.update(); M=s.att[-1][2]; H=np.array([tuple(M@(s.hat.matrix_world.inverted()@o.matrix_world@v.co)) for o in parts(s.hat) for v in o.data.vertices]); c=(.015,0.); hr=np.hypot(H[:,0]-c[0],H[:,1]-c[1]); ha=np.arctan2(H[:,1]-c[1],H[:,0]-c[0]); ok=hr<.155; A_=[-pi+i*pi/18 for i in range(36)]; edge=[]
@@ -24,6 +39,27 @@ class Driver(Man):
                 if g>0:
                     d=Ti@V(((c[0]-q.x)*(.24+.10*bk)*g,(c[1]-q.y)*.24*g,-max(0,q.z-lo-.03)*.45)); v.co+=d
                     if K: [setattr(k.data[i],'co',k.data[i].co+d) for k in K.key_blocks]
+        s.lining(M,H,hr,ha,ok,c)
+    def lining(s,M,H,hr,ha,ok,c,n=72):
+        """white fur between the edge of the hat and his skin, all the way round: without it one looks into a black hole when he looks up"""
+        from mathutils.bvhtree import BVHTree
+        h0=s.h0['Bip01 Head']; Q=[]; F_=[]
+        for o in s.ms:
+            T_=s.root.matrix_world.inverted()@o.matrix_world; b=len(Q); Q+=[T_@v.co-h0 for v in o.data.vertices]; F_+=[tuple(b+i for i in f.vertices) for f in o.data.polygons]
+        B=BVHTree.FromPolygons(Q,F_); R=[]
+        E=[]                                                              # the real lower edge of the fur, point by point
+        for i in range(24):
+            a=-pi+2*pi*i/24; k=np.where(ok&(hr>.088)&(H[:,2]<.16)&(abs((ha-a+pi)%(2*pi)-pi)<.21))[0]
+            if len(k): lo=H[k,2].min(); k=k[H[k,2]<lo+.006]; E.append((float(ha[k].mean()) if np.ptp(ha[k])<3 else a,float(H[k,2].mean()),float(hr[k].min())))
+        E=np.array(sorted(E)); g=np.linspace(-pi,pi,n,endpoint=False); R=[(z,r_) for z,r_ in zip(np.interp(g,E[:,0],E[:,1],period=2*pi),np.interp(g,E[:,0],E[:,2],period=2*pi))]
+        R=np.array(R); R=sum(np.roll(R,j,0)*w for j,w in ((-2,.1),(-1,.2),(0,.4),(1,.2),(2,.1))); v=[]; m=mat('hatlining',(.62,.60,.57),1.); N,L=nodes(m); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=420; nt.inputs['Detail'].default_value=3; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.8; bp.inputs['Distance'].default_value=.004; L.new(nt.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bsdf(m).inputs['Normal'])
+        for i,(z,r_) in enumerate(R):
+            a=-pi+2*pi*i/n; u=V((math.cos(a),math.sin(a),0)); C=V((c[0],c[1],0)); sk=[]
+            for dz in (.004,.012,.022):
+                h=B.ray_cast(C+u*.24+V((0,0,z+dz)),-u,.24); sk.append(.24-h[3] if h[0] else r_-.02)
+            q=min(sk); q=min(q,r_); prof=((r_-.004,.040),(r_-.002,.022),(r_-.001,.010),(r_-.0005,.0015),(lp(r_,q,.35),-.0035),(lp(r_,q,.72),-.0025),(q-.002,.0025),(q-.008,.012))
+            for rr,dz in prof: v.append(tuple(C+u*rr+V((0,0,z+dz))))
+        K=len(prof); o=mesh('hatlining',v,[(i*K+j,((i+1)%n)*K+j,((i+1)%n)*K+j+1,i*K+j+1) for i in range(n) for j in range(K-1)],m,smooth=True); o.parent=s.hat; o.matrix_parent_inverse=Matrix(); o.matrix_basis=M.inverted(); s.hatlining=o
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
         g=groove; sway=.055*g*math.sin(t*2*pi*.552)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))
