@@ -206,3 +206,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Giant waves are dark grey-green, never turquoise: white water tumbling from the crest, a marbled web of foam on the face, spray and mist blowing off. Even stripes look like a curtain or like hair.
 - Giant animals must be recognised at once: face towards the camera, eyes wide open and following something, real markings, no thick hair over the face. Look at the bare model first; a good face may be hidden under added hair.
 - Models with a self-lit surface (glTF 'unlit') look like cardboard cut-outs: kit.lit() gives them a real one. Animals need fur, dark shiny eyes without cartoon whites, and proper harness when they pull something.
+- Backgrounds count too: no smooth clay-like mountains. Ridges and gullies in the shape, layered rock, snow on ledges and in gullies, more haze with distance.

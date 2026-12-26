@@ -64,6 +64,31 @@ def star(size,m,n=4,thin=.30):
     o=mesh('star',v,f,m); return o
 def ornament(r):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=96,ring_count=48); o=bpy.context.object; o.data.shade_smooth(); m=mat('ball',(.62,.012,.02),.08,1.); N,L=nodes(m); tc=N.new('ShaderNodeTexCoord'); s=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],s.inputs[0]); w=N.new('ShaderNodeMath'); w.operation='MULTIPLY'; L.new(s.outputs[2],w.inputs[0]); w.inputs[1].default_value=5.2/r; c=N.new('ShaderNodeMath'); c.operation='COSINE'; L.new(w.outputs[0],c.inputs[0]); f=N.new('ShaderNodeMapRange'); L.new(c.outputs[0],f.inputs[0]); f.inputs[1].default_value=.70; f.inputs[2].default_value=.76; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(f.outputs[0],mx.inputs['Factor']); mx.inputs[6].default_value=(.62,.012,.02,1); mx.inputs[7].default_value=(1.,.66,.22,1); L.new(mx.outputs[2],bsdf(m).inputs['Base Color']); o.data.materials.append(m); cyl('cap',r*.14,r*.16,(0,0,r*1.04),mat('gold',(1,.66,.25),.2,1.),parent=o,n=32); return o
+def grain(m):
+    """old weathered boards: long dark and light fibres, a few knots, rough to the touch"""
+    N,L=nodes(m); p=bsdf(m); g=N.new('ShaderNodeAttribute'); g.attribute_name='board'; mp=N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1.1,30.,30.); L.new(g.outputs['Vector'],mp.inputs['Vector']); a=N.new('ShaderNodeTexNoise'); a.inputs['Scale'].default_value=1.6; a.inputs['Detail'].default_value=7; a.inputs['Roughness'].default_value=.62; a.inputs['Distortion'].default_value=.5; L.new(mp.outputs[0],a.inputs['Vector']); b=N.new('ShaderNodeTexNoise'); b.inputs['Scale'].default_value=1.3; b.inputs['Detail'].default_value=3; L.new(g.outputs['Vector'],b.inputs['Vector'])
+    k=N.new('ShaderNodeValToRGB'); e_=k.color_ramp.elements; e_[0].position=.30; e_[0].color=(.022,.011,.006,1); e_[1].position=.72; e_[1].color=(.190,.118,.068,1); q=e_.new(.50); q.color=(.066,.036,.019,1); L.new(a.outputs[0],k.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=.55; L.new(k.outputs[0],mx.inputs[6]); L.new(b.outputs[0],mx.inputs[7]); hv=N.new('ShaderNodeMix'); hv.data_type='RGBA'; hv.blend_type='MULTIPLY'; hv.inputs['Factor'].default_value=1; hv.inputs[7].default_value=(1.35,1.35,1.35,1); L.new(mx.outputs[2],hv.inputs[6]); L.new(hv.outputs[2],p.inputs['Base Color'])
+    bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.012; L.new(a.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],p.inputs['Normal'])
+def manger(nv,c):
+    """the holy family: no blue paint stain on the donkey, a warm skin of light, and loose straw over the hard edge of the model"""
+    bpy.context.view_layer.update(); top={}
+    for o in parts(nv):
+        for sl in o.material_slots:
+            m=sl.material; N,L=nodes(m); p=bsdf(m); k=p.inputs['Base Color']
+            if not k.is_linked or m.get('clean'): continue
+            m['clean']=1; src=k.links[0].from_socket; sp=N.new('ShaderNodeSeparateColor'); L.new(src,sp.inputs[0]); d=N.new('ShaderNodeMath'); d.operation='SUBTRACT'; L.new(sp.outputs[2],d.inputs[0]); L.new(sp.outputs[0],d.inputs[1]); u=N.new('ShaderNodeMath'); u.operation='MULTIPLY'; u.inputs[1].default_value=14.; u.use_clamp=True; L.new(d.outputs[0],u.inputs[0]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(u.outputs[0],mx.inputs['Factor']); L.new(src,mx.inputs[6]); mx.inputs[7].default_value=(.050,.040,.030,1); gm=N.new('ShaderNodeGamma'); gm.inputs[1].default_value=1.25; L.new(mx.outputs[2],gm.inputs[0]); dm=N.new('ShaderNodeVectorMath'); dm.operation='SCALE'; dm.inputs['Scale'].default_value=.42; L.new(gm.outputs[0],dm.inputs[0]); L.new(dm.outputs[0],k); L.new(gm.outputs[0],p.inputs['Emission Color']); p.inputs['Emission Strength'].default_value=.42; p.inputs['Roughness'].default_value=.72
+        for v in o.data.vertices:
+            q=o.matrix_world@v.co; key=(round(q.x*8),round(q.y*8)); top[key]=max(top.get(key,-9),q.z)
+    r=random.Random(5); lo=min(top.values()); K=[k for k,z in top.items() if z<lo+.55]; X0=[k[0]/8 for k in top]; Y0=[k[1]/8 for k in top]; x0,x1,y0,y1=min(X0),max(X0),min(Y0),max(Y0); vs=[[],[],[]]; fs=[[],[],[]]
+    for i in range(5200):
+        if i%3: k=r.choice(K); x,y,z=k[0]/8+r.uniform(-.07,.07),k[1]/8+r.uniform(-.07,.07),top[k]+r.uniform(-.01,.035)
+        else:                                                             # over the rim and onto the boards
+            a=r.uniform(0,2*math.pi); g=r.uniform(.86,1.10); x=(x0+x1)/2+(x1-x0)/2*g*math.copysign(abs(math.cos(a))**.6,math.cos(a)); y=(y0+y1)/2+(y1-y0)/2*g*math.copysign(abs(math.sin(a))**.6,math.sin(a)); z=top.get((round(x*8),round(y*8)),lo)+r.uniform(.005,.05)
+            z=min(z,lo+.6)
+        L_=r.uniform(.10,.30); h=r.uniform(0,2*math.pi); d=V((math.cos(h),math.sin(h),r.uniform(-.18,.30))).normalized()*L_/2; w=V((-math.sin(h),math.cos(h),0))*r.uniform(.0022,.0042); n=V((0,0,.0035)); j=i%3; b=len(vs[j]); m_=V((x,y,z)); bend=V((0,0,r.uniform(-.02,.03)))
+        for e_,q in ((-1,V()),(0,bend),(1,V())): vs[j]+=[tuple(m_+d*e_+q-w),tuple(m_+d*e_+q+n),tuple(m_+d*e_+q+w)]
+        fs[j]+=[(b+z_,b+z_+1,b+z_+4,b+z_+3) for z_ in (0,1,3,4)]
+    for j,cl_ in enumerate(((.52,.34,.11),(.62,.44,.18),(.36,.22,.07))): mesh(f'straw{j}',vs[j],fs[j],mat(f'straw{j}',cl_,.55))
 def build():
     global car,man,O,rx_,LP,ang
     reset('belfast_sunset_puresky',.5,0,((.55,-.35,.55),1.25,(.52,.66,1.),5.)); dusk(low=(.62,.40,.36),mid=(.16,.25,.50),top=(.020,.045,.15),strength=.80,gdir=(1,.05,.02)); O={}; car=Car(); man=Driver(); ang=Angel(.6) if REP[0] else None; rx_=Rex(4.2); x0,x1=-70,X(115)+210; gap=(XS-13,XS+17,1); field(x0-200,x1+300,half=160,amp=.2); mountains(x0-900,x1+1500,haze=(.16,.22,.38),hz=.5,h=300); O['H']=houses(x0,x1,gap); O['lamps'],O['lg']=lamps(x0,x1,gap=gap); garland(x0+6,x1,gap=(XS-13,XS+17)); flakes(-40,x1,n=16000,h=13,w=9,r=.010)
@@ -86,13 +111,13 @@ def build():
             n=copy(t,'xt'); n.location=(x+(0 if q>0 else 9),q*7.6,.18); n.rotation_euler=(0,0,r.random()*6.28); n.scale=(r.uniform(.7,1.05),)*3
     t.location=(XS+13.5,11.5,.2); t.scale=(1.5,)*3; n=copy(t,'xt'); n.location=(XS-9.5,13,.2); n.scale=(1.25,)*3
     # the square with the manger
-    c=(XS+2.0,13.2); wd=mat('oldwood',(.055,.032,.018),.9); s=load('821a9ed1',size=8.2,turn=0)
+    c=(XS+2.0,13.2); wd=mat('oldwood',(.055,.032,.018),.9); grain(wd); s=load('821a9ed1',size=8.2,turn=0)
     for o in parts(s):
         for sl in o.material_slots: k=sl.material.name.lower(); sl.material=wd
     import bmesh
     bpy.context.view_layer.update(); P0=[(o.matrix_world@v.co) for o in parts(s) for v in o.data.vertices]; mx=(min(p.x for p in P0)+max(p.x for p in P0))/2; fy=min(p.y for p in P0); by=max(p.y for p in P0); n=0
     for o in parts(s):
-        b=bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); seen=set(); dead=[]
+        b=bmesh.new(); b.from_mesh(o.data); gr=b.verts.layers.float_vector.new('board'); kn=0; b.verts.ensure_lookup_table(); seen=set(); dead=[]
         for v0 in b.verts:
             if v0 in seen: continue
             st_=[v0]; isl=[]; seen.add(v0)
@@ -102,10 +127,12 @@ def build():
                     w_=e_.other_vert(q)
                     if w_ not in seen: seen.add(w_); st_.append(w_)
             W=[o.matrix_world@q.co for q in isl]; a=[min(p[i] for p in W) for i in range(3)]; z=[max(p[i] for p in W) for i in range(3)]
+            kn+=1; ax=max(range(3),key=lambda i:z[i]-a[i]); od=[ax]+[i for i in range(3) if i!=ax]
+            for q,w_ in zip(isl,W): q[gr]=(w_[od[0]]+kn*7.31,w_[od[1]]+kn*3.17,w_[od[2]])
             if z[0]-a[0]<.6 and z[2]-a[2]>1.2 and abs((a[0]+z[0])/2-mx)<.7: dead+=isl; n+=1
         bmesh.ops.delete(b,geom=dead,context='VERTS'); b.to_mesh(o.data); b.free()
     print('posts gone',n); snowroof(wd,0); s.location=(c[0],c[1]+.8,.15); s.rotation_euler=(0,0,0)
-    nv=load('72094b10',size=4.7); nv.location=(c[0],c[1]+.55,.48); nv.rotation_euler=(-.05,0,0); O['nat']=nv
+    nv=load('72094b10',size=4.7); nv.location=(c[0],c[1]+.55,.48); nv.rotation_euler=(-.05,0,0); O['nat']=nv; manger(nv,c)
     l=bpy.data.lights.new('mang','AREA'); l.size=2.4; l.energy=230; l.color=(1,.66,.32); o=link(bpy.data.objects.new('mang',l)); o.location=(c[0],c[1]-1.0,3.2); o.rotation_euler=(V((0,.9,-1))).to_track_quat('-Z','Y').to_euler(); O['ml']=l; o.visible_camera=False
     l=bpy.data.lights.new('manf','POINT'); l.energy=170; l.color=(1,.60,.26); l.shadow_soft_size=.3; o=link(bpy.data.objects.new('manf',l)); o.location=(c[0],c[1]-.4,1.1); o.visible_camera=False; O['mf']=o
     l=bpy.data.lights.new('baby','SPOT'); l.energy=420; l.color=(1,.84,.58); l.spot_size=rad(26); l.spot_blend=.8; o=link(bpy.data.objects.new('baby',l)); o.location=(c[0]+.05,c[1]-.3,3.1); o.rotation_euler=(V((0,.35,-2.2))).to_track_quat('-Z','Y').to_euler()

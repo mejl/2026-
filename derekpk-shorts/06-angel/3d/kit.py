@@ -399,16 +399,35 @@ def render(out,frames,w=1080,h=1440,samples=24,blur=.5,exposure=0.,look='AgX - M
         if os.path.exists(p): continue
         t=time.time(); S.frame_set(f); r.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p); print('FRAME',f,round(time.time()-t,1),'s',flush=True)
 # ---- far mountains, poles, railway, fire
-def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,seed=0,step=16):
-    xs=np.arange(x0,x1,step); ys=y0+(y1-y0)*np.linspace(0,1,62)**1.6; m=mat('mountain',(.8,.84,.9),.9); N,L=nodes(m); g=N.new('ShaderNodeNewGeometry'); sp=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],sp.inputs[0]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=.035; nt.inputs['Detail'].default_value=9; L.new(g.outputs['Position'],nt.inputs['Vector']); a=N.new('ShaderNodeMath'); a.operation='MULTIPLY_ADD'; L.new(nt.outputs[0],a.inputs[0]); a.inputs[1].default_value=.9; L.new(sp.outputs[2],a.inputs[2]); f=N.new('ShaderNodeMapRange'); L.new(a.outputs[0],f.inputs[0]); f.inputs[1].default_value=1.16; f.inputs[2].default_value=1.30; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(f.outputs[0],mx.inputs['Factor']); mx.inputs[6].default_value=(.09,.095,.11,1); mx.inputs[7].default_value=(.82,.86,.93,1); p=bsdf(m); L.new(mx.outputs[2],p.inputs['Base Color']); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(*haze,1); em.inputs[1].default_value=.8; ms=N.new('ShaderNodeMixShader'); ms.inputs[0].default_value=hz; L.new(p.outputs[0],ms.inputs[1]); L.new(em.outputs[0],ms.inputs[2]); L.new(ms.outputs[0],next(n for n in N if n.type=='OUTPUT_MATERIAL').inputs[0]); r=[]
+def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,seed=0,step=6.):
+    """real mountains: ridges with gullies cut into them, bare rock on the steep parts, snow on the shelves and down in the gullies, more air in front of what is far away"""
+    xs=np.arange(x0,x1,step); ys=y0+(y1-y0)*np.linspace(0,1,150)**1.45; m=mat('mountain',(.8,.84,.9),.92); N,L=nodes(m); p=bsdf(m); g=N.new('ShaderNodeNewGeometry')
+    def new(t,**k):
+        n=N.new('ShaderNode'+t)
+        for a_,v_ in k.items():
+            if a_ in ('operation','data_type','blend_type','noise_dimensions','use_clamp'): setattr(n,a_,v_)
+            else: n.inputs[a_].default_value=v_
+        return n
+    def noi(sc,de,ro=.55,st=(1,1,1)): q=new('Mapping'); q.inputs['Scale'].default_value=st; L.new(g.outputs['Position'],q.inputs['Vector']); n=new('TexNoise',Scale=sc,Detail=de,Roughness=ro); L.new(q.outputs[0],n.inputs['Vector']); return n.outputs[0]
+    big=noi(.012,4); fine=noi(.055,8,.68); cr=noi(.11,6,.62,(1.,1.,.32)); st=noi(.05,5,.6,(.25,.25,2.2)); at=N.new('ShaderNodeAttribute'); at.attribute_name='snow'
+    rr=N.new('ShaderNodeValToRGB'); e=rr.color_ramp.elements; e[0].position=.33; e[0].color=(.028,.027,.030,1); e[1].position=.68; e[1].color=(.150,.146,.146,1); q=e.new(.50); q.color=(.074,.072,.075,1); mm=new('Math',operation='MULTIPLY_ADD'); L.new(cr,mm.inputs[0]); mm.inputs[1].default_value=.6; m2=new('Math',operation='MULTIPLY'); L.new(st,m2.inputs[0]); m2.inputs[1].default_value=.4; L.new(m2.outputs[0],mm.inputs[2]); L.new(mm.outputs[0],rr.inputs[0])
+    a=new('Math',operation='MULTIPLY_ADD'); L.new(fine,a.inputs[0]); a.inputs[1].default_value=1.15; L.new(at.outputs['Fac'],a.inputs[2]); a2=new('Math',operation='MULTIPLY_ADD'); L.new(big,a2.inputs[0]); a2.inputs[1].default_value=.5; L.new(a.outputs[0],a2.inputs[2]); f=new('MapRange'); L.new(a2.outputs[0],f.inputs[0]); f.inputs[1].default_value=1.16; f.inputs[2].default_value=1.29; d1=new('Math',operation='MULTIPLY_ADD'); L.new(at.outputs['Fac'],d1.inputs[0]); d1.inputs[1].default_value=.42; L.new(st,d1.inputs[2]); d2=new('Math',operation='MULTIPLY_ADD'); L.new(cr,d2.inputs[0]); d2.inputs[1].default_value=.55; L.new(d1.outputs[0],d2.inputs[2]); d3=new('MapRange'); L.new(d2.outputs[0],d3.inputs[0]); d3.inputs[1].default_value=.84; d3.inputs[2].default_value=1.02; d3.inputs[4].default_value=.85; mxx=new('Math',operation='MAXIMUM'); L.new(f.outputs[0],mxx.inputs[0]); L.new(d3.outputs[0],mxx.inputs[1])          # powder snow that stays on every ledge
+    mx=new('Mix',data_type='RGBA'); L.new(mxx.outputs[0],mx.inputs['Factor']); L.new(rr.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(.80,.84,.92,1); L.new(mx.outputs[2],p.inputs['Base Color'])
+    hs=new('Math',operation='MULTIPLY_ADD'); L.new(cr,hs.inputs[0]); hs.inputs[1].default_value=1.; hs2=new('Math',operation='MULTIPLY'); L.new(st,hs2.inputs[0]); hs2.inputs[1].default_value=.7; L.new(hs2.outputs[0],hs.inputs[2]); bs=new('MapRange'); L.new(f.outputs[0],bs.inputs[0]); bs.inputs[3].default_value=1.; bs.inputs[4].default_value=.16; bp=new('Bump',Distance=16.); L.new(bs.outputs[0],bp.inputs['Strength']); L.new(hs.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],p.inputs['Normal'])
+    em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(*haze,1); em.inputs[1].default_value=.8; ms=N.new('ShaderNodeMixShader'); cd=N.new('ShaderNodeCameraData'); hf=new('MapRange'); L.new(cd.outputs['View Distance'],hf.inputs[0]); hf.inputs[1].default_value=150.; hf.inputs[2].default_value=1900.; hf.inputs[3].default_value=hz*.45; hf.inputs[4].default_value=min(.93,hz*1.9); L.new(hf.outputs[0],ms.inputs[0]); L.new(p.outputs[0],ms.inputs[1]); L.new(em.outputs[0],ms.inputs[2]); L.new(ms.outputs[0],next(n for n in N if n.type=='OUTPUT_MATERIAL').inputs[0]); r=[]
+    RM=noise.ridged_multi_fractal
     for q in sides:
-        v=[]; n=len(ys)
-        for x in xs:
-            for y in ys:
-                k=(y-y0)/(y1-y0); d=V((x*.0032,y*.0032*q,seed+q)); rg=0; am=1
-                for o in range(5): rg+=am*(1-abs(noise.noise(d*2**o))*2); am*=.47
-                v.append((x,y*q,-2+h*sm(k*2.3)*max(0,rg*.55-.10)*(.55+.45*noise.noise(V((x*.0011,q*3.,seed)))+.2)))
-        r.append(mesh('mountain',v,[(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1)[::(1 if q>0 else -1)] for i in range(len(xs)-1) for j in range(n-1)],m,smooth=True))
+        n=len(ys); Z=np.zeros((len(xs),n))
+        for i,x in enumerate(xs):
+            for j,y in enumerate(ys):
+                k=(y-y0)/(y1-y0); wx,wy=x+38*noise.noise(V((x*.008,y*.008,q*7.+seed))),y+38*noise.noise(V((x*.008,y*.008,q*7.+4+seed))); d=V((wx*.0032,wy*.0032*q,seed+q)); rg=0; am=1
+                for o in range(4): rg+=am*(1-abs(noise.noise(d*2**o))*2); am*=.47
+                e_=sm(k*2.3)*max(0,rg*.55-.10)*(.55+.45*noise.noise(V((x*.0011,q*3.,seed)))+.2); c=min(1,e_*1.6)
+                Z[i,j]=-2+h*e_+c*(h*.115*(RM(V((wx*.014,wy*.014,q*5.+seed)),.9,2.1,4,1.,2.)-1.1)+h*.030*(RM(V((x*.055,y*.020,q*9.+seed)),.9,2.1,3,1.,2.)-1.1))
+        Z=np.maximum(Z,-2.5); gx=np.gradient(Z,xs,axis=0); gy=np.gradient(Z,ys,axis=1); nz_=1/np.sqrt(1+gx**2+gy**2); bl=Z.copy()
+        for _ in range(3): bl[1:-1,1:-1]=(bl[:-2,1:-1]+bl[2:,1:-1]+bl[1:-1,:-2]+bl[1:-1,2:]+4*bl[1:-1,1:-1])/8
+        sn=np.clip((nz_-.50)/.38,0,1)*.95+np.clip((bl-Z)*.16,-.35,.45)
+        o=mesh('mountain',[(float(x),float(y*q),float(Z[i,j])) for i,x in enumerate(xs) for j,y in enumerate(ys)],[(i*n+j,(i+1)*n+j,(i+1)*n+j+1,i*n+j+1)[::(1 if q>0 else -1)] for i in range(len(xs)-1) for j in range(n-1)],m,smooth=True); at_=o.data.attributes.new('snow','FLOAT','POINT'); at_.data.foreach_set('value',sn.ravel().astype(np.float32)); r.append(o)
     return r
 def field(x0,x1,half=230,road=True,amp=1.):
     """open snowy fields"""
