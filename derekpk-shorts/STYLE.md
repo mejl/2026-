@@ -202,3 +202,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Animals hold their necks like the real animal when they run: reindeer stretch them forward.
 - Skies: the evening glow lies flat along the horizon and fades softly upwards.
 - Eyes never snap open from one picture to the next: closing or opening takes about a quarter of a second (7 to 8 pictures). Look at the last ten pictures of every shot too, not only the middle.
+- Clouds, smoke and fire are flat pictures: where a big one goes through the road or the snow you see a hard straight line. The lower it hangs, the smaller it must be (size up to about 1 x its height over the ground). Zoom in where a cloud touches the ground.

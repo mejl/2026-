@@ -42,7 +42,9 @@ def snowball(t,cam):
     O['ballc'].set(q if al else -1,cam,lambda i,qq,s:((x-1.5-((t*1.7+s[0])%1)*5,y+s[4]*2.6,.25+s[1]*1.0+((t*1.7+s[0])%1)*1.1),.5+1.3*((t*1.7+s[0])%1),.75*(1-((t*1.7+s[0])%1))*cl((t-27.6)*2)))
     b=t-T1; cx=X(T1)-3.9
     def boom(i,qq,s):
-        a=s[0]*6.283; h=math.asin(s[1]*1.6-.6); rr=2.3*(.35+.65*s[2])+(5.5+4*s[3])*(1-math.exp(-qq*2.6))*(.35+.65*s[2]); go=(8.+17.*s[3])*(1-math.exp(-qq*1.3))/1.3; return (cx+math.cos(a)*math.cos(h)*rr+go,-1.9+math.sin(a)*math.cos(h)*rr*.9,max(.3,2.4+math.sin(h)*rr*.75-.5*qq)),1.5+2.6*(1-math.exp(-qq*2.2))*(.6+s[2]*.7),cl(1.25-qq/(1.1+.7*s[1]))**1.2*(.70+.30*s[3])
+        a=s[0]*6.283; h=math.asin(s[1]*1.6-.6); rr=2.3*(.35+.65*s[2])+(5.5+4*s[3])*(1-math.exp(-qq*2.6))*(.35+.65*s[2]); go=(8.+17.*s[3])*(1-math.exp(-qq*1.3))/1.3; y_=-1.9+math.sin(a)*math.cos(h)*rr*.9; gr=0. if abs(y_)<4 else max(0.,height(cx+math.cos(a)*math.cos(h)*rr+go,y_)); up=max(.9+.8*s[3],2.4+math.sin(h)*rr*.75-.5*qq-gr)
+        # a big flat cloud picture close to the road was cut off in a hard straight line: the lower it hangs, the smaller it is
+        return (cx+math.cos(a)*math.cos(h)*rr+go,y_,gr+up),min(1.5+2.6*(1-math.exp(-qq*2.2))*(.6+s[2]*.7),up/.95),cl(1.25-qq/(1.1+.7*s[1]))**1.2*(.70+.30*s[3])
     O['burst'].set(b,cam,boom); [q_.set(b,(cx,-1.9,2.6-1.2*k),v=9+4*k,up=6.5+1.5*k,drift=(13+7*k,0,0)) for k,q_ in enumerate(O['lumps'])]
 def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again

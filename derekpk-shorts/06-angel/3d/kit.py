@@ -463,10 +463,15 @@ def firemat(): return puffmat((1.,.30,.045),9.)
 def smokemat(c=.16,glow=.55): return puffmat((c,c*.95,c*.92),glow)
 class Blast:
     """fire + smoke + pieces at one moment"""
-    def __init__(s,T,at,fire,smoke,snow,chunks,size=1.,seed=0): s.T,s.at,s.z=T,at,size; s.f=Cloud(9,fire,seed); s.s=Cloud(12,smoke,seed+1); s.w=Cloud(9,snow,seed+2); s.c=Chunks(16,chunks,(.05*size,.17*size),seed)
+    def __init__(s,T,at,fire,smoke,snow,chunks,size=1.,seed=0): s.T,s.at,s.z=T,at,size; s.f=Cloud(19,fire,seed); s.s=Cloud(12,smoke,seed+1); s.w=Cloud(9,snow,seed+2); s.c=Chunks(16,chunks,(.05*size,.17*size),seed)
     def set(s,t,cam,drift=(0,0,0)):
         q=t-s.T; z=s.z; x,y,h=s.at
-        s.f.set(q if q<.9 else -1,cam,lambda i,qq,r:((x+(r[0]-.5)*2.6*z*(1-math.exp(-qq*7)),y+(r[1]-.5)*2.6*z*(1-math.exp(-qq*7)),h+(.3+2.6*r[2])*z*(1-math.exp(-qq*5))),z*(.5+1.5*(1-math.exp(-qq*8)))*(.6+.6*r[3]),cl(1-qq/(.30+.42*r[3]))))
+        def fire(i,qq,r):
+            """9 big flames that rest on the ground (they were cut off in a straight line by the road) and 10 small tongues that lick out over it"""
+            g=1-math.exp(-qq*7)
+            if i>8: w=(i-9+r[0]*.7)*.6283; k=z*(.25+(1.1+1.0*r[1])*g); d=z*(.16+(.30+.55*r[2])*(1-math.exp(-qq*9))); return (x+math.cos(w)*k,y+math.sin(w)*k,h+d*(.55+.5*r[3])),d,cl(1-qq/(.26+.40*r[3]))
+            d=z*(.5+1.5*(1-math.exp(-qq*8)))*(.6+.6*r[3]); return (x+(r[0]-.5)*2.6*z*g,y+(r[1]-.5)*2.6*z*g,h+max((.3+2.6*r[2])*z*(1-math.exp(-qq*5)),.80*d)),d,cl(1-qq/(.30+.42*r[3]))
+        s.f.set(q if q<.9 else -1,cam,fire)
         s.s.set(q if q<3.2 else -1,cam,lambda i,qq,r:((x+(r[0]-.5)*4*z*(1-math.exp(-qq*4))+drift[0]*qq,y+(r[1]-.5)*4*z*(1-math.exp(-qq*4)),h+(.4+4.2*r[2])*z*(1-math.exp(-qq*2.2))+.5*qq),z*(.6+2.2*(1-math.exp(-qq*3)))*(.6+.6*r[3]),cl((qq-.05)*7)*cl(1.1-qq/2.6)*.85))
         s.w.set(q if q<2 else -1,cam,spray((x,y,h),v=6*z,up=1.6*z,size=(.4*z,1.7*z),life=1.0,wide=1.3)); s.c.set(q if q<3 else -1,(x,y,h+.2),v=9*z,up=8*z)
 # ---- animals (Rocketbox, MIT) and the tornado
