@@ -16,18 +16,36 @@ def snowroof(m,lit=1.):
     mx.inputs[7].default_value=(.84,.88,.95,1); L.new(mx.outputs[2],k); [L.remove(l) for l in list(p.inputs['Emission Color'].links)]
     if src and lit:
         s=N.new('ShaderNodeSeparateColor'); L.new(src,s.inputs[0]); d=N.new('ShaderNodeMath'); d.operation='SUBTRACT'; L.new(s.outputs[2],d.inputs[0]); L.new(s.outputs[0],d.inputs[1]); w=N.new('ShaderNodeMapRange'); L.new(d.outputs[0],w.inputs[0]); w.inputs[1].default_value=.025; w.inputs[2].default_value=.09; w.inputs[4].default_value=lit*2.4; bw=N.new('ShaderNodeRGBToBW'); L.new(src,bw.inputs[0]); dk=N.new('ShaderNodeMapRange'); L.new(bw.outputs[0],dk.inputs[0]); dk.inputs[1].default_value=.42; dk.inputs[2].default_value=.24; mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY'; L.new(w.outputs[0],mm.inputs[0]); L.new(dk.outputs[0],mm.inputs[1]); oi=N.new('ShaderNodeObjectInfo'); vm=N.new('ShaderNodeVectorMath'); vm.operation='MULTIPLY'; L.new(g.outputs['Position'],vm.inputs[0]); vm.inputs[1].default_value=(.42,.42,.33); fl=N.new('ShaderNodeVectorMath'); fl.operation='FLOOR'; L.new(vm.outputs[0],fl.inputs[0]); wn=N.new('ShaderNodeTexWhiteNoise'); L.new(fl.outputs[0],wn.inputs['Vector']); on=N.new('ShaderNodeMath'); on.operation='GREATER_THAN'; L.new(wn.outputs[0],on.inputs[0]); on.inputs[1].default_value=.38; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(mm.outputs[0],mu.inputs[0]); L.new(on.outputs[0],mu.inputs[1]); L.new(mu.outputs[0],p.inputs['Emission Strength']); p.inputs['Emission Color'].default_value=(1,.55,.20,1)
+# real shop names and beer advertising on the photographed fronts: (from x, to x, from z, to z) on each house, covered with fir branches and lights
+SIGNS={'house_01':[(-1.35,1.85,3.32,4.22)],'house_05':[(-3.75,3.75,2.50,2.92)],'house_06':[(-4.10,4.15,2.82,4.06)],'house_07':[(1.35,4.45,10.05,10.80),(.5,8.1,3.10,3.72)],'house_12':[(-2.3,2.3,3.38,4.0)],'house_13':[(-3.3,2.7,3.10,3.85)],'house_14':[(-3.2,-1.25,5.80,6.55),(-4.0,-.6,2.75,3.55)],'house_15':[(-1.6,1.35,2.75,4.25)]}
+def signcover(R_,seed,M=[]):
+    """a thick band of fir branches with warm bulbs and red balls over a sign"""
+    if not M: M+=[mat('firband',(.022,.050,.020),.8),mat('firlight',(1,.75,.4),.3,Emission_Color=(1,.62,.25,1),Emission_Strength=14),mat('firball',(.42,.012,.012),.16),mat('firtip',(.42,.48,.50),.9)]
+    g=np.random.default_rng(seed); v=[];f=[];mi=[]; ico=[(0,0,1),(.894,0,.447),(.276,.851,.447),(-.724,.526,.447),(-.724,-.526,.447),(.276,-.851,.447),(.724,.526,-.447),(-.276,.851,-.447),(-.894,0,-.447),(-.276,-.851,-.447),(.724,-.526,-.447),(0,0,-1)]; tri=[(0,1,2),(0,2,3),(0,3,4),(0,4,5),(0,5,1),(1,6,2),(2,7,3),(3,8,4),(4,9,5),(5,10,1),(2,6,7),(3,7,8),(4,8,9),(5,9,10),(1,10,6),(11,7,6),(11,8,7),(11,9,8),(11,10,9),(11,6,10)]
+    def ball(p,r,m): k=len(v); v.extend([(p[0]+a*r,p[1]+b*r,p[2]+c*r) for a,b,c in ico]); f.extend([tuple(k+i for i in q) for q in tri]); mi.extend([m]*20)
+    for x0,x1,z0,z1 in R_:
+        k=len(v); v.extend([(x,y,z) for y in (-.06,.02) for x,z in ((x0,z0),(x1,z0),(x1,z1),(x0,z1))]); f.extend([(k,k+1,k+2,k+3),(k+4,k+7,k+6,k+5),(k,k+4,k+5,k+1),(k+3,k+2,k+6,k+7),(k,k+3,k+7,k+4),(k+1,k+5,k+6,k+2)]); mi.extend([0]*6); h=z1-z0
+        for _ in range(int((x1-x0)*h*620)+int((x1-x0)*220)):
+            x,z=g.uniform(x0-.05,x1+.05),g.uniform(z0-.06,z1+.06); b=.30*math.sin(pi*cl((z-z0)/h))**.6+.04; y=-g.uniform(.3,1)*b; d=V((g.normal(0,.7),-abs(g.normal(.3,.5)),g.normal(-.25,.6))).normalized(); l=g.uniform(.07,.17); s=d.cross(V((g.normal(),g.normal(),g.normal()))).normalized()*g.uniform(.006,.012); p=V((x,y,z)); q=p+d*l; k=len(v); v.extend([tuple(p-s),tuple(p+s),tuple(q+s*.4),tuple(q-s*.4)]); f.append((k,k+1,k+2,k+3)); mi.append(3 if d.z>.1 and g.random()<.34 else 0)
+        n=int((x1-x0)/.24)
+        for i in range(n+1): u=i/max(n,1); ball((lp(x0,x1,u),-.36-g.uniform(0,.05),(z0+z1)/2+(h*.36)*math.sin(u*(x1-x0)*2.4)+g.uniform(-.04,.04)),.030,1)
+        for i in range(int((x1-x0)/.62)): ball((g.uniform(x0+.1,x1-.1),-.34,g.uniform(z0+.08,z1-.08)),g.uniform(.05,.085),2)
+    d=bpy.data.meshes.new('signcover'); d.from_pydata([tuple(map(float,p)) for p in v],[],[tuple(map(int,q)) for q in f]); [d.materials.append(m) for m in M]; d.polygons.foreach_set('material_index',np.array(mi,np.int32)); d.update(); return d
 def houses(x0,x1,gap=None,front=9.6,seed=2):
     with bpy.data.libraries.load(A+'lib/town.blend',link=False) as (a,b): b.objects=[n for n in a.objects]
     H={o.name.split('.')[0]:o for o in b.objects}; W={k:max(v.co.x for v in o.data.vertices)-min(v.co.x for v in o.data.vertices) for k,o in H.items()}; r=random.Random(seed); use=['house_01','house_02','house_04','house_05','house_06','house_07','house_09','house_12','house_13','house_14','house_15','house_16']
     for m in {m for o in H.values() for m in o.data.materials if m and m.name.startswith('auto_40.')}:          # one side wall was bright red: old brick is darker and browner
         N,L=nodes(m); p=bsdf(m); l=p.inputs['Base Color'].links[0].from_socket; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Hue'].default_value=.525; hs.inputs['Saturation'].default_value=.50; hs.inputs['Value'].default_value=.62; L.new(l,hs.inputs['Color']); L.new(hs.outputs[0],p.inputs['Base Color'])
     for o in H.values(): [snowroof(m) for m in o.data.materials if m]
+    CV={k:signcover(v_,i) for i,(k,v_) in enumerate(SIGNS.items())}
     for q in (1,-1):
         x=x0; last=[]
         while x<x1:
             k=r.choice([u for u in use if u not in last[-5:]]); last.append(k); w=W[k]
             if gap and q==gap[2] and x+w>gap[0] and x<gap[1]: x=gap[1]; continue
-            o=link(bpy.data.objects.new('house',H[k].data)); o.location=(x+w/2,q*(front+r.uniform(0,.5)),.05); o.rotation_euler=(0,0,pi if q<0 else 0); x+=w+(.15 if r.random()<.86 else 4.6)
+            o=link(bpy.data.objects.new('house',H[k].data)); o.location=(x+w/2,q*(front+r.uniform(0,.5)),.05); o.rotation_euler=(0,0,pi if q<0 else 0)
+            if k in CV: s_=link(bpy.data.objects.new('signcover',CV[k])); s_.location=o.location; s_.rotation_euler=o.rotation_euler
+            x+=w+(.15 if r.random()<.86 else 4.6)
     return H
 def lamps(x0,x1,step=18.,gap=None):
     b=set(bpy.data.objects)
@@ -55,6 +73,8 @@ def garland(x0,x1,step=15.,h=7.6,sag=1.5,half=9.4,r=.055,gap=None):
                 z=h-sag*(1-(y/half)**2); n=len(v); v+=[(x+a*r,y+b*r,z-.10+c*r) for a,b,c in ico]; f+=[tuple(n+i for i in t) for t in tri]; m=len(cv); cv+=[(x-.012,y,z),(x+.012,y,z),(x,y,z+.02)]
                 if pr is not None: cf+=[(pr,pr+1,m+1,m),(pr+1,pr+2,m+2,m+1),(pr+2,pr,m,m+2)]
                 pr=m
+        for s_ in (1,-1):                                        # both ends hang on a thin iron pole
+            k=len(cv); Y=s_*(half-.03); w_=.045; cv+=[(x+a*w_,Y+b*w_,z) for z in (0.,h+.16) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))]; cf+=[(k+i,k+(i+1)%4,k+4+(i+1)%4,k+4+i) for i in range(4)]+[(k+4,k+5,k+6,k+7)]
     mesh('bulbs',v,f,mat('bulb',(1,.75,.4),.3,Emission_Color=(1,.62,.25,1),Emission_Strength=14)); mesh('wire',cv,cf,mat('wire',(.02,.02,.02),.8))
 def star(size,m,n=4,thin=.30):
     v=[(0,0,.09*size),(0,0,-.09*size)]; 
@@ -141,7 +161,7 @@ def build():
     l=bpy.data.lights.new('mang','AREA'); l.size=2.4; l.energy=230; l.color=(1,.66,.32); o=link(bpy.data.objects.new('mang',l)); o.location=(c[0],c[1]-1.0,3.2); o.rotation_euler=(V((0,.9,-1))).to_track_quat('-Z','Y').to_euler(); O['ml']=l; o.visible_camera=False
     l=bpy.data.lights.new('manf','POINT'); l.energy=170; l.color=(1,.60,.26); l.shadow_soft_size=.3; o=link(bpy.data.objects.new('manf',l)); o.location=(c[0],c[1]-.4,1.1); o.visible_camera=False; O['mf']=o
     l=bpy.data.lights.new('baby','SPOT'); l.energy=420; l.color=(1,.84,.58); l.spot_size=rad(26); l.spot_blend=.8; o=link(bpy.data.objects.new('baby',l)); o.location=(c[0]+.05,c[1]-.3,3.1); o.rotation_euler=(V((0,.35,-2.2))).to_track_quat('-Z','Y').to_euler()
-    st=star(2.0,mat('bigstar',(1,.9,.7),.3,Emission_Color=(1,.86,.60,1),Emission_Strength=30),4,.13); st.scale=(.4,)*3; import set_church as SCH; SCH.star((c[0],c[1]+1.7,11.2),(XS+6,LANE-2.2,1.2),4.6); st.location=(c[0],c[1]+1.5,11.2); st.rotation_euler=(pi/2,0,0); O['star']=st; l=bpy.data.lights.new('starl','SPOT'); l.energy=5200; l.color=(1,.88,.66); l.spot_size=rad(52); l.spot_blend=.9; l.shadow_soft_size=.5; o=link(bpy.data.objects.new('starl',l)); o.location=(c[0],c[1]+.2,10.8); o.rotation_euler=(V((0,-.10,-1))).to_track_quat('-Z','Y').to_euler(); O['c']=c
+    st=star(2.0,mat('bigstar',(1,.9,.7),.3,Emission_Color=(1,.86,.60,1),Emission_Strength=30),4,.13); st.scale=(.4,)*3; import set_church as SCH; b4=set(bpy.data.objects); SCH.star((c[0],c[1]+1.7,11.2),(XS+6,LANE-2.2,1.2),4.6); O['sglow']=next(iter(set(bpy.data.objects)-b4)); st.location=(c[0],c[1]+1.5,11.2); st.rotation_euler=(pi/2,0,0); O['star']=st; l=bpy.data.lights.new('starl','SPOT'); l.energy=5200; l.color=(1,.88,.66); l.spot_size=rad(52); l.spot_blend=.9; l.shadow_soft_size=.5; o=link(bpy.data.objects.new('starl',l)); o.location=(c[0],c[1]+.2,10.8); o.rotation_euler=(V((0,-.10,-1))).to_track_quat('-Z','Y').to_euler(); O['c']=c
     tw=link(bpy.data.objects.new('tower',O['H']['house_08'].data)); tw.location=(XS-3,27,0)
     # the giant Christmas ball and the gingerbread man
     O['ball']=ornament(2.3); O['ballc']=Cloud(18,P,seed=9); O['ging']=[Cookie(5.2,0),Cookie(4.6,1)]
@@ -183,7 +203,7 @@ def rexpose(t,cam,c):
         for o,q_ in ((O['rl'],(4.6,1.2,3.6)),(O['rr'],(-5.,-1.,4.2))): p=sn_+V(q_); place(o,p,(sn_+V((0,-1.2,.2))-p).to_track_quat('-Z','Y'))
         O['foot'].set(-1,cam,lambda i,q,s:((0,0,-50),.1,0)); O['slam'].set(-1,(0,0,0)); return
     lid=(.35*e(t,104.6,107.0)+.65*e(t,111.2,111.9))*(1-e(t,113.1,113.5)); rx_.set(t,(x,y,-1.0*peek),rz(.05*math.sin(t*1.3)+.10*e(t,99,102)*(1-e(t,113,115))),[('run',ph%40,w),('idle',(t*24)%340,1-w+1e-4)],jaw=jaw,nod=nod,yaw=yaw,pray=e(t,110.6,111.5)*(1-e(t,113.2,114.0)),tail=1.,lid=lid); show(rx_.h,on)
-    for o,q in ((O['rl'],(9.5,-4.4,3.2) if c.k.get('face') else (8.5,-1.2,2.6) if peek else (9.,-5.5,7.5)),(O['rr'],(-7.5,5.5,8.))): p=V((x,y,0))+V(q); place(o,p if on else (0,0,-40),(V((x+2.,y,2.8))-p).to_track_quat('-Z','Y'))
+    for o,q in ((O['rl'],(5.6,-7.4,4.4) if c.k.get('face')==2 else (9.5,-4.4,3.2) if c.k.get('face') else (8.5,-1.2,2.6) if peek else (9.,-5.5,7.5)),(O['rr'],(-7.5,5.5,8.))): p=V((x,y,0))+V(q); place(o,p if on else (0,0,-40),(V((x+2.,y,2.8))-p).to_track_quat('-Z','Y'))
     # snow and asphalt fly up where a foot lands, every half beat
     n=math.floor((t-.5445)/H2); tn=hb(n); q=t-tn; xx=X(tn)-GAP(tn)+1.6; yy=y+(.95 if n%2 else -.95); act=on and v>6 and t>82
     O['foot'].set(q if act else -1,cam,spray((xx,yy,0),v=4.2,up=1.7,size=(.25,.85),life=.7,drift=(4,0,0))); O['slam'].set(q if act and q<.45 else -1,(xx,yy,.1),v=5,up=4.5,drift=(6,0,0))
@@ -199,7 +219,7 @@ def crib(t):
     c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.52,c[1]-.52,.93)); p=land+V((.62*math.sin(ph)*dc+.25*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
     place(O['fe'],p if on else (0,0,-30),rz(.45+.5*(1-k)*math.sin(ph*.5)+.02*nz(t,6,3.))@rx(.62*(1-.45*k)+.15*math.sin(ph*.7)*dc)@ry(-.62*math.cos(ph)*dc-.10+.03*nz(t,7,4.)*k)); show(O['fe'],on)
     w=.10*math.sin(t*2.35)+.04*math.sin(t*3.7+1); u=.05*math.sin(t*1.9+.7); a=V((c[0]+.35,c[1]+.10,2.74)); place(O['lan'],a,rx(u)@ry(w)); m=O['mf']; place(m,a+V((-.75*w*3,.75*u*2-.45,-1.45)) if on else V((c[0],c[1]-.4,1.1))); m.data.energy=170*(1+.10*nz(t,41,7.)+.05*math.sin(t*23)); m.data.keyframe_insert('energy',frame=F[0])
-def lights(t):
+def lights(t,cam):
     x=X(t); S_=sorted(O['lamps'],key=lambda p:abs(p[0]-x-3)); 
     use=sorted(S_[:5],key=lambda p:round(p[0]/9)%5)
     for i in range(5):
@@ -208,13 +228,14 @@ def lights(t):
     for o,l in LP: l['used']=0
     for p in S_[:5]:
         s=int(round(p[0]/9.))%5; o,l=LP[s]; w=cl(1.35-abs(p[0]-x-3)/22.); place(o,(p[0],p[1]*.93,p[2]-.1)); l.energy=430*w*w; l.keyframe_insert('energy',frame=F[0]); l['used']=1
+    gl=O['sglow']; gp_=gl.location.copy(); place(gl,gp_,(V(cam)-gp_).to_track_quat('Z','Y'),4.6*(1+.06*math.sin(t*5.1)+.04*math.sin(t*8.3)))
     st=O['star']; place(st,st.location.copy(),rx(pi/2)@rz(.05*math.sin(t*1.3)),(1+.10*math.sin(t*5.1)+.06*math.sin(t*8.3))*.35)
 def pose(t,c,ft):
     x=X(t); v=VEL(t); br=cl(-(VEL(t+.05)-VEL(t-.05))/.1/9); y=LANE+.10*nz(t,3,.35); st=(t-.5445)/H2; thump=sum(math.exp(-((t-hb(n))*9)) for n in [math.floor(st)] if 81.5<t<99)*cl(1.6-GAP(t)/30); car.cy=c.k.get('cy',0.); car.set(t,(x,y,0),yaw=.012*nz(t,4,.4),pitch=.018*br-.010*cl((t-112.9)*3)*(1-e(t,113.4,114.6))+.006*thump,dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=.35+v/14*.8+2.2*thump,swing=.25*thump*math.sin(t*23)); C=c.cam(t,ft)['p']
     pr=e(t,102.2,103.6)*(1-e(t,112.0,112.9)); lk=e(t,99.8,100.8)*(1-e(t,102.3,103.4)); tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0))*(1-pr)+1.05*lk+.35*pr*1.
     f=singer(ft,look=(.5*tu,.08)); 
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
-    man.sit(ft,car,pray=pr,turn=tu,nod=.05+.02*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t)
+    man.sit(ft,car,pray=pr,turn=tu,nod=.05+.02*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t,C)
     if c.k.get('rep') and ang:
         bpy.context.view_layer.update(); W=rx_.arm.matrix_world; q=[(W@b.matrix).to_translation() for b,n in zip(rx_.pb,rx_.n) if n in ('LeftInnerLip','RightInnerLip')]; S=(q[0]+q[1])*.5+V((.16,0,.30)); brace(ang,ft,car,S)
 at=lambda t,p:V((X(t),LANE,0))+V(p)
@@ -246,8 +267,8 @@ CUTS=[
  # tiny arms, folded; behind it two gingerbread men, very quiet
  Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,9.0),(112.45,8.4)),LANE+2.6-keys(t,(110.55,4.3),(112.45,3.7)),keys(t,(110.55,.95),(112.45,.85))),to=(X(t)-GAP(t)+2.7,LANE+2.6,keys(t,(110.55,2.45),(112.45,2.15))),lens=33,f=5.6,focus=5.6,hand=.2),face=1,ahead=1),
  # everybody. Then one eye opens
- Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE-1.8,.95),to=(XS-4.,LANE+2.6,2.6),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5))),
+ Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE-1.8,.95),to=(XS-4.,LANE+2.6,2.6),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5)),face=2),
 # ---- much later in the film: who stood in the jaws
- Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(-.2,-3.5,2.1)),(171.72,(-.55,-2.7,2.45)))),to=at(t,(-1.55,.0,2.25)),lens=25,f=6.3,focus=3.4,hand=.3,shake=.6),'jaws'),
+ Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(.15,-4.15,1.62)),(171.72,(-.20,-3.45,1.50)))),to=at(t,(-1.35,.0,2.12)),lens=25,f=6.3,focus=3.4,hand=.3,shake=.6),'jaws'),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.35,look='AgX - Medium High Contrast'))

@@ -33,7 +33,7 @@ def ridge(x,y,t):
     def add(u,v,A,w,side,ax,big=False):
         """u = distance in front of the crest, v = along it"""
         nonlocal dz,fo,dx,dy
-        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-.80)/.18,0,1); fo=np.maximum(fo,c*(.50+.22*np.sin(v*.13+u*.4))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
+        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-(.80 if big else .90+.05*np.sin(v*.9+t*2)))/(.18 if big else .09),0,1); fo=np.maximum(fo,c*(.50+.22*np.sin(v*.13+u*.4))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
         if big: global RG; q=np.clip(g*n_,0,1.1); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,q,2.-q)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
     if 129.5<t<137.5: a=cl(min((t-130.2)/1.2,(136.8-t)/1.5)); xs,ys=ship(t); add(-(y-ys)+2,x-xs,9.0*a,24.,55.,(0,-1)) if a>0 else None
     if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-22),15.5*a,22.,18.,(0,-1)) if a>0 else None
@@ -43,26 +43,64 @@ wave=lambda t:END_-14-max(0,WAV-t)*27.
 amp=lambda t:cl((t-143.2)/2.6)*(1-.8*sm((t-WAV-.05)/1.5))
 rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave is
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
+def canvas(h):
+    """the sails: old cloth with seams, dirt and folds, a little light comes through; the hull is wet dark wood instead of a black hole"""
+    seen=set()
+    for o in parts(h):
+        for sl in o.material_slots:
+            m=sl.material
+            if not m or m.name in seen: continue
+            seen.add(m.name); p=bsdf(m); c=p.inputs['Base Color'].default_value; N,L=nodes(m)
+            if m.name.startswith('Sail'):
+                g=N.new('ShaderNodeNewGeometry'); tc=N.new('ShaderNodeTexCoord'); n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=.55; n1.inputs['Detail'].default_value=8; L.new(tc.outputs['Object'],n1.inputs['Vector']); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Generated'],mp.inputs[0]); wv=N.new('ShaderNodeTexWave'); wv.bands_direction='X'; wv.inputs['Scale'].default_value=9.; wv.inputs['Distortion'].default_value=2.5; wv.inputs['Detail'].default_value=2; L.new(mp.outputs[0],wv.inputs['Vector']); n1.inputs['Scale'].default_value=3.; L.new(tc.outputs['Generated'],n1.inputs['Vector'])
+                r=N.new('ShaderNodeValToRGB'); e_=r.color_ramp.elements; e_[0].position=.30; e_[0].color=(.17,.135,.095,1); e_[1].position=.66; e_[1].color=(.60,.51,.38,1); L.new(n1.outputs[0],r.inputs[0]); L.new(r.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=.95; bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.35; L.new(wv.outputs[1],bp.inputs['Height']); L.new(bp.outputs[0],p.inputs['Normal']); tr=N.new('ShaderNodeBsdfTranslucent'); L.new(r.outputs[0],tr.inputs[0]); mx=N.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.38; L.new(p.outputs[0],mx.inputs[1]); L.new(tr.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],next(n for n in N if n.type=='OUTPUT_MATERIAL').inputs[0])
+            elif max(c[:3])<.03: p.inputs['Base Color'].default_value=(.050,.036,.026,1); p.inputs['Roughness'].default_value=.42
+def subpaint(h):
+    """a yellow submarine out of steel plates: its own picture gives dirt and lines, round windows on both sides"""
+    for o in parts(h):
+        for sl in o.material_slots:
+            m=sl.material; 
+            if not m or m.get('yel'): continue
+            m['yel']=1; p=bsdf(m); N,L=nodes(m); l=[l_ for l_ in L if l_.to_node==p and l_.to_socket.name=='Base Color']; src=l[0].from_socket if l else None; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(.20,.085,.008,1); mx.inputs[7].default_value=(.90,.52,.02,1); tc=N.new('ShaderNodeTexCoord'); n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=7.; n1.inputs['Detail'].default_value=9; L.new(tc.outputs['Generated'],n1.inputs['Vector']); r=N.new('ShaderNodeMapRange'); L.new(n1.outputs[0],r.inputs[0]); r.inputs[1].default_value=.30; r.inputs[2].default_value=.48; r.inputs[3].default_value=.35; k_=r.outputs[0]
+            if src:
+                bw=N.new('ShaderNodeRGBToBW'); L.new(src,bw.inputs[0]); r2=N.new('ShaderNodeMapRange'); L.new(bw.outputs[0],r2.inputs[0]); r2.inputs[1].default_value=.0; r2.inputs[2].default_value=.10; r2.inputs[3].default_value=.35; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(k_,mu.inputs[0]); L.new(r2.outputs[0],mu.inputs[1]); k_=mu.outputs[0]
+            L.new(k_,mx.inputs['Factor']); L.new(mx.outputs[2],p.inputs['Base Color']); p.inputs['Metallic'].default_value=0; [L.remove(l_) for l_ in list(L) if l_.to_node==p and l_.to_socket.name in ('Metallic','Roughness')]; p.inputs['Roughness'].default_value=.30; p.inputs['Coat Weight'].default_value=.6
+    bpy.context.view_layer.update(); I=h.matrix_world.inverted(); W=np.concatenate([np.array([tuple(I@(o.matrix_world@v.co)) for v in o.data.vertices]) for o in parts(h) if len(o.data.vertices)>500]); br=mat('subring',(.30,.20,.07),.3,.9); gl=mat('subglass',(.02,.03,.035),.04,0.,Emission_Color=(1,.62,.25,1),Emission_Strength=.9); st=mat('substripe',(.30,.015,.012),.35); L_=W[:,0].max()-W[:,0].min(); xm=(W[:,0].max()+W[:,0].min())/2
+    for s in (1,-1):
+        for i in range(8):
+            x=xm+L_*(-.27+.085*i); m=(abs(W[:,0]-x)<.8)&(abs(W[:,2]-.55)<.5); y=float((W[m,1]*s).max())*s if m.sum()>2 else s*2.9
+            bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,.55),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,.55),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
     reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
     def hh(x,y):
-        d=x-END_; a=abs(y); big=max(0,noise.noise(V((x*.0032,y*.0032,3)))+.42)*sm((a-40)/420)*330*sm(d/260+.12)+max(0,noise.noise(V((x*.011,y*.011,7)))+.2)*46*sm((a-30)/160)*sm(d/70+.15); return height(x,30 if a<30 else min(a,34))+big+1.5*noise.noise(V((x*.05,y*.05,2)))*sm((a-26)/20)
-    rock=mat('coast',(.05,.045,.05),.9); N,L=nodes(rock); g=N.new('ShaderNodeNewGeometry'); z=N.new('ShaderNodeSeparateXYZ'); L.new(g.outputs['Normal'],z.inputs[0]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=.05; nt.inputs['Detail'].default_value=9; L.new(g.outputs['Position'],nt.inputs['Vector']); ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L.new(nt.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.6; L.new(z.outputs[2],ad.inputs[2]); mr=N.new('ShaderNodeMapRange'); L.new(ad.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=1.02; mr.inputs[2].default_value=1.16; mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; L.new(mr.outputs[0],mx.inputs['Factor']); mx.inputs[6].default_value=(.035,.032,.036,1); mx.inputs[7].default_value=(.62,.67,.78,1); L.new(mx.outputs[2],bsdf(rock).inputs['Base Color']); haze(rock,AIR,2200.)
-    v=[(x+(5*noise.noise(V((y*.03,1,2))) if x==xs[0] and abs(y)>30 else 0),y,hh(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1) if not (ys[j]<0<ys[j+1])]; mesh('coast',v,f,rock,smooth=True)
-    v=[];f=[]; yy=np.concatenate([ys[:90],np.linspace(-25,25,40),ys[90:]]); ny=len(yy)
-    for j in range(8):
-        for y in yy: y=float(y); v.append((END_+.15-(5*noise.noise(V((y*.03,1,2)))*-1 if abs(y)>30 else 0)-(1.2+3.*noise.noise(V((y*.11,j*.7,2))))*(j>0)-j*.9,y,(hh(END_,y) if abs(y)>=26 else height(END_,y)) if j==0 else lerp_(hh(END_,y) if abs(y)>=26 else 0,LEVEL-6,j/7)))
-    for j in range(7):
+        d=x-END_; a=abs(y); return height(x,30 if a<30 else min(a,34))+sm((a-26)/40)*(2.6*noise.noise(V((x*.021,y*.021,3)))+1.1*noise.noise(V((x*.06,y*.06,7)))+5.*sm((a-60)/260)*sm(d/90+.2))
+    MT=mountains(END_+16,END_+1150,y0=62,y1=1900,h=330,haze=(.52,.52,.60),hz=.30,seed=5,step=7.,front=250.); rock=MT[0].data.materials[0]
+    v=[(x+(5*noise.noise(V((y*.03,1,2))) if x==xs[0] and abs(y)>30 else 0),y,hh(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1) if not (ys[j]<0<ys[j+1])]; o=mesh('coast',v,f,rock,smooth=True); a_=o.data.attributes.new('snow','FLOAT','POINT'); a_.data.foreach_set('value',np.full(len(v),1.25,np.float32))
+    v=[];f=[]; yy=np.concatenate([-np.geomspace(26,2600,230)[::-1],np.linspace(-25,25,60),np.geomspace(26,2600,230)]); ny=len(yy); NR=22; sn=[]
+    for j in range(NR):
+        for y in yy:
+            y=float(y); u=j/(NR-1); top=hh(END_,y) if abs(y)>=26 else height(END_,y); z=lerp_(top,LEVEL-6,u); far=1+min(3.,abs(y)/320); q=noise.ridged_multi_fractal(V((y*.045/far**.5,z*.075,2.)),.9,2.1,5,1.,2.)-1.1; led=.5+.5*math.sin(z*1.55+2.2*noise.noise(V((y*.03,1.,5.))))      # ledges in the rock
+            x=END_+.15+(5*noise.noise(V((y*.03,1,2))) if abs(y)>30 else 0)-((1.6+2.3*max(-.6,q)+.9*led)*min(1,u*7)*(1.+.25*far)+7.5*u); v.append((x,y,z+(.0 if j==0 else .35*noise.noise(V((y*.5,z*.9,1)))))); sn.append(1.1 if j==0 else .42+.42*led-.45*u)
+    for j in range(NR-1):
         for i in range(ny-1): a=j*ny+i; f.append((a,a+1,a+ny+1,a+ny))
-    mesh('cliff',v,f,rock)
+    o=mesh('cliff',v,f,rock,smooth=True); a_=o.data.attributes.new('snow','FLOAT','POINT'); a_.data.foreach_set('value',np.array(sn,np.float32))
     # the tower that falls: the upper part comes loose
-    import bmesh; o=B.tw[585]; b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0,-4),plane_no=(0,0,1),clear_inner=True); me=bpy.data.meshes.new('top'); b.to_mesh(me); me.materials.append(B.st); me.materials.append(B.st); b.free(); b=bmesh.new(); b.from_mesh(o.data); bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0,-4),plane_no=(0,0,1),clear_outer=True); m2=bpy.data.meshes.new('stump'); b.to_mesh(m2); m2.materials.append(B.st); b.free(); me.transform(Matrix.Translation((0,0,4))); o.data=me; [setattr(c,'location',(0,c.location.y,56.8)) for c in o.children]; q=link(bpy.data.objects.new('stump',m2)); q.location=(585,0,0); O['tower']=o
+    import bmesh; o=B.tw[585]; rj=random.Random(8)
+    def half(side):
+        b=bmesh.new(); b.from_mesh(o.data); g=bmesh.ops.bisect_plane(b,geom=b.verts[:]+b.edges[:]+b.faces[:],plane_co=(0,0,CUTZ),plane_no=(0,0,1),clear_inner=side>0,clear_outer=side<0); ed=[e_ for e_ in g['geom_cut'] if isinstance(e_,bmesh.types.BMEdge)]; pts=[(e_.verts[0].co.copy(),e_.verts[1].co.copy()) for e_ in ed]
+        try: bmesh.ops.edgenet_fill(b,edges=ed)
+        except Exception as x_: print('no lid',x_)
+        for p,q in pts:                                       # torn steel along the edge
+            n=max(2,int((q-p).length/.42))
+            for i in range(n): a,c=p.lerp(q,i/n),p.lerp(q,(i+1)/n); w=[b.verts.new(a),b.verts.new(c),b.verts.new(a.lerp(c,rj.uniform(.1,.9))+V((rj.uniform(-.22,.22),rj.uniform(-.22,.22),-side*rj.uniform(.15,1.0))))]; b.faces.new(w)
+        d=bpy.data.meshes.new('half'); b.to_mesh(d); b.free(); d.materials.append(B.st); d.materials.append(B.st); return d
+    top,low=half(1),half(-1); top.transform(Matrix.Translation((0,0,-CUTZ))); [setattr(c,'location',(0,c.location.y,52.8-CUTZ)) for c in o.children]; o.data=top; q=link(bpy.data.objects.new('stump',low)); q.location=(585,0,0); O['tower']=o
     O['shark']=Shark(.62); O['whale']=load('d24d1902',scale=.0195,turn=pi/2,ground=False); play(O['whale'],speed=1.6)
     for m in [s.material for p in parts(O['whale']) for s in p.material_slots]: bsdf(m).inputs['Roughness'].default_value=.2; bsdf(m).inputs['Specular IOR Level'].default_value=.7
-    O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['sub']=load('abd6a2cd',scale=.0078,turn=-pi/2,ground=False); yl=mat('subyellow',(.86,.50,.015),.28); yl.node_tree.nodes['Principled BSDF'].inputs['Coat Weight'].default_value=.6; [setattr(sl,'material',yl) for p in parts(O['sub']) for sl in p.material_slots]
+    O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['sub']=load('abd6a2cd',scale=.0078,turn=-pi/2,ground=False); canvas(O['ship']); subpaint(O['sub'])
     # tentacles: the movement of the model, each at another place in it
     O['ten']=[]
     for i in range(5): h=load('d286a33b',scale=1.25,ground=True); play(h,speed=1.5,offset=i*47); O['ten'].append(h); [setattr(bsdf(s.material).inputs['Roughness'],'default_value',.18) for p in parts(h) for s in p.material_slots if s.material]
@@ -72,6 +110,10 @@ def build():
     for im in bpy.data.images:
         if im.source=='FILE' and not os.path.exists(bpy.path.abspath(im.filepath)): q=A+'ph/rubber_duck_toy/textures/'+os.path.basename(im.filepath.replace('\\','/')); im.filepath=q if os.path.exists(q) else im.filepath
     for o in L: link(o); o.parent=h; o.matrix_local=Matrix.Rotation(DTURN,4,'Z')@Matrix.Scale(k,4)@Matrix.Translation((0,0,-float(PQ[:,2].min())))
+    ey=mat('duckeye',(.006,.006,.008),.04); ew=mat('duckwhite',(.80,.80,.78),.25)
+    for s in (1,-1):
+        n_=V((s*.74,-.62,.30)).normalized(); c_=V((0,-.025,.213))*k
+        for r_,d_,m_ in ((.0215,.0690,ew),(.0150,.0745,ey)): bpy.ops.mesh.primitive_uv_sphere_add(radius=r_*k,segments=32,ring_count=20); q=bpy.context.object; q.data.materials.append(m_); q.data.shade_smooth(); q.parent=h; q.matrix_local=Matrix.Rotation(DTURN,4,'Z')@Matrix.Translation(c_+n_*d_*k)@n_.to_track_quat('Z','Y').to_matrix().to_4x4()@Matrix.Diagonal((1,1.12,.42,1)); L.append(q)
     O['duck']=h
     ball=mat('iron',(.02,.02,.022),.5,.6); O['balls']=[cyl('ball',.01,.01,(0,0,0),ball) for _ in range(8)]
     for o in O['balls']: bpy.ops.mesh.primitive_uv_sphere_add(radius=.21,segments=20,ring_count=12); q=bpy.context.object; me=q.data; me.materials.append(ball); me.shade_smooth(); bpy.data.objects.remove(q); o.data=me
@@ -87,8 +129,8 @@ def build():
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
     for i in range(34): T=143.84+i*.17; D.go(T,(wave(T)+4,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
     for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
-    ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
-DTURN=0.
+    ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
 def drops(t,cam):
     H_=[h for h in B.hits() if 0<=t-h[1]<3.4]
@@ -97,6 +139,15 @@ def drops(t,cam):
         if m: n,T=m[-1]; c.set(t-T,cam,column((n*SEG+6,0,LEVEL),12,5.5,2.6))
         else: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0))
     for T,at,h,r_,dr,c in O['ev']: q=t-T; c.set(q if 0<=q<3.6 else -1,cam,column(at,h,r_,3.0,(dr[0]*.5,dr[1]*.5,0)) if 0<=q<3.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+def wsplash(t,cam):
+    """white water round everything that sticks out of the last wave"""
+    on=WAV-3<t<WAV+.4; a=amp(t)
+    for j,c in enumerate(O['ws']):
+        p=O['wsp'].get(j)
+        if not on or not p or j==5: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0)); continue
+        r=(3.2,5.5,6.5,2.6,2.6,2.6,2.6)[j]
+        def fn(i,q,s): k=(t*(1.3+.7*s[0])+s[1])%1; b=s[2]*6.283; return (p[0]+abs(math.cos(b))*r*(.35+.8*k)+2,p[1]+math.sin(b)*r*(.5+.8*k),p[2]-1.2+(3.4+3*s[3])*k*(1.35-k)*2),(.9+1.9*k)*(.7+.6*s[4 if len(s)>4 else 0])*r*.30,.95*math.sin(pi*min(1,k*1.05))*cl(a*2)
+        c.set(1,cam,fn)
 def mist(t,cam):
     # white mist that blows off the last wave
     on=t>143.5; a=amp(t); xw=wave(t); th=sm((t-WAV)/.5)
@@ -120,23 +171,23 @@ def animals(t,cam,c):
     # megalodon: over the car, from right to left; later under the hole
     if 121<t<127:
         q=t-SHK; vz=-2*4.9*.84*q; p=(X(t)-6.0+.8*q+2.2*max(0,-q-.2),q*9.0+LANE*.5,8.2-4.9*.84*q*q); bite=max(0,1-abs(q+.75)/.62)*1.15 if q<-.05 else max(0,1-abs(q-.42)/.33); sh.set(t,p,rz(math.atan2(9.,SP+.8-1.4*0))@ry(-math.atan2(vz,24)*.95)@rx(.30*math.sin(q*1.4)),jaw=cl(bite),sw=.30,sp=9,bend=-.22*cl(1-abs(q)/1.6)); show(sh.h,True)
-    elif t>WAV-3: p=(wave(t)+15,15-9*(t-WAV+1.5),rid(t)-7+3*math.sin(t*1.7)); sh.set(t,p,rz(-1.15+.2*math.sin(t*1.9))@ry(-.30+.25*math.sin(t*2.3))@rx(-.35),jaw=.55+.45*math.sin(t*7),sw=.42,sp=9,bend=.25*math.sin(t*2.6)); show(sh.h,t<WAV+.35)
+    elif t>WAV-3: p=(wave(t)+7,15-9*(t-WAV+1.5),rid(t)+1.2+2.6*math.sin(t*2.6)); O['wsp'][0]=(p[0]-2,p[1]+3,rid(t)-.5); sh.set(t,p,rz(-.62+.2*math.sin(t*1.9))@ry(-.42-.30*math.cos(t*2.6))@rx(.30),jaw=.55+.45*math.sin(t*7),sw=.42,sp=9,bend=.25*math.sin(t*2.6)); show(sh.h,t<WAV+.35)
     else: place(sh.h,(0,0,-60)); show(sh.h,False)
     # whale: looks through his window, falls on the bridge behind him, and is the bridge in the end
     on=True
     if 126<t<129 and k.get('inside'): q=t-127.35; z=1.0-4.9*.95*q*q-1.5*q; EYE(wh,t,q)
     elif WHI-3.6<t<WHI+4:
         q=WHI-t; xi=X(WHI)-13
-        if q>0: v=12.9-9.81*q; place(wh,(xi-q*13,q*8.6-1.0,2.6+12.9*q-4.905*q*q),rz(-math.atan2(8.6,13))@ry(math.atan2(v,15.6)*.9)@rx(.35*q-.2),1.)
-        else: f=max(0,-q-.12); place(wh,(xi+2.*-q,-1.-2.6*-q,2.6-4.905*f*f),rz(-math.atan2(8.6,13)-.12*-q)@ry(.22+.10*-q)@rx(-.2+.5*q*-1),1.)
+        if q>0: v=12.9-9.81*q; place(wh,(xi-q*13,q*8.6-1.0,2.6+12.9*q-4.905*q*q),rz(-math.atan2(8.6,13))@ry(lerp_(.17,math.atan2(v,15.6)*.9,sm((q-.04)/.62)))@rx(.35*q-.2),1.)
+        else: f=max(0,-q-.12); place(wh,(xi+2.*-q,-1.-2.6*-q,2.6-4.905*f*f),rz(-math.atan2(8.6,13)-.12*-q)@ry(.17+.05*sm(-q/.3)+.10*-q)@rx(-.2+.5*q*-1),1.)
     elif WA-2.4<t<WA+2.4: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE*.8,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
-    elif t>WAV-3: place(wh,(wave(t)+4,-25,rid(t)-3+1.5*math.sin(t*1.5)),rz(.3)@ry(-.35+.1*math.sin(t*1.9))@rx(.2),1.); on=t<WAV+.35
+    elif t>WAV-3: O['wsp'][1]=(wave(t)+4,-25,rid(t)-.5); place(wh,(wave(t)+1,-25,rid(t)-.6+1.8*math.sin(t*1.5)),rz(.3)@ry(-.50+.14*math.sin(t*1.9))@rx(.2),1.); on=t<WAV+.35
     else: on=False; place(wh,(0,0,-90),rx(0),1.)
     show(wh,on)
 def ships(t,cam,c):
     s=O['ship']; xs,ys=ship(t)
     if 129.8<t<137.4: z=W.z(xs,ys,t); place(s,(xs,ys,z-2.6),rz(-pi/2+.04*math.sin(t))@rx(.10*math.sin(t*1.5))@ry(.13*math.sin(t*1.15+1)),1.); show(s,True)
-    elif t>WAV-3: place(s,(wave(t)-4,34,rid(t)-1.+1.5*math.sin(t*1.3)),rz(.25)@ry(.28+.08*math.sin(t*1.6))@rx(.12*math.sin(t*2)),1.); show(s,t<WAV+.4)
+    elif t>WAV-3: O['wsp'][2]=(wave(t)+2,34,rid(t)); place(s,(wave(t)-4,34,rid(t)-1.+1.5*math.sin(t*1.3)),rz(.25)@ry(.28+.08*math.sin(t*1.6))@rx(.12*math.sin(t*2)),1.); show(s,t<WAV+.4)
     else: place(s,(0,0,-90)); show(s,False)
     for i,T in enumerate(CAN):
         q=t-T; X0,Y0=ship(T); gy=Y0+(-9,-3.5,2,7.5)[(i*3)%4]; gz=1.2; act=0<=q<3; a,b=O['muz'][i]
@@ -147,7 +198,7 @@ def kraken(t,cam,c):
         if i<3:
             T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
         else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=wave(t)+4; z=rid(t)-26; place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
+        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=wave(t)-5; z=rid(t)-21; O['wsp'][3+i]=(x+7,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
@@ -155,11 +206,11 @@ def heavy(t,cam,c):
     s=O['sub']; q=t-SUB; on=-1.2<q<3.2; k=-26+33*(1-(1-cl((q+.75)/1.55))**2)-7.*max(0,q-.9)**2; a=1.02-.55*max(0,q-.75); place(s,(X(SUB)-15+.62*k+2.*max(0,q),1.2*max(0,q-.6)**2,k) if on else (0,0,-120),rz(.10+.10*q)@ry(-a+.04*math.sin(t*3))@rx(.10*math.sin(t*2.2)),1.); show(s,on)
     # rubber duck: surfs over the bridge, sits down on the road for a moment and slides off
     d=O['duck']; q=t-DUK; on=138.4<t<143.4 or t>WAV-3; 
-    if t>WAV-3: place(d,(wave(t)+7,-4+2*math.sin(t*1.3),rid(t)+2.6+1.2*math.sin(t*2.1)),rz(.25*math.sin(t*1.7))@ry(.22)@rx(.16*math.sin(t*2.3)),1.); on=t<WAV+.45
-    else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-2.2) if zz is None else max(zz,w-2.2); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(-pi/2+.5*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
+    if t>WAV-3: place(d,(wave(t)+7,-4+2*math.sin(t*1.3),rid(t)+2.6+1.2*math.sin(t*2.1)),rz(pi/2-.35+.25*math.sin(t*1.7))@rx(.20+.16*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
+    else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-2.2) if zz is None else max(zz,w-2.2); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
     # the tower
-    tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); place(tw,(585+1.0*u,0,-4+4.6*u-4.905*f*f),ry(th+.05*f)@rx(.03*math.sin(t*2)*u)); show(tw,q<4)
+    tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
     # pieces of road that fly
     E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUB-.05,(X(SUB)-10,0,0),10,14),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
     for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=-40 if q>1.2 else .05); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))
@@ -171,7 +222,7 @@ def heavy(t,cam,c):
 def pose(t,c,ft):
     x=X(t); z=carz(x); pz=(carz(x+1.4)-carz(x-1.4))/2.8; st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz*.8+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
-    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); mist(t,C)
+    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); mist(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; bpy.context.view_layer.update(); W_=skinpts(O['shark'].h); hz=[touchlow(W_,car.at((-3.6+.8*q+.12-.015*s_*0,2.0+q*9.+.30*s_,ROOF+.01+z0))) for s_ in (1,-1)]; hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
 def skinpts(h):
@@ -202,7 +253,7 @@ CUTS=[
  # pirates
  Shot(131.60,134.20,lambda t,f:dict(p=at(t,keys(t,(131.6,(9.2,-5.0,2.3)),(134.2,(6.6,-3.4,1.7)))),to=at(t,(-13,3.6,4.0)),lens=22,f=9,focus=9,hand=.5,shake=1.1*hit(t,*CAN))),
  # tentacles: left, right, left
- Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-18.5,3.6,10.8)),(136.95,(-15.,2.8,8.2)))),to=at(t,(4,1.2,1.0)),lens=21,f=11,focus=17,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
+ Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-20.5,3.6,13.4)),(136.95,(-17.5,3.0,13.0)))),to=at(t,(1.5,1.0,.6)),lens=21,f=11,focus=17,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
  # the submarine
  Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(1.5,-9.8,2.5)),(139.1,(5.0,-9.4,2.3)))),to=at(t,keys(t,(136.95,(-3.5,.5,1.3)),(137.7,(-4.5,.5,3.6)),(139.1,(-5.5,.5,3.2)))),lens=20,f=8,focus=10,hand=.5,shake=1.6*hit(t,SUB)),nocab=-1),
  # a rubber duck
@@ -210,9 +261,9 @@ CUTS=[
  # the tower leans
  Shot(141.05,142.90,lambda t,f:dict(p=at(t,keys(t,(141.05,(18,-14,8)),(142.9,(11,-9.,3.6)))),to=at(t,(-13,2,14)),lens=19,f=11,focus=45,hand=.5)),
  # and comes down behind him
- Shot(142.90,145.85,lambda t,f:dict(p=at(t,keys(t,(142.9,(8.2,2.6,.55)),(145.85,(6.8,2.2,.60)))),to=at(t,keys(t,(142.9,(-9,.9,9.)),(144.45,(-5,.8,3.4)),(145.8,(-4,.6,1.5)))),lens=19,f=9,focus=10,hand=.5,shake=2.4*hit(t,TOP)),front=1),
+ Shot(142.90,145.62,lambda t,f:dict(p=at(t,keys(t,(142.9,(8.2,2.6,.55)),(145.85,(6.8,2.2,.60)))),to=at(t,keys(t,(142.9,(-9,.9,9.)),(144.45,(-5,.8,3.4)),(145.8,(-4,.6,1.5)))),lens=19,f=9,focus=10,hand=.5,shake=2.4*hit(t,TOP)),front=1),
  # the hole
- Shot(f2s(145.85),f2s(147.85),lambda t,f:dict(p=at(t,keys(f,(145.85,(5.5,-10.5,1.5)),(147.85,(2.6,-8.2,.6)))),to=at(t,keys(f,(145.85,(.6,0,-.4)),(147.85,(-.2,0,-.5)))),lens=22,f=9,focus=9,hand=.4),nocab=2),
+ Shot(145.62,f2s(147.85),lambda t,f:dict(p=at(t,keys(f,(145.85,(5.5,-10.5,1.5)),(147.85,(2.6,-8.2,.6)))),to=at(t,keys(f,(145.85,(.6,0,-.4)),(147.85,(-.2,0,-.5)))),lens=22,f=9,focus=9,hand=.4),nocab=2),
  # inside he floats a little
  Shot(f2s(147.85),f2s(148.80),lambda t,f:dict(p=car.at((.60,.10,1.215)),to=car.at((-.5,.29,1.17)),lens=30,f=9,focus=.9,hand=.3),front=1,inside=1,fly=1,cy=-.12,look=dict(exposure=.1)),
  # and lands on the other side

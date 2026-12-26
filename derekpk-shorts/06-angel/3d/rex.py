@@ -24,7 +24,7 @@ class Rex:
             for q in ('Alpha',):
                 for l in list(p.inputs[q].links): L.remove(l)
                 p.inputs[q].default_value=1
-            if k.is_linked: src=k.links[0].from_socket; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.42; hs.inputs['Value'].default_value=.50; L.new(src,hs.inputs['Color']); mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs['Factor'].default_value=.75; L.new(hs.outputs[0],mu.inputs[6]); mu.inputs[7].default_value=(.80,.72,.50,1); L.new(mu.outputs[2],k)
+            if k.is_linked: src=k.links[0].from_socket; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.42; hs.inputs['Value'].default_value=.62; L.new(src,hs.inputs['Color']); mu=N.new('ShaderNodeMix'); mu.data_type='RGBA'; mu.blend_type='MULTIPLY'; mu.inputs['Factor'].default_value=.75; L.new(hs.outputs[0],mu.inputs[6]); mu.inputs[7].default_value=(.80,.72,.50,1); L.new(mu.outputs[2],k)
             tc=N.new('ShaderNodeTexCoord'); vo=N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=62; L.new(tc.outputs['UV'],vo.inputs['Vector']); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=24; nt.inputs['Detail'].default_value=6; L.new(tc.outputs['UV'],nt.inputs['Vector']); ad=N.new('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; L.new(nt.outputs[0],ad.inputs[0]); ad.inputs[1].default_value=.8; L.new(vo.outputs[0],ad.inputs[2]); bu=N.new('ShaderNodeBump'); bu.inputs['Strength'].default_value=.55; bu.inputs['Distance'].default_value=.05; L.new(ad.outputs[0],bu.inputs['Height'])
             nn=p.inputs['Normal']
             if nn.is_linked: L.new(nn.links[0].from_socket,bu.inputs['Normal'])

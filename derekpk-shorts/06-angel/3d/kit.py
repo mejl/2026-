@@ -127,7 +127,8 @@ class Car:
         s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
         for d,l in (((.0065,.0085,.074),(0,0,-.115)),((.0065,.044,.0085),(0,0,-.099))):
             bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=d; o.location=l; o.parent=s.cross; o.data.materials.append(gm)
-        bpy.ops.mesh.primitive_cylinder_add(radius=.0012,depth=.075); o=bpy.context.object; o.location=(0,0,-.0375); o.parent=s.cross; o.data.materials.append(mat('cord',(.05,.04,.03),.8))
+        bpy.ops.mesh.primitive_torus_add(major_radius=.0042,minor_radius=.0011,major_segments=20,minor_segments=8,location=(0,0,-.0745),rotation=(pi/2,0,0)); o=bpy.context.object; o.parent=s.cross; o.data.materials.append(gm)
+        bpy.ops.mesh.primitive_cylinder_add(radius=.0011,depth=.0895); o=bpy.context.object; o.location=(0,0,-.0258); o.parent=s.cross; o.data.materials.append(mat('cord',(.05,.04,.03),.8))
         # the steering wheel is a separate piece so that he can turn it
         # film lights inside the car: a soft one up at the mirror (not on the dashboard: there it burnt out his hand on the wheel), one from the passenger side
         s.L=[]
@@ -412,7 +413,7 @@ def render(out,frames,w=1080,h=1440,samples=24,blur=.5,exposure=0.,look='AgX - M
         if os.path.exists(p): continue
         t=time.time(); S.frame_set(f); r.filepath=p+'.tmp.png'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.png',p); print('FRAME',f,round(time.time()-t,1),'s',flush=True)
 # ---- far mountains, poles, railway, fire
-def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,seed=0,step=6.):
+def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,seed=0,step=6.,front=0.):
     """real mountains: ridges with gullies cut into them, bare rock on the steep parts, snow on the shelves and down in the gullies, more air in front of what is far away"""
     xs=np.arange(x0,x1,step); ys=y0+(y1-y0)*np.linspace(0,1,150)**1.45; m=mat('mountain',(.8,.84,.9),.92); N,L=nodes(m); p=bsdf(m); g=N.new('ShaderNodeNewGeometry')
     def new(t,**k):
@@ -437,6 +438,8 @@ def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,s
                 for o in range(4): rg+=am*(1-abs(noise.noise(d*2**o))*2); am*=.47
                 e_=sm(k*2.3)*max(0,rg*.55-.10)*(.55+.45*noise.noise(V((x*.0011,q*3.,seed)))+.2); c=min(1,e_*1.6)
                 Z[i,j]=-2+h*e_+c*(h*.115*(RM(V((wx*.014,wy*.014,q*5.+seed)),.9,2.1,4,1.,2.)-1.1)+h*.030*(RM(V((x*.055,y*.020,q*9.+seed)),.9,2.1,3,1.,2.)-1.1))
+        from scipy.ndimage import gaussian_filter as gf_; G_=gf_(Z,(26/step,3.2)); ex=Z-G_; lim=9+.045*h; Z=G_+np.where(ex>lim,lim+(ex-lim)*.18,ex)          # no thin thorns on the tops
+        if front: q_=np.clip((xs-x0)/front,0,1); q_=(q_*q_*(3-2*q_))[:,None]; Z=-2.5+(Z+2.5)*q_
         Z=np.maximum(Z,-2.5); gx=np.gradient(Z,xs,axis=0); gy=np.gradient(Z,ys,axis=1); nz_=1/np.sqrt(1+gx**2+gy**2); bl=Z.copy()
         for _ in range(3): bl[1:-1,1:-1]=(bl[:-2,1:-1]+bl[2:,1:-1]+bl[1:-1,:-2]+bl[1:-1,2:]+4*bl[1:-1,1:-1])/8
         sn=np.clip((nz_-.50)/.38,0,1)*.95+np.clip((bl-Z)*.16,-.35,.45)

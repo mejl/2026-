@@ -208,3 +208,17 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Models with a self-lit surface (glTF 'unlit') look like cardboard cut-outs: kit.lit() gives them a real one. Animals need fur, dark shiny eyes without cartoon whites, and proper harness when they pull something.
 - Backgrounds count too: no smooth clay-like mountains. Ridges and gullies in the shape, layered rock, snow on ledges and in gullies, more haze with distance.
 - If carved or painted details look blurred on one side of an object, it is usually sky reflection, not blur: lower the shine (Specular IOR Level) of wood, cloth and fur.
+
+## After the critics' round (26 Dec 2026)
+
+Four critics looked at every unfinished shot and found 55 things. The same causes came back again and again:
+
+- **Contact.** Whatever somebody carries, pushes or stands on must really touch the hands and feet. Measure the underside of the object (`06-angel/3d/touch.py`) and put the palms there, never guess a height. Trees stand on the ground of the scene they are in.
+- **Nothing hangs in the air or stops in the air.** Strings of lights hang on two poles, wires on real power poles, a hanging cross on a cord that reaches it. A road ends in snow, a parked car has tyre tracks behind it.
+- **Broken things look broken:** closed, torn edges. Never a straight cut through an empty box.
+- **No real shop names, brands or beer signs** on photographed houses. Cover them with fir branches and lights.
+- A near miss needs time: the viewer must see the danger and the car at the same moment, racing towards each other, before it happens. The camera waits at the place where it will nearly go wrong.
+- Animals and people keep their faces in the light and towards the camera. A big dark animal from behind is only a lump.
+- No arm or steering wheel in front of a singing face.
+- Mountains: no single thin pointed cones on the ridge.
+- After every change to shared code, let a script look for names that no longer exist before starting a render (`names.py` idea: import every scene and compare).
