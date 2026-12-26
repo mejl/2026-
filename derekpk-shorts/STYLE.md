@@ -192,3 +192,12 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - A surface pattern on snow needs a fixed direction. Without it every little square of the ground got its own and the snow looked like a chessboard in full HD.
 - Give people a skin tone and side light that show the shape of the face; a strong light from the front makes it white and flat.
 - Look at every scene again in full HD after each change to shared code, also the scenes that were fine before.
+
+## Before a long render (26 Dec 2026)
+
+- Render one full HD picture of **every** shot first and look at each one zoomed in. This found a cheap red brick wall, a pink spot with an edge in the sky, a camera that looked over the roof of its own car, and zigzag bridge cables, all in scenes that had passed as small pictures.
+- Straight lines give 3D away: snow meets the road in an uneven ploughed edge, with exactly the same snow on the road and beside it. Ropes and cables hang in soft curves.
+- People need round lips, fingers and eyelids (`06-angel/3d/fine.py`), a flesh-coloured inside of the mouth, and lower teeth that show when they sing.
+- A happy face is made in small steps. A strong smile looks like a grimace. Between the words the mouth closes; half open, the lower lip goes down and never lies over the teeth.
+- Animals hold their necks like the real animal when they run: reindeer stretch them forward.
+- Skies: the evening glow lies flat along the horizon and fades softly upwards.

@@ -32,3 +32,5 @@ Song: "Your Light Still Shines", made by DerekPK with Suno V6.1 (249.57 s, 66.28
 - The models are free ones (CC0, CC BY, MIT). They are not in the repo. The list with names for the YouTube description comes with the finished video.
 
 **Since 25 Dec evening:** every picture is rendered for real (no in-between pictures any more), close-ups of faces with 8 light rays instead of 3 (`film.py` sees by itself what is close), and all people have real eyelashes that follow the eyelids (`lash.py`) and a real mouth with 28 teeth, gums and a tongue (`mouth.py`). The angel has new wings, built feather by feather (`wings.py`), soot on his face after a long day, and proper praying hands. The snow has no square pattern any more.
+
+**Since 26 Dec:** one full HD picture of every shot was checked again with all the new code. New: `fine.py` (round faces and hands), one snow for road and field with an uneven ploughed edge (`kit.py`), an evening sky without an edge (`dusk`), broken bridge cables in soft curves (`sea.py`), a singing mouth that closes between the words (`cast.py`).
