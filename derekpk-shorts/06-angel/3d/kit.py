@@ -134,7 +134,8 @@ def inside_mouth(N,Lk,p,src):
     """teeth, gums and tongue lie in one corner of the face picture and are nearly black: lift only them. Returns the strength socket"""
     u=N.new('ShaderNodeUVMap'); x=N.new('ShaderNodeSeparateXYZ'); Lk.new(u.outputs[0],x.inputs[0]); m=[]
     for o,v in ((0,.200),(1,.400)): q=N.new('ShaderNodeMath'); q.operation='LESS_THAN'; Lk.new(x.outputs[o],q.inputs[0]); q.inputs[1].default_value=v; m.append(q)
-    a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; Lk.new(m[0].outputs[0],a.inputs[0]); Lk.new(m[1].outputs[0],a.inputs[1]); g=N.new('ShaderNodeMix'); g.data_type='RGBA'; g.blend_type='MULTIPLY'; Lk.new(a.outputs[0],g.inputs['Factor']); Lk.new(src,g.inputs[6]); g.inputs[7].default_value=(1.9,1.0,.95,1); Lk.new(g.outputs[2],p.inputs['Base Color']); e=N.new('ShaderNodeMath'); e.operation='MULTIPLY'; Lk.new(a.outputs[0],e.inputs[0]); e.inputs[1].default_value=MOUTH[0]*.45; Lk.new(e.outputs[0],p.inputs['Emission Strength']); Lk.new(g.outputs[2],p.inputs['Emission Color']); return e.inputs[1]
+    a=N.new('ShaderNodeMath'); a.operation='MULTIPLY'; Lk.new(m[0].outputs[0],a.inputs[0]); Lk.new(m[1].outputs[0],a.inputs[1]); g=N.new('ShaderNodeMix'); g.data_type='RGBA'; g.blend_type='MULTIPLY'; Lk.new(a.outputs[0],g.inputs['Factor']); Lk.new(src,g.inputs[6]); g.inputs[7].default_value=(*CHEEK,1); Lk.new(g.outputs[2],p.inputs['Base Color']); e=N.new('ShaderNodeMath'); e.operation='MULTIPLY'; Lk.new(a.outputs[0],e.inputs[0]); e.inputs[1].default_value=MOUTH[0]*.45; Lk.new(e.outputs[0],p.inputs['Emission Strength']); Lk.new(g.outputs[2],p.inputs['Emission Color']); return e.inputs[1]
+CHEEK=tuple(map(float,os.environ.get('CHEEK','5.2,3.6,3.5').split(',')))      # the inner cheeks are painted nearly black in the model's picture: next to the teeth that was a black hole
 MOUTH=[.30]                                                        # how light it is inside a mouth; the night scenes set it lower
 SKIN=float(os.environ.get('SKIN','1'))
 def skin(N,Lk,p,col):
@@ -168,6 +169,7 @@ class Man:
         B=s.arm.data.bones; s.B=[x.name for x in B]; s.par={x.name:(x.parent.name if x.parent else None) for x in B}; s.h0={x.name:A0@x.head_local for x in B}; s.r0={x.name:s.Ar@x.matrix_local.to_3x3() for x in B}; s.Lr={x.name:((x.parent.matrix_local.inverted()@x.matrix_local) if x.parent else x.matrix_local).copy() for x in B}
         for pb in s.arm.pose.bones: pb.rotation_mode='QUATERNION'
         import lash,mouth; s.mouthok=[mouth.mouth(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]; s.lash=[lash.lashes(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]        # real eyelashes, before anything else holds on to the mesh
+        import fine; s.fine=[fine.fine(o) for o in s.ms] if os.environ.get('FINE','1')=='1' else None                                      # round lips, chin and fingers
         s.keys=s.ms[0].data.shape_keys.key_blocks; s.used=set(); s.att=[]; s.lq={}
         s.N='Bip01 '; h=s.h0; s.hand={}
         for q in 'LR': w=h[f'Bip01 {q} Hand']; d=(h[f'Bip01 {q} Finger2']-w).normalized(); ip=(h[f'Bip01 {q} Finger4']-h[f'Bip01 {q} Finger1']).normalized(); n_=d.cross(ip).normalized(); n_=n_ if n_.z<0 else -n_; s.hand[q]=(d,n_)
@@ -222,8 +224,14 @@ class Man:
         o.parent=s.root; s.att.append((o,bone,M))
 # ---- the road in the winter forest
 nq=lambda x,y,z:noise.noise(V((x,y,z)),noise_basis='PERLIN_NEW')          # the smooth kind: the old one shows a square grid when the sun is low
+def bank(x,y):
+    """the edge of the snow beside the road, as a snow plow leaves it: it wanders in and out over the asphalt, thin in some places and lumpy in others. Gives (0 on the road .. 1 on the snow, extra height)"""
+    a=abs(y); q=1. if y>0 else -1.
+    if a<3.1: return 0.,0.
+    e=3.82+.34*nq(x*.17,q*5.3,2.2)+.20*nq(x*.55,q*3.1,6.4)+.11*nq(x*1.45,q*8.7,1.1); k=sm((a-e)/.42); return k,k*(.050+.050*nq(x*.80,y*1.1,3.3)+.030*nq(x*1.9,y*2.1,5.9))*(1-.55*sm((a-5.)/3))
+YS=lambda half,n:(lambda g:np.concatenate([-g[::-1],-np.linspace(3.2,3.98,11)[::-1],[0.],np.linspace(3.2,3.98,11),g]))(np.geomspace(1,half-3.4,n)+3.05)          # rows of points: close together where the snow meets the road
 def height(x,y):
-    a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*nq(x*.13,y*.2,1.3)+.075*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.04*nq(x*.93-y*1.21,y*.93+x*1.21,7.61)); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035*(1-sm((a-4.05)/.35))
+    a=abs(y); h=0. if a<4.05 else sm((a-4.05)/2.3)*(.42+.30*nq(x*.13,y*.2,1.3)+.075*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.04*nq(x*.93-y*1.21,y*.93+x*1.21,7.61)); return h+max(0,a-9)*.035*(1+.8*noise.noise(V((x*.03,y*.03,9))))+(0 if a<28 else ((a-28)/22)**1.6*3)-.035+.035*bank(x,y)[0]+bank(x,y)[1]
 SNOW=float(os.environ.get('SNOW','3'))
 def snow_mat():
     m,r,g=pbr('snow','snow_02',3.2,relief=SNOW); p=bsdf(m); p.inputs['Subsurface Weight'].default_value=.0; N,L=nodes(m); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs['Factor'].default_value=.72; L.new(r['Diffuse'],mx.inputs[6]); mx.inputs[7].default_value=(.86,.89,.95,1); L.new(mx.outputs[2],p.inputs['Base Color']); return m
@@ -238,9 +246,9 @@ def road_mat():
         return n.outputs[0]
     ay=mth('ABSOLUTE',sep.outputs[1]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=.9; nt.inputs['Detail'].default_value=8; nt.inputs['Roughness'].default_value=.62; L.new(g.outputs['Position'],nt.inputs['Vector'])
     st=N.new('ShaderNodeVectorMath'); st.operation='MULTIPLY'; st.inputs[1].default_value=(.10,1,1); L.new(g.outputs['Position'],st.inputs[0]); n2=N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=2.2; n2.inputs['Detail'].default_value=6; L.new(st.outputs[0],n2.inputs['Vector'])
-    edge=mth('SMOOTHSTEP' if False else 'SUBTRACT',ay,3.05); w=mth('ADD',mth('MULTIPLY',edge,1.15),mth('MULTIPLY',mth('SUBTRACT',nt.outputs[0],.5),2.2)); track=mth('MULTIPLY',mth('COSINE',mth('MULTIPLY',mth('SUBTRACT',ay,1.95),3.9)),-.20); w=mth('ADD',w,mth('ADD',track,mth('MULTIPLY',mth('SUBTRACT',n2.outputs[0],.56),2.4))); f=N.new('ShaderNodeMapRange'); f.inputs[1].default_value=.02; f.inputs[2].default_value=.42; L.new(w,f.inputs[0]); snow=f.outputs[0]
+    edge=mth('SMOOTHSTEP' if False else 'SUBTRACT',ay,3.05); w=mth('ADD',mth('MULTIPLY',edge,1.15),mth('MULTIPLY',mth('SUBTRACT',nt.outputs[0],.5),2.2)); track=mth('MULTIPLY',mth('COSINE',mth('MULTIPLY',mth('SUBTRACT',ay,1.95),3.9)),-.20); w=mth('ADD',w,mth('ADD',track,mth('MULTIPLY',mth('SUBTRACT',n2.outputs[0],.56),2.4))); w=mth('ADD',w,mth('MULTIPLY',mth('MAXIMUM',mth('SUBTRACT',ay,3.22),0),3.1)); f=N.new('ShaderNodeMapRange'); f.inputs[1].default_value=.02; f.inputs[2].default_value=.42; L.new(w,f.inputs[0]); snow=f.outputs[0]                                  # at the edge the snow buries the painted line
     # painted lines
-    mod=mth('FLOORED_MODULO',sep.outputs[0],6.0); dash=mth('MULTIPLY',mth('LESS_THAN',mod,3.2),mth('LESS_THAN',ay,.07)); side=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',ay,3.55)),.07); wear=mth('GREATER_THAN',nt.outputs[0],.42); paint=mth('MULTIPLY',mth('MAXIMUM',dash,side),wear)
+    mod=mth('FLOORED_MODULO',sep.outputs[0],6.0); dash=mth('MULTIPLY',mth('LESS_THAN',mod,3.2),mth('LESS_THAN',ay,.07)); side=mth('LESS_THAN',mth('ABSOLUTE',mth('SUBTRACT',ay,3.55)),.07); wear=mth('GREATER_THAN',nt.outputs[0],.42); paint=mth('MAXIMUM',mth('MULTIPLY',dash,wear),mth('MULTIPLY',side,mth('GREATER_THAN',nt.outputs[0],.50)))
     dk=N.new('ShaderNodeMix'); dk.data_type='RGBA'; dk.blend_type='MULTIPLY'; dk.inputs['Factor'].default_value=1; L.new(r['Diffuse'],dk.inputs[6]); dk.inputs[7].default_value=(.42,.43,.47,1); a=N.new('ShaderNodeMix'); a.data_type='RGBA'; L.new(paint,a.inputs['Factor']); L.new(dk.outputs[2],a.inputs[6]); a.inputs[7].default_value=(.75,.72,.62,1); b=N.new('ShaderNodeMix'); b.data_type='RGBA'; L.new(snow,b.inputs['Factor']); L.new(a.outputs[2],b.inputs[6]); b.inputs[7].default_value=(.80,.84,.90,1); L.new(b.outputs[2],p.inputs['Base Color'])
     ro=N.new('ShaderNodeMapRange'); L.new(n2.outputs[0],ro.inputs[0]); ro.inputs[1].default_value=.35; ro.inputs[2].default_value=.65; ro.inputs[3].default_value=.16; ro.inputs[4].default_value=.5; rr=mth('ADD',ro.outputs[0],mth('MULTIPLY',snow,.45)); L.new(rr,p.inputs['Roughness']); return m
 TREES=[]
@@ -270,7 +278,7 @@ def soft_edge(o,g=.35,s=.12):
         if not c: c=su.light_linking.blocker_collection=bpy.data.collections.new('noself')
         c.objects.link(o); c.collection_objects[len(c.objects)-1].light_linking.link_state='EXCLUDE'
 def ground(x0,x1,half=95,road=True,hole=None):
-    ys=np.concatenate([-np.geomspace(1,half-3.4,80)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,80)+3.0]); xs=np.arange(x0,x1+.1,.5); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True); soft_edge(o)
+    ys=YS(half,80); xs=np.arange(x0,x1+.1,.25); v=[(x,y,height(x,y)) for x in xs for y in ys]; m=len(ys); f=[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)]; o=mesh('snowground',v,f,snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return o
 def _round():
@@ -390,8 +398,8 @@ def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,s
     return r
 def field(x0,x1,half=230,road=True,amp=1.):
     """open snowy fields"""
-    ys=np.concatenate([-np.geomspace(1,half-3.4,84)[::-1]-3.0,np.linspace(-3.9,3.9,3),np.geomspace(1,half-3.4,84)+3.0]); xs=np.arange(x0,x1+.1,.75)
-    def hh(x,y): a=abs(y); return -.035*(1-sm((a-4.05)/.35))+(0 if a<4.05 else sm((a-4.05)/2.3)*(.30+.22*nq(x*.13,y*.2,1.3)+.055*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.03*nq(x*.93-y*1.21,y*.93+x*1.21,7.61))+amp*max(0,a-8)*.012*(1+1.2*noise.noise(V((x*.012,y*.012,9)))))
+    ys=YS(half,84); xs=np.arange(x0,x1+.1,.3)
+    def hh(x,y): a=abs(y); b=bank(x,y); return -.035+.035*b[0]+b[1]+(0 if a<4.05 else sm((a-4.05)/2.3)*(.30+.22*nq(x*.13,y*.2,1.3)+.055*nq(x*.62+y*.50,y*.62-x*.50,4.37)+.03*nq(x*.93-y*1.21,y*.93+x*1.21,7.61))+amp*max(0,a-8)*.012*(1+1.2*noise.noise(V((x*.012,y*.012,9)))))
     v=[(x,y,hh(x,y)) for x in xs for y in ys]; m=len(ys); o=mesh('snowground',v,[(i*m+j,(i+1)*m+j,(i+1)*m+j+1,i*m+j+1) for i in range(len(xs)-1) for j in range(m-1)],snow_mat(),smooth=True); soft_edge(o)
     if road: mesh('road',[(x0,-4.3,0),(x1,-4.3,0),(x1,4.3,0),(x0,4.3,0)],[(0,1,2,3)],road_mat())
     return hh
@@ -459,6 +467,7 @@ class Blast:
         s.w.set(q if q<2 else -1,cam,spray((x,y,h),v=6*z,up=1.6*z,size=(.4*z,1.7*z),life=1.0,wide=1.3)); s.c.set(q if q<3 else -1,(x,y,h+.2),v=9*z,up=8*z)
 # ---- animals (Rocketbox, MIT) and the tornado
 class Deer:
+    NECK=1.                                                            # how far the neck is stretched forward (straight up they looked like sitting dogs)
     """a reindeer that really gallops (its legs, neck and tail are bones). Looks towards +X, feet at z=0"""
     def __init__(s,scale=.030):
         s.h=load('d0a1d64d',scale=scale,turn=pi/2); s.a=parts(s.h,'ARMATURE')[0]; s.a.animation_data_clear(); bpy.context.view_layer.update(); W=s.a.matrix_world.to_3x3().normalized(); s.B={}
@@ -469,7 +478,7 @@ class Deer:
         for q,f in (('L',0.),('R',.75)):
             u=w+f; s.turn(f'F_{q}_hip',amp*(-.22+.80*math.sin(u))); s.turn(f'F_{q}_knee',amp*1.35*max(0,math.cos(u+.35))**1.3*(1 if math.cos(u)<2 else 0)*(1 if True else 0)); s.turn(f'F_{q}_ankle',amp*.55*max(0,math.cos(u+.1)))
             u=w+f+2.5; s.turn(f'B_{q}_hip',amp*(.10+.72*math.sin(u))); s.turn(f'B_{q}_knee',-amp*.85*max(0,-math.cos(u+.2))**1.2); s.turn(f'B_{q}_ankle',amp*.60*max(0,math.cos(u)))
-        s.turn('neck01',.10*math.sin(w+.6)); s.turn('neck03',.10*math.sin(w+1.2)); s.turn('neck04',.08*math.sin(w+1.9)); s.turn('tail01',.35*math.sin(w*.5)-.4); s.turn('B_spine',.10*amp*math.sin(w+.4)); s.turn('F_spine',-.06*amp*math.sin(w+.4))
+        n=s.NECK; s.turn('neck01',n*.30+.10*math.sin(w+.6)); s.turn('neck02',n*.28); s.turn('neck03',n*.24+.10*math.sin(w+1.2)); s.turn('neck04',-n*.34+.08*math.sin(w+1.9)); s.turn('tail01',.35*math.sin(w*.5)-.4); s.turn('B_spine',.10*amp*math.sin(w+.4)); s.turn('F_spine',-.06*amp*math.sin(w+.4))
 class Beast:
     """an animal that looks towards +X, feet at z=0. kick: legs paddle in the air"""
     def __init__(s,path,name='beast',scale=1.):
