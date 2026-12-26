@@ -159,12 +159,13 @@ class Bridge:
             T=s.fall.get(int(x//SEG)); return 0. if T is None or t<T else t-T
         for q in (1,-1):
             if cut.k.get('nocab') in (q,2): continue
-            L=[]
-            for x in xs: d=drop(x); z=s.cz(x); a=max(0.,d-.15); L.append((x,q*(8.2+1.8*math.sin(d*1.9+x*.05)*min(1,d*.5)),max(LEVEL-4,z-min(6.*a*a,(z*.35+4)*(1-math.exp(-a))*1.2 if (x-s.t0)%TW_>14 and (x-s.t0)%TW_<TW_-14 else 0)+.5*math.sin(d*7+x*.1)*math.exp(-d)*min(1,d*4))))
-            tube(L,.30,7)
+            # the cable is one long rope: what falls in one place pulls its neighbours down softly, and it stays fixed on the towers
+            D_=np.array([drop(x) for x in xs]); Z=np.array([s.cz(x) for x in xs]); a=np.maximum(0,D_-.15); u=(xs-s.t0)%TW_; u=np.minimum(u,TW_-u); hold=np.clip((u-1)/42,0,1); hold=hold*hold*(3-2*hold); K_=np.exp(-.5*(np.arange(-6,7)/2.4)**2); K_/=K_.sum(); soft=lambda q_:np.convolve(np.pad(q_,6,mode='edge'),K_,'valid')
+            dz=soft(np.minimum(6*a*a,(Z*.35+4)*(1-np.exp(-a))*1.2)-.5*np.sin(D_*7+xs*.1)*np.exp(-D_)*np.minimum(1,D_*4))*hold; dy=soft(1.8*np.sin(D_*1.9+xs*.05)*np.minimum(1,D_*.5))*hold; L=[(x,q*(8.2+b_),max(LEVEL-4,z-c_)) for x,z,b_,c_ in zip(xs,Z,dy,dz)]
+            G=np.array(L); G_=np.vstack([2*G[:1]-G[1:2],G,2*G[-1:]-G[-2:-1]]); k=np.arange(4)[:,None,None]/4; p0,p1,p2,p3=G_[:-3],G_[1:-2],G_[2:-1],G_[3:]; tube(np.vstack([(.5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k**3)).transpose(1,0,2).reshape(-1,3),G[-1:]]),.30,7)
             for x in xs[::2]:
                 d=drop(x); z=s.cz(x); w=max(0,d-.3)
-                if d==0: tube([(x,q*8.2,z),(x,q*6.9,-.7)],.055,4)
+                if d==0: tube([L[int((x-xs[0])/6)],(x,q*6.9,-.7)],.055,4)
                 else:
                     i=int((x-xs[0])/6); top=L[i]; ln=z*.96; sw=1.25*math.exp(-w*.35)*math.sin(w*2.6+x); tube([top,(top[0]+sw*ln*.18,top[1]+q*ln*.05*math.sin(w*3),top[2]-ln*.5),(top[0]+sw*ln*.52,top[1]+q*ln*.16*math.sin(w*3-.6),top[2]-ln*.92)],.055,4)
         if not v: tube([(0,0,-300),(1,0,-300)],.1)
