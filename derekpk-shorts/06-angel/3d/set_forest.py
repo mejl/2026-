@@ -1,4 +1,5 @@
 # verse 1: the forest road. Film 6.0 - 38.8 s (set time 19.5 - 53.3). He sings, the world falls down behind him
+import deer
 from film import *
 V0=19.; SP=21.; X=lambda t:(t-V0)*SP; LANE=-1.9
 def build():
@@ -24,7 +25,8 @@ def build():
         h=load(u,size=sz); tint(h,.55,.72) if u=='8b6b1487' else None; T=bt(n); O['drop'].append((h,T,X(T)+dx,y,Chunks(30,ch,(.05,.16) if wd else (.03,.09),seed=i,long=2.4 if ch is wood else 1.),Cloud(12,P,seed=20+i),wd,i))
     # 4 the sleigh
     O['sleigh']=load('00dfee50',size=3.9); O['deer']=[]
-    for i in range(4): O['deer'].append(Deer(.030))
+    for i in range(4): q=Deer(.030); deer.dress(q.h,i,kids=9 if i>1 else 6); O['deer'].append(q)
+    O['tr']=deer.Traces(12)
     global SKID; SKID=Cloud(22,P,seed=77)
 def fall_tree(t,cam):
     for n in O['fallen']:
@@ -50,6 +52,10 @@ def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again
     a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
     for i,d in enumerate(O['deer']): u=4.9+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),z+.10*math.sin(t*6+i*1.9)+.05-pi_*u*.95),rz(.06*math.sin(t*2.2+i))@ry(pi_+.05*math.sin(t*11+i)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
+    Rs=rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro); at_=lambda i,q: O['deer'][i].h.location+O['deer'][i].h.rotation_quaternion@V(q); sl=lambda q: V((x,y,z+.02))+Rs@V(q)          # harness: from the belly strap back to the sleigh, front pair to the pair behind; reins over the backs
+    for i in range(4):
+        for j,sd in enumerate((-1,1)): O['tr'].set(i*2+j,at_(i,(.06,sd*.29,.98)),sl((1.75,(.62 if i%2 else -.62)+sd*.20,.62)) if i<2 else at_(i-2,(.10,sd*.29,1.02)),v)
+        O['tr'].set(8+i,at_(i,(.46,0,1.60)),sl((.55,.30 if i%2 else -.30,1.12)),v)
     q=t-48.42; SKID.set(q if q<3 else -1,cam,lambda i,qq,s_:((x-1.4-((t*2.2+s_[0])%1)*4.,y+(.55 if i%2 else -.55)+s_[4]*.5,.15+((t*2.2+s_[0])%1)*(.6+s_[1])),.18+.85*((t*2.2+s_[0])%1),.85*(1-((t*2.2+s_[0])%1))*cl(1.3-qq*.62)*(1 if z<.5 else .2)))
 def pose(t,c,ft):
     y=LANE+.12*nz(t,3,.35); yaw=.012*nz(t,4,.4); car.cy=c.k.get('cy',0.); shake=hit(t,(24.263,.5),(27.42,.4),*[(d[1],.45) for d in O['drop']]); car.set(t,(X(t),y,0),yaw=yaw,dist=X(t),steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=1+2.5*shake); C=c.cam(t,ft)['p']

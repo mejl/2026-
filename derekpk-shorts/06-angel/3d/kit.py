@@ -45,10 +45,20 @@ def laid(m,p,folder,scale,relief=1.):
 def nodes(m): return m.node_tree.nodes,m.node_tree.links
 # ---- models
 def drop_anim(o): o.animation_data_clear()
+def lit(m,rough=.6):
+    """some models come with a surface that shines by itself and takes no light or shadow (they look like cardboard cut-outs): gives them a real one with the same picture"""
+    if not m or not m.use_nodes: return
+    N,L=nodes(m)
+    if any(n.type=='BSDF_PRINCIPLED' for n in N) or not any(n.type=='EMISSION' for n in N): return
+    e=next(n for n in N if n.type=='EMISSION'); k=e.inputs['Color']; ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); p=N.new('ShaderNodeBsdfPrincipled'); p.inputs['Roughness'].default_value=rough
+    if k.is_linked: L.new(k.links[0].from_socket,p.inputs['Base Color'])
+    else: p.inputs['Base Color'].default_value=k.default_value
+    L.new(p.outputs[0],ou.inputs['Surface'])
 def load(uid,size=None,scale=None,turn=0.,ground=True,kill=(),keep=None,name=None,frame=None):
     """a model from the catalogue: its longest side becomes `size` metres; turned so that its front looks towards +X. Returns the handle that moves it"""
     b=set(bpy.data.objects); acts=set(bpy.data.actions); bpy.ops.import_scene.gltf(filepath=A+f'glb/{uid}.glb'); new=[o for o in bpy.data.objects if o not in b]
     for o in [o for o in new if o.type=='MESH' and ('Icosphere' in o.name or any(k in o.name or any(k in (s.material.name if s.material else '') for s in o.material_slots) for k in kill))]: new.remove(o); bpy.data.objects.remove(o)
+    for m in {q.material for o in new if o.type=='MESH' for q in o.material_slots}: lit(m)
     if frame is not None: S.frame_set(frame)
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); P=[]
     for o in new:
