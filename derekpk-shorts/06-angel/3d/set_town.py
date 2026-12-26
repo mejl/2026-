@@ -18,18 +18,23 @@ def snowroof(m,lit=1.):
         s=N.new('ShaderNodeSeparateColor'); L.new(src,s.inputs[0]); d=N.new('ShaderNodeMath'); d.operation='SUBTRACT'; L.new(s.outputs[2],d.inputs[0]); L.new(s.outputs[0],d.inputs[1]); w=N.new('ShaderNodeMapRange'); L.new(d.outputs[0],w.inputs[0]); w.inputs[1].default_value=.025; w.inputs[2].default_value=.09; w.inputs[4].default_value=lit*2.4; bw=N.new('ShaderNodeRGBToBW'); L.new(src,bw.inputs[0]); dk=N.new('ShaderNodeMapRange'); L.new(bw.outputs[0],dk.inputs[0]); dk.inputs[1].default_value=.42; dk.inputs[2].default_value=.24; mm=N.new('ShaderNodeMath'); mm.operation='MULTIPLY'; L.new(w.outputs[0],mm.inputs[0]); L.new(dk.outputs[0],mm.inputs[1]); oi=N.new('ShaderNodeObjectInfo'); vm=N.new('ShaderNodeVectorMath'); vm.operation='MULTIPLY'; L.new(g.outputs['Position'],vm.inputs[0]); vm.inputs[1].default_value=(.42,.42,.33); fl=N.new('ShaderNodeVectorMath'); fl.operation='FLOOR'; L.new(vm.outputs[0],fl.inputs[0]); wn=N.new('ShaderNodeTexWhiteNoise'); L.new(fl.outputs[0],wn.inputs['Vector']); on=N.new('ShaderNodeMath'); on.operation='GREATER_THAN'; L.new(wn.outputs[0],on.inputs[0]); on.inputs[1].default_value=.38; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(mm.outputs[0],mu.inputs[0]); L.new(on.outputs[0],mu.inputs[1]); L.new(mu.outputs[0],p.inputs['Emission Strength']); p.inputs['Emission Color'].default_value=(1,.55,.20,1)
 # real shop names and beer advertising on the photographed fronts: (from x, to x, from z, to z) on each house, covered with fir branches and lights
 SIGNS={'house_01':[(-1.35,1.85,3.32,4.22)],'house_05':[(-3.75,3.75,2.50,2.92)],'house_06':[(-4.10,4.15,2.82,4.06)],'house_07':[(1.35,4.45,10.05,10.80),(.5,8.1,3.10,3.72)],'house_12':[(-2.3,2.3,3.38,4.0)],'house_13':[(-3.3,2.7,3.10,3.85)],'house_14':[(-3.2,-1.25,5.80,6.55),(-4.0,-.6,2.75,3.55)],'house_15':[(-1.6,1.35,2.75,4.25)]}
-def signcover(R_,seed,M=[]):
+def signcover(R_,seed,house=None,M=[]):
     """a thick band of fir branches with warm bulbs and red balls over a sign"""
     if not M: M+=[mat('firband',(.022,.050,.020),.8),mat('firlight',(1,.75,.4),.3,Emission_Color=(1,.62,.25,1),Emission_Strength=14),mat('firball',(.42,.012,.012),.16),mat('firtip',(.42,.48,.50),.9)]
     g=np.random.default_rng(seed); v=[];f=[];mi=[]; ico=[(0,0,1),(.894,0,.447),(.276,.851,.447),(-.724,.526,.447),(-.724,-.526,.447),(.276,-.851,.447),(.724,.526,-.447),(-.276,.851,-.447),(-.894,0,-.447),(-.276,-.851,-.447),(.724,-.526,-.447),(0,0,-1)]; tri=[(0,1,2),(0,2,3),(0,3,4),(0,4,5),(0,5,1),(1,6,2),(2,7,3),(3,8,4),(4,9,5),(5,10,1),(2,6,7),(3,7,8),(4,8,9),(5,9,10),(1,10,6),(11,7,6),(11,8,7),(11,9,8),(11,10,9),(11,6,10)]
     def ball(p,r,m): k=len(v); v.extend([(p[0]+a*r,p[1]+b*r,p[2]+c*r) for a,b,c in ico]); f.extend([tuple(k+i for i in q) for q in tri]); mi.extend([m]*20)
+    if house:
+        from mathutils.bvhtree import BVHTree; tr=BVHTree.FromPolygons([q.co for q in house.data.vertices],[tuple(q.vertices) for q in house.data.polygons])
     for x0,x1,z0,z1 in R_:
+        n0=len(v); Y0=0.
+        if house: hs=[tr.ray_cast(V((lp(x0,x1,(i+.5)/7),-8.,lp(z0,z1,(j+.5)/3))),V((0,1,0)))[0] for i in range(7) for j in range(3)]; hs=[h_.y for h_ in hs if h_]; Y0=float(np.median(hs)) if hs else 0.; print('SIGN',house.name,(x0,z0),'wall at',round(Y0,2))          # some fronts stand back behind their terrace
         k=len(v); v.extend([(x,y,z) for y in (-.06,.02) for x,z in ((x0,z0),(x1,z0),(x1,z1),(x0,z1))]); f.extend([(k,k+1,k+2,k+3),(k+4,k+7,k+6,k+5),(k,k+4,k+5,k+1),(k+3,k+2,k+6,k+7),(k,k+3,k+7,k+4),(k+1,k+5,k+6,k+2)]); mi.extend([0]*6); h=z1-z0
         for _ in range(int((x1-x0)*h*620)+int((x1-x0)*220)):
             x,z=g.uniform(x0-.05,x1+.05),g.uniform(z0-.06,z1+.06); b=.30*math.sin(pi*cl((z-z0)/h))**.6+.04; y=-g.uniform(.3,1)*b; d=V((g.normal(0,.7),-abs(g.normal(.3,.5)),g.normal(-.25,.6))).normalized(); l=g.uniform(.07,.17); s=d.cross(V((g.normal(),g.normal(),g.normal()))).normalized()*g.uniform(.006,.012); p=V((x,y,z)); q=p+d*l; k=len(v); v.extend([tuple(p-s),tuple(p+s),tuple(q+s*.4),tuple(q-s*.4)]); f.append((k,k+1,k+2,k+3)); mi.append(3 if d.z>.1 and g.random()<.34 else 0)
         n=int((x1-x0)/.24)
         for i in range(n+1): u=i/max(n,1); ball((lp(x0,x1,u),-.36-g.uniform(0,.05),(z0+z1)/2+(h*.36)*math.sin(u*(x1-x0)*2.4)+g.uniform(-.04,.04)),.030,1)
         for i in range(int((x1-x0)/.62)): ball((g.uniform(x0+.1,x1-.1),-.34,g.uniform(z0+.08,z1-.08)),g.uniform(.05,.085),2)
+        v[n0:]=[(p[0],p[1]+Y0,p[2]) for p in v[n0:]]
     d=bpy.data.meshes.new('signcover'); d.from_pydata([tuple(map(float,p)) for p in v],[],[tuple(map(int,q)) for q in f]); [d.materials.append(m) for m in M]; d.polygons.foreach_set('material_index',np.array(mi,np.int32)); d.update(); return d
 def houses(x0,x1,gap=None,front=9.6,seed=2):
     with bpy.data.libraries.load(A+'lib/town.blend',link=False) as (a,b): b.objects=[n for n in a.objects]
@@ -37,7 +42,7 @@ def houses(x0,x1,gap=None,front=9.6,seed=2):
     for m in {m for o in H.values() for m in o.data.materials if m and m.name.startswith('auto_40.')}:          # one side wall was bright red: old brick is darker and browner
         N,L=nodes(m); p=bsdf(m); l=p.inputs['Base Color'].links[0].from_socket; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Hue'].default_value=.525; hs.inputs['Saturation'].default_value=.50; hs.inputs['Value'].default_value=.62; L.new(l,hs.inputs['Color']); L.new(hs.outputs[0],p.inputs['Base Color'])
     for o in H.values(): [snowroof(m) for m in o.data.materials if m]
-    CV={k:signcover(v_,i) for i,(k,v_) in enumerate(SIGNS.items())}
+    CV={k:signcover(v_,i,H[k]) for i,(k,v_) in enumerate(SIGNS.items())}
     for q in (1,-1):
         x=x0; last=[]
         while x<x1:
@@ -263,11 +268,11 @@ CUTS=[
  # shining down on a quiet child
  Shot(104.75,108.85,lambda t,f:dict(p=(O['c'][0]+keys(t,(104.75,-1.5),(108.85,-.15)),O['c'][1]-keys(t,(104.75,5.4),(108.85,2.75)),keys(t,(104.75,1.55),(108.85,1.75))),to=(O['c'][0]+.05,O['c'][1]+.4,keys(t,(104.75,1.25),(108.85,1.12))),lens=33,f=2.8,focus=keys(t,(104.75,5.6),(108.85,3.0)),hand=.15)),
  # he bows his head. Behind him the T. rex does the same
- Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(2.62,1.72,1.47)),(110.55,(2.40,1.60,1.44)))),to=car.at((-1.3,.40,1.60)),lens=33,f=9,focus=2.9,hand=.2),front=1,face=1,ahead=1),
+ Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(1.16,1.90,1.40)),(110.55,(1.02,1.78,1.37)))),to=car.at((-1.67,.53,1.46)),lens=30,f=9,focus=1.8,hand=.2),front=1,face=1,ahead=1),
  # tiny arms, folded; behind it two gingerbread men, very quiet
  Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,9.0),(112.45,8.4)),LANE+2.6-keys(t,(110.55,4.3),(112.45,3.7)),keys(t,(110.55,.95),(112.45,.85))),to=(X(t)-GAP(t)+2.7,LANE+2.6,keys(t,(110.55,2.45),(112.45,2.15))),lens=33,f=5.6,focus=5.6,hand=.2),face=1,ahead=1),
  # everybody. Then one eye opens
- Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE-1.8,.95),to=(XS-4.,LANE+2.6,2.6),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5)),face=2),
+ Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE+2.0,1.0),to=(XS-4.,LANE+1.9,2.5),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5)),face=2),
 # ---- much later in the film: who stood in the jaws
  Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(.15,-4.15,1.62)),(171.72,(-.20,-3.45,1.50)))),to=at(t,(-1.35,.0,2.12)),lens=25,f=6.3,focus=3.4,hand=.3,shake=.6),'jaws'),
 ]

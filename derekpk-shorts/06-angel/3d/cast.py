@@ -159,8 +159,8 @@ def kneel(a,t,car,k=1.,f=None,spread_=1.,look=0.,head=0.):
 def press(a,t,car,x=.55,k=1.,f=None,low=None):
     """on his back on the roof, pushes up with hands and feet. k: how far the legs are stretched"""
     j=lambda n:.014*nz(t,n,13); p=car.at((x,.02,ROOF+.14)); R=car.MR@ry(-pi/2); fh=lambda n,q,o,c,d:o if not low else cl(low(n,q)-ROOF-.14-c,*d)          # low(what,side) = height of the underside over his foot / his hand
-    lg=lambda q:(V((fh('foot',q,.50+.33*k,.095,(.30,.86))+j(100+q)*(not low),q*.17,.93+j(103+q))),V((.6,q*.7,.8)),-1.45); ar=lambda q:(V((fh('hand',q,.36+.20*k,.03,(.30,.66))+j(106+q)*(not low),q*.34,1.42)),V((.15,q*.15,1)),V((1,0,0)),V((-.1,q*1.,-.5)))
-    a.act(t,p,R,{'Neck':ry(.22),'Head':ry(.30+j(109)*2)@rz(j(110)*3)},ar(1),ar(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0.,worry=.95,talk=.6+.3*nz(t,99,6),seed=3,eyes=.35),(-.10+.05*math.sin(t*6),.15+.12*math.sin(t*7),.45+.15*math.sin(t*7-.5)),(.1,.1))
+    lg=lambda q:(V((fh('foot',q,.50+.33*k,.095,(.30,.86))+j(100+q)*(not low),q*.17,.93+j(103+q))),V((.6,q*.7,.8)),-1.45); ar=lambda q:(V((fh('hand',q,.36+.20*k,-.035,(.30,.74))+j(106+q)*(not low),q*.34,1.42)),V((.15,q*.15,1)),V((1,0,0)),V((-.1,q*1.,-.5)))
+    a.act(t,p,R,{'Neck':ry(.22),'Head':ry(.30+j(109)*2)@rz(j(110)*3)},ar(1),ar(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0.,worry=.95,talk=.6+.3*nz(t,99,6),seed=3,eyes=.35),(.10+.06*math.sin(t*6),-.85+.12*math.sin(t*7),.50+.15*math.sin(t*7-.5)),(.1,.1))          # the wings stream backwards over the roof
 def shield(a,t,p,R,k=0.,flap=9.,f=None):
     """he flies upright and hits something away: k 0..1 the wings close in front of him"""
     w=math.sin(t*flap); arm=lambda q:(V((lp(.12,.42,k),q*lp(.62,.20,k),lp(1.45,1.36,k))),V((.3,q*.5,.8)),V((1,0,0)),V((-.3,q*1.,-.4))); lg=lambda q:(V((-.18+.16*math.sin(t*5+q*1.6),q*.14,.10)),V((1,q*.3,0)),.7)

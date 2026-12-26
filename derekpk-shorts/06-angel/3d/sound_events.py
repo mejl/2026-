@@ -36,6 +36,9 @@ crash(44.15,4,-.2,1.7,'metal',4)
 for i,q in enumerate(beats(44.4,46.9,1)): p=.5*(-1)**i; crash(q,-1 if i%2 else 1.5,p,.8,'wood',1.2); put(q,smp('metalwood/wood_hit_04',.5),2,p); whoosh(q+.22,-7,p,-p,d=.4)
 q=E['h_jet'][0]; put(q,syn_jet(4.6,.48),7,0,0,at=4.6*.48,duck=4.5,rev=.3); put(q+.08,syn_boom(2.2,60,26,1.6),4); put(q-1.6,norm(sum(np.sin(2*np.pi*np.cumsum(np.interp(T(2.4),(0,1.55,1.75,2.4),(f,f*1.04,f*.80,f*.70)))/SR) for f in (2350,2420,4710)))*np.clip(T(2.4)/1.5,0,1)**2*np.clip((2.4-T(2.4))/.5,0,1),-7,-.2,.4)
 q=E['h_train'][0]; put(52.35,syn_horn(2.6,.92),2.5,.6,-.3,rev=.35); crash(q,3.5,0,1.6,'snow',3.5)
+keys_pan=lambda i:float(np.interp(i,(0,12,18,28),(.8,.5,-.2,-.9)))
+# the crossing is seen from the start now: its bell rings, the engine puffs closer and rolls past
+[put(52.22+i*.246,norm(syn_ping(1480,.42)+.6*syn_ping(1975,.42)),-15+1.2*min(i,5),.35,.25,rev=.22) for i in range(13)]; [put(52.3+i*.118,bp(ns(.13),180,2600)*np.exp(-T(.13)*26),-21+.8*min(i,16)-1.6*max(0,i-19),keys_pan(i),rev=.15) for i in range(29)]
 for i in range(10): put(q+.07+.115*i*(1.0),smp('metalwood/metal_hit_03',.45),1.5-.55*i,.4*(-1)**i); put(q+.10+.115*i,syn_boom(.3,95,60,9),1.5-.55*i,0)
 put(q,norm(sweepnoise(1.8,K((0,420),(1,260)),1.2,lambda u:np.clip(u/.05,0,1)*(1-u)**1.2)),2,.6,-.7)
 for i,q in enumerate(E['h_met']): p=.65*(-1)**i; b=1.35 if i%4==0 else .95; put(q,syn_whoosh(.55,350,1500,.85),-3.5,p*1.2,p,at=.47); crash(q,1.8+(.8 if i%4==0 else -.4),p,b,'stone',1.6 if i%2==0 else 1.); put(q+.02,norm(bp(ns(.9),500,4500)*np.exp(-T(.9)*4.5)),-6,p)
