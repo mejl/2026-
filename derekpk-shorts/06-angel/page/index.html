@@ -91,7 +91,7 @@ $('save').onclick=async()=>{
   $('save').disabled=true;
   const d=await window.claude?.use?.('downloads');
   if(!d){ say('Saving does not work in this app. Open this page in a normal browser on claude.ai and try again.'); $('save').disabled=false; return }
-  try{ await d.save({filename:film.name,data:blob}); say('Saved as '+film.name+'. This is the file for YouTube.') }
+  try{ await d.save({filename:film.name,data:blob}); say('Saved as '+film.name+'. '+(film.frames===7487?'This is the file for YouTube.':'This is only a part, not the whole film.')) }
   catch(e){ say(e.code==='declined'?'Not saved. Press Save as one file when you want it.':e.code==='too_large'?'The file is too big for this app. Open this page in a normal browser on a computer.':'Saving did not work ('+(e.code||e.message)+'). Open this page in a normal browser on a computer and try again.') }
   $('save').disabled=false;
 };
