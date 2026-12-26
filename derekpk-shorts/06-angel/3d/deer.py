@@ -31,9 +31,14 @@ def strap(name,o,arm,M,body,plane,n,wide,out,m,low=.66):
         t=2*math.pi*k/n; u=(math.cos(t),math.sin(t))
         for s,r in ((-1,0),(-1,.010),(1,.010),(1,0)): q=hull[k]+out+r; vs.append(p0+a*(c[0]+u[0]*q)+b*(c[1]+u[1]*q)+d*(s*wide/2))
     f=[(4*k+z,4*k+(z+1)%4,4*((k+1)%n)+(z+1)%4,4*((k+1)%n)+z) for k in range(n) for z in range(4)]; iv=o.matrix_world.inverted(); s=mesh(name,[tuple(iv@v) for v in vs],f,m); s.parent=o.parent; s.matrix_world=o.matrix_world.copy(); G={g.index:g.name for g in o.vertex_groups}; B=M[body]
-    for i,v in enumerate(vs):
-        j=body[int(np.linalg.norm(B-np.array(v),axis=1).argmin())]
-        for g in o.data.vertices[j].groups: (s.vertex_groups.get(G[g.group]) or s.vertex_groups.new(name=G[g.group])).add([i],g.weight,'REPLACE')
+    wt=[]
+    for k in range(n): j=body[int(np.linalg.norm(B-np.array(vs[4*k:4*k+4]).mean(0),axis=1).argmin())]; wt.append({G[g.group]:g.weight for g in o.data.vertices[j].groups if G[g.group] not in ('hair','long')})
+    for k in range(n):                                                   # soft change from bone to bone along the band, else it gets a kink
+        q={}
+        for e in range(-6,7):
+            for b_,w_ in wt[(k+e)%n].items(): q[b_]=q.get(b_,0)+w_*(7-abs(e))
+        tot=sum(q.values()) or 1
+        for b_,w_ in q.items(): (s.vertex_groups.get(b_) or s.vertex_groups.new(name=b_)).add([4*k,4*k+1,4*k+2,4*k+3],w_/tot,'REPLACE')
     md=s.modifiers.new('arm','ARMATURE'); md.object=arm; [setattr(q,'use_smooth',False) for q in s.data.polygons]; return s
 def dress(h,seed=0,hairs=11000,kids=9):
     o=parts(h)[0]; arm=parts(h,'ARMATURE')[0]; bpy.context.view_layer.update(); W=o.matrix_world; M=np.array([W@v.co for v in o.data.vertices]); root=comps(o); size={r:int((root==r).sum()) for r in set(root)}; body=[i for i in range(len(M)) if size[root[i]]>500]; eye=[i for i in range(len(M)) if size[root[i]]==57]; horn=[i for i in range(len(M)) if size[root[i]] in (104,116)]; im=next(n.image for sl in o.material_slots for n in sl.material.node_tree.nodes if n.type=='TEX_IMAGE'); w_,h_=im.size; px=np.empty(w_*h_*4,np.float32); im.pixels.foreach_get(px); lum=px.reshape(h_,w_,4)[:,:,:3].mean(2); uv=o.data.uv_layers[0].data; hs_=set(horn); ear=set(); dark={}
@@ -58,11 +63,11 @@ def dress(h,seed=0,hairs=11000,kids=9):
     h['parts']=list(h['parts'])+[t.name for t in T]; return h
 class Traces:
     """the straps between the animals and the sleigh, and the reins: thin leather lines between two points that hang a little"""
-    def __init__(s,n,r=.012):
+    def __init__(s,n,r=.011,sag=.10):
         m=mat('trace',(.16,.030,.018),.5); s.o=[]
         for i in range(n):
             v=[]; K=12
-            for k in range(K+1): u=k/K; v+=[(u,r*math.cos(a),-4*.055*u*(1-u)+r*math.sin(a)) for a in (0,math.pi*.5,math.pi,math.pi*1.5)]
+            for k in range(K+1): u=k/K; v+=[(u,r*math.cos(a),-4*sag*u*(1-u)+r*math.sin(a)) for a in (0,math.pi*.5,math.pi,math.pi*1.5)]
             s.o.append(mesh(f'trace{i}',v,[(4*k+z,4*k+(z+1)%4,4*k+4+(z+1)%4,4*k+4+z) for k in range(K) for z in range(4)],m))
     def set(s,i,a,b,on=True):
-        a,b=V(a),V(b); d=b-a; x=d.normalized(); y=V((0,0,1)).cross(x).normalized(); z=x.cross(y); place(s.o[i],a,Matrix((x,y,z)).transposed(),V((d.length,1,d.length))); show(s.o[i],on)
+        a,b=V(a),V(b); d=b-a; x=d.normalized(); y=V((0,0,1)).cross(x).normalized(); z=x.cross(y); place(s.o[i],a,Matrix((x,y,z)).transposed(),V((d.length,1,1))); show(s.o[i],on)
