@@ -19,6 +19,8 @@ def snowroof(m,lit=1.):
 def houses(x0,x1,gap=None,front=9.6,seed=2):
     with bpy.data.libraries.load(A+'lib/town.blend',link=False) as (a,b): b.objects=[n for n in a.objects]
     H={o.name.split('.')[0]:o for o in b.objects}; W={k:max(v.co.x for v in o.data.vertices)-min(v.co.x for v in o.data.vertices) for k,o in H.items()}; r=random.Random(seed); use=['house_01','house_02','house_04','house_05','house_06','house_07','house_09','house_12','house_13','house_14','house_15','house_16']
+    for m in {m for o in H.values() for m in o.data.materials if m and m.name.startswith('auto_40.')}:          # one side wall was bright red: old brick is darker and browner
+        N,L=nodes(m); p=bsdf(m); l=p.inputs['Base Color'].links[0].from_socket; hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Hue'].default_value=.525; hs.inputs['Saturation'].default_value=.50; hs.inputs['Value'].default_value=.62; L.new(l,hs.inputs['Color']); L.new(hs.outputs[0],p.inputs['Base Color'])
     for o in H.values(): [snowroof(m) for m in o.data.materials if m]
     for q in (1,-1):
         x=x0; last=[]
@@ -198,7 +200,7 @@ CUTS=[
  # from the pavement: the jaws snap one centimetre behind the car
  Shot(89.75,92.25,lambda t,f:dict(p=at(t,keys(t,(89.75,(-.4,-3.7,1.15)),(92.25,(-1.6,-3.5,1.0)))),to=at(t,(-3.1,.2,1.65)),lens=17,f=6.3,focus=4.2,hand=.5,shake=.8*thud(t)+1.0*hit(t,*SNAP))),
  # inside: teeth in the back window
- Shot(92.25,94.75,lambda t,f:dict(p=car.at((.60,.50,1.23)),to=car.at((-.62,-.12,1.15)),lens=27,f=13.,focus=.95,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.24),
+ Shot(92.25,94.75,lambda t,f:dict(p=car.at((.55,.50,1.205)),to=car.at((-.62,-.12,1.02)),lens=30,f=13.,focus=.90,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.24),
  # the giant ball and the gingerbread man
  Shot(94.75,98.45,lambda t,f:dict(p=at(t,keys(t,(94.75,(9.5,1.6,10.5)),(96.4,(9.0,1.4,8.6)),(98.45,(8.4,3.2,2.0)))),to=at(t,keys(t,(94.75,(-3.2,.6,.4)),(96.4,(-1.2,.5,.6)),(98.45,(-3.,.3,2.1)))),lens=24,f=8,focus=11.,hand=.5,shake=.5*thud(t))),
  # warm light falls on the car, he stops
