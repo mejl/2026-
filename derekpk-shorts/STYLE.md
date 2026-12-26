@@ -201,3 +201,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - A happy face is made in small steps. A strong smile looks like a grimace. Between the words the mouth closes; half open, the lower lip goes down and never lies over the teeth.
 - Animals hold their necks like the real animal when they run: reindeer stretch them forward.
 - Skies: the evening glow lies flat along the horizon and fades softly upwards.
+- Eyes never snap open from one picture to the next: closing or opening takes about a quarter of a second (7 to 8 pictures). Look at the last ten pictures of every shot too, not only the middle.
