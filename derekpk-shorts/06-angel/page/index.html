@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Angel car film</title>
+<meta name="claude:search" content="A private page to watch a realistic 3D Christmas car film and save it as one full quality MP4 file. One button loads the film in pieces, puts them together and plays it; a second button saves the finished file. Snowy forest picture on top, white and deep blue with a red button.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1b2e);--ink:light-dark(#10233d,#eef4fb);--soft:light-dark(#51647d,#a9bcd4);--line:light-dark(#d5dfea,#26405f);--red:#c8141b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Hanken Grotesk',system-ui,sans-serif;overflow-x:clip}
+.stage{background:#0d1b2e;display:grid;place-items:center}
+.stage img,.stage video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;object-fit:cover}
+.stage video{object-fit:contain}
+main{max-width:760px;margin:0 auto;padding:28px 20px 56px}
+h1{font-weight:800;font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px}
+p{margin:0 0 18px;max-width:60ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0 14px}
+button{font:600 17px 'Hanken Grotesk',system-ui,sans-serif;min-height:52px;padding:0 26px;border-radius:8px;border:2px solid var(--red);background:var(--red);color:#fff;cursor:pointer}
+button.two{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid #3b8cff;outline-offset:3px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red)}
+#say{color:var(--soft);min-height:3em;margin-top:12px}
+</style></head><body>
+<div class="stage" id="stage"><img src="poster.jpg" alt="The white Prius drives through the snowy forest while a tree crashes down behind it"></div>
+<main>
+<h1>Angel car film</h1>
+<p id="about">Loading the details…</p>
+<div class="row"><button id="load" disabled>Load the film</button><button id="save" class="two" disabled>Save as one file</button></div>
+<div class="bar" role="progressbar" aria-label="Film loaded" id="bar"><i id="fill"></i></div>
+<p id="say" aria-live="polite">Press Load the film first. When it plays, press Save as one file.</p>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i),mb=n=>Math.round(n/1e6)+' MB',say=t=>$('say').textContent=t;
+let film,blob;
+const hex=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function piece(p,got){            // one piece, three tries, checked against its fingerprint
+  for(let n=1;;n++){
+    try{
+      const r=await fetch(p.file); if(!r.ok) throw new Error('answer '+r.status);
+      const rd=r.body.getReader(),bits=[]; let have=0;
+      for(;;){const {done,value}=await rd.read(); if(done) break; bits.push(value); have+=value.length; got(have)}
+      const b=await new Blob(bits).arrayBuffer();
+      if(b.byteLength!==p.size||await hex(b)!==p.sha256) throw new Error('piece arrived damaged');
+      return new Blob([b]);
+    }catch(e){ if(n===3) throw e; got(0) }
+  }
+}
+// copies the picture pieces and the sound into one new MP4: nothing is compressed again, so no quality is lost
+async function join(pics,sound,note){
+  const M=await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.6/dist/bundles/mediabunny.min.mjs');
+  const open=b=>new M.Input({formats:M.ALL_FORMATS,source:new M.BlobSource(b)}),bits=[];
+  const inputs=pics.map(open),snd=open(sound),vt=await Promise.all(inputs.map(i=>i.getPrimaryVideoTrack())),at=await snd.getPrimaryAudioTrack();
+  const target=new M.BufferTarget(),out=new M.Output({format:new M.Mp4OutputFormat({fastStart:'in-memory'}),target});
+  const vs=new M.EncodedVideoPacketSource(vt[0].codec),as=new M.EncodedAudioPacketSource(at.codec);
+  out.addVideoTrack(vs,{frameRate:30}); out.addAudioTrack(as); await out.start();
+  const vc=await vt[0].getDecoderConfig(),ac=await at.getDecoderConfig(); let n=0;
+  const video=async()=>{
+    for(let k=0;k<vt.length;k++){
+      let zero=null;                                   // the first picture of a piece is its earliest one
+      for await(const p of new M.EncodedPacketSink(vt[k]).packets()){
+        await vs.add(p.clone({timestamp:(Math.round(film.parts[k].start*30)+Math.round((p.timestamp-(zero??=p.timestamp))*30))/30,duration:1/30}),n?undefined:{decoderConfig:vc});
+        if(++n%60===0) note(n);
+      }
+    }
+    vs.close();
+  };
+  const audio=async()=>{ let first=true; for await(const p of new M.EncodedPacketSink(at).packets()){ await as.add(p,first?{decoderConfig:ac}:undefined); first=false } as.close() };
+  await Promise.all([video(),audio()]);
+  if(n!==film.frames) throw new Error('pictures are missing');
+  await out.finalize(); return new Blob([target.buffer],{type:'video/mp4'});
+}
+$('load').onclick=async()=>{
+  $('load').disabled=true;
+  try{
+    const all=[]; let before=0;
+    for(const p of [...film.parts,film.sound]){
+      all.push(await piece(p,h=>{const k=(before+h)/film.size; $('fill').style.width=k*100+'%'; $('bar').setAttribute('aria-valuenow',Math.round(k*100)); say('Loading: '+mb(before+h)+' of '+mb(film.size)+'. Keep this page open.')}));
+      before+=p.size;
+    }
+    say('Putting the pieces together…');
+    blob=await join(all.slice(0,-1),all.at(-1),n=>say('Putting the pieces together: '+Math.round(n/film.frames*100)+' %'));
+    const v=document.createElement('video'); v.controls=true; v.playsInline=true; v.src=URL.createObjectURL(blob); $('stage').replaceChildren(v);
+    $('save').disabled=false; $('save').className=''; $('load').className='two';
+    say('Ready. Watch it above, or press Save as one file.');
+  }catch(e){ say('Loading stopped ('+e.message+'). Check the internet connection and press Load the film again.'); $('load').disabled=false }
+};
+$('save').onclick=async()=>{
+  $('save').disabled=true;
+  const d=await window.claude?.use?.('downloads');
+  if(!d){ say('Saving does not work in this app. Open this page in a normal browser on claude.ai and try again.'); $('save').disabled=false; return }
+  try{ await d.save({filename:film.name,data:blob}); say('Saved as '+film.name+'. This is the file for YouTube.') }
+  catch(e){ say(e.code==='declined'?'Not saved. Press Save as one file when you want it.':e.code==='too_large'?'The file is too big for this app. Open this page in a normal browser on a computer.':'Saving did not work ('+(e.code||e.message)+'). Open this page in a normal browser on a computer and try again.') }
+  $('save').disabled=false;
+};
+film=await (await fetch('film.json')).json();
+$('about').textContent=film.about+' '+film.length+', 1920 × 1080, '+mb(film.size)+'.';
+$('load').disabled=false;
+</script></body></html>
