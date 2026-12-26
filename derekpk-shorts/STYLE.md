@@ -207,3 +207,4 @@ Seen by a viewer (Gemini): David's hair and shading shift between running from t
 - Giant animals must be recognised at once: face towards the camera, eyes wide open and following something, real markings, no thick hair over the face. Look at the bare model first; a good face may be hidden under added hair.
 - Models with a self-lit surface (glTF 'unlit') look like cardboard cut-outs: kit.lit() gives them a real one. Animals need fur, dark shiny eyes without cartoon whites, and proper harness when they pull something.
 - Backgrounds count too: no smooth clay-like mountains. Ridges and gullies in the shape, layered rock, snow on ledges and in gullies, more haze with distance.
+- If carved or painted details look blurred on one side of an object, it is usually sky reflection, not blur: lower the shine (Specular IOR Level) of wood, cloth and fur.
