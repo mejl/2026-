@@ -23,7 +23,7 @@ class Sea:
         for q in s.T[:2]: h+=float(s.sample(s.tile(q,t)[:3]+[],q,x,y)[0][0])*s.k
         return s.level+h+(float(s.extra(x,y,t)[0][0]) if s.extra else 0)
     def update(s,t,cut,cam,co):
-        d=co.matrix_world.to_3x3()@V((0,0,-1)); H=max(1.,cam.z-s.level); down=d.z<-.62; half=pi if down else math.atan(18*16/9/co.data.lens)+rad(14); az=math.atan2(d.y,d.x); na=int(2*half/rad(.27 if not down else .5)); r0=max(.6,H*.25 if not down else .5); nr=430; r=np.concatenate([r0*np.exp(np.linspace(0,math.log(9000/r0),nr))]); A_=az+np.linspace(-half,half,na); x=(cam.x+r[:,None]*np.cos(A_)).ravel(); y=(cam.y+r[:,None]*np.sin(A_)).ravel(); sp=np.repeat(np.maximum(np.gradient(r),r*2*half/na),na); z=np.zeros_like(x); X_=x.copy(); Y_=y.copy(); comp=np.zeros_like(x)
+        d=co.matrix_world.to_3x3()@V((0,0,-1)); H=max(1.,cam.z-s.level); down=d.z<-.62; v_=18/co.data.lens; w_=v_*16/9; q_=math.sqrt(max(0.,1-d.z*d.z))-max(0.,-d.z)*v_; cr_=math.atan2(w_,q_) if q_>.04 else pi; half=pi if down or cr_>rad(100) else max(math.atan(w_)+rad(14),cr_+rad(9)); az=math.atan2(d.y,d.x); na=int(2*half/rad(.27 if not down else .5)); r0=max(.6,H*.25 if not down else .5); nr=430; r=np.concatenate([r0*np.exp(np.linspace(0,math.log(9000/r0),nr))]); A_=az+np.linspace(-half,half,na); x=(cam.x+r[:,None]*np.cos(A_)).ravel(); y=(cam.y+r[:,None]*np.sin(A_)).ravel(); sp=np.repeat(np.maximum(np.gradient(r),r*2*half/na),na); z=np.zeros_like(x); X_=x.copy(); Y_=y.copy(); comp=np.zeros_like(x)
         for q in s.T:
             w=np.clip(1.6-sp*4/q['lo'],0,1); m=w>0
             if not m.any(): continue

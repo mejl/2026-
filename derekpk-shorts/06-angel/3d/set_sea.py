@@ -30,13 +30,13 @@ def ridge(x,y,t):
     """giant waves: (height, foam, forward)"""
     dz=np.zeros_like(x); fo=np.zeros_like(x); dx=np.zeros_like(x); dy=np.zeros_like(x)
     global RG; RG=None
-    def add(u,v,A,w,side,ax,big=False):
+    def add(u,v,A,w,side,ax,big=False,web=False):
         """u = distance in front of the crest, v = along it"""
         nonlocal dz,fo,dx,dy
-        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-(.80 if big else .90+.05*np.sin(v*.9+t*2)))/(.18 if big else .09),0,1); fo=np.maximum(fo,c*(.50+.22*np.sin(v*.13+u*.4))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
-        if big: global RG; q=np.clip(g*n_,0,1.1); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,q,2.-q)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
-    if 129.5<t<137.5: a=cl(min((t-130.2)/1.2,(136.8-t)/1.5)); xs,ys=ship(t); add(-(y-ys)+2,x-xs,9.0*a,24.,55.,(0,-1)) if a>0 else None
-    if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-22),15.5*a,22.,18.,(0,-1)) if a>0 else None
+        g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-(.80 if big else .90+.05*np.sin(v*.9+t*2)))/(.18 if big else .09),0,1); fo=np.maximum(fo,c*((.50+.22*np.sin(v*.13+u*.4)) if big else (.30+.20*np.sin(v*1.1+u*.8+2*np.sin(v*.37+t))*np.sin(u*1.7+v*.5)))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
+        if big or web: global RG; q=np.clip(g*n_,0,1.1); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,q,2.-q)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
+    if 129.5<t<137.5: a=cl(min((t-130.2)/1.2,(136.8-t)/1.5)); xs,ys=ship(t); add(-(y-ys)+2,x-xs,9.0*a,24.,55.,(0,-1),web=True) if a>0 else None
+    if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-22),15.5*a,22.,18.,(0,-1),web=True) if a>0 else None
     if t>143.: a=amp(t); xw=wave(t); add(x-xw,y,36.*a,30.,210.,(1,0),True) if a>0 else None
     return dz,fo,dx,dy,RG
 wave=lambda t:END_-14-max(0,WAV-t)*27.
@@ -66,10 +66,16 @@ def subpaint(h):
                 bw=N.new('ShaderNodeRGBToBW'); L.new(src,bw.inputs[0]); r2=N.new('ShaderNodeMapRange'); L.new(bw.outputs[0],r2.inputs[0]); r2.inputs[1].default_value=.0; r2.inputs[2].default_value=.10; r2.inputs[3].default_value=.35; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; L.new(k_,mu.inputs[0]); L.new(r2.outputs[0],mu.inputs[1]); k_=mu.outputs[0]
             L.new(k_,mx.inputs['Factor']); L.new(mx.outputs[2],p.inputs['Base Color']); p.inputs['Metallic'].default_value=0; [L.remove(l_) for l_ in list(L) if l_.to_node==p and l_.to_socket.name in ('Metallic','Roughness')]; p.inputs['Roughness'].default_value=.30; p.inputs['Coat Weight'].default_value=.6
     bpy.context.view_layer.update(); I=h.matrix_world.inverted(); W=np.concatenate([np.array([tuple(I@(o.matrix_world@v.co)) for v in o.data.vertices]) for o in parts(h) if len(o.data.vertices)>500]); br=mat('subring',(.30,.20,.07),.3,.9); gl=mat('subglass',(.02,.03,.035),.04,0.,Emission_Color=(1,.62,.25,1),Emission_Strength=.9); st=mat('substripe',(.30,.015,.012),.35); L_=W[:,0].max()-W[:,0].min(); xm=(W[:,0].max()+W[:,0].min())/2
+    from mathutils.bvhtree import BVHTree
+    pv=[]; pf=[]
+    for o in parts(h):
+        M_=I@o.matrix_world; k_=len(pv); pv+=[M_@v.co for v in o.data.vertices]; pf+=[tuple(k_+i for i in q.vertices) for q in o.data.polygons]
+    tr=BVHTree.FromPolygons(pv,pf); side=lambda x,z,s:(lambda q:None if q is None else q.y)(tr.ray_cast(V((x,s*12,z)),V((0,-s,0)))[0]); zc=max(np.arange(-6.5,3.,.2),key=lambda z:sum((side(xm+dx,float(z),1) or 0.) for dx in (-7,-3,2,6))); print('SUB hull middle',round(float(zc),2)); zw=float(zc)+.7
     for s in (1,-1):
         for i in range(8):
-            x=xm+L_*(-.27+.085*i); m=(abs(W[:,0]-x)<.8)&(abs(W[:,2]-.55)<.5); y=float((W[m,1]*s).max())*s if m.sum()>2 else s*2.9
-            bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,.55),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,.55),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
+            x=xm+L_*(-.27+.085*i); y=side(x,zw,s)
+            if y is None: continue
+            bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,zw),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,zw),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
     reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
@@ -112,8 +118,8 @@ def build():
     for o in L: link(o); o.parent=h; o.matrix_local=Matrix.Rotation(DTURN,4,'Z')@Matrix.Scale(k,4)@Matrix.Translation((0,0,-float(PQ[:,2].min())))
     ey=mat('duckeye',(.006,.006,.008),.04); ew=mat('duckwhite',(.80,.80,.78),.25)
     for s in (1,-1):
-        n_=V((s*.74,-.62,.30)).normalized(); c_=V((0,-.025,.213))*k
-        for r_,d_,m_ in ((.0215,.0690,ew),(.0150,.0745,ey)): bpy.ops.mesh.primitive_uv_sphere_add(radius=r_*k,segments=32,ring_count=20); q=bpy.context.object; q.data.materials.append(m_); q.data.shade_smooth(); q.parent=h; q.matrix_local=Matrix.Rotation(DTURN,4,'Z')@Matrix.Translation(c_+n_*d_*k)@n_.to_track_quat('Z','Y').to_matrix().to_4x4()@Matrix.Diagonal((1,1.12,.42,1)); L.append(q)
+        n_=V((s*.60,-.72,.33)).normalized(); c_=V((0,-.025,.213))*k
+        for r_,d_,m_ in ((.0225,.0690,ew),(.0155,.0750,ey)): bpy.ops.mesh.primitive_uv_sphere_add(radius=r_*k,segments=32,ring_count=20); q=bpy.context.object; q.data.materials.append(m_); q.data.shade_smooth(); q.parent=h; q.matrix_local=Matrix.Rotation(DTURN,4,'Z')@Matrix.Translation(c_+n_*d_*k)@n_.to_track_quat('Z','Y').to_matrix().to_4x4()@Matrix.Diagonal((1,1.12,.42,1)); L.append(q)
     O['duck']=h
     ball=mat('iron',(.02,.02,.022),.5,.6); O['balls']=[cyl('ball',.01,.01,(0,0,0),ball) for _ in range(8)]
     for o in O['balls']: bpy.ops.mesh.primitive_uv_sphere_add(radius=.21,segments=20,ring_count=12); q=bpy.context.object; me=q.data; me.materials.append(ball); me.shade_smooth(); bpy.data.objects.remove(q); o.data=me
@@ -159,7 +165,7 @@ def foam(t,cut,cam,co):
         if 0<q<6: W.foams.append((n*SEG+6,0,4+7*(1-math.exp(-q)),1-q/6))
     for T,at,h,r_,dr,c in O['ev']:
         q=t-T
-        if 0<q<7 and at[2]<-8: W.foams.append((at[0]+dr[0]*.4*min(q,1),at[1],r_*(1.1+2.0*(1-math.exp(-q))),1-q/7))
+        if 0<q<7 and at[2]<-8: W.foams.append((at[0]+dr[0]*.4*min(q,1),at[1],r_*(1.1+2.0*(1-math.exp(-q))),(1-q/7)*(.50 if at[1]==-22 else .85)))
     for x in TOW:
         for q in (1,-1): W.foams.append((x,q*8.4,3.6,.75))
     sx,sy=ship(t); [W.foams.append((sx,sy+d,5.5,.8)) for d in (-14,-6,3,12)] if 130<t<137 else None
