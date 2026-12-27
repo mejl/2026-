@@ -252,8 +252,8 @@ CUTS=[
  Shot(78.10,80.75,lambda t,f:dict(p=at(t,keys(t,(78.1,(-14.5,4.6,8.6)),(80.75,(-7.0,2.5,2.4)))),to=at(t,keys(t,(78.1,(10,1.0,1.8)),(80.75,(8,.7,1.5)))),lens=24,f=5.6,focus=keys(t,(78.1,16.),(80.75,7.5)),hand=.45,shake=.7*hit(t,*[hb(n) for n in range(ICE0,ICE1)])),norex=1),
  # inside: he sings. In the back window something big comes closer
  Shot(80.75,83.35,lambda t,f:dict(p=car.at((.60,.11,1.215)),to=car.at((-.45,.25,1.17)),lens=33,f=11.,focus=1.0,hand=.25,shake=.8*thud(t)),front=1,inside=1,gap=((80.75,27.),(82.0,17.),(83.35,12.8)),cy=-.42),
- # low behind the car: two enormous feet
- Shot(83.35,85.95,lambda t,f:dict(p=at(t,keys(t,(83.35,(-11.5,-4.6,.42)),(85.95,(-9.2,-5.4,.80)))),to=at(t,keys(t,(83.35,(-6.5,.2,1.0)),(84.1,(-7.6,.3,1.4)),(85.1,(-7.6,.4,2.9)),(85.95,(-6.4,.4,2.8)))),lens=keys(t,(83.35,24.),(84.2,20.),(85.95,20.)),f=8,focus=6.,hand=.5,shake=1.4*thud(t))),
+ # low behind the car: two enormous feet. The camera runs between the road and the lamps (7 m out it drove through the Christmas trees: black pictures)
+ Shot(83.35,85.95,lambda t,f:dict(p=at(t,keys(t,(83.35,(-11.5,-3.3,.42)),(85.95,(-9.2,-3.5,.80)))),to=at(t,keys(t,(83.35,(-6.5,.2,1.0)),(84.1,(-7.6,.3,1.4)),(85.1,(-7.6,.4,2.9)),(85.95,(-6.4,.4,2.8)))),lens=keys(t,(83.35,24.),(84.2,19.),(85.95,19.)),f=8,focus=6.,hand=.5,shake=1.4*thud(t))),
  # from the front: it stands over him and roars, the lights swing
  Shot(85.95,89.75,lambda t,f:dict(p=at(t,keys(t,(85.95,(7.6,2.6,.50)),(89.75,(5.0,2.0,.60)))),to=at(t,keys(t,(85.95,(-2,.5,2.2)),(89.75,(-3,.5,2.5)))),lens=26,f=6.3,focus=8.,hand=.5,shake=.9*thud(t))),
  # from the pavement: the jaws snap one centimetre behind the car
