@@ -178,15 +178,15 @@ class Angel(Man):
             vb=(b-s.wl[1][i])/dt if ok else 0.; va=(a-s.wl[2][i])/dt if ok else 0.; oo=cl(op+.05*op*math.sin(t*2.1+i)); fx=max(-1.1,min(1.1,.10*vb+.10*va+.10*nz(t,170+i,2.2))); g_=.55+.25*nz(t,176+i,.8)          # the tips stay behind when he flaps, and the wind is always in the feathers
             for n,v_ in (('half',1-abs(2*oo-1)),('open',max(0,2*oo-1)),('flex',fx),('r1',g_*math.sin(t*11.3+i*1.7)),('r2',g_*math.sin(t*7.9+i*2.3+1))): kb=s.wk[i][n]; kb.value=v_; kb.keyframe_insert('value',frame=F[0])
         s.wl=(t,[wing[1]+flick[i] for i in (0,1)],[wing[0]]*2)
-        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; u=(Dh@V((0,0,1))).normalized(); k_=.55*sm((u.z+.5)/.8); n=(u*(1-k_)+V((0,0,1))*k_).normalized(); hp=h+Dh@V((.012,0,.10))+n*(.240+.010*math.sin(t*3)); need=(s.sp-s.hb).x+.215-(D.transposed()@(hp-H)).x          # the ring floats a hand's breadth over the crown and stays nearly level when he bends his head; raised wings stand right behind his head: it keeps in front of them
+        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; u=(Dh@V((0,0,1))).normalized(); k_=.55*sm((u.z+.5)/.8); n=(u*(1-k_)+V((0,0,1))*k_).normalized(); hp=h+Dh@V((.012,0,.10))+n*(.254+.010*math.sin(t*3)); need=(s.sp-s.hb).x+.215-(D.transposed()@(hp-H)).x          # the ring floats a hand's breadth over the crown and stays nearly level when he bends his head; raised wings stand right behind his head: it keeps in front of them
         if need>0: hp=hp+D@V((min(need,.15)*sm((-min(wing[1]+flick[0],wing[1]+flick[1])-.15)/.45),0,0))
         place(s.halo,hp,n.to_track_quat('Z','Y').to_matrix()@rx(.10+halo[0]*.5)@ry(-.06+halo[1]*.5)@rz(t))
 
 ROOF=1.47
 def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.):
     """the angel lies flat on the roof, holds on to its front edge; look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
-    s_=.03*math.sin(t*2*pi*.9)*tired; R0=ry(pi/2-.075-.06*up+s_*.3)@rz(0); fx=-1.28-.10*slip; p=V((fx,.10*math.sin(t*1.3)*wind*.4,ROOF+.045)); w=lambda x,y,z:R0.transposed()@(V((x,y,z))-p)
-    h=lambda q:(w(.44-.02*slip,q*.50,ROOF+.035),R0.transposed()@V((.93,q*.12,-.35)),R0.transposed()@V((-.25,0,-1)),R0.transposed()@V((-.3,q*1.,.45)))
+    s_=.03*math.sin(t*2*pi*.9)*tired; R0=ry(pi/2-.135-.06*up+s_*.3)@rz(0); fx=-1.44-.10*slip; p=V((fx,.10*math.sin(t*1.3)*wind*.4,ROOF-.02)); w=lambda x,y,z:R0.transposed()@(V((x,y,z))-p)
+    h=lambda q:(w(.155-.02*slip,q*.50,ROOF+.012),R0.transposed()@V((.95,q*.10,-.30)),R0.transposed()@V((-.28,0,-1)),R0.transposed()@V((-.3,q*1.,.45)))          # wrists on the roof (measured), the fingers reach over the edge of the windscreen
     L,Rr=h(1),h(-1); sh=lambda q:(V((-.02+.10*max(0,math.sin(t*7.3+q*2))*wind,q*(.16+.03*math.sin(t*5.1+q)),.10+.02*math.sin(t*6+q))),V((.6,q*.3,.2)),.9)
     if one>0: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
     fl=.16*wind; rot={'Spine':ry(-.13-.26*up),'Spine1':ry(-.16-.26*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.13-.14*up),'Neck':ry(-.34+.05*s_*8)@rx(-look*.2),'Head':ry(-.52+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}
