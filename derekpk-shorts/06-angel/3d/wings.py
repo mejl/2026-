@@ -39,8 +39,7 @@ def shape(L,k=0.,flex=0.,ruf=None,amt=0.,seed=4,sweep=1.):
         if big: n+=.0025*((j%2)*2-1)
         n-=sweep*(.10*np.clip(dist,0,2)**1.35+(.05*V_**3*l if big else 0)); r=np.clip(dist-.05,0,2)+.55*max(0,s-.4); n-=flex*.30*r**1.7
         T=_lead(min(1,s+.01),k)-_lead(max(0,s-.01),k); T=T/np.linalg.norm(T); sl=float(np.clip(T@d/max(.30,abs(T@o))*np.sign(T@o),-2.2,2.2)); ds=dist+X*sl*(1-V_)**1.3                     # the roots follow the slope of the front edge, otherwise their corners stick out like spikes
-        du=d[0]*ds+o[0]*X; dz=d[1]*ds+o[1]*X
-        N_=d-(d@T)*T; N_=N_/np.linalg.norm(N_); e_=np.minimum(du*N_[0]+dz*N_[1]-.0015-.9*(du*T[0]+dz*T[1])**2,0); du=du-e_*N_[0]; dz=dz-e_*N_[1]          # no corner of a feather stands out over the front edge (a row of thorns)
+        du=d[0]*ds+o[0]*X; dz=d[1]*ds+o[1]*X; N_=d-(d@T)*T; N_=N_/np.linalg.norm(N_); e_=np.minimum(du*N_[0]+dz*N_[1]-.0015,0)*(V_<(.40 if sd else .12)); du=du-e_*N_[0]; dz=dz-e_*N_[1]          # no root corner stands out over the front edge (it was a row of thorns). Only the roots: the long feathers must stay as they are
         u=b[0]+du; z=b[1]+dz; out.append(np.stack((n,-u,z),-1).reshape(-1,3))
     return np.concatenate(out)
 def faces(L):

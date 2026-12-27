@@ -173,10 +173,12 @@ def pathy(t):
     k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return -k*1.45*math.cos((t-MET[0][0])/HB*pi/2)
 TUP={}
 def tup(t):
-    """in the memory the truck lies on his hands: so much higher (or lower) than in the first film"""
-    k=round(t,4)
-    if k not in TUP: z=O['U'].soft(lambda q:tpose(q,1.05),t,lambda q:X(q)-.13,lambda q:LANE+.05,w=.11,r=.42); TUP[k]=1.05-((z or ROOF+3.4)-ROOF-2.07)
-    return TUP[k]
+    """in the memory the truck lies on his hands: so much higher (or lower) than in the first film. Smooth: gaps between cab, ladders and logs do not make it jump"""
+    if not TUP:
+        q=np.arange(TM-.45,TM+.55,.01); z=[]
+        for u in q: v=[O['U'].low(*tpose(u,1.05),X(u)-.13,LANE+.05+.30*s_,.16) for s_ in (1,0,-1)]; v=[x for x in v if x is not None]; z.append(min(v) if v else 99.)
+        z=np.array(z); m=np.array([z[max(0,k-5):k+6].min() for k in range(len(z))]); m[m>90]=np.interp(q[m>90],q[m<90],m[m<90]); g=np.exp(-(np.arange(-12,13)/4.)**2/2); g/=g.sum(); TUP['t']=q; TUP['u']=1.05-(np.convolve(np.pad(m,12,mode='edge'),g,'valid')-ROOF-2.09)
+    return float(np.interp(t,TUP['t'],TUP['u']))
 def tpose(t,up=0.):
     q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); return V((X(TM)-20*q,y,z+up))-R@V((0,0,2.62)),R
 def truck(t,cam,up=0.):
@@ -186,7 +188,7 @@ def truck(t,cam,up=0.):
         # logs fall out and hop towards him, one on every beat, always just over the roof or just beside it
         T=TM+.9+j*.263; d=t-T; hop=3.05 if j%2==0 else .9; yy=(LANE+(r1-.5)*.8) if j%2==0 else (LANE+(3.8 if j%4==1 else -3.7)); per=.62+.1*r2; ph=((d/per)+.5)%1; zz=a+hop*4*ph*(1-ph)*(1 if abs(d)<per/2 else .45); x=X(T)+(-7.5)*d; b_=math.exp(-((x-cam[0])/2.6)**2)*cl(2.5-abs(yy-cam[1])*.3); zz+=b_*max(0,cam[2]+1.75-zz); on=t>TM-.05 and d<3; k=cl((t-TM)/.5); place(l,(x,yy,lp(5.6,zz,k)) if on else (0,0,-9),rz((r2-.5)*.9+d*1.3*(r3-.5))@rx((r3-.5)*.5)@ry(-d*7))
     O['tsnow'].set(q+.9,cam,spray((X(TM)+17,-1.5,0),v=5,up=2.4,size=(.5,2.3),life=1.5,drift=(-9,0,0))) if q<.8 else O['tsnow'].set(q-.86,cam,spray((X(TM)-17,-1.2,0),v=7,up=3.0,size=(.6,2.8),life=1.8,drift=(-9,0,0)))
-JUP=.57                                     # in the memory there is just room for him under the belly
+JUP=.45                                     # in the memory there is just room for him under the belly
 def jpose(t,up=0.):
     q=t-PL; x=X(t)+keys(t,(PL-4.2,-150.),(PL-1.6,-30.),(PL,-1.5),(PL+1.5,17.),(PL+4,95.)); z=keys(t,(PL-4.2,40.),(PL-1.5,8.9),(PL-.6,7.52),(PL+.7,7.50),(PL+1.5,7.42),(PL+3,7.40))+up; return V((x,LANE+.25*math.sin(t*1.3)+NOSE*(1-e(t,PL-.62,PL+.10)),z)),ry(-.055*(1-e(t,PL-1.4,PL-.2))*1.6-.02*math.sin(t*3))@rx(.035*math.sin(t*2.1)+.02*nz(t,70,3))
 def jet(t,cam,c,up=0.):
@@ -231,8 +233,9 @@ def mpos(t):
 def angel(t,c,ft):
     r=c.k.get('rep')
     if not ang: return
-    if r=='truck': u_=tup(t); hz=[O['U'].soft(lambda q:tpose(q,u_),t,lambda q:X(q)-.13,lambda q:LANE+.05+.30*s_,w=.03,none=ROOF+2.05)-ROOF for s_ in (1,-1)]; hold(ang,ft,car,at=(-.25,.05),load=1.0,hs=hz,wing=(.05,-.35+.24*math.sin(ft*9),.72+.2*math.sin(ft*9-.3)))
-    elif r=='jet': press(ang,ft,car,x=.55,k=.95,low=lambda n,s_:O['UJ'].soft(lambda q:jpose(q,JUP),t,lambda q:X(q)+(-.38 if n=='foot' else -.87),lambda q:LANE+s_*(.17 if n=='foot' else .34),w=.03,r=.09,none=ROOF+.80))
+    if r=='truck': u_=tup(t); hz=[O['U'].soft(lambda q:tpose(q,u_),t,lambda q:X(q)-.13,lambda q:LANE+.05+.30*s_,w=.03,none=ROOF+2.05)-ROOF for s_ in (1,-1)]; hz=[min(q,2.13) for q in hz]; hold(ang,ft,car,at=(-.25,.05),load=1.0,hs=hz,wing=(.05,-.35+.24*math.sin(ft*9),.72+.2*math.sin(ft*9-.3)))
+    elif r=='jet':                          # rays straight up from his hands and feet to the moving metal: palms and soles lie on it
+        q_=[('hand',1),('hand',-1),('foot',1),('foot',-1)]; h_=touch.skinray(parts(O['jet']),[(X(t)+(-.38 if n=='foot' else -.87),LANE+s_*(.17 if n=='foot' else .34),ROOF+.12) for n,s_ in q_],(0,0,1),.06); z_={k:(x[0].z if x else ROOF+.85) for k,x in zip(q_,h_)}; press(ang,ft,car,x=.55,k=.95,low=lambda n,s_:z_[(n,s_)])
     elif r=='met':
         a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); p=pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m))); u=(-a_[2]).lerp(-b_[2],m); yw=lp(math.atan2(-a_[2].y,-a_[2].x),math.atan2(-b_[2].y,-b_[2].x)-(0 if True else 0),m); k=max(math.exp(-((t-a_[0]+.005)/.05)**2),math.exp(-((t-b_[0]+.005)/.05)**2)); R=rz(yw)@ry(-.45); shield(ang,ft,p-R@V((0,0,1.25)),R,k=k,flap=7)
 def cars(t,c,ft):
@@ -278,9 +281,9 @@ CUTS=[
  # inside: he prays again. A cow looks in through the side window
  Shot(88.30,92.50,lambda t,f:dict(p=car.at(keys(t,(88.3,(.61,.06,1.17)),(92.5,(.55,.04,1.13)))),to=car.at((-.26,.10,1.135)),lens=26,f=5.6,focus=.80,hand=.25,shake=.25),front=1,inside=1,cowin=1,cy=-.34,bow=.45,look=dict(exposure=-.30),pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
 # ---- the same moments again, much later in the film: now we see who did it
- Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(3.0,1.7,.5)),(162.3,(2.5,2.2,1.1))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=.1)),
+ Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(3.0,1.7,.5)),(162.3,(2.5,2.2,1.1))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=-.06)),
  Memory(166.36,168.22,TM-.27,TM+.29,lambda t,f:dict(p=at(t,keys(f,(166.36,(3.0,-1.9,1.75)),(168.22,(2.2,-2.4,1.95)))),to=at(t,(-.2,.05,2.85)),lens=22,f=8,focus=3.5,hand=.3,shake=.3),'truck',look=dict(exposure=.1)),
- Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(1.5,-2.5,1.66)),(169.92,(.5,-2.2,1.86)))),to=at(t,keys(f,(168.22,(.0,.0,2.0)),(169.92,(-.35,.0,1.98)))),lens=keys(f,(168.22,24.),(169.92,29.)),f=8,focus=2.5,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
+ Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(1.55,-2.75,1.34)),(169.92,(.55,-2.50,1.38)))),to=at(t,keys(f,(168.22,(.0,.0,1.86)),(169.92,(-.35,.0,1.80)))),lens=keys(f,(168.22,24.),(169.92,29.)),f=8,focus=2.5,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
 ]
 TIME=fit(38.84,53.3,78.10,92.5,[TT]+[m[0] for m in MET]+[83.02])
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'),TIME)
