@@ -26,7 +26,10 @@ def falls():
     return f
 def carz(x):
     """how high the car is: over the hole he bounces over the back of the whale"""
-    return keys(x,(684.,0.),(695.,-1.0),(701.,-.55),(706.5,.35),(712.,.75),(720.5,0.),(724.,0.)) if 684<x<724 else 0.
+    return keys(x,(684.,0.),(687.,-.10),(690.,-.36),(692.5,-.60),(693.8,-.66),(694.8,-.42),(695.5,-.14),(696.3,.07),(697.,.18),(697.8,.21),(698.5,.13),(699.3,.02),(700.5,-.05),(701.4,-.08),(702.2,-.10),(703.6,-.09),(704.4,-.02),(705.3,.07),(706.5,.22),(708.,.38),(710.,.52),(712.4,.56),(716.,.40),(718.4,.20),(720.5,0.),(724.,0.)) if 684<x<724 else 0.
+def slope(x):
+    """how far the nose points up (measured on the back of the whale: the wheels stay on the skin)"""
+    return keys(x,(684.,0.),(688.,-.05),(692.,-.10),(694.,-.07),(695.5,-.04),(696.3,.02),(697.,.11),(697.8,.17),(698.5,.17),(699.3,.13),(700.,.09),(700.7,.10),(701.4,.13),(702.2,.17),(702.9,.20),(703.6,.24),(704.4,.23),(705.3,.19),(706.5,.16),(709.,.10),(712.5,0.),(717.,-.07),(720.5,-.09),(722.,0.),(724.,0.)) if 684<x<724 else 0.
 def ridge(x,y,t):
     """giant waves: (height, foam, forward)"""
     dz=np.zeros_like(x); fo=np.zeros_like(x); dx=np.zeros_like(x); dy=np.zeros_like(x)
@@ -44,6 +47,10 @@ wave=lambda t:min(END_-14,END_-14-max(0,WAV-t)*27.,X(t)-5.4-20.5*amp(t))        
 amp=lambda t:cl((t-143.2)/2.6)*(1-.8*sm((t-WAV-.05)/1.5))
 lip=lambda t:wave(t)+20.5*amp(t)                 # the crest curls forward: here is its edge
 rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave is
+def face(z,t):
+    """x of the front side of the last wave at height z: what bursts out of it stands there"""
+    b_=suck(t); t=WT(t); A=max(.01,36*amp(t)); g=cl((z-LEVEL)/A,.02,1.); return -b_+wave(t)+16.5*math.sqrt(-math.log(g))+A*.58*cl((g-.45)/.55)
+sink=lambda t:40.*max(0,t-WAV-.05)**2; suck=lambda t:7.*max(0,t-WAV)+40.*max(0,t-WAV)**2; WT=lambda t:min(t,WAV)                # when the wave breaks at the end of the bridge it takes the monsters down with it
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
 def canvas(h):
     """the sails: old cloth with seams, dirt and folds, a little light comes through; the hull is wet dark wood instead of a black hole"""
@@ -106,7 +113,7 @@ def build():
             for i in range(n): a,c=p.lerp(q,i/n),p.lerp(q,(i+1)/n); w=[b.verts.new(a),b.verts.new(c),b.verts.new(a.lerp(c,rj.uniform(.1,.9))+V((rj.uniform(-.22,.22),rj.uniform(-.22,.22),-side*rj.uniform(.15,1.0))))]; b.faces.new(w)
         d=bpy.data.meshes.new('half'); b.to_mesh(d); b.free(); d.materials.append(B.st); d.materials.append(B.st); return d
     top,low=half(1),half(-1); top.transform(Matrix.Translation((0,0,-CUTZ))); [setattr(c,'location',(0,c.location.y,52.8-CUTZ)) for c in o.children]; o.data=top; q=link(bpy.data.objects.new('stump',low)); q.location=(585,0,0); O['tower']=o
-    O['shark']=Shark(.62); O['whale']=load('d24d1902',scale=.0195,turn=pi/2,ground=False); play(O['whale'],speed=1.6)
+    O['shark']=Shark(.62); O['whale']=load('d24d1902',scale=.0195,turn=pi/2,ground=False); play(O['whale'],speed=1.6,offset=48)
     for m in [s.material for p in parts(O['whale']) for s in p.material_slots]: bsdf(m).inputs['Roughness'].default_value=.2; bsdf(m).inputs['Specular IOR Level'].default_value=.7
     O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['sub']=load('abd6a2cd',scale=.0078,turn=-pi/2,ground=False); canvas(O['ship']); subpaint(O['sub'])
     # tentacles: the movement of the model, each at another place in it
@@ -144,16 +151,17 @@ def drops(t,cam):
     H_=[h for h in B.hits() if 0<=t-h[1]<3.4]
     for i,c in enumerate(O['pc']):
         m=[h for h in H_ if h[0]%9==i]
-        if m: n,T=m[-1]; c.set(t-T,cam,column((n*SEG+6,0,LEVEL),12,5.5,2.6))
+        if m: n,T=m[-1]; c.set(t-T,cam,column((n*SEG+6,9. if abs(t-WA)<2.4 else 0,LEVEL),12,5.5,2.6))
         else: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0))
-    for T,at,h,r_,dr,c in O['ev']: q=t-T; c.set(q if 0<=q<3.6 else -1,cam,column(at,h,r_,3.0,(dr[0]*.5,dr[1]*.5,0)) if 0<=q<3.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+    for T,at,h,r_,dr,c in O['ev']: q=t-T; c.set(q if 0<=q<3.6 else -1,cam,column((at[0],at[1]+(8.5 if abs(T-WA)<2. else 0),at[2]),h,r_,3.0,(dr[0]*.5,dr[1]*.5,0))          # (behind the whale: the soft cards cut through it with a hard edge)
+        if 0<=q<3.6 else (lambda i,q,s:((0,0,-300),.1,0)))
 def wsplash(t,cam):
     """white water round everything that sticks out of the last wave"""
-    on=WAV-3<t<WAV+.4; a=amp(t)
+    on=WAV-3<t<WAV+1.; a=max(amp(t),.5) if t>WAV else amp(t)
     for j,c in enumerate(O['ws']):
         p=O['wsp'].get(j)
-        if not on or not p or j==5: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0)); continue
-        r=(3.2,5.5,6.5,2.6,2.6,2.6,2.6)[j]
+        if not on or not p: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0)); continue
+        r=(3.6,6.,7.,3.,3.,7.,2.6)[j]
         def fn(i,q,s): k=(t*(1.3+.7*s[0])+s[1])%1; b=s[2]*6.283; return (p[0]+abs(math.cos(b))*r*(.35+.8*k)+2,p[1]+math.sin(b)*r*(.5+.8*k),p[2]-1.2+(3.4+3*s[3])*k*(1.35-k)*2),(.9+1.9*k)*(.7+.6*s[4 if len(s)>4 else 0])*r*.30,.95*math.sin(pi*min(1,k*1.05))*cl(a*2)
         c.set(1,cam,fn)
 def mist(t,cam):
@@ -179,7 +187,7 @@ def animals(t,cam,c):
     # megalodon: over the car, from right to left; later under the hole
     if 121<t<127:
         q=t-SHK; vz=-2*4.9*.84*q; p=(X(t)-6.0+.8*q+2.2*max(0,-q-.2),q*9.0+LANE*.5,8.2-4.9*.84*q*q); bite=max(0,1-abs(q+.75)/.62)*1.15 if q<-.05 else max(0,1-abs(q-.42)/.33); sh.set(t,p,rz(math.atan2(9.,SP+.8-1.4*0))@ry(-math.atan2(vz,24)*.95)@rx(.30*math.sin(q*1.4)),jaw=cl(bite),sw=.30,sp=9,bend=-.22*cl(1-abs(q)/1.6)); show(sh.h,True)
-    elif t>WAV-3: p=(lip(t)+4,15-9*(t-WAV+1.5),rid(t)+2.2+2.6*math.sin(t*2.6)); O['wsp'][0]=(p[0]-2,p[1]+3,rid(t)-.5); sh.set(t,p,rz(-.62+.2*math.sin(t*1.9))@ry(-.42-.30*math.cos(t*2.6))@rx(.30),jaw=.55+.45*math.sin(t*7),sw=.42,sp=9,bend=.25*math.sin(t*2.6)); show(sh.h,t<WAV+.35)
+    elif t>WAV-3: q=t-WAV; z=rid(WT(t))-13.5+2.2*math.sin(t*2.6); y=9.5-2.*q; x=face(z,t); z-=sink(t); O['wsp'][0]=(x,y,z-1.2); sh.set(t,(x+4.2+1.2*math.sin(t*2.6),y,z),rz(-.30+.12*math.sin(t*1.9))@ry(.22-.22*math.cos(t*2.6))@rx(.16*math.sin(t*1.3)),jaw=.62+.38*math.sin(t*7),sw=.42,sp=9,bend=.20*math.sin(t*2.6)); show(sh.h,t<WAV+1.1)
     else: place(sh.h,(0,0,-60)); show(sh.h,False)
     # whale: looks through his window, falls on the bridge behind him, and is the bridge in the end
     on=True
@@ -188,14 +196,14 @@ def animals(t,cam,c):
         q=WHI-t; xi=X(WHI)-13
         if q>0: v=12.9-9.81*q; place(wh,(xi-q*13,q*8.6-1.0,2.6+12.9*q-4.905*q*q),rz(-math.atan2(8.6,13))@ry(lerp_(.17,math.atan2(v,15.6)*.9,sm((q-.04)/.62)))@rx(.35*q-.2),1.)
         else: f=max(0,-q-.12); place(wh,(xi+2.*-q,-1.-2.6*-q,2.6-4.905*f*f),rz(-math.atan2(8.6,13)-.12*-q)@ry(.17+.05*sm(-q/.3)+.10*-q)@rx(-.2+.5*q*-1),1.)
-    elif WA-2.4<t<WA+2.4: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE*.8,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
-    elif t>WAV-3: O['wsp'][1]=(lip(t)+2,-25,rid(t)); place(wh,(lip(t)-1,-25,rid(t)+.6+1.8*math.sin(t*1.5)),rz(.3)@ry(-.50+.14*math.sin(t*1.9))@rx(.2),1.); on=t<WAV+.35
+    elif WA-2.4<t<WA+2.4: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE-1.15,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
+    elif t>WAV-3: z=rid(WT(t))-10.5+1.8*math.sin(t*1.5); x=face(z,t); z-=sink(t); O['wsp'][1]=(x,-24,z-2.); place(wh,(x-1.,-24,z),rz(.26)@ry(-.34+.14*math.sin(t*1.9))@rx(.25),1.); on=t<WAV+1.1
     else: on=False; place(wh,(0,0,-90),rx(0),1.)
     show(wh,on)
 def ships(t,cam,c):
     s=O['ship']; xs,ys=ship(t)
     if 129.8<t<137.4: z=W.z(xs,ys,t); place(s,(xs,ys,z-2.6),rz(-pi/2+.04*math.sin(t))@rx(.10*math.sin(t*1.5))@ry(.13*math.sin(t*1.15+1)),1.); show(s,True)
-    elif t>WAV-3: O['wsp'][2]=(lip(t),34,rid(t)); place(s,(lip(t)-5,34,rid(t)-.6+1.5*math.sin(t*1.3)),rz(.25)@ry(.28+.08*math.sin(t*1.6))@rx(.12*math.sin(t*2)),1.); show(s,t<WAV+.4)
+    elif t>WAV-3: z=rid(WT(t))-5.+1.2*math.sin(t*1.3)-sink(t); xl=lip(WT(t))-suck(t); O['wsp'][2]=(xl+2,24,z); place(s,(xl-1,24,z),rz(-.30)@ry(.70+.08*math.sin(t*1.6))@rx(.14*math.sin(t*2)),1.); show(s,t<WAV+1.1)
     else: place(s,(0,0,-90)); show(s,False)
     for i,T in enumerate(CAN):
         q=t-T; X0,Y0=ship(T); gy=Y0+(-9,-3.5,2,7.5)[(i*3)%4]; gz=1.2; act=0<=q<3; a,b=O['muz'][i]
@@ -206,7 +214,7 @@ def kraken(t,cam,c):
         if i<3:
             T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
         else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=lip(t)-25; z=rid(t)-20; O['wsp'][3+i]=(x+17,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
+        if t>WAV-3 and i<4: on=t<WAV+1.1; y=(-10.5,13.,-34.,36.)[i]; x=lip(WT(t))-suck(t)-(13.5,14.5,12.,13.)[i]; z=LEVEL-1.-sink(t); O['wsp'].update({3+i:(face(z+22,t),y,z+21)} if i!=2 else {}); place(h,(x,y+10.,z),rz(pi+(.10,-.08,.2,-.2)[i]+.06*math.sin(t*1.7+i*2))@ry(.05+.09*math.sin(t*2.3+i*1.7)),1.); show(h,on); continue          # the thick end stays deep in the wave, the arm comes out of its front and beats down beside the car
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
@@ -214,7 +222,7 @@ def heavy(t,cam,c):
     s=O['sub']; q=t-SUB; on=-1.2<q<3.2; k=-26+33*(1-(1-cl((q+.75)/1.55))**2)-7.*max(0,q-.9)**2; a=1.02-.55*max(0,q-.75); place(s,(X(SUB)-15+.62*k+2.*max(0,q),1.2*max(0,q-.6)**2,k) if on else (0,0,-120),rz(.10+.10*q)@ry(-a+.04*math.sin(t*3))@rx(.10*math.sin(t*2.2)),1.); show(s,on)
     # rubber duck: surfs over the bridge, sits down on the road for a moment and slides off
     d=O['duck']; q=t-DUK; on=138.4<t<143.4 or t>WAV-3; 
-    if t>WAV-3: place(d,(lip(t)-1,-4+2*math.sin(t*1.3),rid(t)+1.2+1.2*math.sin(t*2.1)),rz(pi/2-.30+.25*math.sin(t*1.7))@rx(.62+.14*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
+    if t>WAV-3: z=rid(WT(t))-14.5+1.2*math.sin(t*2.1); y=-4.5+2*math.sin(t*1.3); x=face(z,t); z-=sink(t); O['wsp'][5]=(x+3.,y,z+1.6); place(d,(x+2.2,y,z),rz(pi/2-.10+.25*math.sin(t*1.7))@rx(.30+.12*math.sin(t*2.3))@ry(.14*math.sin(t*1.9)),1.); on=t<WAV+1.1
     else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-3.7) if zz is None else max(zz,w-3.7*cl((abs(y)-6)/6)); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
     # the tower
@@ -228,8 +236,8 @@ def heavy(t,cam,c):
         if m: T,n=m[-1]; ch.set(t-T,((n+1)*SEG,0,.1),v=3.5,up=4.2,drift=(3,0,0),floor=-40)
         else: ch.set(-1,(0,0,0))
 def pose(t,c,ft):
-    x=X(t); z=carz(x); pz=(carz(x+1.4)-carz(x-1.4))/2.8; st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
-    thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz*.8+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
+    x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
+    thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); mist(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; hz=belly(O['shark'].h,[car.at((-3.6+.8*q+.12,2.0+q*9.+.30*s_,ROOF+.01+z0)) for s_ in (1,-1)]); hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
