@@ -32,13 +32,16 @@ def shape(L,k=0.,flex=0.,ruf=None,amt=0.,seed=4,sweep=1.):
         tip=np.sqrt(np.clip(1-np.clip((v-(.80 if big else .66))/(.20 if big else .34),0,1)**2.2,0,1)) if s<.62 or not big else np.sqrt(np.clip(1-np.clip((v-.66)/.34,0,1)**1.9,0,1)); base=np.clip(v/.14,0.12,1)**.7; wd=w*tip*base+.0006; asym=(.36 if big and s>.62 else .42 if big else .5); V_,A_=np.meshgrid(v,a,indexing='ij'); lead_=np.where(A_>0,asym*2,(1-asym)*2)*.5; X=A_*wd[:,None]*lead_
         for q,sg,dp in split:                                               # little gaps where the feather has come apart
             m=np.exp(-((V_-q)/(.012 if big else .05))**2)*(A_*sg>0.1)*abs(A_)**2; X*=1-dp*m
-        V2=V_*l-abs(A_)**1.5*w*.32*(1-V_*.6)*(min(1.,.9*g/(w*.32))*(1-V_)+V_ if sd else 1.); dist=np.maximum(g+V2,0) if sd else g+V2; n=np.zeros_like(V_)
+        V2=V_*l-abs(A_)**1.5*w*.32*(1-V_*.6)*(min(1.,(.9 if sd else .45)*g/(w*.32))*(1-V_)**(1 if sd else 6)+1-(1-V_)**(1 if sd else 6));          # the root of a feather never reaches out over the front edge
+        dist=np.maximum(g+V2,0) if sd else g+V2; n=np.zeros_like(V_)
         T=_thick(dist,s); n+=0 if not sd else sd*(T+.0034*h*np.clip(dist/.03,0,1)+(l*lift)*(V_**1.6))      # one skin for all rows, every smaller row lies on top of the bigger one
         n+=(sd or 1)*w*(.13*(1-A_*A_)-.05)+roll*X*(1 if not sd else sd)          # arched across, and a little turned, so they lie over each other like roof tiles
         if big: n+=.0025*((j%2)*2-1)
         n-=sweep*(.10*np.clip(dist,0,2)**1.35+(.05*V_**3*l if big else 0)); r=np.clip(dist-.05,0,2)+.55*max(0,s-.4); n-=flex*.30*r**1.7
         T=_lead(min(1,s+.01),k)-_lead(max(0,s-.01),k); T=T/np.linalg.norm(T); sl=float(np.clip(T@d/max(.30,abs(T@o))*np.sign(T@o),-2.2,2.2)); ds=dist+X*sl*(1-V_)**1.3                     # the roots follow the slope of the front edge, otherwise their corners stick out like spikes
-        u=b[0]+d[0]*ds+o[0]*X; z=b[1]+d[1]*ds+o[1]*X; out.append(np.stack((n,-u,z),-1).reshape(-1,3))
+        du=d[0]*ds+o[0]*X; dz=d[1]*ds+o[1]*X
+        N_=d-(d@T)*T; N_=N_/np.linalg.norm(N_); e_=np.minimum(du*N_[0]+dz*N_[1]-.0015-.9*(du*T[0]+dz*T[1])**2,0); du=du-e_*N_[0]; dz=dz-e_*N_[1]          # no corner of a feather stands out over the front edge (a row of thorns)
+        u=b[0]+du; z=b[1]+dz; out.append(np.stack((n,-u,z),-1).reshape(-1,3))
     return np.concatenate(out)
 def faces(L):
     F=[];U=[];n=0
