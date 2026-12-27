@@ -3,14 +3,15 @@ from kit import *
 def face(t,talk=0.,smile=.5,eyes=1.,brow=0.,seed=0,look=(0,0),worry=0.,oo=0.,wide=0.):
     """talk 0..1 how open the mouth is, eyes 1 open 0 closed, look (left+, up+), always a little alive"""
     hp=cl(smile/.3); talk=lp(talk,talk*(.25+.75*sm((talk-.03)/.22)),hp); g_=lp(1,sm(talk/.55),hp); ld=.62*hp*sm(talk/.22)*(1-.55*sm((talk-.35)/.5))          # a happy mouth closes between the words; half open, the lower lip goes down and not over the teeth
-    b=(t*.37+seed*.61)%1; bl=math.sin(cl(b/.055)*pi) if b<.055 else 0; b=((t+.13)*.23+seed)%1; bl=max(bl,math.sin(cl(b/.04)*pi) if b<.04 else 0); c=max(1-eyes,bl*eyes); m=.06*nz(t,40+seed,1.3); S_=smile*(1-.22*talk)*(1-.6*oo); r={'AK_25_JawOpen':cl(talk*.66),'AA_VI_10_aa':cl(talk*.6*(1-oo)),'SR_34_Mouth_Smile_Left':cl(S_*.95+m),'SR_35_Mouth_Smile_Right':cl(S_*.95-m*.7),'AU_12_LipCornerPuller':cl(S_*(.62+.28*g_)),'AU_06_CheekRaiser':cl(S_*.82),'AK_09_EyeBlinkLeft':c,'AK_10_EyeBlinkRight':c,'AK_03_BrowInnerUp':cl(brow+worry+.30*smile+.12*nz(t,41+seed,.9)),'AK_04_BrowOuterUpLeft':cl(brow*.8+.34*smile+.1*nz(t,42+seed,.8)),'AK_05_BrowOuterUpRight':cl(brow*.8+.34*smile+.1*nz(t,43+seed,.8)),'AK_07_CheekSquintLeft':smile*.66,'AK_08_CheekSquintRight':smile*.66,'AA_VI_13_O':cl(oo*.8),'AK_48_MouthUpperUpLeft':cl(S_*(.10+.35*g_)+talk*.2),'AK_49_MouthUpperUpRight':cl(S_*(.10+.35*g_)+talk*.2),'AU_25_LipsPart':cl(S_*(.02+.43*g_)),'AK_34_MouthLowerDownLeft':ld,'AK_35_MouthLowerDownRight':ld,'AK_21_EyeWideLeft':wide,'AK_22_EyeWideRight':wide,'AK_30_MouthFrownLeft':worry*.5,'AK_31_MouthFrownRight':worry*.5}
+    b=(t*.37+seed*.61)%1; bl=math.sin(cl(b/.055)*pi) if b<.055 else 0; b=((t+.13)*.23+seed)%1; bl=max(bl,math.sin(cl(b/.04)*pi) if b<.04 else 0); c=max(1-eyes,bl*eyes); m=.06*nz(t,40+seed,1.3); S_=smile*(1-.22*talk)*(1-.6*oo); r={'AK_25_JawOpen':cl(talk*.66),'AA_VI_10_aa':cl(talk*.6*(1-oo)),'SR_34_Mouth_Smile_Left':cl(S_*.95+m),'SR_35_Mouth_Smile_Right':cl(S_*.95-m*.7),'AU_12_LipCornerPuller':cl(S_*(.62+.28*g_)),'AU_06_CheekRaiser':cl(S_*.82),'AK_09_EyeBlinkLeft':c,'AK_10_EyeBlinkRight':c,'AK_03_BrowInnerUp':cl(brow+worry+.48*smile+.12*nz(t,41+seed,.9)),'AK_04_BrowOuterUpLeft':cl(brow*.8+.60*smile+.1*nz(t,42+seed,.8)),'AK_05_BrowOuterUpRight':cl(brow*.8+.60*smile+.1*nz(t,43+seed,.8)),'AK_07_CheekSquintLeft':smile*.66,'AK_08_CheekSquintRight':smile*.66,'AA_VI_13_O':cl(oo*.8),'AK_48_MouthUpperUpLeft':cl(S_*(.10+.35*g_)+talk*.2),'AK_49_MouthUpperUpRight':cl(S_*(.10+.35*g_)+talk*.2),'AU_25_LipsPart':cl(S_*(.02+.43*g_)),'AK_34_MouthLowerDownLeft':ld,'AK_35_MouthLowerDownRight':ld,'AK_21_EyeWideLeft':wide,'AK_22_EyeWideRight':wide,'AK_30_MouthFrownLeft':worry*.5,'AK_31_MouthFrownRight':worry*.5}
     x,y=look; x+=.10*nz(t,44+seed,.7); y+=.06*nz(t,45+seed,.6); r.update({'AK_15_EyeLookOutLeft':cl(x),'AK_14_EyeLookInRight':cl(x),'AK_13_EyeLookInLeft':cl(-x),'AK_16_EyeLookOutRight':cl(-x),'AK_17_EyeLookUpLeft':cl(y),'AK_18_EyeLookUpRight':cl(y),'AK_11_EyeLookDownLeft':cl(-y),'AK_12_EyeLookDownRight':cl(-y)}); return r
 def mixp(a,b,k): return tuple(V(x).lerp(V(y),k) for x,y in zip(a,b))
 class Driver(Man):
     """the man with the Santa hat. sit(): in the Prius, hands on the wheel <-> folded in prayer"""
     def __init__(s,hat=True):
         super().__init__('Adults/Male_Adult_13','driver'); s.lean=0
-        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.nodisc(); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat()
+        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.nodisc(); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat(); s.tip()
+        s.belt()
     def nodisc(s):
         """the hat model is closed inside with a black disc; it showed above his forehead"""
         import bmesh
@@ -60,6 +61,53 @@ class Driver(Man):
             q=min(sk); q=min(q,r_); prof=((r_-.004,.040),(r_-.002,.022),(r_-.001,.010),(r_-.0005,.0015),(lp(r_,q,.35),-.0035),(lp(r_,q,.72),-.0025),(q-.002,.0025),(q-.008,.012))
             for rr,dz in prof: v.append(tuple(C+u*rr+V((0,0,z+dz))))
         K=len(prof); o=mesh('hatlining',v,[(i*K+j,((i+1)%n)*K+j,((i+1)%n)*K+j+1,i*K+j+1) for i in range(n) for j in range(K-1)],m,smooth=True); o.parent=s.hat; o.matrix_parent_inverse=Matrix(); o.matrix_basis=M.inverted(); s.hatlining=o
+    def tip(s):
+        """the tip of the hat was stiff and stood out sideways. It gets a little longer, hangs down beside his ear, and two shapes let it swing (follow())"""
+        bpy.context.view_layer.update(); M=s.att[-1][2]; o=max((o for o in parts(s.hat) if o.type=='MESH' and o is not s.hatlining),key=lambda o:len(o.data.vertices)); T=M@(s.hat.matrix_world.inverted()@o.matrix_world); Ti=T.inverted(); H=np.array([tuple(T@v.co) for v in o.data.vertices]); u=np.maximum(0,-H[:,1]-.088); lo=H[:,2]<.150; u[lo&(H[:,1]>-.150)]=0.; L=.115
+        ax=np.stack([-.012-.40*u,-.088-u,.207-.20*u],1); off=H-ax; W=1.45*L; d0=np.array([-.36,-.92,-.10]); d0/=np.linalg.norm(d0)
+        def bend(a,f):
+            """a: how far it hangs down at the end (radians), f: how far it swings to the front"""
+            n=60; ss=np.linspace(0,W*1.15,n+1); R=[]; C=[np.array([-.012,-.088,.207])]
+            for q in ss: k=sm(q/(W*.62)); A=Matrix.Rotation(f*k,3,'Z')@Matrix.Rotation(a*k,3,'X'); R.append(np.array(A)); C.append(C[-1]+R[-1]@d0*(ss[1]))
+            i=np.clip(u*1.45/ss[1],0,n-1e-6); i0=i.astype(int); w=(i-i0)[:,None]; C=np.array(C); c=C[i0]*(1-w)+C[i0+1]*w; Rr=np.array(R)[i0]; P=c+np.einsum('nij,nj->ni',Rr,off); P[u<=0]=H[u<=0]; k=np.clip(u/.012,0,1)[:,None]; return H*(1-k)+P*k
+        put=lambda P:np.array([tuple(Ti@V(x)) for x in P],np.float32).ravel(); A0=1.18; o.data.vertices.foreach_set('co',put(bend(A0,0.))); o.data.update(); o.shape_key_add(name='Basis'); s.hk={}
+        for n,x in (('down',(A0+.42,0.)),('up',(A0-.55,0.)),('front',(A0,.55)),('back',(A0,-.55))): k=o.shape_key_add(name=n); k.data.foreach_set('co',put(bend(*x))); k.slider_min=0; k.slider_max=1.5; s.hk[n]=k
+    def belt(s):
+        """the seat belt: a band over his left shoulder and across the chest that moves with his body, and a loose piece up to the door pillar"""
+        from mathutils.bvhtree import BVHTree
+        o=s.ms[0]; T=s.root.matrix_world.inverted()@o.matrix_world; Ti=T.inverted(); G={g.index:g.name for g in o.vertex_groups}; core=('Spine','Neck','Clavicle','Pelvis'); ok=[]
+        for v in o.data.vertices: g=max(v.groups,key=lambda g:g.weight,default=None); ok.append(g is not None and any(c in G[g.group] for c in core))
+        Q=[T@v.co for v in o.data.vertices]; F_=[tuple(f.vertices) for f in o.data.polygons if all(ok[i] for i in f.vertices) and f.material_index==0]; B=BVHTree.FromPolygons(Q,F_); n=64; P=[]
+        for i in range(n):                                              # rays from outside to the body, from behind the shoulder over the top and down to the right hip
+            k=i/(n-1); a=lp(rad(118),rad(-4),sm(k/.42)); y=lp(.128,-.175,max(0,(k-.18)/.82)**1.04); z=lp(1.375,.955,max(0,(k-.22)/.78)); c=V((-.02,y,z)); d=V((math.cos(a),0,math.sin(a))); h=B.ray_cast(c+d*.6,-d,.75); P.append(h[0] if h[0] else P[-1] if P else c+d*.12)
+        P=np.array([tuple(p) for p in P]); 
+        for _ in range(10): P[1:-1]=P[1:-1]*.5+(P[:-2]+P[2:])*.25
+        v=[]; m=mat('belt',(.020,.020,.024),.66); N,L=nodes(m); tc=N.new('ShaderNodeUVMap'); w=N.new('ShaderNodeTexWave'); w.bands_direction='Y'; w.inputs['Scale'].default_value=60; L.new(tc.outputs[0],w.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.0006; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bsdf(m).inputs['Normal'])
+        bsdf(m).inputs['Specular IOR Level'].default_value=.12; K=7
+        for i in range(n):
+            p=V(P[i]); t=(V(P[min(n-1,i+1)])-V(P[max(0,i-1)])).normalized(); q=B.find_nearest(p); nn=q[1] if q[0] else V((1,0,0)); c=V((-.02,p.y,p.z-.03)); out=(p-c); out=(out-t*out.dot(t)).normalized(); b=t.cross(out).normalized(); lift=[]
+            for j in range(K): e_=(j/(K-1)-.5)*.047; h=B.ray_cast(p+b*e_+out*.10,-out,.16); lift.append((p+b*e_+out*.10-out*h[3]-p-b*e_).dot(out) if h[0] else -.02)
+            top=max(lift); mean=sum(lift)/K; v+=[p+b*((j/(K-1)-.5)*.047)+out*(max(lift[j],lp(mean,top,.55))+.0045) for j in range(K)]
+        X=np.array([tuple(x) for x in v]).reshape(n,K,3); X[1:-1]=X[1:-1]*.4+(X[:-2]+X[2:])*.3; X=X.reshape(-1,3); f=[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n-1) for j in range(K-1)]
+        me=bpy.data.meshes.new('belt'); me.from_pydata([tuple(Ti@V(x)) for x in X],[],f); me.materials.append(m); uv=me.uv_layers.new()
+        for l in me.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/(n-1)*12)
+        for q in me.polygons: q.use_smooth=True
+        b=link(bpy.data.objects.new('belt',me)); b.parent=o.parent; b.parent_type=o.parent_type; b.parent_bone=o.parent_bone; b.matrix_parent_inverse=o.matrix_parent_inverse; b.matrix_basis=o.matrix_basis; b.hide_render=False; good=[i for i,k in enumerate(ok) if k]; from mathutils.kdtree import KDTree
+        kd=KDTree(len(good)); [kd.insert(Q[i],i) for i in good]; kd.balance(); vg={g.index:b.vertex_groups.new(name=g.name) for g in o.vertex_groups}
+        for i,x in enumerate(X):
+            W={}; N_=kd.find_n(V(x),8)
+            for _,j,d in N_:
+                for g in o.data.vertices[j].groups: W[g.group]=W.get(g.group,0)+g.weight/(d+.01)
+            t=sum(W.values()); [vg[g].add([i],w_/t,'REPLACE') for g,w_ in W.items()]
+        for md in o.modifiers:
+            if md.type=='ARMATURE': a=b.modifiers.new('a','ARMATURE'); a.object=md.object; a.use_deform_preserve_volume=md.use_deform_preserve_volume
+        sd=b.modifiers.new('s','SOLIDIFY'); sd.thickness=.0016/max(1e-6,T.to_scale().x); sd.offset=0; s.band=b; s.bandtop=V(X[K//2+K*3]); s.bandacross=(V(X[K*3+K-1])-V(X[K*3])).normalized()
+        s.strap=mesh('strap',[(x,(j/(4)-.5)*.047,0) for x in (0.,.25,.5,.75,1.) for j in range(5)],[(i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j) for i in range(4) for j in range(4)],m)
+    def follow(s,t,car,beat,turn,sway):
+        """what hangs on him moves a little later than he does: the tip of the hat and the belt"""
+        a=.30*math.sin(t*2*pi*.552-1.25)+.24*nz(t,70,1.5)+.34*beat*math.sin(t*13.9)+.10*math.sin(t*4.3); f=.42*math.sin(t*2*pi*.276-.9)+.34*nz(t,71,1.2)-.25*turn
+        for n,x in (('down',max(0,a)),('up',max(0,-a)),('front',max(0,f)),('back',max(0,-f))): s.hk[n].value=min(1.4,x); s.hk[n].keyframe_insert('value',frame=F[0])
+        n=s.N+'Spine2'; X=lambda p:s.root.matrix_basis@(s.H[n]+s.D[n]@(p-s.h0[n])); A=car.at((-.212,.608,1.214)); E=X(s.bandtop); d=E-A; x=d.normalized(); y=(s.root.matrix_basis.to_3x3()@s.D[n]@s.bandacross); y=(y-x*y.dot(x)).normalized(); R=Matrix((x,y,x.cross(y))).transposed(); place(s.strap,A,R,(d.length*1.03,1,1))
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
         g=groove; sway=.055*g*math.sin(t*2*pi*.552)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))
@@ -72,6 +120,7 @@ class Driver(Man):
         if one>0: R=mixp(R,(V((.33,-.30,.93)),V((.95,.12,-.25)),V((0,.25,-1)),V((-.5,-.8,-.4))),sm(one))
         if wave>0: L=mixp(L,(V((.20,.34,1.42)),V((.05,.25,1)).normalized(),V((1,-.1,0)),V((-.2,.9,-.6))),sm(wave))
         gr=.80*(1-pray); s.pose(t,car.at(o),car.MR,rot,L,R,(V((.80,.13,.70)),V((.35,.22,1)),-.45),(V((.84,-.05,.71)),V((.35,-.10,1)),-.40),(gr*(1-wave)+.12*wave,gr*(1-one)+.2*one),hip,f or face(t),spread=.04,flat=sm(pray))
+        s.follow(t,car,beat,turn,sway)
 def clean_zone(ms,h=2048):
     """the part of the suit picture that covers his trousers at the top: it always stays clean"""
     p=A+'lib/clean_zone.npy'
