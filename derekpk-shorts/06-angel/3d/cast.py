@@ -210,7 +210,7 @@ def lie(a,t,p,R,f=None,wave=0.,head=.45,spread_=1.):
 def sit(a,t,p,R,f=None,lean=.28,nod=0.,turn=0.,breath=1.,thumb=0.,wave=0.,wing=(-.35,-.42),hands=0.,up=0.,flick=(0,0)):
     """he sits on the ground with straight legs and leans back. thumb 0..1: shaky thumbs-up, hands 0..1: from the snow to his knees, up: straightens"""
     b=math.sin(t*2*pi*.62)*breath; le=lean-.10*up; z=-.83
-    arm=lambda q:(V((lp(.02,.34,hands)+.01*b,q*lp(.44,.17,hands),lp(.17,.33,hands)+.012*b)),V((lp(.7,.9,hands),q*lp(.6,.1,hands),lp(-.25,-.35,hands))),V((0,0,-1)),V((-.6,q*.8,.1))); L_=arm(1); Rr=arm(-1)
+    arm=lambda q:(V((lp(.02,.34,hands)+.01*b,q*lp(.46,.17,hands),lp(.085,.33,hands)+.008*b)),V((lp(.7,.9,hands),q*lp(.6,.1,hands),lp(-.25,-.35,hands))),V((0,0,-1)),V((-.6,q*.8,.1))); L_=arm(1); Rr=arm(-1)
     if thumb>0: w=sm(thumb); T=(V((.40+.012*math.sin(t*23),-.20+.014*math.sin(t*19),.62+.012*math.sin(t*27))),V((.55,.80,.10)),V((-.7,.45,0)),V((-.2,-1,-.5))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
     if wave>0: w=sm(wave); g=math.sin(t*10.5); T=(V((.36+.02*g,-.40+.05*g,.80+.012*math.sin(t*21))),V((.10,.30*g-.05,1)),V((1,.10,0)),V((-.25,-1,-.55))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
     a.act(t,p,R,{'Pelvis':ry(-le*.8),'Spine':ry(-le*.35+.03*b),'Spine1':ry(-le*.1+.04*b)@rx(.03*math.sin(t*.9)),'Neck':ry(le*.5+nod*.4)@rz(turn*.4),'Head':ry(le*.45+nod*.6)@rz(turn*.6)@rx(.05*math.sin(t*.8))},L_,Rr,(V((.80,.20+.01*math.sin(t*1.9),.09)),V((.2,.25,1)),-1.05),(V((.76,-.16,.09)),V((.2,-.25,1)),-.95),(.25,lp(.25,.95,thumb)),f or face(t,smile=0.,worry=.6,talk=.45+.35*b,seed=3,eyes=.35),wing,(.12,.05),(0,0,z),flick,thumb=(None,-.35 if thumb>.4 else None))
