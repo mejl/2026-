@@ -16,3 +16,6 @@ import math
 for cx,cy in ((735,190),(872,190)):
     p=[(cx+(20 if i%2==0 else 6)*math.sin(i*math.pi/4),cy-(20 if i%2==0 else 6)*math.cos(i*math.pi/4)) for i in range(8)]; ImageDraw.Draw(im).polygon(p,fill=(240,190,80))
 ImageDraw.Draw(im).rectangle((236,240,450,270),fill=(232,232,232)); im.save('lib/jet.png')
+# the rough grey tile (flaps beside the wheels) becomes smooth painted metal, it is seen from close by in the angel's memory
+from PIL import Image,ImageFilter
+b=Image.open('lib/jet.png').convert('RGB'); k=b.size[0]//1024; box=(128*k,0,256*k,128*k); t=b.crop(box); b.paste(Image.blend(t.filter(ImageFilter.GaussianBlur(9*k)),t.filter(ImageFilter.GaussianBlur(k)),.06).point(lambda v:int(v*1.18)),box); b.save('lib/jet.png')
