@@ -5,7 +5,7 @@ V0=19.; SP=21.; X=lambda t:(t-V0)*SP; LANE=-1.9
 def build():
     global car,man,O,ang
     reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); ang=Angel(.4) if REP[0] else None; O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
-    P=puffmat(); O['mat']=P
+    SOFTZ[0]=.45; P=puffmat(); O['mat']=P
     # 1 a big fir that falls across the road just behind him
     # ... and four more before and after it: they go down like dominoes, one on every half beat of the song
     wd=[mat('twig',(.10,.06,.035),.8),mat('twig2',(.03,.06,.03),.9)]; T_=trees()
@@ -49,7 +49,7 @@ def snowman():
 def drive(t,sl,Rs,v,z):
     """how the snowman sits, sways, is thrown up at the bumps and waves his arms. Returns his two hands"""
     j=[max(0.,t-a) for a in (48.42,49.3)]; b=sum(k*math.exp(-u*3.6)*abs(math.sin(u*8.2)) for u,k in zip(j,(1.,.45)) if u>0); fl=e(t,51.4,52.6)
-    p=sl((-.42,0,.50+.16*b)); R_=Rs@ry(.10-.30*b+.10*math.sin(t*5.7)-.12*fl)@rx(.13*math.sin(t*3.8)); place(O['smb'],p,R_); show(O['smb'],v); hp=p+R_@V((0,0,1.17+.20*b+.012*abs(math.sin(t*9)))); place(O['smh'],hp,R_@rz(.45*math.sin(t*1.9)+.15*nz(t,95,3))@ry(-.20*b+.08*math.sin(t*8.1))@rx(.14*math.sin(t*4.4+1))); show(O['smh'],v); up=cl(b*1.7+.55*fl*(.5+.5*math.sin(t*13))); r=[]
+    p=sl((-.22,0,.82+.16*b)); R_=Rs@ry(.10-.30*b+.10*math.sin(t*5.7)-.12*fl)@rx(.13*math.sin(t*3.8)); place(O['smb'],p,R_); show(O['smb'],v); hp=p+R_@V((0,0,1.17+.20*b+.012*abs(math.sin(t*9)))); place(O['smh'],hp,R_@rz(.45*math.sin(t*1.9)+.15*nz(t,95,3))@ry(-.20*b+.08*math.sin(t*8.1))@rx(.14*math.sin(t*4.4+1))); show(O['smh'],v); up=cl(b*1.7+.55*fl*(.5+.5*math.sin(t*13))); r=[]
     for i,sd in enumerate((-1,1)):
         s_=p+R_@V((.05,sd*.30,.96)); e_=p+R_@V((.30+.05*math.sin(t*7+sd),sd*(.50+.12*up),.92+.40*up)); h_=p+R_@V((.62-.30*up+.05*math.sin(t*11+sd),sd*(.30+.38*up),.98+.02*math.sin(t*9+sd)+.72*up+.09*up*math.sin(t*19+sd*2))); O['sma'].set(i*4,s_,e_,v); O['sma'].set(i*4+1,e_,h_,v)
         for k,(a,q) in enumerate(((.5,.05),(-.5,-.04))): d=(h_-e_).normalized(); O['sma'].set(i*4+2+k,h_-d*.03,h_+(Matrix.Rotation(a,3,V((0,0,1)))@d)*.13+V((0,0,q)),v)
@@ -62,10 +62,11 @@ def fall_tree(t,cam):
         o,T,side,c,ch=O[n]; q=t-T; w=n=='t2'; x=X(T)-(3.0 if w else 6.85); ch.set(q,(x,4. if w else -1.5*side,.3),v=4.5,up=5.,drift=(3,0,0)); fallt=1.6; k=cl((q+fallt)/fallt); a=(k**4.6)*pi/2*.985        # far enough behind that no branch goes through the car (treefit); t2 = the last one: comes down right beside his window 
         if q>0: a=pi/2*.985+.035*math.exp(-q*5)*math.sin(q*26)
         place(o,(x,13.6 if w else 7.6 if side>0 else -9.5,-.1),rx(side*a) if side>0 else rx(-a)); c.set(q,cam,spray((x+.5,4.5 if w else -1.2 if side>0 else 1.2,0),v=5.5,up=2.6,size=(.5,2.1),life=1.6,drift=(5,0,0),wide=1.25))
+TURN={1:3.45,7:2.0}                      # fridge and vending machine show their front to the camera
 def falling(t,cam):
     D0=[x-X(T) for _,T,x,*_ in O['drop']]
     for h,T,x,y,ch,cd,wood,i in O['drop']:
-        q=t-T; x+=SP*q if q<0 else 0 if wood else SP*(1-math.exp(-4.5*q))/4.5; z=max(0,(-q)*9+4.905*q*q) if q<0 else 0; show(h,-2.2<q<(0. if wood else 60)); w_=math.exp(-max(q,0)*5.5)*math.cos(max(q,0)*13.); ex,ey=(.05*(i%3-1),.03*(i%2)); rot=lambda q_:rz(.5+i)@rx(.5*math.sin(i*2.+q_*2.2))@ry(.45*math.cos(i+q_*1.8)); R=rot(q) if q<0 else rz(.5+i+.10*(1-math.exp(-q*4)))@rx(ex+(.5*math.sin(i*2.)-ex)*w_)@ry(ey+(.45*math.cos(i)-ey)*w_); lift=lambda R_:-min((R_@k_).z for k_ in O['bb'][i])          # it hits with one corner, rocks and then stands
+        q=t-T; x+=SP*q if q<0 else 0 if wood else SP*(1-math.exp(-4.5*q))/4.5; z=max(0,(-q)*9+4.905*q*q) if q<0 else 0; show(h,-2.2<q<(0. if wood else 60)); w_=math.exp(-max(q,0)*5.5)*math.cos(max(q,0)*13.); ex,ey=(.05*(i%3-1),.03*(i%2)); yw=TURN.get(i,.5+i); rot=lambda q_:rz(yw)@rx(.5*math.sin(i*2.+q_*2.2))@ry(.45*math.cos(i+q_*1.8)); R=rot(q) if q<0 else rz(yw+.10*(1-math.exp(-q*4)))@rx(ex+(.5*math.sin(i*2.)-ex)*w_)@ry(ey+(.45*math.cos(i)-ey)*w_); lift=lambda R_:-min((R_@k_).z for k_ in O['bb'][i])          # it hits with one corner, rocks and then stands
         z+=lift(R)-(0 if wood or q<0 else .05*(1-math.exp(-q*9)))+(.22*abs(math.sin(q*10.))*math.exp(-q*5.) if q>0 and not wood else 0); place(h,(x,y,z),R,1 if q>-2.5 else .001)
         if wood: R0=rot(0.); O['sh'][i].set(q if q<9 else -1,(x,y,lift(R0)),R0,drift=(9.,0,0),v=3.6,up=4.2)
         ch.set(q,(X(T)+(x-X(t) if q<0 else 0)+(0 if q<0 else D0[i]),y,.2),v=6.5 if wood else 4,up=6.5 if wood else 4.5,drift=(12 if wood else 9,0,0)); big=2.2 if i==5 else 1.; cd.set(q,cam,spray((x if q<0 else X(T)+D0[i],y,0),v=3.4*big,up=1.9*big,size=(.3*big,1.25*big),life=1.1*big**.5,drift=(3,0,0)))

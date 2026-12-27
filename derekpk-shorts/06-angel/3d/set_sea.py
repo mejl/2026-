@@ -21,6 +21,7 @@ def falls():
     for T,s in TEN: n=int((X(T)-9)//SEG); f[n]=min(f[n],T+.02)
     n=int((X(SUB)-10)//SEG); f[n]=min(f[n],SUB-.05)
     for n in range(49,53): f[n]=min(f[n],TOP+.42+.06*(52-n))
+    for n in (53,54,55,56): f[n]=max(f.get(n,0.),147.3+.1*(n-53))          # the last piece before the hole hangs together until the wave takes it (it floated in the air, broken at both ends)
     for n in range(int(JUMP[0]//SEG),int(JUMP[1]//SEG)): f[n]=143.0+.3*(n%3)
     return f
 def carz(x):
@@ -39,7 +40,7 @@ def ridge(x,y,t):
     if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-22),15.5*a,22.,18.,(0,-1),web=True) if a>0 else None
     if t>143.: a=amp(t); xw=wave(t); add(x-xw,y,36.*a,30.,210.,(1,0),True) if a>0 else None
     return dz,fo,dx,dy,RG
-wave=lambda t:END_-14-max(0,WAV-t)*27.
+wave=lambda t:min(END_-14,END_-14-max(0,WAV-t)*27.,X(t)-5.4-20.5*amp(t))          # its lip always stays 3 m behind the bumper (it had cut the car in half)
 amp=lambda t:cl((t-143.2)/2.6)*(1-.8*sm((t-WAV-.05)/1.5))
 lip=lambda t:wave(t)+20.5*amp(t)                 # the crest curls forward: here is its edge
 rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave is
@@ -205,7 +206,7 @@ def kraken(t,cam,c):
         if i<3:
             T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
         else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=lip(t)-8; z=rid(t)-20; O['wsp'][3+i]=(x+8,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
+        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=lip(t)-25; z=rid(t)-20; O['wsp'][3+i]=(x+17,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
@@ -213,8 +214,8 @@ def heavy(t,cam,c):
     s=O['sub']; q=t-SUB; on=-1.2<q<3.2; k=-26+33*(1-(1-cl((q+.75)/1.55))**2)-7.*max(0,q-.9)**2; a=1.02-.55*max(0,q-.75); place(s,(X(SUB)-15+.62*k+2.*max(0,q),1.2*max(0,q-.6)**2,k) if on else (0,0,-120),rz(.10+.10*q)@ry(-a+.04*math.sin(t*3))@rx(.10*math.sin(t*2.2)),1.); show(s,on)
     # rubber duck: surfs over the bridge, sits down on the road for a moment and slides off
     d=O['duck']; q=t-DUK; on=138.4<t<143.4 or t>WAV-3; 
-    if t>WAV-3: place(d,(lip(t)-1,-4+2*math.sin(t*1.3),rid(t)+1.2+1.2*math.sin(t*2.1)),rz(pi/2-.35+.25*math.sin(t*1.7))@rx(.20+.16*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
-    else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-2.2) if zz is None else max(zz,w-2.2); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
+    if t>WAV-3: place(d,(lip(t)-1,-4+2*math.sin(t*1.3),rid(t)+1.2+1.2*math.sin(t*2.1)),rz(pi/2-.30+.25*math.sin(t*1.7))@rx(.62+.14*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
+    else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-3.7) if zz is None else max(zz,w-3.7*cl((abs(y)-6)/6)); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
     # the tower
     tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
