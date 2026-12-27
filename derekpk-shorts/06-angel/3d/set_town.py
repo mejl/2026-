@@ -221,7 +221,7 @@ def stuff(t,cam):
         gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-1.9),(101.4,-1.3)) if i==0 else keys(t,(99.6,5.5),(101.4,5.2))),-.02),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
 def crib(t):
     # the feather swings from side to side like a real one, slower and lower, and lies still in the straw; the lantern swings and flickers
-    c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.33,c[1]-.52,.93)); p=land+V((.36*math.sin(ph)*dc-.32*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
+    c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.12,c[1]-.66,.93)); p=land+V((-.17*math.sin(ph)*dc-.10*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
     place(O['fe'],p if on else (0,0,-30),rz(.45+.5*(1-k)*math.sin(ph*.5)+.02*nz(t,6,3.))@rx(.62*(1-.45*k)+.15*math.sin(ph*.7)*dc)@ry(-.62*math.cos(ph)*dc-.10+.03*nz(t,7,4.)*k)); show(O['fe'],on)
     w=.10*math.sin(t*2.35)+.04*math.sin(t*3.7+1); u=.05*math.sin(t*1.9+.7); a=V((c[0]+.35,c[1]+.10,2.74)); place(O['lan'],a,rx(u)@ry(w)); m=O['mf']; place(m,a+V((-.75*w*3,.75*u*2-.45,-1.45)) if on else V((c[0],c[1]-.4,1.1))); m.data.energy=170*(1+.10*nz(t,41,7.)+.05*math.sin(t*23)); m.data.keyframe_insert('energy',frame=F[0])
 def lights(t,cam):
