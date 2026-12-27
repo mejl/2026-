@@ -16,3 +16,19 @@ class Under:
             q=t+d*w/2; p,R=pose(q); l=s.low(p,R,x(q),y(q),r)
             if l is not None: z.append(l); g.append(math.exp(-d*d/2.))
         return sum(a*b for a,b in zip(z,g))/sum(g) if z else none
+
+def skinray(obs,ps,d,wide=.05):
+    """where rays from the places ps in the direction d really hit the moving, bent animal at this very keyframe -> [(point, normal) or None]"""
+    from mathutils.bvhtree import BVHTree
+    from kit import F
+    bpy.context.scene.frame_set(int(F[0])); dg=bpy.context.evaluated_depsgraph_get(); d=V(d).normalized(); r=[None]*len(ps); u=d.cross(V((0,0,1)) if abs(d.z)<.9 else V((1,0,0))).normalized(); w=d.cross(u)
+    for o in obs:
+        if o.type!='MESH' or not o.data.polygons: continue
+        e=o.evaluated_get(dg); M=e.matrix_world; I=M.inverted(); T=BVHTree.FromObject(o,dg)
+        for k,p in enumerate(ps):
+            for a,b in ((0,0),(wide,0),(-wide,0),(0,wide),(0,-wide)):
+                q=T.ray_cast(I@(V(p)+u*a+w*b),(I.to_3x3()@d).normalized()); 
+                if q[0] is None: continue
+                h=M@q[0]; s=(h-V(p)).dot(d)
+                if r[k] is None or s<r[k][0]: r[k]=(s,h,(M.to_3x3()@q[1]).normalized())
+    return [None if x is None else (V(p)+d*x[0],x[2]) for p,x in zip(ps,r)]

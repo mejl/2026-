@@ -690,7 +690,10 @@ class Cookie:
             b=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=A+'glb/0d7cdb8a.glb'); bpy.context.view_layer.update()
             for o in [o for o in bpy.data.objects if o not in b]:
                 if o.type=='MESH' and 'gingerbread' in o.name: o.data.transform(o.matrix_world); o.parent=None; o.matrix_world=Matrix.Identity(4); o.name='_'+o.name[:17]; o.hide_render=True; o.location=(0,0,-80)
-        src=next(o for o in bpy.data.objects if o.name.startswith(f'_gingerbreadman00{i}')); s.o=link(bpy.data.objects.new('cookie',src.data.copy())); P=np.array([v.co for v in s.o.data.vertices]); a=rad(-30 if i==0 else 31); c=(P.min(0)+P.max(0))/2; Q=P-c; x=Q[:,0]*math.cos(a)-Q[:,1]*math.sin(a); y=Q[:,0]*math.sin(a)+Q[:,1]*math.cos(a); W=np.stack([Q[:,2],x,y],1); k=h/(W[:,2].max()-W[:,2].min()); W*=k; W[:,2]-=W[:,2].min(); W[:,1]-=np.median(W[:,1]); s.h=h; s.o.data.vertices.foreach_set('co',W.astype(np.float32).ravel()); s.o.data.update(); s.o.shape_key_add(name='Basis'); s.k={}
+        src=next(o for o in bpy.data.objects if o.name.startswith(f'_gingerbreadman00{i}')); s.o=link(bpy.data.objects.new('cookie',src.data.copy())); P=np.array([v.co for v in s.o.data.vertices]); a=rad(-30 if i==0 else 31); c=(P.min(0)+P.max(0))/2; Q=P-c; x=Q[:,0]*math.cos(a)-Q[:,1]*math.sin(a); y=Q[:,0]*math.sin(a)+Q[:,1]*math.cos(a); W=np.stack([Q[:,2],x,y],1); k=h/(W[:,2].max()-W[:,2].min()); W*=k; W[:,2]-=W[:,2].min(); W[:,1]-=np.median(W[:,1]); s.h=h
+        for q in (1,-1):                                                 # both feet equally low, with flat soles: he really stands on the ground
+            I=(W[:,1]*q>.02*h)&(W[:,2]<.30*h); W[I,2]-=W[I,2].min()*(1-W[I,2]/(.30*h))
+        W[:,2]=np.maximum(W[:,2],.032*h)-.032*h;  s.o.data.vertices.foreach_set('co',W.astype(np.float32).ravel()); s.o.data.update(); s.o.shape_key_add(name='Basis'); s.k={}
         def key(n,w,piv,ax,ang):
             R=np.array(Matrix.Rotation(ang,3,ax)); D=(W-np.array(piv))@R.T+np.array(piv); q=s.o.shape_key_add(name=n); co=W+(D-W)*w[:,None]; q.data.foreach_set('co',co.astype(np.float32).ravel()); q.slider_min=-1.5; q.slider_max=1.5; s.k[n]=q
         sg=lambda v,a,b:np.clip((v-a)/(b-a),0,1); z=W[:,2]/h; yy=W[:,1]/h
@@ -699,5 +702,5 @@ class Cookie:
         key('bow',sg(z,.40,.80)**1.3,(0,0,.40*h),'Y',.75); key('lean',sg(z,.0,1.)**1.,(0,0,0),'X',.22)
     def set(s,t,p,R,ph=0.,run=0.,bow=0.,seed=0):
         """ph: where in the step (radians), run 0..1"""
-        a=math.sin(ph); place(s.o,V(p)+V((0,0,run*.30*abs(math.cos(ph))+run*.06)),R@rx(.10*run*a)@ry(.16*run)); v=dict(LL=a*run,LR=-a*run,AL=-a*run*.9+.12*nz(t,seed,.9),AR=a*run*.9+.12*nz(t,seed+1,.9),bow=bow+.03*nz(t,seed+2,.8),lean=.25*nz(t,seed+3,.7)+.35*run*a)
+        a=math.sin(ph); place(s.o,V(p)+V((0,0,run*.30*abs(math.cos(ph)))),R@rx(.10*run*a)@ry(.16*run)); v=dict(LL=a*run,LR=-a*run,AL=-a*run*.9+.12*nz(t,seed,.9),AR=a*run*.9+.12*nz(t,seed+1,.9),bow=bow+.03*nz(t,seed+2,.8),lean=.25*nz(t,seed+3,.7)+.35*run*a)
         for n,x in v.items(): s.k[n].value=x; s.k[n].keyframe_insert('value',frame=F[0])

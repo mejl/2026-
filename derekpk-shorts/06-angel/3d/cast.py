@@ -166,11 +166,12 @@ def shield(a,t,p,R,k=0.,flap=9.,f=None):
     w=math.sin(t*flap); arm=lambda q:(V((lp(.12,.42,k),q*lp(.62,.20,k),lp(1.45,1.36,k))),V((.3,q*.5,.8)),V((1,0,0)),V((-.3,q*1.,-.4))); lg=lambda q:(V((-.18+.16*math.sin(t*5+q*1.6),q*.14,.10)),V((1,q*.3,0)),.7)
     a.act(t,p,R,{'Spine1':ry(.12*k-.10),'Head':ry(.15*k)@rz(.10*w)},arm(1),arm(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0,worry=.5,talk=.4+.4*k,seed=3,eyes=1-.6*k),(lp(.25,-1.15,k),(.40*w+.10)*(1-k)+.12*k,lp(.80+.20*math.cos(t*flap),.25,k)),(.05,0))
 
-def brace(a,t,car,S,f=None,wide=.17,root=None):
+def brace(a,t,car,S,f=None,wide=.17,root=None,hands=None,wing=None):
     """he leans with his whole weight against something that comes from behind the car. S: world place his hands push against"""
-    j=lambda n:.015*nz(t,n,14); R=car.MR@rz(pi); L_=car.MR.transposed()@(V(S)-car.at((0,0,0))); x=cl(L_.x+.66,-1.32,.4) if root is None else root; p=car.at((x,L_.y,ROOF-.05-.10*cl((-x-.5)/.8))); I=R.transposed(); h=lambda q:I@(V(S)-p)+V((j(120+q),q*wide+j(122+q),j(124+q))); H=h(0); dn=cl(1.38-H.z,.05,.62)
+    j=lambda n:.015*nz(t,n,14); R=car.MR@rz(pi); L_=car.MR.transposed()@(V(S)-car.at((0,0,0))); x=cl(L_.x+.66,-1.32,.4) if root is None else root; p=car.at((x,L_.y,ROOF-.05-.10*cl((-x-.5)/.8))); I=R.transposed(); h=lambda q:I@(V(hands[0 if q>0 else 1])-p) if hands and q else I@(V(S)-p)+V((j(120+q),q*wide+j(122+q),j(124+q))); H=h(0);          # hands: the real places on the skin where his left and right palm lie
+    dn=cl(1.38-H.z,.05,.62)
     arm=lambda q:(h(q),V((.12,-q*.15,1)),V((1,0,0)),V((-.3,q*1.,-.55)))
-    a.act(t,p,R,{'Pelvis':ry(.16),'Spine':ry(.10+j(126)),'Spine1':ry(.10)@rx(j(127)*3),'Neck':ry(-.10),'Head':ry(-.22+j(128)*3)@rz(.30+j(129)*4)},arm(1),arm(-1),(V((.30,.19,.09)),V((1,.35,0)),0.),(V((-.56,-.20,.14)),V((1,-.35,0)),.5),(.02,.02),f or face(t,smile=0.,worry=.9,talk=.6+.35*nz(t,99,6),seed=3,eyes=.4),(-.26+.08*math.sin(t*10),-.98+.20*math.sin(t*10-.9),.80+.18*math.sin(t*10-.3)),(.05,.05),(-.06,0,-dn*.62+j(130)))
+    a.act(t,p,R,{'Pelvis':ry(.16),'Spine':ry(.10+j(126)),'Spine1':ry(.10)@rx(j(127)*3),'Neck':ry(-.10),'Head':ry(-.22+j(128)*3)@rz(.30+j(129)*4)},arm(1),arm(-1),(V((.30,.19,.09)),V((1,.35,0)),0.),(V((-.56,-.20,.14)),V((1,-.35,0)),.5),(.02,.02),f or face(t,smile=0.,worry=.9,talk=.6+.35*nz(t,99,6),seed=3,eyes=.4),wing or (-.26+.08*math.sin(t*10),-.98+.20*math.sin(t*10-.9),.80+.18*math.sin(t*10-.3)),(.05,.05),(-.06,0,-dn*.62+j(130)))
 def surf(a,t,car,f=None,low=.22,arms=1.,look=0.,at=-.25):
     """he stands on the roof like on a surfboard: knees bent, arms out, the whole body works to keep the balance"""
     w=math.sin(t*3.1); v=math.sin(t*2.3+1); p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.95+.10*v); arm=lambda q:(V((.16+.10*math.sin(t*2.7+q),q*(.58+.05*w*q),1.36+.20*w*q)),V((.35,q*.9,.25)),V((.2,0,-1)),V((-.4,q*.4,-.6)))

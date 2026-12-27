@@ -1,7 +1,7 @@
 # verse 2: the old town at blue hour. Film 78.1 - 114.9 s. A T. rex hunts him through the Christmas street; at the manger everything stops
 from film import *
 from rex import Rex
-import rex as RX
+import rex as RX,touch
 LANE=-1.9; T0,T1=78.1,114.9; H2=B2/2
 _g=np.arange(76.,118.,1/240); _v=np.array([keys(float(t),(76.,14.),(97.6,14.),(101.1,0.),(112.9,0.),(115.6,14.)) for t in _g]); _x=np.cumsum(_v)/240
 X=lambda t:float(np.interp(t,_g,_x)); VEL=lambda t:float(np.interp(t,_g,_v)); XS=X(102.)
@@ -189,7 +189,7 @@ def build():
     for o in (cyl('l1',.10,.025,(0,0,-.50),fr,n=20),cyl('l2',.115,.02,(0,0,-.235),fr,n=20),cyl('l3',.11,.09,(0,0,-.18),fr,n=20,r2=.03),cyl('l4',.055,.20,(0,0,-.37),gl_,n=20),cyl('l5',.006,.16,(0,0,-.07),fr,n=6),*[cyl('lp',.007,.26,(.092*math.cos(a),.092*math.sin(a),-.37),fr,n=6) for a in (.4,1.97,3.54,5.11)]): o.parent=h
     sn=mat('sn',(.80,.86,.95),.85); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=5,radius=1.); b=bpy.context.object
     for v_ in b.data.vertices: q=v_.co.copy(); v_.co=V((q.x*3.9*(1+.10*noise.noise(V((q.y*2,1,7)))),q.y*(.80+.30*noise.noise(V((q.x*4,3,1)))),max(0,q.z)*(.20+.10*noise.noise(V((q.x*5,q.y*1.5,2)))+.035*noise.noise(V((q.x*16,q.y*5,3))))-.05))
-    b.data.shade_smooth(); b.data.materials.append(snow_mat()); b.location=(c[0],fy+c[1]+.52,.30)
+    b.data.shade_smooth(); b.data.materials.append(snow_mat()); b.location=(c[0],fy+c[1]+.52,.17)
     O['foot']=Cloud(20,P,seed=12); O['slam']=Chunks(18,[mat('ic',(.72,.78,.88),.6),mat('asp',(.05,.05,.055),.9)],(.04,.14),seed=3)
 ICE0,ICE1=172,186                          # half beats 78.4 - 84.3 s
 def icicles(t,cam):
@@ -218,10 +218,10 @@ def stuff(t,cam):
     # the gingerbread man waddles after them all
     on=92.<t<116; w=sm(VEL(t)/6.); bow=e(t,104.2,107.8)*(1-e(t,113.2,114.4))
     for i,g in enumerate(O['ging']):
-        gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-1.9),(101.4,-1.3)) if i==0 else keys(t,(99.6,5.5),(101.4,5.2))),.05),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
+        gx=X(t)-keys(t,(92,60.),(94.,22.),(94.9,12.),(96.8,8.5),(98.4,13.),(99.9,19.5),(112.8,19.5),(115,22.))-i*2.6; place(g.o,(0,0,-30)) if not on else g.set(t,(gx,LANE+(keys(t,(99.6,-1.9),(101.4,-1.3)) if i==0 else keys(t,(99.6,5.5),(101.4,5.2))),-.02),rz(.10*math.sin(t*1.3+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=w,bow=bow,seed=20+i*5); show(g.o,on)
 def crib(t):
     # the feather swings from side to side like a real one, slower and lower, and lies still in the straw; the lantern swings and flickers
-    c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.52,c[1]-.52,.93)); p=land+V((.62*math.sin(ph)*dc+.25*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
+    c=O['c']; on=104.5<t<109; T_,TL=104.55,108.30; k=cl((t-T_)/(TL-T_)); dc=(1-k)**.7; ph=2*pi*(t-T_)/1.62+.4; land=V((c[0]+.33,c[1]-.52,.93)); p=land+V((.36*math.sin(ph)*dc-.32*(1-k),-.35*(1-k)+.10*math.sin(ph*.5)*dc,1.75*(1-k)+.07*(1-math.cos(2*ph))*dc+.003*nz(t,5,3.)))
     place(O['fe'],p if on else (0,0,-30),rz(.45+.5*(1-k)*math.sin(ph*.5)+.02*nz(t,6,3.))@rx(.62*(1-.45*k)+.15*math.sin(ph*.7)*dc)@ry(-.62*math.cos(ph)*dc-.10+.03*nz(t,7,4.)*k)); show(O['fe'],on)
     w=.10*math.sin(t*2.35)+.04*math.sin(t*3.7+1); u=.05*math.sin(t*1.9+.7); a=V((c[0]+.35,c[1]+.10,2.74)); place(O['lan'],a,rx(u)@ry(w)); m=O['mf']; place(m,a+V((-.75*w*3,.75*u*2-.45,-1.45)) if on else V((c[0],c[1]-.4,1.1))); m.data.energy=170*(1+.10*nz(t,41,7.)+.05*math.sin(t*23)); m.data.keyframe_insert('energy',frame=F[0])
 def lights(t,cam):
@@ -242,7 +242,8 @@ def pose(t,c,ft):
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
     man.sit(ft,car,pray=pr,turn=tu,nod=.05+.02*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t,C)
     if c.k.get('rep') and ang:
-        bpy.context.view_layer.update(); W=rx_.arm.matrix_world; q=[(W@b.matrix).to_translation() for b,n in zip(rx_.pb,rx_.n) if n in ('LeftInnerLip','RightInnerLip')]; S=(q[0]+q[1])*.5+V((.16,0,.30)); brace(ang,ft,car,S)
+        bpy.context.view_layer.update(); W=rx_.arm.matrix_world; q=[(W@b.matrix).to_translation() for b,n in zip(rx_.pb,rx_.n) if n in ('LeftInnerLip','RightInnerLip')]; S=(q[0]+q[1])*.5+V((.16,0,.30)); hs=touch.skinray(parts(rx_.h),[S+V((1.1,-k_*.16,.04*k_)) for k_ in (1,-1)],(-1,0,0),.04); hs=[(x[0]+V((.035,0,0))) if x else S+V((0,-k_*.16,0)) for x,k_ in zip(hs,(1,-1))]; w_=ft*10          # both palms lie flat on the skin of the snout; the wings are seen from the broad side
+        brace(ang,ft,car,(hs[0]+hs[1])*.5,hands=hs,wing=(-1.10+.08*math.sin(w_),-.35+.20*math.sin(w_-.9),.80+.18*math.sin(w_-.3)))
 at=lambda t,p:V((X(t),LANE,0))+V(p)
 thud=lambda t:sum(math.exp(-(t-hb(n))*8) for n in [math.floor((t-.5445)/H2)])
 RA=(-.95,.0,1.62,.30)                          # the angel in the jaws: place on the roof, height, how high his hands are, how far they reach
@@ -274,6 +275,6 @@ CUTS=[
  # everybody. Then one eye opens
  Shot(112.45,114.90,lambda t,f:dict(p=(XS+keys(t,(112.45,8.0),(114.9,9.0)),LANE+2.0,1.0),to=(XS-4.,LANE+1.9,2.5),lens=25,f=5.6,focus=12.,hand=.3,shake=1.2*e(t,114.,114.5)),face=2),
 # ---- much later in the film: who stood in the jaws
- Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(.15,-4.15,1.62)),(171.72,(-.20,-3.45,1.50)))),to=at(t,(-1.35,.0,2.12)),lens=25,f=6.3,focus=3.4,hand=.3,shake=.6),'jaws'),
+ Memory(169.92,171.72,91.10,91.60,lambda t,f:dict(p=at(t,keys(f,(169.92,(.15,-4.15,1.36)),(171.72,(-.20,-3.45,1.28)))),to=at(t,(-1.35,.0,2.12)),lens=25,f=6.3,focus=3.4,hand=.3,shake=.6),'jaws'),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.35,look='AgX - Medium High Contrast'))
