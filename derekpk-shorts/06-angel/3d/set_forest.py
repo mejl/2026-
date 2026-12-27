@@ -23,11 +23,40 @@ def build():
     for i,(u,sz,n,dx,y,ch,wd) in enumerate([('8b6b1487',1.55,71,-3.35,-1.9,wood,1),('fe9bd661',1.9,72,5.0,1.25,met,0),('3350f810',1.75,73,5.5,-5.0,por,1),('f8bd7243',5.2,74,6.0,4.6,met,0),('a35cfc03',1.05,75,4.2,1.15,asp,0),('5c26a86f',9.0,76,-9.0,-.5,asp,0),
          ('8b6b1487',1.55,77.5,3.0,.95,wood,1),('f537e142',1.95,78.5,1.2,-5.0,met,0),('8b6b1487',1.55,79.5,-3.6,-2.2,wood,1),('90533f6a',1.0,80.5,2.6,.85,asp,0)]):
         h=load(u,size=sz); tint(h,.55,.72) if u=='8b6b1487' else None; T=bt(n); O['drop'].append((h,T,X(T)+dx,y,Chunks(30,ch,(.05,.16) if wd else (.03,.09),seed=i,long=2.4 if ch is wood else 1.),Cloud(12,P,seed=20+i),wd,i))
+    O['bb']=[]; O['sh']={}; bpy.context.view_layer.update()          # the corners of every thing (so that it always stands ON the road, never in it), and the pieces of the pianos
+    for i,(h,*_) in enumerate(O['drop']):
+        I=h.matrix_world.inverted(); w=np.array([I@(o.matrix_world@v.co) for o in parts(h) for v in o.data.vertices]); a,b=np.percentile(w,.4,axis=0),np.percentile(w,99.6,axis=0); O['bb'].append([V((x,y,z)) for x in (a[0],b[0]) for y in (a[1],b[1]) for z in (a[2],b[2])])
+        if O['drop'][i][6]: O['sh'][i]=Shards(h,12,seed=50+i)
     # 4 the sleigh
-    O['sleigh']=load('00dfee50',size=3.9); O['deer']=[]
+    snowman(); O['sleigh']=load('00dfee50',size=3.9); O['deer']=[]
     for i in range(4): q=Deer(.030); deer.dress(q.h,i,kids=9 if i>1 else 6); O['deer'].append(q)
     O['tr']=deer.Traces(12)
     global SKID; SKID=Cloud(22,P,seed=77)
+def snowman():
+    """he drives the sleigh: a snowman with a top hat, a red scarf and stick arms. His head hops when it bumps"""
+    sn=mat('smsnow',(.90,.92,.96),.75); N,L=nodes(sn); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=16; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.7; bu.inputs['Distance'].default_value=.02; L.new(bu.outputs[0],bsdf(sn).inputs['Normal'])
+    co=mat('coal',(.012,.012,.013),.35); ca=mat('carrot',(.85,.22,.02),.5); sc=mat('scarf',(.55,.015,.02),.9); hb=mat('tophat',(.018,.018,.020),.6); wd=mat('stickarm',(.085,.05,.03),.9)
+    def ball(r,loc,p,k=(1,1,1),m=sn,sub=4,w=.045):
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=sub,radius=r); o=bpy.context.object
+        for v in o.data.vertices: q=v.co.normalized(); v.co=v.co*(1+w*noise.noise(q*2.1+V((r*9,0,0)))+w*.4*noise.noise(q*7))
+        o.data.shade_smooth(); o.data.materials.append(m); o.parent=p; o.location=loc; o.scale=k; return o
+    b=O['smb']=empty('snowman'); h=O['smh']=empty('snowhead'); ball(.44,(0,0,.32),b,(1,1.05,.86)); ball(.32,(0,0,.88),b,(1,1.04,.92)); [ball(.030,(.312-.02*abs(i),0,.80+.12*i),b,m=co,sub=2,w=.3) for i in (-1,0,1)]
+    ball(.235,(0,0,.17),h); [ball(.030,(.205,y,.245),h,m=co,sub=2,w=.25) for y in (.080,-.080)]; [ball(.016,(.222-.35*y*y*4,y,.075+2.6*y*y),h,m=co,sub=2,w=.3) for y in (-.095,-.05,0,.05,.095)]
+    cyl('nose',.032,.30,(.34,0,.165),ca,'X',parent=h,r2=.004); cyl('brim',.255,.022,(-.01,0,.345),hb,parent=h,n=40); cyl('crown',.165,.25,(-.01,0,.47),hb,parent=h,n=40,r2=.175); cyl('band',.171,.05,(-.01,0,.38),sc,parent=h,n=40)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.205,minor_radius=.052,major_segments=36,minor_segments=12); o=bpy.context.object; o.data.shade_smooth(); o.data.materials.append(sc); o.parent=b; o.location=(0,0,1.135); o.scale=(1,1,.9)
+    O['smt']=[mesh('scarftail',[(-.052*k,y+.05*k/12*math.sin(k*.8),.006*z) for k in range(13) for y,z in ((-.06,-1),(.06,-1),(.06,1),(-.06,1))],[(4*k+j,4*k+(j+1)%4,4*k+4+(j+1)%4,4*k+4+j) for k in range(12) for j in range(4)]+[(48,49,50,51)],sc,smooth=True) for _ in range(2)]
+    O['sma']=deer.Traces(8,r=.017,sag=0.); [o.data.materials.__setitem__(0,wd) for o in O['sma'].o]
+def drive(t,sl,Rs,v,z):
+    """how the snowman sits, sways, is thrown up at the bumps and waves his arms. Returns his two hands"""
+    j=[max(0.,t-a) for a in (48.42,49.3)]; b=sum(k*math.exp(-u*3.6)*abs(math.sin(u*8.2)) for u,k in zip(j,(1.,.45)) if u>0); fl=e(t,51.4,52.6)
+    p=sl((-.42,0,.50+.16*b)); R_=Rs@ry(.10-.30*b+.10*math.sin(t*5.7)-.12*fl)@rx(.13*math.sin(t*3.8)); place(O['smb'],p,R_); show(O['smb'],v); hp=p+R_@V((0,0,1.17+.20*b+.012*abs(math.sin(t*9)))); place(O['smh'],hp,R_@rz(.45*math.sin(t*1.9)+.15*nz(t,95,3))@ry(-.20*b+.08*math.sin(t*8.1))@rx(.14*math.sin(t*4.4+1))); show(O['smh'],v); up=cl(b*1.7+.55*fl*(.5+.5*math.sin(t*13))); r=[]
+    for i,sd in enumerate((-1,1)):
+        s_=p+R_@V((.05,sd*.30,.96)); e_=p+R_@V((.30+.05*math.sin(t*7+sd),sd*(.50+.12*up),.92+.40*up)); h_=p+R_@V((.62-.30*up+.05*math.sin(t*11+sd),sd*(.30+.38*up),.98+.02*math.sin(t*9+sd)+.72*up+.09*up*math.sin(t*19+sd*2))); O['sma'].set(i*4,s_,e_,v); O['sma'].set(i*4+1,e_,h_,v)
+        for k,(a,q) in enumerate(((.5,.05),(-.5,-.04))): d=(h_-e_).normalized(); O['sma'].set(i*4+2+k,h_-d*.03,h_+(Matrix.Rotation(a,3,V((0,0,1)))@d)*.13+V((0,0,q)),v)
+        r.append(h_)
+    for i,o in enumerate(O['smt']):                          # the two ends of the scarf flutter behind him
+        place(o,p+R_@V((-.19,.05 if i else -.06,1.13)),R_@rz(.22*math.sin(t*9.5+i*2)+(.25 if i else -.2))@ry(.22*math.sin(t*12.3+i*1.4)+.12-.35*b)); show(o,v)
+    return r
 def fall_tree(t,cam):
     for n in O['fallen']:
         o,T,side,c,ch=O[n]; q=t-T; w=n=='t2'; x=X(T)-(3.0 if w else 6.85); ch.set(q,(x,4. if w else -1.5*side,.3),v=4.5,up=5.,drift=(3,0,0)); fallt=1.6; k=cl((q+fallt)/fallt); a=(k**4.6)*pi/2*.985        # far enough behind that no branch goes through the car (treefit); t2 = the last one: comes down right beside his window 
@@ -36,7 +65,10 @@ def fall_tree(t,cam):
 def falling(t,cam):
     D0=[x-X(T) for _,T,x,*_ in O['drop']]
     for h,T,x,y,ch,cd,wood,i in O['drop']:
-        q=t-T; x+=SP*q if q<0 else 0 if wood else SP*(1-math.exp(-4.5*q))/4.5; z=max(0,(-q)*9+4.905*q*q) if q<0 else 0; show(h,-2.2<q<(.05 if wood else 60)); R=rz(.5+i)@rx(.5*math.sin(i*2.+q*2.2) if q<0 else .10*(i%3-1))@ry(.45*math.cos(i+q*1.8) if q<0 else .06*(i%2)); place(h,(x,y,z-(0 if wood or q<0 else .22)),R,1 if q>-2.5 else .001); ch.set(q,(X(T)+(x-X(t) if q<0 else 0)+(0 if q<0 else D0[i]),y,.2),v=6.5 if wood else 4,up=6.5 if wood else 4.5,drift=(12 if wood else 9,0,0)); big=2.2 if i==5 else 1.; cd.set(q,cam,spray((x if q<0 else X(T)+D0[i],y,0),v=3.4*big,up=1.9*big,size=(.3*big,1.25*big),life=1.1*big**.5,drift=(3,0,0)))
+        q=t-T; x+=SP*q if q<0 else 0 if wood else SP*(1-math.exp(-4.5*q))/4.5; z=max(0,(-q)*9+4.905*q*q) if q<0 else 0; show(h,-2.2<q<(0. if wood else 60)); w_=math.exp(-max(q,0)*5.5)*math.cos(max(q,0)*13.); ex,ey=(.05*(i%3-1),.03*(i%2)); rot=lambda q_:rz(.5+i)@rx(.5*math.sin(i*2.+q_*2.2))@ry(.45*math.cos(i+q_*1.8)); R=rot(q) if q<0 else rz(.5+i+.10*(1-math.exp(-q*4)))@rx(ex+(.5*math.sin(i*2.)-ex)*w_)@ry(ey+(.45*math.cos(i)-ey)*w_); lift=lambda R_:-min((R_@k_).z for k_ in O['bb'][i])          # it hits with one corner, rocks and then stands
+        z+=lift(R)-(0 if wood or q<0 else .05*(1-math.exp(-q*9)))+(.22*abs(math.sin(q*10.))*math.exp(-q*5.) if q>0 and not wood else 0); place(h,(x,y,z),R,1 if q>-2.5 else .001)
+        if wood: R0=rot(0.); O['sh'][i].set(q if q<9 else -1,(x,y,lift(R0)),R0,drift=(9.,0,0),v=3.6,up=4.2)
+        ch.set(q,(X(T)+(x-X(t) if q<0 else 0)+(0 if q<0 else D0[i]),y,.2),v=6.5 if wood else 4,up=6.5 if wood else 4.5,drift=(12 if wood else 9,0,0)); big=2.2 if i==5 else 1.; cd.set(q,cam,spray((x if q<0 else X(T)+D0[i],y,0),v=3.4*big,up=1.9*big,size=(.3*big,1.25*big),life=1.1*big**.5,drift=(3,0,0)))
 def snowball(t,cam):
     # rolls down the hill, just misses the front bumper... then follows him, and breaks on nothing at all
     T0=29.0; q=t-T0; o=O['ball']; r=2.7; T1=bt(67)     # 35.3
@@ -50,12 +82,13 @@ def snowball(t,cam):
     O['burst'].set(b,cam,boom); [q_.set(b,(cx,-1.9,2.6-1.2*k),v=9+4*k,up=6.5+1.5*k,drift=(13+7*k,0,0)) for k,q_ in enumerate(O['lumps'])]
 def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again
-    a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
-    for i,d in enumerate(O['deer']): u=4.9+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),z+.10*math.sin(t*6+i*1.9)+.05-pi_*u*.95),rz(.06*math.sin(t*2.2+i))@ry(pi_+.05*math.sin(t*11+i)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
+    a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; low_=cl(z/.9); pi_*=(.35+.65*low_); z=max(z,abs(pi_)*1.75+abs(ro)*.45); place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
+    for i,d in enumerate(O['deer']): u=4.9+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),max(z+.10*math.sin(t*6+i*1.9)*low_+.05-pi_*u*.95,.03+1.1*abs(pi_)*(1-low_)+.05*abs(math.sin(t*11+i)))),rz(.06*math.sin(t*2.2+i))@ry(pi_*(.25+.75*low_)+.05*math.sin(t*11+i)*(.3+.7*low_)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
     Rs=rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro); at_=lambda i,q: O['deer'][i].h.location+O['deer'][i].h.rotation_quaternion@V(q); sl=lambda q: V((x,y,z+.02))+Rs@V(q)          # harness: from the belly strap back to the sleigh, front pair to the pair behind; reins over the backs
+    hd=drive(t,sl,Rs,v,z)
     for i in range(4):
         for j,sd in enumerate((-1,1)): O['tr'].set(i*2+j,at_(i,(.06,sd*.29,.98)),sl((1.75,(.62 if i%2 else -.62)+sd*.20,.62)) if i<2 else at_(i-2,(.10,sd*.29,1.02)),v)
-        O['tr'].set(8+i,at_(i,(.46,0,1.60)),sl((.55,.30 if i%2 else -.30,1.12)),v)
+        O['tr'].set(8+i,at_(i,(.46,0,1.60)),hd[i%2],v)
     q=t-48.42; SKID.set(q if q<3 else -1,cam,lambda i,qq,s_:((x-1.4-((t*2.2+s_[0])%1)*4.,y+(.55 if i%2 else -.55)+s_[4]*.5,.15+((t*2.2+s_[0])%1)*(.6+s_[1])),.18+.85*((t*2.2+s_[0])%1),.85*(1-((t*2.2+s_[0])%1))*cl(1.3-qq*.62)*(1 if z<.5 else .2)))
 def pose(t,c,ft):
     y=LANE+.12*nz(t,3,.35); yaw=.012*nz(t,4,.4); car.cy=c.k.get('cy',0.); shake=hit(t,(24.263,.5),(27.42,.4),*[(d[1],.45) for d in O['drop']]); car.set(t,(X(t),y,0),yaw=yaw,dist=X(t),steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=1+2.5*shake); C=c.cam(t,ft)['p']

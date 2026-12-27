@@ -110,21 +110,54 @@ def incar(p,x=2.35,y=.98,z=1.5):
     c=CARNOW[0]
     if c is None: return False
     q=c.M.inverted()@V(p); return abs(q.x)<x and abs(q.y)<y and -.1<q.z<z
+def cutmirror(car):
+    """the rear-view mirror becomes a thing of its own (car.mir), so that it can be taken away in shots from outside: from there it covers his face and the red hat"""
+    import bmesh
+    from collections import defaultdict
+    car.mir=[]
+    for k in ('B_white','B_glass','B_dark','B_black'):
+        o=car.o.get(k)
+        if not o: continue
+        b=bmesh.new(); b.from_mesh(o.data); b.verts.ensure_lookup_table(); loc=defaultdict(list); [loc[tuple(round(c,4) for c in v.co)].append(v.index) for v in b.verts]; seen=set(); cut=set()
+        for v in b.verts:
+            if v.index in seen: continue
+            st=[v.index]; seen.add(v.index); g=[]
+            while st:
+                i=st.pop(); g.append(i); w=b.verts[i]
+                for j in [e.other_vert(w).index for e in w.link_edges]+loc[tuple(round(c,4) for c in w.co)]:
+                    if j not in seen: seen.add(j); st.append(j)
+            c=np.array([b.verts[i].co for i in g]); lo,hi=c.min(0),c.max(0)
+            if lo[0]>.40 and hi[0]<.55 and lo[1]>-.16 and hi[1]<.15 and lo[2]>1.24: cut|=set(g)
+        b.free()
+        if not cut: continue
+        q=link(bpy.data.objects.new('mirror',o.data.copy())); q.parent=o.parent; q.matrix_local=o.matrix_local.copy(); car.mir.append(q)
+        for x,keep in ((o,False),(q,True)): b=bmesh.new(); b.from_mesh(x.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b,geom=[v for v in b.verts if (v.index in cut)!=keep],context='VERTS'); b.to_mesh(x.data); b.free()
+def mirror(k,p):
+    """k: the words of a shot, p: camera. From farther outside the mirror (and the little cross on it) is gone, decided once for the whole shot"""
+    c=CARNOW[0]
+    if not c or not getattr(c,'mir',None): return
+    if '_mir' not in k: k['_mir']=k['mir'] if 'mir' in k else bool(k.get('inside')) or (V(p)-c.at((.5,0,1.3))).length<2.3
+    for o in c.mir+[c.cross]: show(o,k['_mir'])
+def seat(k):
+    """from outside the edge of the roof hides the red of his hat: there he sits 5 cm lower. In the car he sits as always"""
+    c=CARNOW[0]
+    if not c: return
+    d=k.get('seat',0. if k.get('inside') else -.05); c.HIP=V(Car.HIP)+V((0,0,d)); place(c.chair,V((-.04,.362,.22+d)))
 class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
     def __init__(s):
-        s.M=Matrix(); s.MR=Matrix().to_3x3(); s.root=empty('car'); s.body=empty('carbody'); s.body.parent=s.root; s.w=[]; s.t=empty('steer'); s.t.parent=s.body; s.t.location=s.SW
+        CARNOW[0]=s; s.M=Matrix(); s.MR=Matrix().to_3x3(); s.root=empty('car'); s.body=empty('carbody'); s.body.parent=s.root; s.w=[]; s.t=empty('steer'); s.t.parent=s.body; s.t.location=s.SW
         for a in s.AX: w=empty('wheel'); w.parent=s.root; w.location=a; s.w.append(w)
         with bpy.data.libraries.load(A+'lib/prius.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n.startswith('prius_')]
         s.o={}
         for o in b.objects: link(o); k=o.name.split('.')[0].split('_'); o.parent=s.body if k[1]=='B' else s.t if k[1]=='S' else s.w[int(k[1])]; s.o[k[1]+'_'+k[-1]]=o
         with bpy.data.libraries.load(A+'lib/seat.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n=='seat']
-        for i,y in enumerate((.362,-.362)): q=b.objects[0] if i==0 else b.objects[0].copy(); link(q); q.parent=s.body; q.location=(-.04 if i==0 else -.10,y,.22)
+        for i,y in enumerate((.362,-.362)): q=b.objects[0] if i==0 else b.objects[0].copy(); s.chair=q if i==0 else s.chair; link(q); q.parent=s.body; q.location=(-.04 if i==0 else -.10,y,.22)
         m=mat('plate',(1,1,1),.35); N,L=nodes(m); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(plate_img()); L.new(im.outputs[0],bsdf(m).inputs['Base Color'])
         for x,z,d in ((2.232,.47,1),(-2.165,.79,-1)):
             o=mesh('plate',[(x,-.26*d,z-.055),(x,.26*d,z-.055),(x-(.0 if d>0 else .0),.26*d,z+.055),(x,-.26*d,z+.055)],[(0,1,2,3)],m); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o.parent=s.body
-        s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
+        cutmirror(s); s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
         for d,l in (((.0065,.0085,.074),(0,0,-.115)),((.0065,.044,.0085),(0,0,-.099))):
             bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=d; o.location=l; o.parent=s.cross; o.data.materials.append(gm)
         bpy.ops.mesh.primitive_torus_add(major_radius=.0042,minor_radius=.0011,major_segments=20,minor_segments=8,location=(0,0,-.0745),rotation=(pi/2,0,0)); o=bpy.context.object; o.parent=s.cross; o.data.materials.append(gm)
@@ -382,6 +415,40 @@ class Chunks:
             k=v*(.25+.9*b); u=up*(.3+.9*c); T=2*u/9.81; h=u*q-4.9*q*q; qq=q
             if q>T: h=abs(math.sin((q-T)*9))*.18*u/6*math.exp(-(q-T)*4); qq=T+(1-math.exp(-(q-T)*3))/5
             p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq,max(floor,at[2]+h)); place(o,p,Matrix.Rotation(w*min(q,T+.3),3,ax),.0001 if incar(p) else 1.)
+class Shards:
+    """the thing itself breaks: the model is cut into n pieces of its own shape that burst apart, tumble, hit the ground and lie still. Never again a whole piano that is replaced by a few sticks"""
+    def __init__(s,h,n=11,seed=0,inner=None):
+        import bmesh; r=random.Random(seed); bpy.context.view_layer.update(); I=h.matrix_world.inverted(); s.o=[]; s.h=h; P=[(o,I@o.matrix_world) for o in parts(h)]; w=np.array([M@v.co for o,M in P for v in o.data.vertices]); lo,hi=np.percentile(w,.3,axis=0),np.percentile(w,99.7,axis=0); s.c=(lo+hi)/2; s.hz=float(hi[2]-lo[2]); sz=hi-lo
+        inner=inner or mat('splitwood',(.30,.17,.085),.85); K=[V((r.uniform(lo[0],hi[0]),r.uniform(lo[1],hi[1]),r.uniform(lo[2],hi[2]))) for _ in range(n)]
+        for _ in range(6):                                    # push the seeds apart: pieces of about the same size
+            for i in range(n):
+                f=sum(((K[i]-K[j]).normalized()/((K[i]-K[j]).length+.05)**2 for j in range(n) if j!=i),V())*.010*float(sz.max()); K[i]=V([min(hi[a],max(lo[a],K[i][a]+max(-.15,min(.15,f[a])))) for a in range(3)])
+        for i in range(n):
+            bm=bmesh.new(); ms=[]
+            for o,M in P:
+                t=bmesh.new(); t.from_mesh(o.data); t.transform(M); of=len(ms); ms+=[q.material for q in o.material_slots] or [None]
+                for f in t.faces: f.material_index+=of
+                me=bpy.data.meshes.new('t'); t.to_mesh(me); t.free(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+            for j in range(n):
+                if j==i or not bm.faces: continue
+                d=(K[j]-K[i]); no=(d.normalized()+V((r.gauss(0,1),r.gauss(0,1),r.gauss(0,1)))*.0).normalized(); g=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(K[i]+K[j])/2,plane_no=no,clear_outer=True); ed=[e_ for e_ in g['geom_cut'] if isinstance(e_,bmesh.types.BMEdge)]
+                if ed:
+                    try:
+                        q=bmesh.ops.triangle_fill(bm,edges=ed,use_beauty=True)
+                        for f in q['geom']:
+                            if isinstance(f,bmesh.types.BMFace): f.material_index=len(ms)
+                    except Exception: pass
+            if len(bm.faces)<4: bm.free(); continue
+            c=V(np.mean([v.co[:] for v in bm.verts],axis=0)); [setattr(v,'co',v.co-c) for v in bm.verts]; me=bpy.data.meshes.new('shard'); bm.to_mesh(me); R_=max(v.co.length for v in bm.verts); bm.free(); [me.materials.append(m) for m in ms+[inner]]; o=link(bpy.data.objects.new('shard',me)); s.o.append((o,c,R_,V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.random(),r.random()))
+        print('SHARDS',len(s.o),sum(len(o.data.polygons) for o,*_ in s.o))
+    def set(s,q,p,R,drift=(0,0,0),v=3.4,up=3.6,scale=1.):
+        """p,R: where the whole thing stood when it hit the ground"""
+        for o,c,rr,ax,a,b in s.o:
+            if q<0: place(o,(0,0,-40)); show(o,False); continue
+            c0=V(p)+R@(c*scale); out=(c0-V(p)-R@V((float(s.c[0]),float(s.c[1]),0))); out.z=0; hd=(out.normalized() if out.length>.02 else V((1,0,0)))*v*(.35+.8*a); vz=up*(.18+.75*b)*(.5+.8*cl(c0.z/max(.4,s.hz))); T=(vz+math.sqrt(vz*vz+19.6*max(.01,c0.z-rr*.42)))/9.81; g=9.81; w=3.+7.*b
+            if q<T: z=c0.z+vz*q-g/2*q*q; k=q; an=w*q
+            else: u=q-T; k=T+(1-math.exp(-u*3.2))/3.2*.55; z=rr*.42+abs(math.sin(u*8.5))*.16*math.exp(-u*4.5); an=w*T+w*.30*(1-math.exp(-u*3.))
+            place(o,(c0.x+(hd.x+drift[0])*k,c0.y+(hd.y+drift[1])*k,max(z,rr*.30)),Matrix.Rotation(an,3,ax)@R,scale); show(o,not incar(o.location,rr,rr,rr))
 # ---- the camera
 class Cam:
     def __init__(s): c=bpy.data.cameras.new('cam'); s.o=link(bpy.data.objects.new('cam',c)); s.c=c; S.camera=s.o; c.sensor_fit='VERTICAL'; c.sensor_height=36; c.sensor_width=27; c.clip_end=4000; c.clip_start=.03; c.dof.use_dof=True; c.dof.aperture_blades=7
@@ -422,8 +489,11 @@ def mountains(x0,x1,sides=(1,-1),y0=210,y1=900,h=230,haze=(.62,.72,.86),hz=.42,s
             if a_ in ('operation','data_type','blend_type','noise_dimensions','use_clamp'): setattr(n,a_,v_)
             else: n.inputs[a_].default_value=v_
         return n
-    def noi(sc,de,ro=.55,st=(1,1,1)): q=new('Mapping'); q.inputs['Scale'].default_value=st; L.new(g.outputs['Position'],q.inputs['Vector']); n=new('TexNoise',Scale=sc,Detail=de,Roughness=ro); L.new(q.outputs[0],n.inputs['Vector']); return n.outputs[0]
-    big=noi(.012,4); fine=noi(.055,8,.68); cr=noi(.11,6,.62,(1.,1.,.32)); st=noi(.05,5,.6,(.25,.25,2.2)); at=N.new('ShaderNodeAttribute'); at.attribute_name='snow'
+    wp=g.outputs['Position']                       # the place on the rock, bent by two noises: otherwise layers and gullies crossed like threads in a cloth
+    for sc_,am_ in ((.011,95.),(.047,24.),(.16,6.)):
+        wn=new('TexNoise',Scale=sc_,Detail=2.); L.new(g.outputs['Position'],wn.inputs['Vector']); wo=new('VectorMath',operation='SUBTRACT'); L.new(wn.outputs[1],wo.inputs[0]); wo.inputs[1].default_value=(.5,.5,.5); wm=new('VectorMath',operation='MULTIPLY_ADD'); L.new(wo.outputs[0],wm.inputs[0]); wm.inputs[1].default_value=(am_,)*3; L.new(wp,wm.inputs[2]); wp=wm.outputs[0]
+    def noi(sc,de,ro=.55,st=(1,1,1),tilt=(0,0,0)): rt=new('Mapping'); rt.inputs['Rotation'].default_value=tilt; L.new(wp,rt.inputs['Vector']); q=new('Mapping'); q.inputs['Scale'].default_value=st; L.new(rt.outputs[0],q.inputs['Vector']); n=new('TexNoise',Scale=sc,Detail=de,Roughness=ro); L.new(q.outputs[0],n.inputs['Vector']); return n.outputs[0]
+    big=noi(.012,4); fine=noi(.055,8,.68); cr=noi(.11,6,.62,(1.,1.,.50),(-.22,.18,0)); st=noi(.05,5,.6,(.42,.42,1.7),(.30,.42,.5)); at=N.new('ShaderNodeAttribute'); at.attribute_name='snow'
     rr=N.new('ShaderNodeValToRGB'); e=rr.color_ramp.elements; e[0].position=.33; e[0].color=(.028,.027,.030,1); e[1].position=.68; e[1].color=(.150,.146,.146,1); q=e.new(.50); q.color=(.074,.072,.075,1); mm=new('Math',operation='MULTIPLY_ADD'); L.new(cr,mm.inputs[0]); mm.inputs[1].default_value=.6; m2=new('Math',operation='MULTIPLY'); L.new(st,m2.inputs[0]); m2.inputs[1].default_value=.4; L.new(m2.outputs[0],mm.inputs[2]); L.new(mm.outputs[0],rr.inputs[0])
     a=new('Math',operation='MULTIPLY_ADD'); L.new(fine,a.inputs[0]); a.inputs[1].default_value=1.15; L.new(at.outputs['Fac'],a.inputs[2]); a2=new('Math',operation='MULTIPLY_ADD'); L.new(big,a2.inputs[0]); a2.inputs[1].default_value=.5; L.new(a.outputs[0],a2.inputs[2]); f=new('MapRange'); L.new(a2.outputs[0],f.inputs[0]); f.inputs[1].default_value=1.16; f.inputs[2].default_value=1.29; d1=new('Math',operation='MULTIPLY_ADD'); L.new(at.outputs['Fac'],d1.inputs[0]); d1.inputs[1].default_value=.42; L.new(st,d1.inputs[2]); d2=new('Math',operation='MULTIPLY_ADD'); L.new(cr,d2.inputs[0]); d2.inputs[1].default_value=.55; L.new(d1.outputs[0],d2.inputs[2]); d3=new('MapRange'); L.new(d2.outputs[0],d3.inputs[0]); d3.inputs[1].default_value=.84; d3.inputs[2].default_value=1.02; d3.inputs[4].default_value=.85; mxx=new('Math',operation='MAXIMUM'); L.new(f.outputs[0],mxx.inputs[0]); L.new(d3.outputs[0],mxx.inputs[1])          # powder snow that stays on every ledge
     mx=new('Mix',data_type='RGBA'); L.new(mxx.outputs[0],mx.inputs['Factor']); L.new(rr.outputs[0],mx.inputs[6]); mx.inputs[7].default_value=(.80,.84,.92,1); L.new(mx.outputs[2],p.inputs['Base Color'])
@@ -510,7 +580,36 @@ def log_(a,L_,parent=None,seed=0):
     o=mesh('log',v,f,m,smooth=True); o.parent=parent; o.data.materials.append(c); b=len(v); e_=[mesh('logend',[v[k*n+i] for i in range(n)]+[(bend(L_*(k/K-.5))[0],L_*(k/K-.5),bend(L_*(k/K-.5))[1])],[(i,(i+1)%n,n) if k else ((i+1)%n,i,n) for i in range(n)],c) for k in (0,K)]
     for q in e_: q.parent=parent
     return o
-def firemat(): return puffmat((1.,.30,.045),9.)
+def flames(n=6,z=512):
+    """pictures of heat (white = hottest): curling tongues of fire that fade out softly well before the edge of the card"""
+    r=[]
+    for i in range(n):
+        p=A+f'lib/flame{i}.png'; r.append(p)
+        if os.path.exists(p): continue
+        from scipy.ndimage import gaussian_filter as gf, map_coordinates as mc; from PIL import Image
+        g=np.random.default_rng(900+i); fb=lambda s0,pw,oc: sum(gf(g.standard_normal((z,z)),s0/2**k,mode='wrap')*(s0/2**k)*pw**k for k in range(oc)); no=lambda a:(a-a.min())/(a.max()-a.min())
+        yy,xx=np.mgrid[0:z,0:z].astype(float); wx,wy=[(no(fb(56,.60,5))-.5)*150 for _ in range(2)]; n_=fb(38,.62,6); q=lambda k:mc(n_,[(yy+wy*k)%z,(xx+wx*k)%z],order=1,mode='wrap'); a=no(q(1.)); a=1-np.abs(a-np.median(a))*3.4; b=no(q(1.6)); d=np.clip(.55*a+.75*b-.10,0,1.3)
+        th=np.arctan2(yy-z/2,xx-z/2); ed=.70+.16*np.sin(th*3+i)+.11*np.sin(th*5+2.1*i)+.07*np.sin(th*9+i*4); rr=np.hypot(xx-z/2+wx*.35,yy-z/2+wy*.35)/(z/2)/ed; fall=np.clip(1-rr**1.7,0,1); hard=np.clip((1-np.hypot(xx-z/2,yy-z/2)/(z/2-6))*5,0,1); h=np.clip(d*fall**.8*1.25-.10*(1-fall),0,1)*hard; Image.fromarray((np.clip(h,0,1)*255).astype(np.uint8)).save(p)
+    return r
+def firemat(gain=1.):
+    """real fire: the heat gives the colour. Yellow-white only in the core, then orange, dark red, a little soot, and nothing at the edge. When a flame dies it first turns red"""
+    r=[]
+    for p in flames():
+        m=bpy.data.materials.new('fire'); m.use_nodes=True; N,L=nodes(m); N.clear()
+        def ma(op,a,b=None,c=None):
+            o=N.new('ShaderNodeMath'); o.operation=op
+            for k,v in enumerate((a,b,c)):
+                if v is None: continue
+                if isinstance(v,(int,float)): o.inputs[k].default_value=v
+                else: L.new(v,o.inputs[k])
+            return o.outputs[0]
+        ou=N.new('ShaderNodeOutputMaterial'); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(p,check_existing=True); im.image.colorspace_settings.name='Non-Color'; oi=N.new('ShaderNodeObjectInfo'); al=oi.outputs['Alpha']; h=ma('MULTIPLY',im.outputs[0],ma('MULTIPLY_ADD',ma('POWER',al,.7),.72,.28)); cr=N.new('ShaderNodeValToRGB'); L.new(h,cr.inputs[0]); e_=cr.color_ramp.elements; e_[0].position=0; e_[0].color=(.05,.012,.004,1); e_[1].position=1; e_[1].color=(1,.72,.30,1)
+        for x,c in ((.16,(.30,.022,.003,1)),(.34,(.95,.085,.006,1)),(.54,(1,.28,.020,1)),(.74,(1,.58,.12,1))): q=e_.new(x); q.color=c
+        st=N.new('ShaderNodeMapRange'); st.interpolation_type='SMOOTHSTEP'; L.new(h,st.inputs[0]); st.inputs[1].default_value=.12; st.inputs[2].default_value=.95; st.inputs[3].default_value=.55*gain; st.inputs[4].default_value=7.*gain
+        op=N.new('ShaderNodeMapRange'); op.interpolation_type='SMOOTHSTEP'; L.new(h,op.inputs[0]); op.inputs[1].default_value=.035; op.inputs[2].default_value=.40; a=ma('MULTIPLY',op.outputs[0],ma('MINIMUM',ma('MULTIPLY',al,2.2),.96))
+        if SOFTZ[0]: gp=N.new('ShaderNodeNewGeometry'); gz=N.new('ShaderNodeSeparateXYZ'); L.new(gp.outputs['Position'],gz.inputs[0]); fz=N.new('ShaderNodeMapRange'); fz.interpolation_type='SMOOTHSTEP'; L.new(gz.outputs[2],fz.inputs[0]); fz.inputs[1].default_value=-.02; fz.inputs[2].default_value=SOFTZ[0]; a=ma('MULTIPLY',a,fz.outputs[0])
+        tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); em=N.new('ShaderNodeEmission'); L.new(a,mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(cr.outputs[0],em.inputs[0]); L.new(st.outputs[0],em.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); r.append(m)
+    return r
 def smokemat(c=.16,glow=.55): return puffmat((c,c*.95,c*.92),glow)
 class Blast:
     """fire + smoke + pieces at one moment"""

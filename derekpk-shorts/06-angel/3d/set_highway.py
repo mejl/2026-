@@ -78,9 +78,14 @@ def build():
     iron=mat('iron',(.35,.30,.27),.35,1.); bal=mat('ballast',(.16,.15,.15),.95); red=mat('redl',(1,.05,.02),.4,Emission_Color=(1,.03,.01,1),Emission_Strength=8); wh=mat('sign',(.85,.85,.83),.5); rd=mat('signred',(.6,.02,.02),.5); O['lamp']=[]; axl=mat('blackm',(.02,.02,.022),.5)
     for q in(-.72,.72): box('rail',(.08,17,.16),(XC+q,0,.05),iron)
     for sg in (1,-1):                      # a track bed that climbs a little beside the road, with drifts of snow at its sides
-        L_=130.; h_=lambda y:.62*sm((y-5.)/9.); ys_=np.concatenate([np.linspace(4.5,16,14),np.linspace(20,L_,20)]); pr=((-3.4,-.5),(-1.75,.0),(1.75,.0),(3.4,-.5)); mesh('bed',[(XC+a,sg*y,h_(y)+b+.02) for y in ys_ for a,b in pr],[(i*4+j,i*4+j+1,i*4+j+5,i*4+j+4) if sg<0 else (i*4+j,i*4+j+4,i*4+j+5,i*4+j+1) for i in range(len(ys_)-1) for j in range(3)],bal,smooth=False)
+        L_=130.; h_=lambda y:.10*sm((y-5.)/9.); ys_=np.concatenate([np.linspace(4.5,16,14),np.linspace(20,L_,20)]); pr=((-3.4,-.5),(-1.75,.0),(1.75,.0),(3.4,-.5)); mesh('bed',[(XC+a,sg*y,h_(y)+b+.02) for y in ys_ for a,b in pr],[(i*4+j,i*4+j+1,i*4+j+5,i*4+j+4) if sg<0 else (i*4+j,i*4+j+4,i*4+j+5,i*4+j+1) for i in range(len(ys_)-1) for j in range(3)],bal,smooth=False)
         for q in(-.72,.72): mesh('railb',[(XC+q+a,sg*y,h_(y)+b) for y in ys_ for a,b in((-.045,.08),(-.045,.24),(.045,.24),(.045,.08))],[(i*4+j,i*4+(j+1)%4,i*4+(j+1)%4+4,i*4+j+4) for i in range(len(ys_)-1) for j in range(4)],iron)
         for y in np.arange(5,80,.62): box('tie',(2.5,.26,.16),(XC,sg*y,h_(y)+.06),wood)
+    for o_ in bpy.data.objects:            # the snow lies lower along the track, so that rails and sleepers stay in sight from the road to the wood
+        if o_.type=='MESH' and o_.name.startswith(('snowfield','field','snow')):
+            for v_ in o_.data.vertices:
+                d_=abs(v_.co.x-XC); a_=abs(v_.co.y)
+                if d_<11 and 4.2<a_<136: v_.co.z=min(v_.co.z,h_(a_)-.16+3.2*sm((d_-3.0)/8.)**1.5) if d_>1.9 else min(v_.co.z,h_(a_)-.45)
     for y,x in ((-5.4,XC-3.4),(5.4,XC+3.4)):
         cyl('post',.06,3.4,(x,y,1.7),wh)
         for a in(.6,-.6): box('cross',(.03,1.5,.2),(x,y,3.2),wh,rot=(a,0,0))
@@ -109,21 +114,32 @@ def build():
     # small things that float in the car when it hangs in the beam: candy canes, a present, a paper cup, a gingerbread man
     cw=mat('cane',(.92,.90,.88),.25); N,L=nodes(cw); tc=N.new('ShaderNodeTexCoord'); wv=N.new('ShaderNodeTexWave'); wv.bands_direction='DIAGONAL'; wv.inputs['Scale'].default_value=9.; L.new(tc.outputs['Object'],wv.inputs['Vector']); cr=N.new('ShaderNodeValToRGB'); cr.color_ramp.interpolation='CONSTANT'; cr.color_ramp.elements[0].color=(.90,.88,.86,1); cr.color_ramp.elements[1].position=.5; cr.color_ramp.elements[1].color=(.62,.012,.018,1); L.new(wv.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],bsdf(cw).inputs['Base Color'])
     def cane(h):
-        pts=[(0,0,z) for z in np.linspace(-.085,.03,8)]+[(.024-.024*math.cos(a),0,.03+.024*math.sin(a)) for a in np.linspace(.3,pi,9)]; v=[];f=[]
+        pts=[(0,0,z) for z in np.linspace(-.085,.03,8)]+[(.028-.028*math.cos(a),0,.03+.028*math.sin(a)) for a in np.linspace(.2,pi*1.12,16)]; v=[];f=[]
         for i,p in enumerate(pts):
-            d=(V(pts[min(i+1,len(pts)-1)])-V(pts[max(i-1,0)])).normalized(); u=V((0,1,0)); w_=d.cross(u); v+=[tuple(V(p)+.0065*(math.cos(a)*u+math.sin(a)*w_)) for a in np.arange(10)*2*pi/10]
-        n=10; f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(pts)-1) for j in range(n)]+[tuple(range(n))[::-1],tuple(range((len(pts)-1)*n,len(pts)*n))]; mesh('cane',v,f,cw,smooth=True).parent=h
-    O['fl']=[]; gr=mat('gift',(.02,.22,.06),.35); go=mat('ribbon',(.85,.55,.10),.25,.8); pc_=mat('cup',(.86,.84,.80),.6); rc=mat('cupred',(.60,.02,.02),.5)
+            d=(V(pts[min(i+1,len(pts)-1)])-V(pts[max(i-1,0)])).normalized(); u=V((0,1,0)); w_=d.cross(u); v+=[tuple(V(p)+.0078*(math.cos(a)*u+math.sin(a)*w_)) for a in np.arange(20)*2*pi/20]
+        n=20; f=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(pts)-1) for j in range(n)]+[tuple(range(n))[::-1],tuple(range((len(pts)-1)*n,len(pts)*n))]; mesh('cane',v,f,cw,smooth=True).parent=h
+    O['fl']=[]; gr=mat('gift',(.02,.22,.06),.35); go=mat('ribbon',(.85,.55,.10),.25,.8); pc_=mat('cup',(.86,.84,.80),.6); rc=mat('cupred',(.60,.02,.02),.28); gr2=mat('gift2',(.55,.02,.03),.35)
+    for g_,c_ in ((gr,(.02,.20,.06,1)),(gr2,(.50,.015,.025,1))):         # printed paper: small golden dots
+        N,L=nodes(g_); tc=N.new('ShaderNodeTexCoord'); vo=N.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=62.; vo.inputs['Randomness'].default_value=.35; L.new(tc.outputs['Object'],vo.inputs['Vector']); cr=N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].position=.20; cr.color_ramp.elements[0].color=(.88,.66,.24,1); cr.color_ramp.elements[1].position=.25; cr.color_ramp.elements[1].color=c_; L.new(vo.outputs[0],cr.inputs[0]); L.new(cr.outputs[0],bsdf(g_).inputs['Base Color'])
+   
     for i,(p,k) in enumerate((((.20,-.02,1.22),0),((.05,-.20,1.12),1),((.16,.02,1.03),2),((-.42,.02,1.24),0),((-.35,-.22,1.08),1),((.30,.62,1.20),0))):
         h=empty('float'); O['fl'].append((h,p,1.))
         if k==0: cane(h)
-        elif k==1: box('g',(.085,.085,.065),(0,0,0),gr,parent=h); box('g',(.087,.016,.067),(0,0,0),go,parent=h); box('g',(.016,.087,.067),(0,0,0),go,parent=h); [cyl('bow',.013,.004,(q*.013,0,.038),go,'X',parent=h) for q in (1,-1)]
-        else: cyl('cup',.030,.095,(0,0,0),pc_,parent=h,r2=.041); cyl('band',.0355,.03,(0,0,.004),rc,parent=h,r2=.0385); cyl('lid',.043,.008,(0,0,.05),rc,parent=h)
+        elif k==1:
+            b_=box('g',(.085,.085,.065),(0,0,0),gr if i==1 else gr2,parent=h); bv=b_.modifiers.new('b','BEVEL'); bv.width=.0032; bv.segments=3; b_.data.shade_smooth()          # a soft edge, printed paper, a real bow with two loops
+            for q in (1,-1):
+                bpy.ops.mesh.primitive_torus_add(major_radius=.0125,minor_radius=.0034,major_segments=22,minor_segments=8); u_=bpy.context.object; u_.data.shade_smooth(); u_.data.materials.append(go); u_.parent=h; u_.location=(q*.0125,0,.042); u_.scale=(1.15,.62,1.9); u_.rotation_euler=(pi/2,0,0)
+            if 1: box('g',(.087,.016,.067),(0,0,0),go,parent=h); box('g',(.016,.087,.067),(0,0,0),go,parent=h); cyl('knot',.0052,.009,(0,0,.036),go,parent=h)
+        else:                                                             # a mug of hot chocolate with cream: its handle, its rim and what is in it tell what it is
+            N_=26; pr=[(.0,-.045),(.034,-.045),(.037,-.041),(.037,.045),(.0355,.047),(.034,.045),(.0335,.030),(.0,.030)]; mesh('mug',[(q*math.cos(a),q*math.sin(a),z) for q,z in pr for a in np.arange(N_)*2*pi/N_],[(j*N_+n_,j*N_+(n_+1)%N_,(j+1)*N_+(n_+1)%N_,(j+1)*N_+n_) for j in range(len(pr)-1) for n_ in range(N_)],rc,smooth=True).parent=h
+            bpy.ops.mesh.primitive_torus_add(major_radius=.021,minor_radius=.0052,major_segments=26,minor_segments=10); u_=bpy.context.object; u_.data.shade_smooth(); u_.data.materials.append(rc); u_.parent=h; u_.location=(.043,0,0); u_.rotation_euler=(pi/2,0,0); cyl('choc',.0337,.004,(0,0,.034),mat('choc',(.055,.020,.010),.25),parent=h)
+            for z,y,s_ in ((.041,0,.022),(.052,.004,.015),(.061,-.002,.008)): bpy.ops.mesh.primitive_uv_sphere_add(radius=s_,segments=18,ring_count=10); u_=bpy.context.object; u_.data.shade_smooth(); u_.data.materials.append(pc_); u_.parent=h; u_.location=(0,y,z); u_.scale=(1,1,.62)
+            for a in np.arange(7)*2*pi/7: bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1,radius=.0055); u_=bpy.context.object; u_.data.materials.append(pc_); u_.parent=h; u_.location=(.0372*math.cos(a),.0372*math.sin(a),-.012); u_.scale=(1,1,1)
     # the UFO
     O['ufo']=load('3e10fb1b',scale=.027,kill=('beam','Beam')); bpy.context.view_layer.update(); ub=np.array([O['ufo'].matrix_world.inverted()@(o.matrix_world@v.co) for o in parts(O['ufo']) for v in o.data.vertices]); print('UFO',ub.min(0).round(2),ub.max(0).round(2)); O['ur']=float(np.hypot(ub[:,0],ub[:,1]).max()); rim=ub[np.hypot(ub[:,0],ub[:,1])>O['ur']*.95][:,2].mean(); O['ul']=[]
     for i in range(18): m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.10,1,.35,1) if i%2 else (1,.42,.06,1)),Emission_Strength=9.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.15,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=O['ufo']; o.location=(O['ur']*.975*math.cos(i/18*2*pi),O['ur']*.975*math.sin(i/18*2*pi),rim); O['ul'].append(o)
     b=cyl('beam',3.6,16,(0,0,0),bpy.data.materials.new('beam'),n=48,r2=1.7); nolid(b); O['beam']=b; m=b.data.materials[0]; m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(.30,1,.55,1); em.inputs[1].default_value=1.5; tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); tc=N.new('ShaderNodeTexCoord'); sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); mr=N.new('ShaderNodeMapRange'); L.new(sx.outputs[2],mr.inputs[0]); mr.inputs[1].default_value=-8; mr.inputs[2].default_value=8; mr.inputs[3].default_value=.10; mr.inputs[4].default_value=.62; lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; iv=N.new('ShaderNodeMath'); iv.operation='SUBTRACT'; iv.inputs[0].default_value=1.; L.new(lw.outputs['Facing'],iv.inputs[1]); pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(iv.outputs[0],pw.inputs[0]); pw.inputs[1].default_value=1.8; ns=N.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.8; ns.inputs['Detail'].default_value=4; sv=N.new('ShaderNodeVectorMath'); sv.operation='MULTIPLY'; sv.inputs[1].default_value=(1,1,.12); L.new(tc.outputs['Object'],sv.inputs[0]); L.new(sv.outputs[0],ns.inputs['Vector']); nr=N.new('ShaderNodeMapRange'); L.new(ns.outputs[0],nr.inputs[0]); nr.inputs[1].default_value=.3; nr.inputs[2].default_value=.7; nr.inputs[3].default_value=.55; m1=N.new('ShaderNodeMath'); m1.operation='MULTIPLY'; L.new(mr.outputs[0],m1.inputs[0]); L.new(pw.outputs[0],m1.inputs[1]); m2=N.new('ShaderNodeMath'); m2.operation='MULTIPLY'; L.new(m1.outputs[0],m2.inputs[0]); L.new(nr.outputs[0],m2.inputs[1]); L.new(m2.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(em.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs[0]); b.visible_shadow=False
-    l=bpy.data.lights.new('ub','SPOT'); l.energy=42000; l.color=(.30,1,.52); l.spot_size=rad(36); l.spot_blend=.7; O['ulight']=link(bpy.data.objects.new('ub',l)); O['drop']=Cloud(14,P,seed=33); O['up']=Chunks(90,[mat('uplump',(.86,.89,.95),.8)],(.012,.065),seed=61,lump=True); twister()
+    l=bpy.data.lights.new('ub','SPOT'); l.energy=42000; l.color=(.30,1,.52); l.spot_size=rad(36); l.spot_blend=.7; O['ulight']=link(bpy.data.objects.new('ub',l)); O['ulight'].visible_camera=False; O['ulight'].visible_glossy=False; O['drop']=Cloud(14,P,seed=33); O['up']=Chunks(90,[mat('uplump',(.86,.89,.95),.8)],(.012,.065),seed=61,lump=True); twister()
 def nolid(o):
     """an open tube: the beam showed a hard plate at its top"""
     import bmesh; bm=bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if len(f.verts)>4],context='FACES_ONLY'); bm.to_mesh(o.data); bm.free()
@@ -133,6 +149,10 @@ def twister():
     TW['bits']=[(box('bit',(r.uniform(.05,.12),r.uniform(.1,.35),r.uniform(.3,1.6)),(0,0,-9),r.choice(dm)),r.uniform(.6,15),r.uniform(1.2,2.3),r.random()*6.28,r.uniform(.8,1.3)) for _ in range(24)]
     # model, size, height in the storm, radius, speed around, start angle
     TW['o']=[(load(u,size=sz,ground=False,kill=k),hh,rr,sp,ph,i) for i,(u,sz,hh,rr,sp,ph,k) in enumerate((('b8375c5e',10.5,15.6,9.8,.75,.4,()),('278fc1e0',5.2,6.6,7.6,1.0,2.6,()),('3350f810',1.75,4.6,5.2,1.7,4.1,()),('fe9bd661',1.9,6.6,6.0,1.5,1.0,()),('5a0d2e4d',1.6,3.4,4.8,1.8,2.9,()),('f537e142',1.95,8.8,4.6,1.25,5.2,())))]
+    h=TW['o'][0][0]; bpy.context.view_layer.update(); I=h.matrix_world.inverted(); w=np.array([I@(o.matrix_world@v.co) for o in parts(h) for v in o.data.vertices]); a,b=w.min(0),w.max(0); c_=(a+b)/2; so=mat('soil',(.060,.038,.024),1.); wd=mat('joist',(.16,.10,.06),.9); k_=1/h.scale[0]
+    for i in range(7): box('joist',((b[0]-a[0])*.96,.20*k_,.26*k_),(c_[0],a[1]+(b[1]-a[1])*(.08+.14*i),a[2]-.10*k_),wd,parent=h)
+    for i in range(9): q=rock(1.5*k_,1.3,so,300+i,soft=True); q.parent=h; q.location=(c_[0]+(b[0]-a[0])*.40*math.cos(i*2.4)*(i/9)**.5,c_[1]+(b[1]-a[1])*.40*math.sin(i*2.4)*(i/9)**.5,a[2]-.45*k_); q.scale=(1.3,1.3,.75)
+    for i in range(5): x_,y_=a[0]+(b[0]-a[0])*(.2+.15*i),c_[1]+(b[1]-a[1])*.3*math.sin(i*2.); cyl('pipe',.06*k_,1.9*k_,(x_,y_,a[2]-1.0*k_),mat('pipe',(.35,.34,.33),.4,.8) if i==0 else bpy.data.materials['pipe'],parent=h).rotation_euler=(.25*math.sin(i*3.),.3*math.cos(i*2.),0)
     TW['cow']=[(Beast('Cow_Black_01' if i%2 else 'Cow_Brown_01','cow'),2.4+1.25*i,4.6+.8*i,1.55-.12*i,i*1.9+.6) for i in range(5)]
 TW={}
 def storm(t,cam,c):

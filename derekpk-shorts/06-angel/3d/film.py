@@ -48,7 +48,8 @@ def main(build,pose,cuts,look={},time=None):
     REP[0]=any('rep' in cuts[i].k for i,_ in jobs); t0=_tm.time(); build(); cams={}; tset=lambda c,f:c.warp(f/FPS) if 'film' in c.k else c.warp(f2s(f/FPS))
     for i,fr in jobs:
         c=cuts[i]; cams[i]=Cam(); cams[i].c.clip_start=c.k.get('clip',.03); need=sorted({f+d for f in fr for d in (-1,0,1)})
-        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=f/FPS if 'film' in c.k else f2s(f/FPS); q=tset(c,f); INSIDE[0]=bool(c.k.get('inside')); r=pose(q,c,t) or {}; k_={**c.cam(q,t),**r}; cams[i].set(t,**k_); NEAR.setdefault(i,[]).append(k_.get('focus') or 99.)
+        fa,fb=c.k.get('film') or (c.a,c.b); cl_=lambda v:min(max(v,fa),fb-1e-5)          # the motion blur never looks over the cut into the next or the last shot
+        for f in need: F[0]=f+i*4+10; RT[0]=f/FPS; t=cl_(f/FPS if 'film' in c.k else f2s(f/FPS)); q=c.warp(t); INSIDE[0]=bool(c.k.get('inside')); seat(c.k); r=pose(q,c,t) or {}; k_={**c.cam(q,t),**r}; mirror(c.k,k_['p']); cams[i].set(t,**k_); NEAR.setdefault(i,[]).append(k_.get('focus') or 99.)
     linear(); print(f'built {_tm.time()-t0:.0f}s',flush=True); s=bpy.context.scene
     for i,fr in jobs:
         s.camera=cams[i].o

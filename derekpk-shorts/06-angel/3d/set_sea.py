@@ -41,6 +41,7 @@ def ridge(x,y,t):
     return dz,fo,dx,dy,RG
 wave=lambda t:END_-14-max(0,WAV-t)*27.
 amp=lambda t:cl((t-143.2)/2.6)*(1-.8*sm((t-WAV-.05)/1.5))
+lip=lambda t:wave(t)+20.5*amp(t)                 # the crest curls forward: here is its edge
 rid=lambda t:LEVEL+33*amp(t)                    # how high the back of the wave is
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
 def canvas(h):
@@ -133,7 +134,7 @@ def build():
     ev(SHK-2.15,(X(SHK-2.0)-2,-19,LEVEL),17,4.5,2600,(14,5,0)); ev(SHK+2.1,(X(SHK+1.7),20,LEVEL),16,5,2400,(9,2,0)); ev(126.6,(X(127.0),13,LEVEL),19,4.5,2600,(19,-1,0)); ev(WHI-3.2,(X(WHI)-13-44,27,LEVEL),18,5,2400,(12,-5,0)); ev(WHI+.02,(X(WHI)-13,-1,-.5),7,6,1800,(5,0,0),11.,9.); ev(WHI+1.7,(X(WHI)-9,-4,LEVEL),22,8,3200,(4,0,0)); 
     for T,s in TEN: ev(T-1.35,(X(T)-9,s*13,LEVEL),15,4,1500,(3,0,0))
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
-    for i in range(34): T=143.84+i*.17; D.go(T,(wave(T)+4,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
+    for i in range(34): T=143.84+i*.17; D.go(T,(lip(T)+2,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
     for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
     ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
@@ -157,7 +158,7 @@ def wsplash(t,cam):
 def mist(t,cam):
     # white mist that blows off the last wave
     on=t>143.5; a=amp(t); xw=wave(t); th=sm((t-WAV)/.5)
-    def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (xw+5+11*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))
+    def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (lip(t)+1+10*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))
     O['mist'].set(1 if on else -1,cam,fn)
 def foam(t,cut,cam,co):
     for n,T in B.hits():
@@ -177,7 +178,7 @@ def animals(t,cam,c):
     # megalodon: over the car, from right to left; later under the hole
     if 121<t<127:
         q=t-SHK; vz=-2*4.9*.84*q; p=(X(t)-6.0+.8*q+2.2*max(0,-q-.2),q*9.0+LANE*.5,8.2-4.9*.84*q*q); bite=max(0,1-abs(q+.75)/.62)*1.15 if q<-.05 else max(0,1-abs(q-.42)/.33); sh.set(t,p,rz(math.atan2(9.,SP+.8-1.4*0))@ry(-math.atan2(vz,24)*.95)@rx(.30*math.sin(q*1.4)),jaw=cl(bite),sw=.30,sp=9,bend=-.22*cl(1-abs(q)/1.6)); show(sh.h,True)
-    elif t>WAV-3: p=(wave(t)+7,15-9*(t-WAV+1.5),rid(t)+1.2+2.6*math.sin(t*2.6)); O['wsp'][0]=(p[0]-2,p[1]+3,rid(t)-.5); sh.set(t,p,rz(-.62+.2*math.sin(t*1.9))@ry(-.42-.30*math.cos(t*2.6))@rx(.30),jaw=.55+.45*math.sin(t*7),sw=.42,sp=9,bend=.25*math.sin(t*2.6)); show(sh.h,t<WAV+.35)
+    elif t>WAV-3: p=(lip(t)+4,15-9*(t-WAV+1.5),rid(t)+2.2+2.6*math.sin(t*2.6)); O['wsp'][0]=(p[0]-2,p[1]+3,rid(t)-.5); sh.set(t,p,rz(-.62+.2*math.sin(t*1.9))@ry(-.42-.30*math.cos(t*2.6))@rx(.30),jaw=.55+.45*math.sin(t*7),sw=.42,sp=9,bend=.25*math.sin(t*2.6)); show(sh.h,t<WAV+.35)
     else: place(sh.h,(0,0,-60)); show(sh.h,False)
     # whale: looks through his window, falls on the bridge behind him, and is the bridge in the end
     on=True
@@ -187,13 +188,13 @@ def animals(t,cam,c):
         if q>0: v=12.9-9.81*q; place(wh,(xi-q*13,q*8.6-1.0,2.6+12.9*q-4.905*q*q),rz(-math.atan2(8.6,13))@ry(lerp_(.17,math.atan2(v,15.6)*.9,sm((q-.04)/.62)))@rx(.35*q-.2),1.)
         else: f=max(0,-q-.12); place(wh,(xi+2.*-q,-1.-2.6*-q,2.6-4.905*f*f),rz(-math.atan2(8.6,13)-.12*-q)@ry(.17+.05*sm(-q/.3)+.10*-q)@rx(-.2+.5*q*-1),1.)
     elif WA-2.4<t<WA+2.4: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE*.8,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
-    elif t>WAV-3: O['wsp'][1]=(wave(t)+4,-25,rid(t)-.5); place(wh,(wave(t)+1,-25,rid(t)-.6+1.8*math.sin(t*1.5)),rz(.3)@ry(-.50+.14*math.sin(t*1.9))@rx(.2),1.); on=t<WAV+.35
+    elif t>WAV-3: O['wsp'][1]=(lip(t)+2,-25,rid(t)); place(wh,(lip(t)-1,-25,rid(t)+.6+1.8*math.sin(t*1.5)),rz(.3)@ry(-.50+.14*math.sin(t*1.9))@rx(.2),1.); on=t<WAV+.35
     else: on=False; place(wh,(0,0,-90),rx(0),1.)
     show(wh,on)
 def ships(t,cam,c):
     s=O['ship']; xs,ys=ship(t)
     if 129.8<t<137.4: z=W.z(xs,ys,t); place(s,(xs,ys,z-2.6),rz(-pi/2+.04*math.sin(t))@rx(.10*math.sin(t*1.5))@ry(.13*math.sin(t*1.15+1)),1.); show(s,True)
-    elif t>WAV-3: O['wsp'][2]=(wave(t)+2,34,rid(t)); place(s,(wave(t)-4,34,rid(t)-1.+1.5*math.sin(t*1.3)),rz(.25)@ry(.28+.08*math.sin(t*1.6))@rx(.12*math.sin(t*2)),1.); show(s,t<WAV+.4)
+    elif t>WAV-3: O['wsp'][2]=(lip(t),34,rid(t)); place(s,(lip(t)-5,34,rid(t)-.6+1.5*math.sin(t*1.3)),rz(.25)@ry(.28+.08*math.sin(t*1.6))@rx(.12*math.sin(t*2)),1.); show(s,t<WAV+.4)
     else: place(s,(0,0,-90)); show(s,False)
     for i,T in enumerate(CAN):
         q=t-T; X0,Y0=ship(T); gy=Y0+(-9,-3.5,2,7.5)[(i*3)%4]; gz=1.2; act=0<=q<3; a,b=O['muz'][i]
@@ -204,7 +205,7 @@ def kraken(t,cam,c):
         if i<3:
             T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
         else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=wave(t)-5; z=rid(t)-21; O['wsp'][3+i]=(x+7,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
+        if t>WAV-3 and i<4: on=t<WAV+.4; s=(1,-1,1,-1)[i]; x=lip(t)-8; z=rid(t)-20; O['wsp'][3+i]=(x+8,s*(12+i*9),rid(t)-.5); place(h,(x,s*(12+i*9),z),rz(pi+.3*s)@ry(-.1+.12*math.sin(t*2+i)),1.); show(h,on); continue
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
@@ -212,7 +213,7 @@ def heavy(t,cam,c):
     s=O['sub']; q=t-SUB; on=-1.2<q<3.2; k=-26+33*(1-(1-cl((q+.75)/1.55))**2)-7.*max(0,q-.9)**2; a=1.02-.55*max(0,q-.75); place(s,(X(SUB)-15+.62*k+2.*max(0,q),1.2*max(0,q-.6)**2,k) if on else (0,0,-120),rz(.10+.10*q)@ry(-a+.04*math.sin(t*3))@rx(.10*math.sin(t*2.2)),1.); show(s,on)
     # rubber duck: surfs over the bridge, sits down on the road for a moment and slides off
     d=O['duck']; q=t-DUK; on=138.4<t<143.4 or t>WAV-3; 
-    if t>WAV-3: place(d,(wave(t)+7,-4+2*math.sin(t*1.3),rid(t)+2.6+1.2*math.sin(t*2.1)),rz(pi/2-.35+.25*math.sin(t*1.7))@rx(.20+.16*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
+    if t>WAV-3: place(d,(lip(t)-1,-4+2*math.sin(t*1.3),rid(t)+1.2+1.2*math.sin(t*2.1)),rz(pi/2-.35+.25*math.sin(t*1.7))@rx(.20+.16*math.sin(t*2.3))@ry(.12*math.sin(t*1.9)),1.); on=t<WAV+.45
     else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-2.2) if zz is None else max(zz,w-2.2); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
     # the tower
