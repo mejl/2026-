@@ -188,8 +188,8 @@ def guard(a,t,car,k=1.,f=None,at=-.35,shake=0.):
     j=lambda n:.02*shake*nz(t,n,12); p=car.at((at,0,ROOF+.01+.10*k)); R=car.MR; arm=lambda q:(V((lp(.25,.10,k)+j(140+q),q*lp(.3,.74,k),lp(1.1,1.62,k)+j(142+q))),V((.15,q*.55,.85)),V((.55,q*.8,.1)),V((-.3,q*.6,-.7)))
     a.act(t,p,R,{'Pelvis':ry(.04),'Spine1':ry(-.12*k),'Neck':ry(-.10),'Head':ry(-.18*k+j(146))@rz(j(147)*2)},arm(1),arm(-1),(V((.10,.20,.07)),V((1,.3,0)),.2),(V((-.14,-.20,.10)),V((1,-.3,0)),.4),(.02,.02),f or face(t,smile=.1,worry=.15,talk=.55*k,seed=3,eyes=.9),(-.10*k,lp(.15,-.40,k)+.07*math.sin(t*3),lp(.35,1.,k)),(0,0),(0,0,-.05))
 def flop(a,t,car,f=None,k=1.,wave=0.):
-    """flat on his back on the roof, completely finished. wave: a weak thumbs-up"""
-    b=.5+.5*math.sin(t*2*pi*.55); p=car.at((.62,.02,ROOF+.13)); R=car.MR@ry(-pi/2+.03); arm=lambda q:(V((-.12+.02*b,q*(.72+.02*math.sin(t*1.7+q)),1.30)),V((-.55,q*.7,-.2)),V((.8,0,.1)),V((-.5,q*.6,0))); Rr=arm(-1)
+    """flat on his back on the roof, completely finished, the arms on top of the feathers. wave: a weak thumbs-up"""
+    b=.5+.5*math.sin(t*2*pi*.55); p=car.at((.62,.02,ROOF+.13)); R=car.MR@ry(-pi/2+.03); arm=lambda q:(V((.075+.02*b,q*(.60+.02*math.sin(t*1.7+q)),1.12)),V((-.12,q*.8,-.45)),V((.9,0,.1)),V((-.15,q*.6,-.1))); Rr=arm(-1)
     if wave>0: w=sm(wave); T=(V((.62+.02*math.sin(t*9),-.24+.02*math.sin(t*7),1.30)),V((.25,.9,.2)),V((-.3,.1,-1)),V((-.2,-1,-.3))); Rr=tuple(V(x).lerp(V(y),w) for x,y in zip(Rr,T))
     lg=lambda q:(V((-.10+.02*math.sin(t*1.3+q),q*.20,.03)),V((1,q*.3,0)),-.6)
     a.act(t,p,R,{'Spine1':ry(-.05-.05*b),'Neck':ry(.05),'Head':ry(.08+.05*math.sin(t*.9))@rz(.45+.10*math.sin(t*.7))},arm(1),Rr,lg(1),lg(-1),(.25,.9 if wave>.4 else .25),f or face(t,smile=0.,worry=.5,talk=.45+.35*b,seed=3,eyes=.25),(-.05,-.42+.02*b,.70),(.10,.05),(0,0,0),thumb=(None,-.35 if wave>.4 else None))

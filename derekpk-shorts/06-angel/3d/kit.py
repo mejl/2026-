@@ -537,7 +537,7 @@ def ufo(scale=.034,n=18):
     """the flying saucer with lamps around the rim; blink(h,t) lets them run"""
     h=load('3e10fb1b',scale=scale,kill=('beam','Beam')); bpy.context.view_layer.update(); w=np.array([h.matrix_world.inverted()@(o.matrix_world@v.co) for o in parts(h) for v in o.data.vertices]); d=np.hypot(w[:,0],w[:,1]); r=float(d.max()); z=float(w[d>r*.95][:,2].mean()); _ul[h.name]=[]
     for i in range(n):
-        m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.35,1,.55,1) if i%2 else (1,.75,.30,1)),Emission_Strength=30.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.24*scale/.027,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=h; o.location=(r*math.cos(i/n*2*pi),r*math.sin(i/n*2*pi),z); _ul[h.name].append(o)
+        m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.10,1,.32,1) if i%2 else (1,.52,.10,1)),Emission_Strength=7.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.19*scale/.027,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=h; o.location=(r*math.cos(i/n*2*pi),r*math.sin(i/n*2*pi),z); _ul[h.name].append(o)
     return h
 _ul={}
 def xmastree(size=4.6,glow=16.):
