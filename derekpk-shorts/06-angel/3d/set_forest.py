@@ -20,7 +20,7 @@ def build():
     O['drop']=[]
     met=[mat('met',(.55,.56,.58),.35,1.),mat('met2',(.12,.13,.14),.5,.6)]; por=[mat('por',(.85,.85,.83),.25),mat('por2',(.6,.62,.64),.4)]
     # (model, size, beat it lands, dx from the car, y, pieces, breaks to bits)
-    for i,(u,sz,n,dx,y,ch,wd) in enumerate([('8b6b1487',1.55,71,-3.35,-1.9,wood,1),('fe9bd661',1.9,72,5.0,1.25,met,0),('3350f810',1.75,73,5.5,-5.0,por,1),('f8bd7243',5.2,74,6.0,4.6,met,0),('a35cfc03',1.05,75,4.2,1.15,asp,0),('5c26a86f',9.0,76,-9.0,-.5,asp,0),
+    for i,(u,sz,n,dx,y,ch,wd) in enumerate([('8b6b1487',1.55,71,-4.5,-3.3,wood,1),('fe9bd661',1.9,72,5.0,1.25,met,0),('3350f810',1.75,73,5.5,-5.0,por,1),('f8bd7243',5.2,74,6.0,4.6,met,0),('a35cfc03',1.05,75,4.2,1.15,asp,0),('5c26a86f',9.0,76,-9.0,-.5,asp,0),
          ('8b6b1487',1.55,77.5,3.0,.95,wood,1),('f537e142',1.95,78.5,1.2,-5.0,met,0),('8b6b1487',1.55,79.5,-3.6,-2.2,wood,1),('90533f6a',1.0,80.5,2.6,.85,asp,0)]):
         h=load(u,size=sz); tint(h,.55,.72) if u=='8b6b1487' else None; T=bt(n); O['drop'].append((h,T,X(T)+dx,y,Chunks(30,ch,(.05,.16) if wd else (.03,.09),seed=i,long=2.4 if ch is wood else 1.),Cloud(12,P,seed=20+i),wd,i))
     O['bb']=[]; O['sh']={}; bpy.context.view_layer.update()          # the corners of every thing (so that it always stands ON the road, never in it), and the pieces of the pianos
@@ -84,7 +84,7 @@ def snowball(t,cam):
 def sleigh(t,cam):
     # out of the sky, one centimetre over the roof, bounces on the road in front of him and is gone again
     a=45.4; k=t-a; dx=keys(t,(44.2,-46.),(46.2,-7.),(47.4,2.),(48.5,8.0),(50.2,8.5),(51.9,9.),(52.8,13.),(53.4,20.)); z=keys(t,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0)); y=LANE+.5*math.sin(t*2.3)*e(t,47.6,48.6); pi_=keys(t,(44.2,.22),(46.4,.05),(47.6,.06),(48.4,.12),(48.9,-.05),(50.3,-.02),(51.5,-.14),(52.4,-.32),(53.3,-.42)); ro=.10*math.sin(t*3.1)+.16*nz(t,90,2); s=O['sleigh']; x=X(t)+dx; low_=cl(z/.9); pi_*=(.35+.65*low_); z=max(z,abs(pi_)*1.75+abs(ro)*.45); place(s,(x,y,z+.02),rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro)); v=43<t<53.4; show(s,v)
-    for i,d in enumerate(O['deer']): u=4.9+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),max(z+.10*math.sin(t*6+i*1.9)*low_+.05-pi_*u*.95,.03+1.1*abs(pi_)*(1-low_)+.05*abs(math.sin(t*11+i)))),rz(.06*math.sin(t*2.2+i))@ry(pi_*(.25+.75*low_)+.05*math.sin(t*11+i)*(.3+.7*low_)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
+    for i,d in enumerate(O['deer']): u=5.5+2.75*(i//2); d.set(t,(x+u,y+(.75 if i%2 else -.75)+.06*math.sin(t*5+i),max(z+.10*math.sin(t*6+i*1.9)*low_+.05-pi_*u*.95,.03+1.1*abs(pi_)*(1-low_)+.05*abs(math.sin(t*11+i)))),rz(.06*math.sin(t*2.2+i))@ry(pi_*(.25+.75*low_)+.05*math.sin(t*11+i)*(.3+.7*low_)),sp=11.+.35*i,seed=i*1.7); show(d.h,v)
     Rs=rz(.05*math.sin(t*2.6))@ry(pi_)@rx(ro); at_=lambda i,q: O['deer'][i].h.location+O['deer'][i].h.rotation_quaternion@V(q); sl=lambda q: V((x,y,z+.02))+Rs@V(q)          # harness: from the belly strap back to the sleigh, front pair to the pair behind; reins over the backs
     hd=drive(t,sl,Rs,v,z)
     for i in range(4):
