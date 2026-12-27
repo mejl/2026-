@@ -10,12 +10,12 @@ def line(txt,font,size,y,track=0.,col=(255,246,226)):
     else:
         for c,w in zip(txt,ws): d.text((x,y),c,font=f,fill=255,anchor='ls'); x+=w
     return im,col
-VERSE=[line('For he shall give his angels charge over thee,',CG%600,76,190),line('to keep thee in all thy ways.',CG%600,76,280),line('PSALM 91:11',CZ%500,34,352,.22,(255,214,140))]
-CARD=[line('Created with Claude Opus 5.6',CG%600,66,212),line('Effort: Extra + Ultracode',CG%600,52,286,0,(255,226,168)),line('Directed by DerekPK',CG%600,66,366),line('Music: “Your Light Still Shines”, made with Suno V6.1',CG%500,32,482,0,(214,220,232))]
+VERSE=[line('For he shall give his angels charge over thee,',CG%600,76,160),line('to keep thee in all thy ways.',CG%600,76,248),line('PSALM 91:11',CZ%500,34,314,.22,(255,214,140))]
+CARD=[line('Created with Claude Opus 5.6',CG%600,62,176),line('Effort: Extra + Ultracode',CG%600,49,238,0,(255,226,168)),line('Directed by DerekPK',CG%600,62,308),line('Music: “Your Light Still Shines”, made with Suno V6.1',CG%500,30,352,0,(214,220,232))]
 NY=244.51; WISH='Happy New Year 2027'; BIG=ImageFont.truetype(CG%700,300); LN=dict(features=['lnum']); BW=[BIG.getlength(WISH[:i+1],**LN)-BIG.getlength(c,**LN) for i,c in enumerate(WISH)]+[BIG.getlength(WISH,**LN)]        # lnum: high numbers, all as tall as the letters
 def wish(t):
     """the wish: every letter lights up a moment after the one before, then the line slides up and gets smaller. Returns how strong it is in every point, and the flash"""
-    m=sm((t-246.25)/.75); size=152+(84-152)*m; y=258+(112-258)*m; size*=1+.012*sm((t-NY)/1.8); im=Image.new('L',(int(BW[-1])+80,420),0); d=ImageDraw.Draw(im)
+    m=sm((t-246.25)/.75); size=152+(84-152)*m; y=245+(96-245)*m; size*=1+.012*sm((t-NY)/1.8); im=Image.new('L',(int(BW[-1])+80,420),0); d=ImageDraw.Draw(im)
     for i,c in enumerate(WISH):
         a=sm((t-NY-.028*i)/.32)
         if a>0 and c!=' ': d.text((40+BW[i],310),c,font=BIG,fill=int(255*a),anchor='ls',**LN)

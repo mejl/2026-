@@ -21,9 +21,9 @@ class Fireworks:
             L.new(uv.outputs[0],vm.inputs[0]); L.new(vm.outputs['Value'],mr.inputs[0]); L.new(mr.outputs[0],pw.inputs[0]); L.new(pw.outputs[0],mu.inputs[0]); L.new(mu.outputs[0],em.inputs[1]); L.new(em.outputs[0],ad.inputs[0]); L.new(tr.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],ou.inputs[0]); gm.cycles.emission_sampling='NONE'
             h=mesh('fwglow',[(-1,-1,0),(1,-1,0),(1,1,0),(-1,1,0)],[(0,1,2,3)],gm); u_=h.data.uv_layers.new(); [setattr(u_.data[j],'uv',c) for j,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; h.rotation_mode='QUATERNION'; h.visible_shadow=False; h.visible_diffuse=False; s.g.append((h,em,mu))
         s.L=[]
-        for i in range(2): l=bpy.data.lights.new('fwl','POINT'); l.shadow_soft_size=5; o=link(bpy.data.objects.new('fwl',l)); o.visible_camera=False; l.energy=0; s.L.append(o)
+        for i in range(4): l=bpy.data.lights.new('fwl','POINT'); l.shadow_soft_size=5; o=link(bpy.data.objects.new('fwl',l)); o.visible_camera=False; l.energy=0; s.L.append(o)
     def hook(s,t,on=True,cam=None):
-        E=[(0,None,None),(0,None,None)]; K=s.K; C0=np.array(cam.matrix_world.translation) if cam else np.zeros(3)
+        E=[(0,None,None)]*4; K=s.K; C0=np.array(cam.matrix_world.translation) if cam else np.zeros(3)
         for i,(t0,P,(c0,c1),R_,kind) in enumerate(s.B):
             d,v,z,ph=s.r[i]; q=t-t0; wil=kind=='willow'; life=2.7 if wil else 1.8; o=s.o[i]; h,em,mu=s.g[i]; vis=on and -s.UP<q<life+.1; o.hide_render=h.hide_render=not vis
             if not vis: continue
@@ -34,9 +34,9 @@ class Fireworks:
                 hs[0]=.11
             else:
                 w=np.maximum(0,q-J*(.085 if wil else .040)); r_=(1-np.exp(-k*w))*v[:,None]*R_*1.04; X=P+d[:,None]*r_[...,None]; X[...,2]-=g*(w/k-(1-np.exp(-k*w))/(k*k)); L_=np.clip(1-q/(life*z*.92),0,1); fl=np.where(q>life*.5,.45+.55*np.sin(t*43+ph*9)**2,1.); m_=sm(q/.38); c=np.array(c0)*(1-m_)+np.array(c1)*m_; br=15*L_**.7*fl*(1+2.2*math.exp(-q*9)); C=c*(br[:,None]*tail)[...,None]; W=(.028+.026*L_)[:,None]*(.35+.65*tail)*(L_>0)[:,None]; hs=np.where(L_>0,.045+.042*L_,0); C[:,0]+=(.20*br)[:,None]
-                e_=math.exp(-q*3.0)+.30*max(0,1-q/life); E[i%2]=(e_,P,c1 if q>.12 else c0) if e_>E[i%2][0] else E[i%2]
+                e_=(math.exp(-q*2.6)+.30*max(0,1-q/life))*sm(q/.17); m_=sm(q/.35); E[i%4]=(e_,P,tuple(a*(1-m_)+b*m_ for a,b in zip(c0,c1))) if e_>E[i%4][0] else E[i%4]          # the light on the snow swells and fades softly, every burst has a lamp of its own: no jumps
             T=np.gradient(X,axis=1); S_=np.cross(T,X-C0); S_/=np.maximum(np.linalg.norm(S_,axis=2),1e-9)[...,None]; V_=np.zeros((n,s.nv,3)); V_[:,0:2*K:2]=X+S_*W[...,None]; V_[:,1:2*K:2]=X-S_*W[...,None]; V_[:,2*K:]=X[:,:1]+s.O6[None]*hs[:,None,None]; c4=np.ones((n,s.nv,4),np.float32); c4[:,0:2*K:2,:3]=C*s.pw; c4[:,1:2*K:2,:3]=C*s.pw; c4[:,2*K:,:3]=C[:,:1]*s.pw*1.3
             me=o.data; me.vertices.foreach_set('co',V_.astype(np.float32).ravel()); me.attributes['glow'].data.foreach_set('color',c4.ravel()); me.update()
             if q>=0: b_=math.exp(-q*4.5)*1.0+.16*max(0,1-q/life); h.location=V(P)-V((0,0,g*q*q*.12)); h.rotation_quaternion=(V(P)-V(C0)).to_track_quat('-Z','Y'); h.scale=[R_*(1.5+1.1*min(1,q*2))]*3; em.inputs[0].default_value=(*[a*.6+b*.4 for a,b in zip(c1,c0)],1); mu.inputs[1].default_value=.55*b_*s.pw
             else: h.hide_render=True
-        for l,(e_,P,c) in zip(s.L,E): l.hide_render=e_<=.01; l.data.energy=58000*e_; l.data.color=c or (1,1,1); l.location=P if P is not None else (0,0,-500)
+        for l,(e_,P,c) in zip(s.L,E): l.hide_render=e_<=.01; l.data.energy=34000*e_; l.data.color=c or (1,1,1); l.location=P if P is not None else (0,0,-500)

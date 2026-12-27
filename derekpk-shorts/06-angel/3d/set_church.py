@@ -54,10 +54,11 @@ def build():
     t=xmastree(4.3); t.location=(11.5,3.6,hg(11.5,3.6)-.08); n=copy(t,'xt'); n.location=(12.0,-9.2,hg(12.0,-9.2)-.08); n.rotation_euler=(0,0,2.1)
     car=Car(); O['bm']=beams(car,.45)[::2]; man=Driver(); a=Angel(1.); gl=Glow(); sh=shine(a); P=puffmat((.70,.78,.92),.42); O['P']=[Cloud(26,P,seed=i) for i in range(3)]; O['land_']=[Cloud(30,puffmat((.88,.93,1.),.50,.62),seed=31),Chunks(26,[mat('sl',(.84,.88,.95),.85)],(.015,.055),seed=32,lump=True)]; O['smoke']=Cloud(22,puffmat((.42,.44,.50),.25),seed=9); O['breath']=Cloud(10,puffmat((.75,.80,.95),.35),seed=11); O['feat']=Feathers(18,seed=5)
     # the last picture: one feather and a piece of fine snow for it to land on
-    O['one']=feather(.31); n_=150; q=np.linspace(-1.5,1.5,n_); c0=V(FE)+FD*.75; vv=[(c0.x+x,c0.y+y,hg(c0.x+x,c0.y+y)+.03+.030*noise.noise(V((x*2.2,y*2.2,3)))+.012*noise.noise(V((x*8,y*8,1)))+.0045*noise.noise(V((x*31,y*31,5)))-.10*sm((math.hypot(x,y)-1.05)/.45)) for x in q for y in q]; O['patch']=mesh('patch',vv,[(i*n_+j,(i+1)*n_+j,(i+1)*n_+j+1,i*n_+j+1) for i in range(n_-1) for j in range(n_-1)],mat('patch',(.84,.88,.95),.7),smooth=True); L0=V(FE)+FD*.74+FR_*.05; i,j=(int(round((k+1.5)/3*(n_-1))) for k in (L0.x-c0.x,L0.y-c0.y)); O['land']=V((L0.x,L0.y,vv[i*n_+j][2]+.012)); O['cz']=hg(FE[0],FE[1])+.03
+    O['one']=feather(.34); n_=220; dl=FR_*.05+FD*.04; dy_=FA-pi/2+.30; dent=lambda x,y:(lambda u,v:sm(1.25-math.hypot(u/.185,v/.060)))((x-dl.x)*math.cos(dy_)+(y-dl.y)*math.sin(dy_),-(x-dl.x)*math.sin(dy_)+(y-dl.y)*math.cos(dy_))          # the feather presses a shallow bed into the snow
+    q=np.linspace(-1.5,1.5,n_); c0=V(FE)+FD*.75; vv=[(c0.x+x,c0.y+y,hg(c0.x+x,c0.y+y)+.03+.030*noise.noise(V((x*2.2,y*2.2,3)))+.012*noise.noise(V((x*8,y*8,1)))*(1-.8*dent(x,y))+.0045*noise.noise(V((x*31,y*31,5)))-.013*dent(x,y)-.10*sm((math.hypot(x,y)-1.05)/.45)) for x in q for y in q]; O['patch']=mesh('patch',vv,[(i*n_+j,(i+1)*n_+j,(i+1)*n_+j+1,i*n_+j+1) for i in range(n_-1) for j in range(n_-1)],grain(mat('patch',(.84,.88,.95),.62)),smooth=True); L0=V(FE)+FD*.79+FR_*.05; i,j=(int(round((k+1.5)/3*(n_-1))) for k in (L0.x-c0.x,L0.y-c0.y)); O['land']=V((L0.x,L0.y,vv[i*n_+j][2]+.012)); O['cz']=hg(FE[0],FE[1])+.03
     O['sp']=Cloud(46,puffmat((1.,.66,.22),9.),seed=21)
     # New Year: one burst on every beat from 244.51 s on. Places are given as points in the last picture (1920x1080), 75 m away
-    def sky(x,y,d=75.): ph=math.atan(.210); xr,yu=(x-960)/990,(540-y)/990; q=d/(math.cos(ph)-yu*math.sin(ph)); return V(FE)+(FD*math.cos(ph)+V((0,0,math.sin(ph))))*q+FR_*(xr*q)+(V((0,0,math.cos(ph)))-FD*math.sin(ph))*(yu*q)
+    def sky(x,y,d=75.): ph=math.atan(.331); xr,yu=(x-960)/810,(540-y)/810; q=d/(math.cos(ph)-yu*math.sin(ph)); return V(FE)+(FD*math.cos(ph)+V((0,0,math.sin(ph))))*q+FR_*(xr*q)+(V((0,0,math.cos(ph)))-FD*math.sin(ph))*(yu*q)
     O['fw']=Fireworks([(NY+.4526*i,sky(x,y),col,size,kind) for i,x,y,col,size,kind in ((0,620,425,GOLD,13,'ball'),(1,1490,410,RED,11,'ball'),(2,800,470,GREEN,10,'ball'),(3,1400,380,GOLD,15,'willow'),(4,1600,250,BLUE,12,'ball'),(5,320,150,PINK,11,'ring'),(6,1500,300,WHITE,12,'ball'),(7,300,250,GOLD,15,'willow'),(8,1650,170,GREEN,12,'ball'),(9,440,330,RED,11,'ball'),(10,1500,260,GOLD,14,'ball'))]); film.HOOKS.append(lambda t,c,C,cam:O["fw"].hook(t,c.k['w']=='fe',cam))
     # everybody who waits for the way home
     O['rex']=Rex(4.2); O['ging']=[Cookie(5.2,0),Cookie(4.4,1)]; O['ball']=snowball(); O['shark']=Shark(.5); O['ufo']=ufo(); O['cat']=load('aec25699',scale=1.15,ground=True); play(O['cat'],speed=.35,offset=89); fur(O['cat'],16000,8); O['train']=load('d89f7d5a',scale=1.12,turn=0); O['steam']=Cloud(16,puffmat((.80,.84,.95),.35),seed=6)
@@ -65,8 +66,16 @@ def build():
 FE=(4.0,-5.2,0); FA=rad(15); FD=V((math.cos(FA),math.sin(FA),0)); FR_=V((math.sin(FA),-math.cos(FA),0)); TV,TL,TZ,NY=241.70,246.05,249.57,244.51       # the feather: camera place, view, start, when it lands
 def onefeather(t):
     """it swings down like a leaf and lies still in the snow, only the wind plays with it"""
-    k=cl((t-TV)/(TL-TV)); dc=(1-k)**.75; ph=2*pi*(t-TV)/1.75+.6; hz=.92*(1-k)+.035*(1-math.cos(2*ph))*dc; w=e(t,TL,TL+.2); p=O['land']+FR_*(.30*math.sin(ph)*dc-.10*(1-k))+FD*(.10*math.sin(ph*.5)*dc)+V((0,0,hz+.015+.0015*nz(t,5,3.)*w))
+    k=cl((t-TV)/(TL-TV)); dc=(1-k)**.75; ph=2*pi*(t-TV)/1.75+.6; hz=.92*(1-k)+.035*(1-math.cos(2*ph))*dc; w=e(t,TL,TL+.2); p=O['land']+FR_*(.30*math.sin(ph)*dc-.10*(1-k))+FD*(.10*math.sin(ph*.5)*dc)+V((0,0,hz+.015-.004*e(t,TL-.4,TL+.1)+.0012*nz(t,5,3.)*w))
     yaw=FA-pi/2+.30+.9*dc*math.sin((t-TV)*.9+.4)+.02*nz(t,8,1.6)*w; return p,rz(yaw)@ry(.75*math.cos(ph)*dc+.05+.018*nz(t,9,2.3)*w)@rx(.55*math.sin(ph*.7+1)*dc+.88+.03*nz(t,11,2.9)*w)
+def grain(m):
+    """tiny snow crystals: fine bumps, so that the snow right in front of the camera does not look like paint"""
+    N,L=nodes(m); p=bsdf(m); g=N.new('ShaderNodeNewGeometry'); h=None
+    for sc,st,ds in ((420.,.55,.0016),(95.,.45,.006)):
+        n=N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value=sc; n.inputs['Detail'].default_value=3; L.new(g.outputs['Position'],n.inputs['Vector']); b=N.new('ShaderNodeBump'); b.inputs['Strength'].default_value=st; b.inputs['Distance'].default_value=ds; L.new(n.outputs[0],b.inputs['Height'])
+        if h: L.new(h.outputs[0],b.inputs['Normal'])
+        h=b
+    L.new(h.outputs[0],p.inputs['Normal']); return m
 def lamp(n,p,to,en,col,size=1.):
     q=O[n]; p=V(p); place(q,p,(V(to)-p).to_track_quat('-Z','Y')); q.data.energy=en; q.data.color=col; q.data.size=size
     for k in ('energy','color','size'): q.data.keyframe_insert(k,frame=F[0])
@@ -109,23 +118,34 @@ def pose(t,c,ft):
     # smoke from the wings, his breath, snow that he throws up
     body=a.root.matrix_world.translation if False else a.root.location+V((0,0,.55)) if t>TS+1.2 else a.root.location+car.MR@V((-1.1,0,.2)); sk=1-.75*e(t,236.,238.)
     O['smoke'].set(1,C,lambda i,q,r:(V(body)+V((r[4]*.35-.15+.12*math.sin(t*1.1+i),(r[1]-.5)*1.7,.15+((t*.33+r[0])%1)*1.6)),.07+.40*((t*.33+r[0])%1),.30*sk*(1-((t*.33+r[0])%1))*min(1,((t*.33+r[0])%1)*6)))
-    H=a.root.location+a.root.rotation_quaternion@a.H['Bip01 Head']+a.root.rotation_quaternion@(a.D['Bip01 Head']@V((.13,0,.03))); fw=a.root.rotation_quaternion@(a.D['Bip01 Head']@V((1,0,-.12))); O['breath'].set(1,C,lambda i,q,r:(H+fw*(.04+.55*((t*.62+i*.1*.6)%1))+V((0,0,.12*((t*.62+i*.06)%1))),.03+.16*((t*.62+i*.06)%1),.22*(1-((t*.62+i*.06)%1))*max(0,math.sin(t*2*pi*.62))))
+    H=a.root.location+a.root.rotation_quaternion@a.H['Bip01 Head']+a.root.rotation_quaternion@(a.D['Bip01 Head']@V((.13,0,.03))); fw=a.root.rotation_quaternion@(a.D['Bip01 Head']@V((1,0,-.12))); bw=c.k.get('w')=='all'; O['breath'].set(1,C,lambda i,q,r:(H+fw*((.20 if bw else .04)+.55*((t*.62+i*.1*.6)%1))+V((0,0,.12*((t*.62+i*.06)%1))),.03+.16*((t*.62+i*.06)%1),(.07 if bw else .22)*(1-((t*.62+i*.06)%1))*max(0,math.sin(t*2*pi*.62))))
     q_=t-TS-1.18; at_=(car.at((3.2,0,0)).x,LANE,0); O['land_'][0].set(q_ if t<TS+3 else -1,C,spray(at_,v=3.2,up=.62,size=(.07,.30),life=1.0)); O['land_'][1].set(q_ if t<TS+2.6 else -1,at_,v=2.4,up=2.3); [q.set(-1,C,lambda i,q_,s:(HID,.1,0)) for q in O['P']]; O['feat'].set(t,t-TS-1.15,(car.at((2.9,0,0)).x,LANE,.5))
     # golden light of the last seconds
     gk=e(t,235.2,237.2); g2=e(t,238.3,240.2); gl.set(a.root.location+V((-.25,0,.2 if t<238.05 else 1.9)),6+70*gk+190*g2,3+60*gk+420*g2); sh(.03+.25*gk+.34*g2)
     O['sp'].set(1 if t>238.1 else -1,C,lambda i,q,r:(a.root.location+V((math.cos(r[0]*6.28+t*.5)*(.5+2.2*r[1]),math.sin(r[0]*6.28+t*.5)*(.5+2.2*r[1]),((t*.42+r[2])%1)*3.4)),.018+.022*r[3],g2*math.sin(pi*((t*.42+r[2])%1))))
     for l in car.L: l['b']=l.get('b',l.energy); l.energy=l['b']*c.k.get('cab',.45); l.color=(1,.80,.52); l.keyframe_insert('energy',frame=F[0])
     A=a.root.location; w=c.k.get('w')
-    lamp('key',A+V((2.6,2.4,2.0)),A+V((0,0,.8)),{'wide':0}.get(w,55+90*gk),(1,.87,.70),.9); (lamp('rim',A+V((-1.2,-2.8,2.6)),A+V((0,0,.8)),70,(.55,.74,1.),lp(3.,.7,e(t,TS+1.,TS+1.6))) if w!='wide' else lamp('rim',(car.at((0,0,0)).x-5,6.,6.5),car.at((0,0,.8)),900,(.62,.78,1.),3.)); lamp('warm',(13.5,LANE-1.5-6.5*(w=='s' and t<TS+1.2),3.2),(2,LANE,.6),240,(1,.66,.30),2.2+3.*(w=='s' and t<TS+1.2))          # while he drives in, the light comes more from the side: no hard line on the doors
+    lamp('key',A+V((2.6,2.4,2.0)),A+V((0,0,.8)),{'wide':0,'all':30}.get(w,55+90*gk),(1,.87,.70),.9); (lamp('rim',A+V((-1.2,-2.8,2.6)),A+V((0,0,.8)),70,(.55,.74,1.),lp(3.,.7,e(t,TS+1.,TS+1.6))) if w!='wide' else lamp('rim',(car.at((0,0,0)).x-5,6.,6.5),car.at((0,0,.8)),900,(.62,.78,1.),3.)); lamp('warm',(13.5,LANE-1.5-6.5*(w=='s' and t<TS+1.2),3.2),(2,LANE,.6),240,(1,.66,.30),2.2+3.*(w=='s' and t<TS+1.2))          # while he drives in, the light comes more from the side: no hard line on the doors
+    if w=='all': lamp('key',A+V((3.0,-2.6,1.9)),A+V((0,0,.8)),95,(1,.87,.70),1.2)          # he looks towards the camera side: the light comes from there
     lamp('tower',(3,17,7),(16,24,9),2600 if w=='wide' else 0,(1,.80,.55),3.)
     if t>238.05: lamp('key',A+V((-2.7,-3.0,2.7)),A+V((0,0,1.)),70+120*g2,(1,.78,.50),1.2)
     show(O['patch'],w=='fe'); show(O['one'],w=='fe'); [show(o,w!='fe') for o in ANG(a)]
-    if w=='fe': p,R1=onefeather(t); place(O['one'],p,R1); q=O['land']; gl.set(HID,0,0); sh(0); O['sp'].set(-1,C,lambda i,q_,r:(HID,.1,0)); lamp('key',q+FD*.95-FR_*.8+V((0,0,.55)),q+V((0,0,.10)),1.6,(1,.66,.32),.20); lamp('rim',q-FD*.55-FR_*.75+V((0,0,.42)),q+V((0,0,.05)),.5,(1,.86,.70),.10); lamp('warm',(13.5,LANE-1.5,3.2),(2,LANE,.6),45,(1,.66,.30),2.2)
+    if w=='fe': p,R1=onefeather(t); place(O['one'],p,R1); q=O['land']; gl.set(HID,0,0); sh(0); O['sp'].set(-1,C,lambda i,q_,r:(HID,.1,0)); lamp('key',q+FD*.95-FR_*.8+V((0,0,.55)),q+V((0,0,.03)),6.0,(1,.72,.42),.07); lamp('rim',q-FD*.55-FR_*.75+V((0,0,.42)),q+V((0,0,.05)),.5,(1,.86,.70),.10); lamp('warm',(13.5,LANE-1.5,3.2),(2,LANE,.6),45,(1,.66,.30),2.2)
     mb=1. if w=='all' else .8 if c.k.get('mon') in (1,2) else 0; lamp('back',(-25,17,15),(-9,-1,2.5),15000*mb,(.50,.76,1.),3.)
     if mb: lamp('tower',(3,9,6.5),(-10,0,3),1700*mb,(.74,.84,1.),3.)
     for q in [O['ball'],O['ufo'],O['cat'],O['train'],O['rex'].h,O['shark'].h]+[g.o for g in O['ging']]: off(q)
     O['steam'].set(-1,C,lambda i,q,s:(HID,.1,0))
     mon=c.k.get('mon',0)                      # 1: they come up behind the car while he prays, 2: they stand there, 3: they all look up at the star
+    if w=='fe':                               # in the very last picture they are still there, small behind the hill, and watch the fireworks
+        # (px and y are points of a 33 mm picture that looks up .210)
+        pt=lambda px,d:V(FE)+FD*d+FR_*((px-960)/990*d); on_=lambda px,d,y,dn:(lambda p:V((p.x,p.y,O['cz']+.115+d*math.tan(.210+math.atan((540-y)/990))-dn)))(pt(px,d));          # y: the edge of the hill in the picture there, dn: how much of them is hidden behind it
+        lk=.5+.5*math.sin(t*.9)
+        show(O['rex'].h,True); O['rex'].set(t,on_(585,37,592,.75),rz(FA-pi/2+.55+.05*math.sin(t*.7)),[('idle',t*24,1.)],jaw=.12+.10*math.sin(t*2.1),nod={'Head':-.25+.10*math.sin(t*1.3),'Neck':-.18+.06*math.sin(t*.8)},yaw={'Neck':.12*math.sin(t*.7),'Head':.15*math.sin(t*1.1)},tail=.9)
+        for i,g in enumerate(O['ging']):
+            p=on_((845,1400)[i],(36,40)[i],(604,612)[i],.85-.40*abs(math.sin((t-.5445)/B2*pi+i*.5))); show(g.o,True); g.set(t,p,rz(FA+pi+(.25,-.25)[i]+.08*math.sin(t*1.4+i)),ph=t*3.2+i,run=.25,seed=20+i*5)
+            for n,v in (('AR',-1.25+.40*math.sin(t*7.5+i)),('AL',-1.15+.40*math.sin(t*6.9+i*2))): g.k[n].value=v; g.k[n].keyframe_insert('value',frame=F[0])
+        q=pt(1520,56); q.z=O['hg'](q.x,q.y)-.1; put(O['cat'],q,rz(FA+pi-.12)); catlook(t,pt(1180+130*lk,30)+V((0,0,12.+2.*lk)),pt(1150+200*lk,34)+V((0,0,16+3*lk)),wide=.92+.08*math.sin(t*.8),jaw=-.3+.18*e(t,NY,NY+.3)*(1-e(t,NY+.9,NY+1.3)),ears=1.2)
+        lamp('back',pt(500,16)+V((0,0,11)),pt(1100,48)+V((0,0,4)),5200,(.80,.86,1.),4.)
     if w=='all' or mon:
         blink(O['ufo'],t); far=26.*(1-e(t,223.6,229.4)) if mon==1 else 0.; go=min(1,far/8); Z3=mon==3
         show(O['rex'].h,True); O['rex'].set(t,(3.2,10.6,.35) if Z3 else (-8.2-far,3.9,0),rz(.12+.04*math.sin(t*.8)) if Z3 else rz(-.42*(1-go)+.05*math.sin(t*.9)),[('run',(t*30)%40,go+1e-4),('idle',t*24,1.-go+1e-4)],jaw=.10+.10*math.sin(t*2.1),nod={'Head':.10*math.sin(t*1.3)-(.30 if Z3 else 0),'Neck':.06*math.sin(t*.8)-(.16 if Z3 else 0)},yaw={'Neck':.12*math.sin(t*.7),'Head':.22*math.sin(t*1.1)*(not Z3)},tail=.8)
@@ -145,10 +165,10 @@ CUTS=[
  Shot(CUT[3],CUT[4],lambda t,f:dict(p=AN(t)+keys(t,(CUT[3],(1.75,-1.0,.72)),(CUT[4],(1.55,-.85,.76))),to=AN(t)+V((-.05,0,.68)),lens=44,f=3.2,focus=1.9,hand=.3),w='s',clip=.20),
  Shot(CUT[4],CUT[5],lambda t,f:dict(p=car.at(keys(t,(CUT[4],(.62,.02,1.15)),(CUT[5],(.52,.06,1.17)))),to=car.at((-.2,.36,1.10)),lens=34,f=4,focus=.82,hand=.25),w='s',front=1,inside=1,cab=.6,cy=-.34,mon=1),
  Shot(CUT[5],CUT[6],lambda t,f:dict(p=AN(t)+keys(t,(CUT[5],(1.65,.35,.74)),(CUT[6],(1.15,.44,.76))),to=AN(t)+V((-.08,.0,.72)),lens=40,f=3.2,focus=keys(t,(CUT[5],1.7),(CUT[6],1.12)),hand=.35),w='s',clip=.20),
- Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.4,-3.9,1.40)),(CUT[7],(5.5,-3.7,1.50))),to=(-8.,-.7,3.0),lens=32,f=11,focus=8,hand=.35),w='all',clip=1.5),
+ Shot(CUT[6],CUT[7],lambda t,f:dict(p=keys(t,(CUT[6],(6.5,-3.9,1.40)),(CUT[7],(5.6,-3.7,1.50))),to=(-8.,-.9,2.55),lens=28,f=11,focus=8,hand=.35),w='all',clip=1.5),
  Shot(CUT[7],CUT[8],lambda t,f:dict(p=AN(t)+keys(t,(CUT[7],(1.9,.9,.62)),(CUT[8],(1.62,.72,.66))),to=AN(t)+V((-.02,-.03,.68)),lens=42,f=3.2,focus=keys(t,(CUT[7],2.05),(CUT[8],1.75)),hand=.3),w='s',clip=.20,mon=2),
  Shot(CUT[8],CUT[9],lambda t,f:dict(p=keys(t,(CUT[8],(-.4,-6.3,1.25)),(239.5,(-2.2,-7.0,1.9)),(CUT[9],(-8.5,-9.0,4.4))),to=keys(t,(CUT[8],(4.6,-2.6,1.75)),(239.6,(7.0,-.3,3.6)),(CUT[9],(16.,4.,10.5))),lens=keys(t,(CUT[8],34.),(CUT[9],27.)),f=8,focus=keys(t,(CUT[8],8.),(CUT[9],16.)),hand=.3),w='wide',clip=1.0,mon=3),
- Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.120),(TZ,.110)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,3.3),(TL,2.27),(TZ,2.17)))),lens=33,f=keys(t,(NY-.9,1.5),(NY+.3,6.3)),focus=.74,hand=.12),w='fe',clip=.05,smp=7,look=dict(exposure=.40)),
+ Shot(TV,TZ,lambda t,f:dict(p=V(FE)+FD*keys(t,(TV,-.05),(TZ,.06))+V((0,0,O['cz']+keys(t,(TV,.19),(TL,.120),(TZ,.110)))),to=V(FE)+FD*10+V((0,0,O['cz']+keys(t,(TV,4.30),(TL,3.50),(TZ,3.42)))),lens=27,f=keys(t,(NY-.9,1.5),(NY+.3,6.3)),focus=.74,hand=.12),w='fe',clip=.05,smp=7,look=dict(exposure=.40)),
 ]
 ANG=lambda a:[o for o in [a.root,*a.root.children_recursive] if o.type in ('MESH','CURVES')]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.85,look='AgX - Medium High Contrast'))

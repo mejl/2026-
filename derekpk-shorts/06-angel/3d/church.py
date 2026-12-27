@@ -30,6 +30,8 @@ def church(size=36.,snow=1.,power=1.):
             pc('fr',(.03,.028,hh),(.05,0,0),fr)
             for q in (-1/6,1/6): pc('fr',(.03,w,.022),(.05,0,q*hh),fr)
         l=bpy.data.lights.new('win','AREA'); l.shape='RECTANGLE'; l.size=w; l.size_y=hh; l.color=(1,.56,.22); l.energy=(26. if not door else 60.)*power; o=link(bpy.data.objects.new('win',l)); o.visible_camera=False; o.parent=root; o.matrix_world=Matrix.Translation(p+n*.12)@V((n.x,n.y,-.35)).to_track_quat('-Z','Y').to_matrix().to_4x4(); L_.append(l)
+    cr=mat('cross',(.90,.88,.80),.5,Emission_Color=(1,.88,.66,1),Emission_Strength=.22)                # a cross on top of the front gable: everybody sees that this is a church
+    for dm,z in (((.075,.075,.80),.36),((.46,.075,.075),.48)): o=box('cross',dm,(0,0,0),cr); o.parent=root; o.location=(3.116,-.50,6.05+z)
     snowcap(h)
     h.location=h0; h.parent=root; root.scale=(size/17,)*3
     for l in L_: l.size*=size/17; l.size_y*=size/17
