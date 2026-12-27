@@ -44,7 +44,7 @@ def build():
         w=.62+.115*((i*5)%11); p,_=away(n,V(b),w); y=p.y+(7. if p.y>0 else -7.); B_.append((BOOM+w,(X(BOOM+w)+p.x-6,LANE+y,p.z+7.5),cols[i],(12,10,11,9,13,10,12,10,9,11,12)[i],('ball','ball','willow','ball','ball','ring','ball','willow','ball','ball','willow')[i]))
     O['fw']=Fireworks(B_); O['fw'].UP=.01; film.HOOKS.append(lambda t,c,C,cam:O['fw'].hook(t,c.k['w']=='H',cam))
 CATOFF=0
-BL=[(CB-2.6,(X(CB-2.6)-16,3.5,0)),(CB-1.7,(X(CB-1.7)-13,-6.5,.3)),(CB-.8,(X(CB-.8)-15,1.5,0)),(CC+.35,(X(CC+.35)-9,-6.,.3)),(CC+1.0,(X(CC+1.0)-12,-1.,0)),(CF+.4,(X(CF+.4)+6,8,.4)),(CF+1.1,(X(CF+1.1)-1,7.5,.4))]
+BL=[(CB-2.6,(X(CB-2.6)-16,3.5,0)),(CB-1.7,(X(CB-1.7)-13,-6.5,.3)),(CB-.8,(X(CB-.8)-15,1.5,0)),(CC+.35,(X(CC+.35)-13,-14.,.3)),(CC+1.0,(X(CC+1.0)-12,-1.,0)),(CF+.4,(X(CF+.4)+6,8,.4)),(CF+1.1,(X(CF+1.1)-1,7.5,.4))]
 HID=V((0,0,-90))
 def off(o): place(o,HID); show(o,False)
 def put(o,p,R=None,s=None): place(o,p,R or rz(0),s); show(o,True)
@@ -150,17 +150,18 @@ def pose(t,c,ft):
         light('fx1',q+V((6.5,-1.5,4.5)),q+V((.6,0,1.6)),6000); light('fx2',car.at((3.,3.,3.2)),car.at((.2,0,1.3)),420); gk=60.
     elif s=='D':
         q=t-CATT; u=e(t,CD+.1,CATT-.4); cp=V((XCAT-1.,6.8,-.2)); put(O['cat'],cp,rz(-pi/2+.05*math.sin(t*1.2))@ry(.05*math.sin(t*1.6)+.06*math.exp(-(q/.25)**2)))
-        hv=V((XCAT+keys(t,(CD,5.4),(CE,7.2))+.35*math.sin(t*3.1),-5.75+.25*math.sin(t*2.2),lp(1.45,2.0,u)+.28*math.sin(t*4.1))); R=rz(pi/2-.50+.2*math.sin(t*2)); arm=(V((.35,.30,1.75)),V((.5,.2,.8)),V((1,0,0)),V((-.3,1,-.3))); h_=V((.45+.10*math.sin(t*9),-.30+.18*math.cos(t*9),1.95+.18*math.sin(t*9)))
-        a.act(ft,hv,R,{'Spine1':ry(-.05),'Head':ry(-.05)},arm,(h_,V((.3,0,1)),V((1,0,0)),V((-.3,-1,-.3))),(V((-.18+.16*math.sin(t*6),.14,.10)),V((1,.3,0)),.7),(V((-.18-.16*math.sin(t*6),-.14,.10)),V((1,-.3,0)),.7),(.2,.85),face(ft,smile=.4,worry=.5,talk=.4,seed=3,wide=.5),(.10,.25+.45*math.sin(t*9)),(.05,0)); w=hv+R@(h_+V((.02,0,.225))); place(a.halo,R.transposed()@(w-hv),rz(t*9)@rx(pi/2+.10*math.sin(t*7))); gk=0.          # the halo is a toy for the cat: the ring spins upright on his fingers
+        dg=math.exp(-((q-.12)/.30)**2); hv=V((XCAT+keys(t,(CD,6.75),(CE,8.95))+.22*math.sin(t*3.1)+.55*dg,-6.35+.16*math.sin(t*2.2)-.25*dg,lp(.62,.95,u)+.16*math.sin(t*4.1)-.30*dg)); R=rz(.50+.16*math.sin(t*2)-.25*dg)          # near the camera, turned towards us: the arm with the ring points at the cat, his face looks up at it
+        h_=V((.18+.10*math.sin(t*9),.60+.09*math.cos(t*9),1.66+.13*math.sin(t*9))); arm=(V((.36,-.36+.04*math.sin(t*5),1.24+.08*math.sin(t*5.7))),V((1,-.25,.35)),V((0,.25,1)),V((-.4,-1,-.5)))
+        a.act(ft,hv,R,{'Spine1':ry(-.05)@rz(.10),'Neck':rz(.18),'Head':ry(-.12)@rz(.30+.18*math.sin(t*3.3))},(h_,V((.15,.5,.85)),V((1,0,0)),V((-.3,.7,-.8))),arm,(V((-.18+.16*math.sin(t*6),.14,.10)),V((1,.3,0)),.7),(V((-.18-.16*math.sin(t*6),-.14,.10)),V((1,-.3,0)),.7),(.85,.12),face(ft,smile=.55*(1-dg),worry=.35+.6*dg,talk=.4+.5*dg,seed=3,wide=.5+.4*dg),(-.42,-.18+.38*math.sin(t*9),.62),(.05,0)); w=hv+R@(h_+V((.03,.06,.215))); place(a.halo,R.transposed()@(w-hv),rz(t*9)@rx(pi/2+.10*math.sin(t*7))); gk=0.          # the halo is a toy for the cat: the ring spins upright on his fingers
         catlook(t,hv.lerp(w,.4)+V((0,0,.2)),w,wide=.8,jaw=-.3+.34*e(t,CATT+.5,CATT+.8)*abs(math.sin(t*19)))
-        place(gl.l[0][0],w); gl.l[0][1].energy=900; O['pow'][0].set(q+.0 if q<1.2 else -1,C,spray((XCAT-1.5,-1.,0),v=9,up=2.2,size=(.5,2.4),life=1.3)); light('fx1',(XCAT+11,-9.5,13),(XCAT-1,1,8),8200,6.); light('fx2',(XCAT-12,-13,7),(XCAT,4,7),5200); light('fx3',hv+V((3.2,-2.2,2.6)),hv+V((0,0,1.)),170,1.2); used|=set()
+        place(gl.l[0][0],w); gl.l[0][1].energy=260; O['pow'][0].set(q+.0 if q<1.2 else -1,C,spray((XCAT-1.5,-1.,0),v=9,up=2.2,size=(.5,2.4),life=1.3)); light('fx1',(XCAT+11,-9.5,13),(XCAT-1,1,8),8200,6.); light('fx2',(XCAT-12,-13,7),(XCAT,4,7),5200); light('fx3',hv+V((3.4,-1.6,2.4)),hv+V((0,0,1.1)),60,1.2); used|=set()
     elif s=='E':
         rs=e(t,CF-.95,CF-.05); up=26*rs*rs; press_=.10*math.sin(ft*7)+.05*nz(ft,9,7); mc=P0+V((-7.75-9*rs,.25,11.0+up+press_*.6)); put(O['moon'],mc,ry(t*2.1),10.5/22.); hold(a,ft,car,at=(-.30,.02),h=2.02+press_-.14*(1-rs)-.0,load=2.2,f=face(ft,smile=0.,worry=1.,talk=.75+.25*nz(ft,99,7),seed=3,eyes=.25)); gk=90.
         O['pow'][0].set(1,C,lambda j,q,r:(P0+V((-7-((t*1.4+r[0])%1)*7,r[4]*4,.3+((t*1.4+r[0])%1)*(1.5+2*r[1]))),.8+2.*((t*1.4+r[0])%1),.65*(1-rs)*(1-((t*1.4+r[0])%1)))); O['pow'][1].set(1,C,lambda j,q,r:(P0+V((-6-((t*1.7+r[0])%1)*6,r[4]*6,.3+((t*1.7+r[0])%1)*1.5)),.7+1.6*((t*1.7+r[0])%1),.6*(1-rs)*(1-((t*1.7+r[0])%1))))
         light('fx1',P0+V((9,12,12)),P0+V((-5,0,9)),1500); light('fx2',P0+V((4.5,-4,3.2)),P0+V((0,0,2.8)),420,1.5)
     elif s=='F':
-        dn=e(t,CF+.10,CF+.50)*(1-e(t,CG-.30,CG)); z=lp(2.15,0,dn); R=car.MR@Matrix(((0,-1,0),(-1,0,0),(0,0,-1))); p=car.at((.02+.03*math.sin(t*3),1.30,1.12+1.70+z)); wv=(V((.40,-.34+.10*math.sin(t*13),1.62)),V((.1,.15*math.sin(t*13),1)),V((1,0,0)),V((-.1,-1,-.5)))
-        a.act(ft,p,R,{'Neck':ry(-.08),'Head':ry(-.10+.05*math.sin(t*4))@rz(.12*math.sin(t*3))},(V((.10,.34,.98)),V((0,.2,-1)),V((0,-1,0)),V((-.4,1,0))),wv,(V((-.1,.12,.06)),V((1,.2,0)),.5),(V((.1,-.12,.10)),V((1,-.2,0)),.5),(.2,.03),face(ft,smile=.35,worry=.45,talk=.35+.3*math.sin(t*9),seed=3,eyes=.9),(-.22+.05*math.sin(t*7),.1),(.03,0)); light('fx1',car.at((.95,1.15,1.25)),car.at((.02,1.28,1.12)),16,.35); light('fx2',car.at((1.9,-.9,1.75)),car.at((0,.3,1.1)),70); gk=0.
+        dn=e(t,CF+.10,CF+.50)*(1-e(t,CG-.30,CG)); z=lp(2.15,0,dn); R=car.MR@Matrix(((0,-1,0),(-1,0,0),(0,0,-1))); p=car.at((.15+.03*math.sin(t*3),1.04,1.13+1.70+z)); wv=(V((.40,-.34+.10*math.sin(t*13),1.62)),V((.1,.15*math.sin(t*13),1)),V((1,0,0)),V((-.1,-1,-.5)))
+        a.act(ft,p,R,{'Neck':ry(-.08),'Head':ry(-.10+.05*math.sin(t*4))@rz(.12*math.sin(t*3))},(V((.10,.34,.98)),V((0,.2,-1)),V((0,-1,0)),V((-.4,1,0))),wv,(V((-.1,.12,.06)),V((1,.2,0)),.5),(V((.1,-.12,.10)),V((1,-.2,0)),.5),(.2,.03),face(ft,smile=.35,worry=.45,talk=.35+.3*math.sin(t*9),seed=3,eyes=.9),(-.22+.05*math.sin(t*7),.45,.3),(.03,0)); light('fx1',car.at((.62,.70,1.10)),car.at((.15,1.02,1.12)),5.5,.25); light('fx2',car.at((1.9,-.9,1.75)),car.at((0,.3,1.1)),70); gk=0.
     elif G or s=='H':
         q=t-BOOM if s=='H' else 0; bq=max(0,q); k=e(ft,CG+.35,CG+1.0); guard(a,ft if G else t,car,k=1.,shake=1.); on=[]
         gi=lp(1.35,0.,cl((ft-CG)/(CH-CG))) if G else 0.
@@ -182,7 +183,7 @@ def pose(t,c,ft):
             fl_=sum(math.exp(-((bq-(.62+.115*((i*5)%11)))/.22)**2) for i in range(11)); light('fx3',P0+V((-4,2,17)),P0,2600*min(fl_,2.))
             for i in range(5): O['pow'][i].set(bq,C,lambda j,qq,r,i=i:(P0+V((math.cos((j+i*.2)/22*6.283),math.sin((j+i*.2)/22*6.283),0))*(4+34*(1-math.exp(-qq*1.7))+3*r[1])+V((0,0,.4+3.2*r[2]*(1-math.exp(-qq*2)))),1.+3.4*(1-math.exp(-qq*2)),.8*cl(1.2-qq/1.7)))
             for i in range(4): O['sp'][i].set(bq,C,lambda j,qq,r,i=i:(P0+V((0,0,2.5))+V((math.cos(r[0]*6.28+i),math.sin(r[0]*6.28+i),r[1]*1.5-.1))*(26*(1-math.exp(-qq*1.4))*(.3+r[2])),(.035+.09*math.exp(-qq*2))*(.4+r[3]),cl(1.1-qq/2.2)))
-        gk=lp(140,620,k) if G else 500+16000*math.exp(-bq*3.2); sk_=.05+.8*k; light('fx1',P0+V((9,-10,11)),P0+V((0,0,3)),3200); light('fx2',P0+V((-10,9,9)),P0+V((0,0,3)),2600)
+        gk=lp(140,620,k) if G else 500+16000*math.exp(-bq*3.2); sk_=.05+.8*k; (light('fx1',P0+V((9,-10,11)),P0+V((0,0,3)),3200),light('fx2',P0+V((-10,9,9)),P0+V((0,0,3)),2600)) if G else (light('fx1',P0+V((9,-9,2.5)),P0+V((-8,1,17)),lp(3200,16000,e(bq,0,.25))),light('fx2',P0+V((7,10,2.5)),P0+V((-9,0,17)),lp(2600,12000,e(bq,0,.25))))
     elif s=='I':
         q=t-CI; fa=e(t,CI+.75,CI+1.35); 
         blend(a,t,lambda q:guard(q,t,car,k=1-e(t,CI+.1,CI+.7),f=face(t,smile=0,worry=.8,talk=.6,seed=3,eyes=.35)),lambda q:flop(q,t,car,wave=e(t,CI+1.75,CI+2.15)*(1-e(t,CI+3.0,CI+3.3))),fa,arc=.10)
@@ -203,9 +204,9 @@ CUTS=[
  Shot(CC,CD,lambda t,f:dict(p=at(t,keys(t,(CC,(5.6,2.4,1.5)),(CD,(4.7,1.6,1.45)))),to=at(t,(-.3,-2.1,2.55)),lens=22,f=9,focus=6.2,hand=.4),w='C'),
  Shot(CD,CE,lambda t,f:dict(p=(XCAT+keys(t,(CD,9.8),(CE,12.)),-6.3,1.15),to=(XCAT+keys(t,(CD,-2.),(CATT,-1.),(CE,.5)),keys(t,(CD,1.4),(CE,.8)),keys(t,(CD,6.0),(CATT,5.2),(CE,4.8))),lens=17,f=11,focus=9.5,hand=.4,shake=1.2*hit(t,CATT+.1)),w='D'),
  Shot(CE,CF,lambda t,f:dict(p=at(t,keys(t,(CE,(3.9,1.9,1.75)),(CE+1.6,(4.6,2.2,1.6)),(CF,(8.4,3.0,.95)))),to=at(t,keys(t,(CE,(-.4,0,2.75)),(CE+1.6,(-.5,0,3.0)),(CF,(-3.,0,6.6)))),lens=keys(t,(CE,26.),(CF,19.)),f=8,focus=keys(t,(CE,4.6),(CE+1.6,5.4),(CF,8.6)),hand=.5,shake=.9),w='E'),
- Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((-.04,.72,1.12)),lens=25,f=14,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.6),
+ Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((.02,.72,1.12)),lens=26,f=14,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.6),
  Shot(CG,CH,lambda t,f:dict(p=orb(t,f),to=at(t,(0,0,keys(f,(CG,2.1),(CH,2.3)))),lens=20,f=11,focus=7.5,hand=.15),BT,w='G'),
- Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(8.2,-4.2,2.5)),(CH+1.1,(11.,-3.4,2.0)),(CI,(13.5,-2.4,1.6)))),to=at(t,keys(t,(CH,(0,0,2.2)),(CH+1.1,(-3.,0,8.)),(CI,(-3.,0,8.8)))),lens=19,f=9,focus=keys(t,(CH,9.),(CI,14.)),hand=.4,shake=2.*hit(t,CH)),w='H'),
+ Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(5.0,-2.9,1.7)),(CH+1.1,(6.6,-2.6,1.35)),(CI,(8.8,-2.1,1.2)))),to=at(t,keys(t,(CH,(0,0,2.6)),(CH+1.1,(-2.4,0,5.6)),(CI,(-3.,0,6.8)))),lens=18,f=11,focus=keys(t,(CH,6.),(CI,9.5)),hand=.4,shake=2.*hit(t,CH)),w='H'),
  Shot(CI,CZ,lambda t,f:dict(p=at(t,keys(t,(CI,(1.6,-3.1,2.6)),(CI+1.7,(-1.3,-2.35,2.35)),(CI+2.7,(-1.9,-2.2,2.45)),(CZ,(-9.5,-3.4,5.0)))),to=at(t,keys(t,(CI,(-.4,0,2.2)),(CI+1.7,(-.55,0,1.72)),(CI+2.7,(-.2,.1,1.8)),(CZ,(14.,1.9,3.4)))),lens=keys(t,(CI,30.),(CI+1.7,33.),(CZ,30.)),f=7,focus=keys(t,(CI,4.),(CI+1.7,2.6),(CI+2.7,2.8),(CZ,14.)),hand=.35),w='I'),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.75,look='AgX - Medium High Contrast'))

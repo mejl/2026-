@@ -250,6 +250,10 @@ class Man:
                     for i_,r in enumerate((r0,r1,r1)): E=A@r.rotation_difference(v).to_matrix(); D[b[i_]]=D[b[i_]].to_quaternion().slerp(E.to_quaternion(),flat).to_matrix()
             Q=D[f'{n}{q} Hand']
             for j,am in (('',.25),('1',.45),('2',.5)): Q=Q@Matrix.Rotation((g if thumb[q=='R'] is None else thumb[q=='R'])*am*1.0,3,ax); D[f'{n}{q} Finger0{j}']=Q
+            tu=thumb[q=='R']
+            if tu is not None and tu<=-1:                                  # a real thumbs-up: the thumb stands straight out to its side of the fist
+                h=s.h0; b=[f'{n}{q} Finger0{j}' for j in ('','1','2')]; r=h[b[2]]-h[b[0]]; sd=r-n0*r.dot(n0); sd=(sd-d0*sd.dot(d0)).normalized(); v=(sd+d0*.18).normalized(); r0=h[b[1]]-h[b[0]]; r1=h[b[2]]-h[b[1]]; A=D[f'{n}{q} Hand']; k_=min(1.,-tu-1)
+                for i_,rr in enumerate((r0,r1,r1)): E=A@rr.rotation_difference(v).to_matrix(); D[b[i_]]=D[b[i_]].to_quaternion().slerp(E.to_quaternion(),(.55,1.,1.)[i_]*k_).to_matrix()
             if flat>0:                                                     # and the thumbs lie against the hand
                 b=[f'{n}{q} Finger0{j}' for j in ('','1','2')]; r=s.h0[b[2]]-s.h0[b[0]]; r=(r-n0*r.dot(n0)).normalized(); v=(r*.45+d0*.55).normalized(); X=r.rotation_difference(v).to_matrix(); A=D[f'{n}{q} Hand']
                 for k in b: D[k]=D[k].to_quaternion().slerp((A@X@A.transposed()@D[k]).to_quaternion(),flat).to_matrix()
