@@ -78,11 +78,11 @@ class Driver(Man):
         o=s.ms[0]; T=s.root.matrix_world.inverted()@o.matrix_world; Ti=T.inverted(); G={g.index:g.name for g in o.vertex_groups}; core=('Spine','Neck','Clavicle','Pelvis'); ok=[]
         for v in o.data.vertices: g=max(v.groups,key=lambda g:g.weight,default=None); ok.append(g is not None and any(c in G[g.group] for c in core))
         Q=[T@v.co for v in o.data.vertices]; F_=[tuple(f.vertices) for f in o.data.polygons if all(ok[i] for i in f.vertices) and f.material_index==0]; B=BVHTree.FromPolygons(Q,F_); n=64; P=[]
-        for i in range(n):                                              # rays from outside to the body, from behind the shoulder over the top and down to the right hip
-            k=i/(n-1); a=lp(rad(118),rad(-4),sm(k/.42)); y=lp(.128,-.175,max(0,(k-.18)/.82)**1.04); z=lp(1.375,.955,max(0,(k-.22)/.78)); c=V((-.02,y,z)); d=V((math.cos(a),0,math.sin(a))); h=B.ray_cast(c+d*.6,-d,.75); P.append(h[0] if h[0] else P[-1] if P else c+d*.12)
+        for i in range(n):                                              # rays from outside to the body, from the outer side of the shoulder over the top and down to the right hip
+            k=i/(n-1); a=lp(rad(104),rad(-4),sm(k/.42)); y=lp(.128,-.175,max(0,(k-.18)/.82)**1.04)+.058*(1-sm(k/.26)); z=lp(1.375,.955,max(0,(k-.22)/.78)); c=V((-.02,y,z)); d=V((math.cos(a),0,math.sin(a))); h=B.ray_cast(c+d*.6,-d,.75); P.append(h[0] if h[0] else P[-1] if P else c+d*.12)
         P=np.array([tuple(p) for p in P]); 
         for _ in range(10): P[1:-1]=P[1:-1]*.5+(P[:-2]+P[2:])*.25
-        v=[]; m=mat('belt',(.020,.020,.024),.66); N,L=nodes(m); tc=N.new('ShaderNodeUVMap'); w=N.new('ShaderNodeTexWave'); w.bands_direction='Y'; w.inputs['Scale'].default_value=60; L.new(tc.outputs[0],w.inputs['Vector']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.0006; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bsdf(m).inputs['Normal'])
+        v=[]; m=mat('belt',(.020,.020,.024),.66); N,L=nodes(m); tc=N.new('ShaderNodeUVMap'); w=N.new('ShaderNodeTexWave'); w.bands_direction='Y'; w.inputs['Scale'].default_value=9; L.new(tc.outputs[0],w.inputs['Vector']); w2=N.new('ShaderNodeTexWave'); w2.bands_direction='X'; w2.inputs['Scale'].default_value=2.2; L.new(tc.outputs[0],w2.inputs['Vector']); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.inputs[6].default_value=(.007,.007,.009,1); mx.inputs[7].default_value=(.021,.021,.025,1); L.new(w2.outputs[1],mx.inputs[0]); L.new(mx.outputs[2],bsdf(m).inputs['Base Color']); bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.35; bp.inputs['Distance'].default_value=.0006; L.new(w.outputs[0],bp.inputs['Height']); L.new(bp.outputs[0],bsdf(m).inputs['Normal'])
         bsdf(m).inputs['Specular IOR Level'].default_value=.12; K=7
         for i in range(n):
             p=V(P[i]); t=(V(P[min(n-1,i+1)])-V(P[max(0,i-1)])).normalized(); q=B.find_nearest(p); nn=q[1] if q[0] else V((1,0,0)); c=V((-.02,p.y,p.z-.03)); out=(p-c); out=(out-t*out.dot(t)).normalized(); b=t.cross(out).normalized(); lift=[]
@@ -102,12 +102,16 @@ class Driver(Man):
         for md in o.modifiers:
             if md.type=='ARMATURE': a=b.modifiers.new('a','ARMATURE'); a.object=md.object; a.use_deform_preserve_volume=md.use_deform_preserve_volume
         sd=b.modifiers.new('s','SOLIDIFY'); sd.thickness=.0016/max(1e-6,T.to_scale().x); sd.offset=0; s.band=b; s.bandtop=V(X[K//2+K*3]); s.bandacross=(V(X[K*3+K-1])-V(X[K*3])).normalized()
-        s.strap=mesh('strap',[(x,(j/(4)-.5)*.047,0) for x in (0.,.25,.5,.75,1.) for j in range(5)],[(i*5+j,i*5+j+1,(i+1)*5+j+1,(i+1)*5+j) for i in range(4) for j in range(4)],m)
+        n=16; K=7; wd=lambda x:.047*(.52+.48*sm(x/.34))                   # the loose piece: gathered where it comes out of the slot in the pillar, hangs a little, the edges bend up
+        s.strap=mesh('strap',[(i/n,(j/(K-1)-.5)*wd(i/n),-.007*math.sin(pi*i/n)+.0035*(2*j/(K-1)-1)**2*(1-i/n)) for i in range(n+1) for j in range(K)],[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n) for j in range(K-1)],m,smooth=True)
+        uv=s.strap.data.uv_layers.new()
+        for l in s.strap.data.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/n*2.6)
+        sd=s.strap.modifiers.new('s','SOLIDIFY'); sd.thickness=.0014; sd.offset=0
     def follow(s,t,car,beat,turn,sway):
         """what hangs on him moves a little later than he does: the tip of the hat and the belt"""
         a=.30*math.sin(t*2*pi*.552-1.25)+.24*nz(t,70,1.5)+.34*beat*math.sin(t*13.9)+.10*math.sin(t*4.3); f=.42*math.sin(t*2*pi*.276-.9)+.34*nz(t,71,1.2)-.25*turn
         for n,x in (('down',max(0,a)),('up',max(0,-a)),('front',max(0,f)),('back',max(0,-f))): s.hk[n].value=min(1.4,x); s.hk[n].keyframe_insert('value',frame=F[0])
-        n=s.N+'Spine2'; X=lambda p:s.root.matrix_basis@(s.H[n]+s.D[n]@(p-s.h0[n])); A=car.at((-.212,.608,1.214)); E=X(s.bandtop); d=E-A; x=d.normalized(); y=(s.root.matrix_basis.to_3x3()@s.D[n]@s.bandacross); y=(y-x*y.dot(x)).normalized(); R=Matrix((x,y,x.cross(y))).transposed(); place(s.strap,A,R,(d.length*1.03,1,1))
+        n=s.N+'Spine2'; X=lambda p:s.root.matrix_basis@(s.H[n]+s.D[n]@(p-s.h0[n])); A=car.at((-.243,.680,1.186)); E=X(s.bandtop); d=E-A; x=d.normalized(); y=(s.root.matrix_basis.to_3x3()@s.D[n]@s.bandacross); y=(y-x*y.dot(x)).normalized(); R=Matrix((x,y,x.cross(y))).transposed(); place(s.strap,A,R,(d.length*1.03,1,1))
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
         g=groove; sway=.055*g*math.sin(t*2*pi*.552)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))
