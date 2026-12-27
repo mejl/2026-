@@ -107,6 +107,7 @@ def build():
     place(w,(0,0,-60)); show(w,False); O['plow']=Cloud(18,P,seed=9); O['skid']=Cloud(16,P,seed=10); O['steam']=Cloud(30,puffmat((.93,.93,.96),.9),seed=6); O['tr2']=Cloud(16,P,seed=8)
     # meteors
     lava=lavamat()
+    if REP[0]: O['slap']={i:(Cloud(10,fi,seed=900+i),Chunks(24,[mat('rock3',(.05,.045,.045),.95),lava],(.03,.13),seed=910+i)) for i in HITM}
     O['met']=[]; bits=[mat('rock',(.05,.045,.045),.95),mat('rock2',(.12,.11,.11),.9),lava]
     for i,(T,s) in enumerate(MET):
         o=meteor(.78,lava,700+i)
@@ -175,12 +176,15 @@ def pathy(t):
     """he steers with the music: that is what saves him from the meteors"""
     k=e(t,69.4,70.2)*(1-e(t,77.6,78.3)); return -k*1.45*math.cos((t-MET[0][0])/HB*pi/2)
 TUP={}
+def rush(f):
+    """way of the camera in the memory of the plane"""
+    k=sm((f-168.58)/.66); A,M,B_=V((19.5-1.6*(f-168.22),-9.4,1.9)),V((8.,-2.3,1.15)),V((.95-.62*max(0,f-169.1),-2.60+.10*max(0,f-169.1),1.35)); return A*(1-k)**2+M*(2*k*(1-k))+B_*k*k
 def tup(t):
     """in the memory the truck lies on his hands: so much higher (or lower) than in the first film. Smooth: gaps between cab, ladders and logs do not make it jump"""
     if not TUP:
         q=np.arange(TM-.45,TM+.55,.01); z=[]
         for u in q: v=[O['U'].low(*tpose(u,1.05),X(u)-.13,LANE+.05+.30*s_,.16) for s_ in (1,0,-1)]; v=[x for x in v if x is not None]; z.append(min(v) if v else 99.)
-        z=np.array(z); m=np.array([z[max(0,k-5):k+6].min() for k in range(len(z))]); m[m>90]=np.interp(q[m>90],q[m<90],m[m<90]); g=np.exp(-(np.arange(-12,13)/4.)**2/2); g/=g.sum(); TUP['t']=q; TUP['u']=1.05-(np.convolve(np.pad(m,12,mode='edge'),g,'valid')-ROOF-2.09)
+        z=np.array(z); m=np.array([z[max(0,k-5):k+6].min() for k in range(len(z))]); m[m>90]=np.interp(q[m>90],q[m<90],m[m<90]); g=np.exp(-(np.arange(-12,13)/4.)**2/2); g/=g.sum(); TUP['t']=q; TUP['u']=1.05-(np.convolve(np.pad(m,12,mode='edge'),g,'valid')-ROOF-2.02)
     return float(np.interp(t,TUP['t'],TUP['u']))
 def tpose(t,up=0.):
     q=t-TM; k=cl((q+.85)/1.7); z=2.62+(.13+2.35*max(0,1-(q/.85)**2)+1.0*(1-cl((q+.85)/.85)) if abs(q)<.85 else 1.13*sm((q+1.33)/.48) if q<0 else 0); roll=2*pi*sm(k); y=keys(t,(TM-2.2,1.95),(TM-.95,1.45),(TM-.2,-1.9),(TM+.9,-1.2),(TM+2.4,2.0)); R=rz(pi+.10*math.sin((t-TM)*5)*(abs(q)<2.2))@ry(-.13*e(q,-1.3,-1.0)*(1-e(q,-.75,-.1)))@rx(roll+.05*math.sin(t*9)*(q>.85)*math.exp(-(q-.85)*2)); return V((X(TM)-20*q,y,z+up))-R@V((0,0,2.62)),R
@@ -205,17 +209,19 @@ def train(t,cam):
     O['steam'].set(1 if on else -1,cam,lambda i,qq,s:((XC+s[4]*.7*(1+3*((t*.8+s[0])%1)),y0-5.6+((t*.8+s[0])%1)*21,4.9+((t*.8+s[0])%1)*(2.4+2.4*s[1])),.55+2.7*((t*.8+s[0])%1),.85*(1-((t*.8+s[0])%1))**.8*cl(((t*.8+s[0])%1)*9)))
     O['tr2'].set(t-TT+.15,cam,spray((XC,-1.,0),v=6,up=1.6,size=(.5,2.0),life=1.6,drift=(1,-9,0)))
 HITM={4:.165,5:.165}              # in the memory he hits these two away, so many seconds before they land
+MEMO=(159.68,162.30,71.238,72.105); tfilm=lambda q:MEMO[0]+(q-MEMO[2])*(MEMO[1]-MEMO[0])/(MEMO[3]-MEMO[2])          # memory of the meteors: film seconds and seconds in this set
 def block(i):
-    """where and how the angel meets meteor i: (second, place, direction it comes from)"""
-    o,T,at,d=O['met'][i][:4]; C=V(at)+d*(HITM[i]*46); u=(V((X(T-HITM[i]),LANE,1.2))-C).normalized(); return T-HITM[i],C,u
+    """where and how the angel meets meteor i: (second, middle of the stone, direction it comes from, direction back from the landing place)"""
+    o,T,at,d=O['met'][i][:4]; s=MET[i][1]; Tc=T-HITM[i]; C=V((X(Tc)+.18,LANE+pathy(Tc)+s*1.34,ROOF+2.90)); return Tc,C,V((-.62,s*.62,.80)).normalized(),(C-V(at)).normalized()
 def meteors(t,cam,rep=False):
     for i,(o,T,at,d,tr,tk,b) in enumerate(O['met']):
         q=t-T; k=max(0,-q); on=-1.6<q<0; p=V(at)+d*(k*46)
         if rep and i in HITM:
-            Tc,C,u=block(i)
-            if t<Tc: p=C-u*46*(Tc-t); d=-u
+            Tc,C,u,w_=block(i); fl,ch=O['slap'][i]; k2=t-Tc
+            p,d=(C+u*46*(Tc-t),u) if t<Tc else (C.lerp(V(at),cl(k2/HITM[i])),w_)
+            fl.set(k2 if 0<=k2<.34 else -1,cam,spray(tuple(C),v=13.,up=1.6,size=(.22,1.05),life=.34,drift=(16,0,0)) if 0<=k2<.34 else (lambda i,q,s:((0,0,-300),.1,0))); ch.set(k2 if 0<=k2<.6 else -1,tuple(C) if 0<=k2<.6 else (0,0,0),v=7.,up=4.,drift=(17,MET[i][1]*3.,0),floor=.05)
         place(o,p if on else (at[0],at[1],-5),rz(q*6)@rx(q*7+i)); 
-        tr.set(1 if on else -1,cam,lambda j,qq,s:(p+d*(.35+j*.62)+V((s[4]*.12*j*.4,(s[1]-.5)*.2*j*.4,0)),.78-.045*j,.95*(1-j/9.5))); tk.set(1 if -1.6<q<1.4 else -1,cam,lambda j,qq,s:(V(at)+d*max(k*46,0)+d*(5+j*2.1+s[0])+V((s[4]*.5,(s[1]-.5)*.8,0)),.8+.16*j,.55*(1-j/12.5)*cl(1-max(q,0)/1.3))); b.set(t,cam)
+        tr.set(1 if on else -1,cam,lambda j,qq,s:(p+d*(.35+j*.62)+V((s[4]*.12*j*.4,(s[1]-.5)*.2*j*.4,0)),.78-.045*j,.95*(1-j/9.5))); o0,d0=(V(at)+d*(k*46),d) if not (rep and i in HITM) else (C+u*46*max(0,Tc-t),u); tk.set(1 if -1.6<q<1.4 else -1,cam,lambda j,qq,s:(o0+d0*(5+j*2.1+s[0])+V((s[4]*.5,(s[1]-.5)*.8,0)),.8+.16*j,.55*(1-j/12.5)*cl(1-max(q,0)/1.3))); b.set(t,cam)
 H0=12.6
 NB=[False]
 def ufo(t,cam):
@@ -230,17 +236,13 @@ def lift(t): return keys(t,(79.3,0.),(80.4,2.4),(82.3,3.1),(82.62,2.95))*(1 if t
 def pose(t,c,ft):
     cars(t,c,ft); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside'))
     NB[0]=bool(c.k.get('nobeam')); r=c.k.get('rep'); truck(t,C,tup(t) if r=='truck' else 0.); jet(t,C,c,JUP if r=='jet' else 0.); train(t,C); meteors(t,C,r=='met'); ufo(t,C); storm(t,C,c); angel(t,c,ft)
-def mpos(t):
-    """the way the angel flies from the first meteor to the second"""
-    a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); return pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m)))
 def angel(t,c,ft):
     r=c.k.get('rep')
     if not ang: return
     if r=='truck': u_=tup(t); hz=[O['U'].soft(lambda q:tpose(q,u_),t,lambda q:X(q)-.13,lambda q:LANE+.05+.30*s_,w=.03,none=ROOF+2.05)-ROOF for s_ in (1,-1)]; hz=[min(q,2.13) for q in hz]; hold(ang,ft,car,at=(-.25,.05),load=1.0,hs=hz,wing=(.05,-.35+.24*math.sin(ft*9),.72+.2*math.sin(ft*9-.3)))
     elif r=='jet':                          # rays straight up from his hands and feet to the moving metal: palms and soles lie on it
         q_=[('hand',1),('hand',-1),('foot',1),('foot',-1)]; h_=touch.skinray(parts(O['jet']),[(X(t)+(-.38 if n=='foot' else -.87),LANE+s_*(.17 if n=='foot' else .34),ROOF+.12) for n,s_ in q_],(0,0,1),.06); z_={k:(x[0].z if x else ROOF+.85) for k,x in zip(q_,h_)}; press(ang,ft,car,x=.55,k=.95,low=lambda n,s_:z_[(n,s_)])
-    elif r=='met':
-        a_,b_=block(4),block(5); pl=lambda b,q:b[1]+b[2]*.95+V((SP*.9*(q-b[0]),0,0)); m=sm((t-a_[0]-.07)/(b_[0]-a_[0]-.15)); p=pl(a_,t).lerp(pl(b_,t),m)+V((0,0,.7*math.sin(pi*m))); u=(-a_[2]).lerp(-b_[2],m); yw=lp(math.atan2(-a_[2].y,-a_[2].x),math.atan2(-b_[2].y,-b_[2].x)-(0 if True else 0),m); k=max(math.exp(-((t-a_[0]+.005)/.05)**2),math.exp(-((t-b_[0]+.005)/.05)**2)); R=rz(yw)@ry(-.45); shield(ang,ft,p-R@V((0,0,1.25)),R,k=k,flap=7)
+    elif r=='met': swat(ang,ft,car,[(tfilm(block(i)[0]),MET[i][1]) for i in (4,5)])
 def cars(t,c,ft):
     y=LANE+.10*nz(t,3,.35)+pathy(t); dy=(pathy(t+.02)-pathy(t-.02))/.04; yaw=.010*nz(t,4,.4)+math.atan2(dy,SP)*1.75; L_=lift(t); air=cl(L_/1.2); sp=2*pi*sm((t-79.8)/2.5) if t>79.8 else 0; k=hit(t,*[(m[0],.30) for m in MET],(TT,.5),(83.02,1.6)); car.cy=c.k.get('cy',0.); hi=c.k.get('hi',0.); fl_=hi and e(t,80.6,81.3); car.set(t,(X(t),y,L_+hi),yaw=yaw+sp*(.35 if hi else 1),pitch=air*.10*math.sin(t*2.3),roll=air*.16*math.sin(t*1.9)-dy*.017,dist=X(t),steer=dy*.030,hand=dy*.07+.08*math.sin(t*1.7),bounce=(1+2.5*k)*(.15 if hi else 1),swing=fl_*(2.35+.35*math.sin(t*2.4)))
     for i,(o,pp,sz) in enumerate(O['fl']): u=t-80.7; place(o,car.at((pp[0]+.03*math.sin(t*1.3+i*2),pp[1]+.03*math.sin(t*1.1+i),min(pp[2],.92)+(pp[2]-min(pp[2],.92))*e(u,-.1,.8+.1*i)+.05*u*(i%2)+.015*math.sin(t*2.3+i))) if hi else (0,0,-60),car.MR@(ry(.80+.28*math.sin(t*1.5))@rx(.30*math.sin(t*1.15+1))@rz(2.2+t*.8) if i==2 else rz(t*1.1*(-1)**i+i)@rx(t*(.9+.2*i)+i*1.3)),sz); show(o,bool(hi))
@@ -284,9 +286,10 @@ CUTS=[
  # inside: he prays again. A cow looks in through the side window
  Shot(88.30,92.50,lambda t,f:dict(p=car.at(keys(t,(88.3,(.61,.06,1.17)),(92.5,(.55,.04,1.13)))),to=car.at((-.26,.10,1.135)),lens=26,f=5.6,focus=.80,hand=.25,shake=.25),front=1,inside=1,cowin=1,cy=-.34,bow=.45,look=dict(exposure=-.30),pray=lambda t:e(t,89.5,90.0)*(1-e(t,92.1,92.6))),
 # ---- the same moments again, much later in the film: now we see who did it
- Memory(159.68,162.30,71.238,72.105,lambda t,f:dict(p=mpos(t)+keys(f,(159.68,(3.0,1.7,.5)),(162.3,(2.5,2.2,1.1))),to=mpos(t).lerp(at(t,(0,0,1.2)),.22),lens=24,f=8,focus=4.8,hand=.3,shake=.6*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=-.06)),
+ Memory(*MEMO,lambda t,f:dict(p=at(t,keys(f,(159.68,(10.8,.9,.75)),(162.3,(8.8,-.5,.95)))),to=at(t,keys(f,(159.68,(0,.05,2.42)),(162.3,(0,-.10,2.30)))),lens=keys(f,(159.68,62.),(162.3,56.)),f=8,focus=keys(f,(159.68,11.),(162.3,9.)),hand=.45,shake=1.0*hit(t,block(4)[0],block(5)[0])),'met',look=dict(exposure=-.02)),
  Memory(166.36,168.22,TM-.27,TM+.29,lambda t,f:dict(p=at(t,keys(f,(166.36,(3.0,-1.9,1.75)),(168.22,(2.2,-2.4,1.95)))),to=at(t,(-.2,.05,2.85)),lens=22,f=8,focus=3.5,hand=.3,shake=.3),'truck',look=dict(exposure=.1)),
- Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,keys(f,(168.22,(1.55,-2.75,1.34)),(169.92,(.55,-2.50,1.38)))),to=at(t,keys(f,(168.22,(.0,.0,1.86)),(169.92,(-.35,.0,1.80)))),lens=keys(f,(168.22,24.),(169.92,29.)),f=8,focus=2.5,hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
+ # first the whole plane, then the camera rushes in under its belly
+ Memory(168.22,169.92,PL-.15,PL+.40,lambda t,f:dict(p=at(t,rush(f)),to=at(t,V((1.2,0,3.75)).lerp(V((-.42,.0,1.86)),sm((f-168.60)/.50))),lens=keys(f,(168.55,27.),(169.10,25.),(169.92,41.)),f=8,focus=max(2.3,(rush(f)-V((-.4,0,1.8))).length),hand=.3,shake=.7),'jet',look=dict(exposure=.1)),
 ]
 TIME=fit(38.84,53.3,78.10,92.5,[TT]+[m[0] for m in MET]+[83.02])
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=-.05,look='AgX - High Contrast'),TIME)

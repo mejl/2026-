@@ -178,9 +178,9 @@ class Angel(Man):
             vb=(b-s.wl[1][i])/dt if ok else 0.; va=(a-s.wl[2][i])/dt if ok else 0.; oo=cl(op+.05*op*math.sin(t*2.1+i)); fx=max(-1.1,min(1.1,.10*vb+.10*va+.10*nz(t,170+i,2.2))); g_=.55+.25*nz(t,176+i,.8)          # the tips stay behind when he flaps, and the wind is always in the feathers
             for n,v_ in (('half',1-abs(2*oo-1)),('open',max(0,2*oo-1)),('flex',fx),('r1',g_*math.sin(t*11.3+i*1.7)),('r2',g_*math.sin(t*7.9+i*2.3+1))): kb=s.wk[i][n]; kb.value=v_; kb.keyframe_insert('value',frame=F[0])
         s.wl=(t,[wing[1]+flick[i] for i in (0,1)],[wing[0]]*2)
-        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; hp=h+Dh@V((.0,0,.335+.012*math.sin(t*3))); need=(s.sp-s.hb).x+.215-(D.transposed()@(hp-H)).x          # raised wings stand right behind his head: the halo keeps in front of them
+        h=s.H['Bip01 Head']; Dh=s.D['Bip01 Head']; u=(Dh@V((0,0,1))).normalized(); k_=.55*sm((u.z+.5)/.8); n=(u*(1-k_)+V((0,0,1))*k_).normalized(); hp=h+Dh@V((.012,0,.10))+n*(.240+.010*math.sin(t*3)); need=(s.sp-s.hb).x+.215-(D.transposed()@(hp-H)).x          # the ring floats a hand's breadth over the crown and stays nearly level when he bends his head; raised wings stand right behind his head: it keeps in front of them
         if need>0: hp=hp+D@V((min(need,.15)*sm((-min(wing[1]+flick[0],wing[1]+flick[1])-.15)/.45),0,0))
-        place(s.halo,hp,Dh@rx(.12+halo[0])@ry(-.10+halo[1])@rz(t))
+        place(s.halo,hp,n.to_track_quat('Z','Y').to_matrix()@rx(.10+halo[0]*.5)@ry(-.06+halo[1]*.5)@rz(t))
 
 ROOF=1.47
 def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.):
@@ -215,6 +215,15 @@ def shield(a,t,p,R,k=0.,flap=9.,f=None):
     w=math.sin(t*flap); arm=lambda q:(V((lp(.12,.42,k),q*lp(.62,.20,k),lp(1.45,1.36,k))),V((.3,q*.5,.8)),V((1,0,0)),V((-.3,q*1.,-.4))); lg=lambda q:(V((-.18+.16*math.sin(t*5+q*1.6),q*.14,.10)),V((1,q*.3,0)),.7)
     a.act(t,p,R,{'Spine1':ry(.12*k-.10),'Head':ry(.15*k)@rz(.10*w)},arm(1),arm(-1),lg(1),lg(-1),(.1,.1),f or face(t,smile=0,worry=.5,talk=.4+.4*k,seed=3,eyes=1-.6*k),(lp(.25,-1.15,k),(.40*w+.10)*(1-k)+.12*k,lp(.80+.20*math.cos(t*flap),.25,k)),(.05,0))
 
+def swat(a,t,car,H,f=None,z=.42,at=-.30):
+    """he flies upright over the roof, moves along with the car and slaps things out of the sky with his open hand. H: [(second, side: 1 = his left hand, -1 = his right)]"""
+    T,s=min(H,key=lambda h:abs(t-h[0]) if t>h[0]-.62 else 9+abs(t-h[0])); q=t-T; K=lambda *k:keys(q,*k); m_=lambda v:V((v[0],s*v[1],v[2])); o_=lambda v:V((v[0],-s*v[1],v[2])); b=math.sin(t*5.2)
+    P=m_(K((-.62,(.30,.50,1.34)),(-.32,(-.10,.46,1.86)),(-.12,(-.12,.48,1.92)),(0.,(.34,.66,1.98)),(.13,(.58,.34,1.62)),(.42,(.36,.40,1.28)),(.66,(.30,.50,1.34)))); G=m_(K((-.62,(.45,.25,.85)),(-.30,(-.35,.25,.90)),(-.10,(-.30,.30,.92)),(0.,(.25,.45,.86)),(.13,(.95,-.10,.20)),(.50,(.45,.25,.85)))); N=m_(K((-.62,(.9,.1,-.3)),(-.30,(.8,.3,.4)),(0.,(-.05,.62,.78)),(.13,(.25,-.30,.90)),(.50,(.9,.1,-.3)))); a1=(P,G,N,m_((-.45,1.,-.35)))
+    a2=(o_(K((-.62,(.30,.50,1.34)),(-.20,(.34,.56,1.30)),(.02,(-.20,.62,1.22)),(.30,(-.05,.62,1.20)),(.66,(.30,.50,1.34))))+V((0,0,.03*b)),o_((.45,.45,.60)),o_((.75,.1,-.55)),o_((-.45,1.,-.35))); L,Rr=(a1,a2) if s>0 else (a2,a1)
+    tw=s*K((-.62,0.),(-.28,.42),(-.10,.48),(.03,-.22),(.16,-.42),(.62,0.)); ln=-s*K((-.55,0.),(-.12,.06),(0.,.24),(.20,.14),(.62,0.)); up=K((-.60,0.),(-.16,-.07),(0.,.20),(.25,.10),(.62,0.)); y=s*K((-.62,-.10),(-.14,.02),(0.,.24),(.30,.18),(.62,.10))
+    p=car.at((at+.05*b,y,ROOF+z+up+.05*math.sin(t*3.7))); R=car.MR@rx(ln)@ry(.10); lg=lambda g:(V((-.20+.09*math.sin(t*4.1+g*1.4)+.12*(g==s)*cl(1-abs(q)/.3),g*(.13+.05*cl(1-abs(q)/.35)),.12+.10*(g!=s)*cl(1-abs(q)/.35))),V((1.,g*.35,0)),.75)
+    look=cl(1-abs(q+.10)/.45); hh=math.exp(-((q-.02)/.10)**2)
+    a.act(t,p,R,{'Pelvis':rz(tw*.30),'Spine':rz(tw*.35)@ry(-.04),'Spine1':rz(tw*.45)@ry(-.06),'Neck':rz(-tw*.4+s*.12*look),'Head':rz(-tw*.5+s*.28*look)@ry(.06-.36*look)@rx(-s*.10*look)},L,Rr,lg(1),lg(-1),(.06,.06),f or face(t,smile=.10*(1-look),worry=.25,brow=-.55,talk=.25+.65*hh,seed=3,wide=.4*look),(.12-.12*hh,-.10+.34*math.sin(t*6.2)-.22*hh,.86+.12*math.cos(t*6.2)),(.03,0),flick=(.10*b,-.10*b))
 def brace(a,t,car,S,f=None,wide=.17,root=None,hands=None,wing=None):
     """he leans with his whole weight against something that comes from behind the car. S: world place his hands push against"""
     j=lambda n:.015*nz(t,n,14); R=car.MR@rz(pi); L_=car.MR.transposed()@(V(S)-car.at((0,0,0))); x=cl(L_.x+.66,-1.32,.4) if root is None else root; p=car.at((x,L_.y,ROOF-.05-.10*cl((-x-.5)/.8))); I=R.transposed(); h=lambda q:I@(V(hands[0 if q>0 else 1])-p) if hands and q else I@(V(S)-p)+V((j(120+q),q*wide+j(122+q),j(124+q))); H=h(0);          # hands: the real places on the skin where his left and right palm lie

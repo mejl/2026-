@@ -10,6 +10,12 @@ cl=lambda v,a=0.,b=1.:max(a,min(b,v)); lp=lambda a,b,k:a+(b-a)*k
 def sm(k): k=cl(k); return k*k*(3-2*k)
 e=lambda t,a,b:sm((t-a)/(b-a)); eo=lambda k:1-(1-cl(k))**3
 def nz(t,s,f=1.): return noise.noise(V((t*f,s*7.31,s*1.7)))
+def keys(t,*k):
+    """keys(t,(t0,v0),(t1,v1),...) smooth between"""
+    if t<=k[0][0]: return V(k[0][1]) if hasattr(k[0][1],'__len__') else k[0][1]
+    for (a,u),(b,v) in zip(k,k[1:]):
+        if t<=b: q=sm((t-a)/(b-a)); return V(u).lerp(V(v),q) if hasattr(u,'__len__') else lp(u,v,q)
+    return V(k[-1][1]) if hasattr(k[-1][1],'__len__') else k[-1][1]
 def rx(a): return Matrix.Rotation(a,3,'X')
 def ry(a): return Matrix.Rotation(a,3,'Y')
 def rz(a): return Matrix.Rotation(a,3,'Z')
