@@ -88,7 +88,7 @@ class Driver(Man):
             p=V(P[i]); t=(V(P[min(n-1,i+1)])-V(P[max(0,i-1)])).normalized(); q=B.find_nearest(p); nn=q[1] if q[0] else V((1,0,0)); c=V((-.02,p.y,p.z-.03)); out=(p-c); out=(out-t*out.dot(t)).normalized(); b=t.cross(out).normalized(); lift=[]
             for j in range(K): e_=(j/(K-1)-.5)*.047; h=B.ray_cast(p+b*e_+out*.10,-out,.16); lift.append((p+b*e_+out*.10-out*h[3]-p-b*e_).dot(out) if h[0] else -.02)
             top=max(lift); mean=sum(lift)/K; v+=[p+b*((j/(K-1)-.5)*.047)+out*(max(lift[j],lp(mean,top,.55))+.0045) for j in range(K)]
-        X=np.array([tuple(x) for x in v]).reshape(n,K,3); X[1:-1]=X[1:-1]*.4+(X[:-2]+X[2:])*.3; X=X.reshape(-1,3); f=[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n-1) for j in range(K-1)]
+        X=np.array([tuple(x) for x in v]).reshape(n,K,3); X[1:-1]=X[1:-1]*.4+(X[:-2]+X[2:])*.3; X=X.reshape(-1,3); f=[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(4,n-1) for j in range(K-1)]          # from row 4: there the loose piece takes over (before that a little tip stuck up behind the shoulder)
         me=bpy.data.meshes.new('belt'); me.from_pydata([tuple(Ti@V(x)) for x in X],[],f); me.materials.append(m); uv=me.uv_layers.new()
         for l in me.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/(n-1)*12)
         for q in me.polygons: q.use_smooth=True
