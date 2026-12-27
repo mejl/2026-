@@ -613,9 +613,9 @@ def firemat(gain=1.):
 def smokemat(c=.16,glow=.55): return puffmat((c,c*.95,c*.92),glow)
 class Blast:
     """fire + smoke + pieces at one moment"""
-    def __init__(s,T,at,fire,smoke,snow,chunks,size=1.,seed=0): s.T,s.at,s.z=T,at,size; s.f=Cloud(19,fire,seed); s.s=Cloud(12,smoke,seed+1); s.w=Cloud(9,snow,seed+2); s.c=Chunks(16,chunks,(.05*size,.17*size),seed)
+    def __init__(s,T,at,fire,smoke,snow,chunks,size=1.,seed=0): s.T,s.at,s.z=T,at,size; s.f=Cloud(19,fire,seed); s.s=Cloud(12,smoke,seed+1); s.w=Cloud(9,snow,seed+2); s.c=Chunks(16,chunks,(.05*size,.17*size),seed); s.l=bpy.data.lights.new('glow','POINT'); s.l.color=(1,.20,.02); s.l.shadow_soft_size=.9*size; s.l.energy=0; s.lo=link(bpy.data.objects.new('glow',s.l)); s.lo.location=(at[0],at[1],at[2]+2.1*size); s.lo.visible_glossy=False; s.sd=seed
     def set(s,t,cam,drift=(0,0,0)):
-        q=t-s.T; z=s.z; x,y,h=s.at
+        q=t-s.T; z=s.z; x,y,h=s.at; k=0 if q<0 or q>1.3 else min(1,q/.05)*math.exp(-q*2.3)*(1+.28*nz(t,s.sd+5,9.)); s.l.energy=16000*z*z*max(0,k); s.l.keyframe_insert('energy',frame=F[0]); show(s.lo,k>.004)          # the fire lights up snow, road and car
         def fire(i,qq,r):
             """9 big flames that rest on the ground (they were cut off in a straight line by the road) and 10 small tongues that lick out over it"""
             g=1-math.exp(-qq*7)
