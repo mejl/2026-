@@ -87,7 +87,7 @@ def subpaint(h):
             bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,zw),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,zw),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); plain=next(o.data for n,o in B.o.items() if n%3); [setattr(B.o[n],'data',plain) for q in (-.9,-.6,-.3,0,.3,.6,.9,1.2) for n in (int((X(SHK+q)-6)//12)+d for d in (-1,0,1)) if n in B.o]; D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     bpy.context.scene.cycles.sample_clamp_direct=12.          # the sun mirrored in the water: without a limit its few very bright sparks made glowing patches that flickered from picture to picture
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
@@ -163,6 +163,7 @@ def wsplash(t,cam):
         p=O['wsp'].get(j)
         if not on or not p: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0)); continue
         r=(3.6,6.,7.,3.,3.,7.,2.6)[j]
+        if j==5: r=4.4; p=(p[0]+1.2,p[1],p[2]-8.2)          # the duck: the spray stays low in front of it, it had cut through beak and neck
         def fn(i,q,s): k=(t*(1.3+.7*s[0])+s[1])%1; b=s[2]*6.283; return (p[0]+abs(math.cos(b))*r*(.35+.8*k)+2,p[1]+math.sin(b)*r*(.5+.8*k),p[2]-1.2+(3.4+3*s[3])*k*(1.35-k)*2),(.9+1.9*k)*(.7+.6*s[4 if len(s)>4 else 0])*r*.30,.95*math.sin(pi*min(1,k*1.05))*cl(a*2)
         c.set(1,cam,fn)
 def mist(t,cam):
@@ -269,7 +270,7 @@ CUTS=[
  # megalodon
  Shot(121.75,126.30,lambda t,f:dict(p=at(t,keys(t,(121.75,(8.6,3.0,.85)),(126.3,(6.4,2.3,.70)))),to=at(t,keys(t,(121.75,(-4,-1.5,1.6)),(123.9,(-3,.6,4.4)),(126.3,(-2,2.4,2.0)))),lens=20,f=8,focus=7,hand=.5,shake=.5+1.1*hit(t,SHK)),front=1),
  # inside: an eye at the window
- Shot(126.30,128.55,lambda t,f:dict(p=car.at((.60,-.18,1.18)),to=car.at((-.25,.62,1.14)),lens=24,f=9,focus=.95,hand=.3,shake=.35),front=1,inside=1,look=dict(exposure=.1)),
+ Shot(126.30,128.55,lambda t,f:dict(p=car.at((.60,-.20,1.09)),to=car.at((-.25,.62,1.07)),lens=25,f=9,focus=.95,hand=.3,shake=.35),front=1,inside=1,look=dict(exposure=.1)),
  # the whale falls on the bridge
  Shot(128.55,131.60,lambda t,f:dict(p=at(t,keys(t,(128.55,(4.5,-13.0,4.6)),(131.6,(6,-10.2,3.6)))),to=at(t,keys(t,(128.55,(-10,6,5.0)),(130.4,(-7,0,2.4)),(131.6,(-5,0,0)))),lens=19,f=11,focus=12,hand=.5,shake=1.8*hit(t,WHI))),
  # pirates
