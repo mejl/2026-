@@ -187,13 +187,13 @@ def child(c):
     def skin_(d):
         x,y,z=d; b=np.array((.66,.375,.265))
         if z>0:
-            b=b*(1-.0)+np.array((.10,-.055,-.05))*G(abs(x)-.52,y+.26,.24); lip=G(x,y+.42,.17,.055); b=b*(1-lip*.75)+np.array((.52,.150,.125))*lip*.75; b*=1-.55*G(x,y+.42,.15,.014)
-            ex=(abs(x)-.34)/.145; ey=y-(.005-.055*(1-ex*ex)); b*=1-.80*(abs(ex)<1.05)*math.exp(-(ey/.017)**2); by=y-(.215+.035*(1-((abs(x)-.35)/.19)**2)); b*=1-.30*(abs(abs(x)-.35)<.19)*math.exp(-(by/.028)**2); b*=1-.20*G(abs(x)-.055,y+.205,.030,.020)
-        return tuple(np.clip(b*.36,0,1))
+            b=b*(1-.0)+np.array((.10,-.055,-.05))*G(abs(x)-.52,y+.26,.24); lip=G(x,y+.42,.17,.055); b=b*(1-lip*.75)+np.array((.52,.150,.125))*lip*.75; b*=1-.75*G(x,y+.42,.15,.024)
+            ex=(abs(x)-.34)/.145; ey=y-(.005-.055*(1-ex*ex)); b*=1-.90*(abs(ex)<1.05)*math.exp(-(ey/.034)**2); by=y-(.215+.035*(1-((abs(x)-.35)/.19)**2)); b*=1-.45*(abs(abs(x)-.35)<.19)*math.exp(-(by/.036)**2); b*=1-.45*G(abs(x)-.055,y+.205,.036,.026)
+        return tuple(np.clip(b*.235,0,1))
     k=make('childface',160,120,face_,skin_); m=mat('childskin',(.66,.38,.27),.50); N,L=nodes(m); a=N.new('ShaderNodeAttribute'); a.attribute_name='kol'; L.new(a.outputs[0],bsdf(m).inputs['Base Color']); bsdf(m).inputs['Subsurface Weight'].default_value=.18; bsdf(m).inputs['Subsurface Scale'].default_value=.006; k.data.materials.append(m)
     def hood(d):
         x,y,z=d; o_=((x/.80)**2+((y+.02)/.88)**2)**.5; r=.089*(1+.030*math.sin(9*math.atan2(y,x)+3*z)*(1-max(0,z)*.5)+.020*noise.noise(V((x*4,y*4,z*4)))); r+=.010*math.exp(-((o_-.98)/.10)**2)*(z>0); r=lp(r,.058,sm((.90-o_)/.13)) if z>0 else r; return V((d.x*r*1.03,d.y*r*1.14,d.z*r*.94))
-    h=make('childhood',160,120,hood,lambda d:(.80,.76,.68)); h.data.materials.append(mat('swaddle',(.165,.150,.125),.88))
+    h=make('childhood',160,120,hood,lambda d:(.80,.76,.68)); h.data.materials.append(mat('swaddle',(.115,.102,.082),.88))
     bpy.context.view_layer.update(); r=random.Random(9); v=[];f=[]; E={}          # straw hangs over the front edge, so that nobody sees the pale rim of the scan
     for o in parts(O['nat']):
         for q in o.data.vertices:
@@ -232,6 +232,9 @@ def build():
             if q>0 and gap[0]<x<gap[1] or street[q][0]-1.2<x+(0 if q>0 else 9)<street[q][1]+1.2: r.random(); r.random(); continue
             n=copy(t,'xt'); n.location=(x+(0 if q>0 else 9),q*7.6,.18); n.rotation_euler=(0,0,r.random()*6.28); n.scale=(r.uniform(.7,1.05),)*3
     t.location=(XS+13.5,11.5,.2); t.scale=(1.5,)*3; n=copy(t,'xt'); n.location=(XS-9.5,13,.2); n.scale=(1.25,)*3
+    # snowy spruces in front of the bare side wall at the end of the lane (it looked like a painted board)
+    f0=load('037e1ac7',size=9.5); f0.location=(XS-22.2,37.,.15)
+    for x_,y_,k_,a_ in ((-20.4,41.2,1.12,1.3),(-22.6,45.,1.05,2.9),(-19.6,49.,1.2,4.4),(-22.,53.4,1.0,.6),(-17.2,44.6,.72,5.2),(-15.6,51.5,.8,2.2)): n=copy(f0,'sq'); n.location=(XS+x_,y_,.15); n.rotation_euler=(0,0,a_); n.scale=(k_,)*3
     # the square with the manger
     c=(XS+2.0,13.2); wd=mat('oldwood',(.055,.032,.018),.9); grain(wd); s=load('821a9ed1',size=8.2,turn=0)
     for o in parts(s):
@@ -351,7 +354,7 @@ def pose(t,c,ft):
     pr=e(t,102.2,103.6)*(1-e(t,112.0,112.9)); lk=e(t,99.8,100.8)*(1-e(t,102.3,103.4)); tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0))*(1-pr)+1.05*lk+.35*pr*1.
     f=singer(ft,look=(.5*tu,.08)); 
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
-    man.sit(ft,car,pray=pr,turn=tu,nod=.05+.02*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t,C)
+    man.sit(ft,car,pray=pr,turn=tu,nod=.05-.30*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t,C)
     if c.k.get('rep') and ang:
         bpy.context.view_layer.update(); W=rx_.arm.matrix_world; q=[(W@b.matrix).to_translation() for b,n in zip(rx_.pb,rx_.n) if n in ('LeftInnerLip','RightInnerLip')]; S=(q[0]+q[1])*.5+V((.16,0,.30)); hs=touch.skinray(parts(rx_.h),[S+V((1.1,-k_*.16,.04*k_)) for k_ in (1,-1)],(-1,0,0),.04); hs=[(x[0]+V((.035,0,0))) if x else S+V((0,-k_*.16,0)) for x,k_ in zip(hs,(1,-1))]; w_=ft*10          # both palms lie flat on the skin of the snout; the wings are seen from the broad side
         brace(ang,ft,car,(hs[0]+hs[1])*.5,hands=hs,wing=(-1.10+.08*math.sin(w_),-.35+.20*math.sin(w_-.9),.80+.18*math.sin(w_-.3)))
