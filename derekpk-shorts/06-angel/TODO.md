@@ -174,3 +174,4 @@
 - If the work folder is gone: the code is in 3d/, the drawing order in 3d/queue_state.txt, the models are listed in 3d/credits.json.
 - 28 Dec 15:50 Swedish time: fridge 5584-5608 and safe/shield 6034-6060 tested in the finale: both clear, nothing to change. Sea shot 1 (3572-3652) checked in motion: good.
 - 28 Dec 17:22 Swedish time: kit.py turnhub(): the airbag cover in the steering wheel turns with the wheel (a black slit had opened behind it). Sea shot 3 (3789-3856) was drawn before that: it is drawn again (aside + set_sea 3 in the queue after sea 14).
+- 28 Dec 18:30 Swedish time: set_sea.py ships(): the pirate ship popped up in the middle of sea shot 4 (3894); now it is there from the start of the shot. 3857-3894 are drawn again (queue: aside 3789 3894, set_sea 3,4). New tool t/pops_core.py + t/pops.py + t/popsall.sh: finds things that pop up / vanish / jump in view without drawing; results in t/pops/. Read them for every scene before that scene is drawn.

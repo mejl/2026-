@@ -194,7 +194,7 @@ def animals(t,cam,c):
     show(wh,on)
 def ships(t,cam,c):
     s=O['ship']; xs,ys=ship(t)
-    if 129.8<t<137.4: z=W.z(xs,ys,t); place(s,(xs,ys,z-2.6),rz(-pi/2+.04*math.sin(t))@rx(.10*math.sin(t*1.5))@ry(.13*math.sin(t*1.15+1)),1.); show(s,True)
+    if 127.9<t<137.4: z=W.z(xs,ys,t); place(s,(xs,ys,z-2.6),rz(-pi/2+.04*math.sin(t))@rx(.10*math.sin(t*1.5))@ry(.13*math.sin(t*1.15+1)),1.); show(s,True)
     elif t>WAV-3: z=rid(WT(t))-5.+1.2*math.sin(t*1.3)-sink(t); xl=lip(WT(t))-suck(t); O['wsp'][2]=(xl+2,24,z); place(s,(xl-1,24,z),rz(-.30)@ry(.70+.08*math.sin(t*1.6))@rx(.14*math.sin(t*2)),1.); show(s,t<WAV+1.1)
     else: place(s,(0,0,-90)); show(s,False)
     for i,T in enumerate(CAN):
