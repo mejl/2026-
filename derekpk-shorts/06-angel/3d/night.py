@@ -26,7 +26,10 @@ def shine(a,strength=0.):
     """the wings themselves begin to glow; returns the setter"""
     m=a.wg[0][0].children[0].data.materials[0]; p=bsdf(m); N,L=nodes(m); src=p.inputs['Base Color'].links[0].from_socket if p.inputs['Base Color'].is_linked else None
     if src: mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; L.new(src,mx.inputs[6]); mx.inputs[7].default_value=(1,.72,.38,1); L.new(mx.outputs[2],p.inputs['Emission Color'])
-    def f(k): p.inputs['Emission Strength'].default_value=k; p.inputs['Emission Strength'].keyframe_insert('default_value',frame=F[0])
+    def f(k,col=None):          # very weak gold looks brown: a faint glow is a cool white, it turns to gold when it gets strong
+        g=sm(k/.45); col=col or tuple(lp(u,v,g) for u,v in zip((.84,.92,1.),(1,.72,.38)))
+        p.inputs['Emission Strength'].default_value=k; p.inputs['Emission Strength'].keyframe_insert('default_value',frame=F[0])
+        if src: mx.inputs[7].default_value=(*col,1); mx.inputs[7].keyframe_insert('default_value',frame=F[0])
     return f
 def snowball(r=2.7,name='ball'):
     bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=6,radius=r); o=bpy.context.object

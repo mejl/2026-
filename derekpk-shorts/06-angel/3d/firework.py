@@ -5,7 +5,7 @@ GOLD=((1.,.80,.42),(1.,.42,.07)); RED=((1.,.55,.40),(1.,.05,.04)); GREEN=((.80,1
 class Fireworks:
     """bursts: [(time, place, (first colour, later colour), size in metres, kind)] kind 'ball', 'willow' (long gold rain) or 'ring'. Call hook(t,on,camera) before every picture (film.HOOKS)
     every star = a thin streak (where it was during the last moment) with a bright head, plus one soft glow around the whole burst"""
-    N=190; K=8; UP=.75
+    N=190; K=8; UP=.75; VEL=(0.,0.,0.)          # VEL: the speed the thing had when it burst; its stars keep it for a while
     def __init__(s,bursts,power=1.,eye=None):
         s.B=bursts; s.pw=power; K,N_=s.K,s.N; nv=2*K+6; s.nv=nv; f=[]
         for i in range(N_):
@@ -29,7 +29,7 @@ class Fireworks:
         for i,(t0,P,(c0,c1),R_,kind) in enumerate(s.B):
             d,v,z,ph=s.r[i]; q=t-t0; wil=kind=='willow'; life=2.7 if wil else 1.8; o=s.o[i]; h,em,mu=s.g[i]; vis=on and -s.UP<q<life+.1; o.hide_render=h.hide_render=not vis
             if not vis: continue
-            n=s.N; X=np.full((n,K,3),(0,0,-500.)); W=np.zeros((n,K)); C=np.zeros((n,K,3)); hs=np.zeros(n); k=1.7 if wil else 2.5; g=4.2 if wil else 2.4; P=np.array(P,float); J=np.arange(K)[None]; tail=(1-J/(K-1))**1.3
+            n=s.N; X=np.full((n,K,3),(0,0,-500.)); W=np.zeros((n,K)); C=np.zeros((n,K,3)); hs=np.zeros(n); k=1.7 if wil else 2.5; g=4.2 if wil else 2.4; P=np.array(P,float)+(np.array(s.VEL)*(1-math.exp(-.8*q))/.8 if q>0 else 0.); J=np.arange(K)[None]; tail=(1-J/(K-1))**1.3
             if q<0:                                                       # the rocket climbs with a little tail
                 for m_ in range(3):
                     w=np.maximum(q-J[0]*.022-m_*.004,-s.UP); u=1+w/s.UP; X[m_]=P*(1,1,0)+np.stack([.5*np.sin(w*9),.5*np.cos(w*7),P[2]*(1-(1-u)**1.7)],1); W[m_]=.09*tail[0]; C[m_]=np.array((1.,.55,.18))*(16*tail[0]**1.5)[:,None]
