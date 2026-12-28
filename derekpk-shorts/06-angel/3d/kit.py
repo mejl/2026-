@@ -380,11 +380,15 @@ def _round():
     for a,b,c in F_: d,e_,f=mid(a,b),mid(b,c),mid(c,a); O_+=[(a,d,f),(d,b,e_),(f,e_,c),(d,e_,f)]
     return np.array(V_,float),O_
 ROUND=_round()
+def nearfade(m,a=.55,b=1.15):
+    """invisible nearer than a metres from the lens, whole from b metres on: one flake 15 cm in front of the camera was a big white blob over the T. rex"""
+    N,L=nodes(m); ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); sr=ou.inputs['Surface'].links[0].from_socket; cd=N.new('ShaderNodeCameraData'); mr=N.new('ShaderNodeMapRange'); mr.inputs[1].default_value=a; mr.inputs[2].default_value=b
+    L.new(cd.outputs['View Distance'],mr.inputs[0]); tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(mr.outputs[0],mx.inputs[0]); L.new(tr.outputs[0],mx.inputs[1]); L.new(sr,mx.inputs[2]); L.new(mx.outputs[0],ou.inputs['Surface']); return m
 def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.008,free=1.65,fx=None):
     """snow in the air: it falls slowly (three equal layers on top of each other, see snowfall) and the car drives through it. No snow in the lane y=-1.9 where the inside of the car passes (fx: only between these x)"""
     R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); bad=np.abs(C[:,1]+1.9)<1.05
     if fx: bad&=(C[:,0]>fx[0])&(C[:,0]<fx[1])
-    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T,TF=ROUND; T=T*r*1.05; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.84,1.12,(n,len(T),1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*len(T); f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in TF]); o=mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25)); FLAKES[:]=[([o]+[link(bpy.data.objects.new('flakes',o.data)) for _ in range(2)],h+4.)]; return o
+    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T,TF=ROUND; T=T*r*1.05; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.84,1.12,(n,len(T),1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*len(T); f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in TF]); o=mesh('flakes',v,f,nearfade(mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))); FLAKES[:]=[([o]+[link(bpy.data.objects.new('flakes',o.data)) for _ in range(2)],h+4.)]; return o
 FLAKES=[]
 def snowfall(t,v=.95):
     """each layer sinks; under the ground it goes back to the top, where nobody sees it"""
