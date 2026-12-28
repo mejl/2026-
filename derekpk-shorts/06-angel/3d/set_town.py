@@ -384,7 +384,7 @@ CUTS=[
  # shining down on a quiet child
  Shot(104.75,108.85,lambda t,f:dict(p=(O['c'][0]+keys(t,(104.75,-1.5),(108.85,-.15)),O['c'][1]-keys(t,(104.75,5.4),(108.85,2.75)),keys(t,(104.75,1.55),(108.85,1.75))),to=(O['c'][0]+.05,O['c'][1]+.4,keys(t,(104.75,1.25),(108.85,1.12))),lens=33,f=2.8,focus=keys(t,(104.75,5.6),(108.85,3.0)),hand=.15),clip=.8),
  # he bows his head. Behind him the T. rex does the same
- Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(1.16,1.90,1.40)),(110.55,(1.02,1.78,1.37)))),to=car.at((-1.67,.53,1.46)),lens=30,f=9,focus=1.8,hand=.2),front=1,face=1,ahead=1,clip=.8),
+ Shot(108.85,110.55,lambda t,f:dict(p=car.at(keys(t,(108.85,(1.16,1.90,1.40)),(110.55,(1.02,1.78,1.37)))),to=car.at((-1.67,.53,1.46)),lens=30,f=9,focus=1.8,hand=.2),front=1,face=1,ahead=1,clip=.4),
  # tiny arms, folded; behind it two gingerbread men, very quiet
  Shot(110.55,112.45,lambda t,f:dict(p=(X(t)-GAP(t)+keys(t,(110.55,9.0),(112.45,8.4)),LANE+2.6-keys(t,(110.55,4.3),(112.45,3.7)),keys(t,(110.55,.95),(112.45,.85))),to=(X(t)-GAP(t)+2.7,LANE+2.6,keys(t,(110.55,2.45),(112.45,2.15))),lens=33,f=5.6,focus=5.6,hand=.2),face=1,ahead=1,clip=.8),
  # everybody. Then one eye opens
