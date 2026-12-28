@@ -84,8 +84,8 @@ def load(uid,size=None,scale=None,turn=0.,ground=True,kill=(),keep=None,name=Non
         if o.parent is None: o.parent=inner
     h['size']=[float(x*k) for x in (hi-lo)]; h['parts']=[o.name for o in new]; h['acts']=[a.name for a in bpy.data.actions if a not in acts]; return h
 def parts(h,t='MESH'): return [bpy.data.objects[n] for n in h['parts'] if n in bpy.data.objects and bpy.data.objects[n].type==t]
-def play(h,act=None,start=0,speed=1.,offset=0.,pong=None,turn=1e9):
-    """runs the movement that came with the model, looped, from film frame `start`. pong: for movements whose end does not fit their beginning (the arm of the octopus jumped 50 m): every second time backwards; 0/1 = the even or the odd ones run forwards (the other way round from film frame `turn` on; choose it while the thing is hidden)"""
+def play(h,act=None,start=0,speed=1.,offset=0.,pong=None):
+    """runs the movement that came with the model, looped, from film frame `start`. pong: for movements whose end does not fit their beginning (the arm of the octopus jumped 50 m): every second time backwards; 0/1 = the even or the odd ones run forwards"""
     arm=parts(h,'ARMATURE'); a=bpy.data.actions[act] if act else bpy.data.actions[h['acts'][0]]; f0,f1=a.frame_range
     for o in arm+[q for q in parts(h,'EMPTY')]:
         ad=o.animation_data
@@ -96,7 +96,7 @@ def play(h,act=None,start=0,speed=1.,offset=0.,pong=None,turn=1e9):
         d=(f1-f0)/speed
         for o in arm:
             o.animation_data_create(); tr=o.animation_data.nla_tracks.new(); x=start-60-offset; k=0
-            while x<9000: s_=tr.strips.new('s%d'%k,int(math.ceil(x)),a); s_.scale=1/speed; s_.frame_start=x; s_.frame_end=x+d; s_.use_reverse=(k%2!=pong)!=(x>=turn); s_.extrapolation='HOLD'; x+=d; k+=1
+            while x<9000: s_=tr.strips.new('s%d'%k,int(math.ceil(x)),a); s_.scale=1/speed; s_.frame_start=x; s_.frame_end=x+d; s_.use_reverse=k%2!=pong; s_.extrapolation='HOLD'; x+=d; k+=1
         return
     for o in arm: o.animation_data_create(); tr=o.animation_data.nla_tracks.new(); st=tr.strips.new('s',int(start-60),a); st.scale=1/speed; st.repeat=400; st.frame_start=start-60-offset; st.extrapolation='HOLD'
 def copy(h,name):

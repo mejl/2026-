@@ -6,6 +6,7 @@ f2s=lambda t:float(np.interp(t,_g,_s)); s2f=lambda s:float(np.interp(s,_s,_g)); 
 X=lambda t:(t-T0)*SP; Q=lambda n:f2s(hb(n)); hn=lambda t:Q(round((t-.5445)/(B2/2)))
 TOW=[225-360,225,585,945]
 SHK=hn(124.1); WHI=hn(130.45); CAN=[hn(132.3)+B2/2*i for i in range(4)]; TEN=[(hn(134.52),1),(hn(135.43),-1),(hn(136.33),1)]; SUB=hn(137.25); DUK=hn(140.0); TOP=hn(144.48); WAV=f2s(hb(334))
+ARMY=[-46.,44.,-27.,34.]; ARMX=[13.5,10.5,8.,1.]                              # where the four arms hang out of the big wave, across the road (measured with t/findx.txt: none in front of the car, none through duck, whale, shark or ship)
 WIN=f2s(147.85)-1e-4                              # from this cut on everything rides in the big wave (it used to jump there two pictures before the cut)
 JUMP=(684.,720.)                                # the hole in the bridge; the whale is the bridge there
 WX=702.; WA=f2s(147.6)                          # where and when the whale is highest
@@ -108,7 +109,7 @@ def build():
     O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['sub']=load('abd6a2cd',scale=.0078,turn=-pi/2,ground=False); canvas(O['ship']); subpaint(O['sub'])
     # tentacles: the movement of the model, each at another place in it
     O['ten']=[]
-    for i in range(5): h=load('d286a33b',scale=1.25,ground=True); play(h,speed=1.5,offset=i*47,pong=(1,1,0,0,0)[i],turn=4480 if i==2 else 1e9); O['ten'].append(h); [setattr(bsdf(s.material).inputs['Roughness'],'default_value',.18) for p in parts(h) for s in p.material_slots if s.material]
+    for i in range(5): h=load('d286a33b',scale=1.25,ground=True); play(h,speed=1.5,offset=i*47,pong=(1,1,0,0,0)[i]); O['ten'].append(h); [setattr(bsdf(s.material).inputs['Roughness'],'default_value',.18) for p in parts(h) for s in p.material_slots if s.material]
     b0=set(bpy.data.objects)
     with bpy.data.libraries.load(A+'ph/rubber_duck_toy/rubber_duck_toy.blend',link=False) as (a,c): c.objects=[n for n in a.objects]
     L=[o for o in c.objects if o and o.type=='MESH']; h=empty('duck'); bpy.context.view_layer.update(); PQ=np.concatenate([np.array([v.co for v in o.data.vertices]) for o in L]); print('DUCK',PQ.min(0).round(3),PQ.max(0).round(3),[o.name for o in L]); k=13./float((PQ.max(0)-PQ.min(0)).max())
@@ -207,14 +208,14 @@ def kraken(t,cam,c):
         if i<3:
             T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
         else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WIN and i<4: on=t<WAV+1.1; y=(-5.,13.,-34.,36.)[i]; x=lip(WT(t))-suck(t)-(13.5,14.5,12.,13.)[i]; z=LEVEL-1.-sink(t); O['wsp'].update({3+i:(face(z+22,t),y,z+21)} if i!=2 else {}); place(h,(x,y+10.,z),rz(pi+(.10,-.08,.2,-.2)[i]+.06*math.sin(t*1.7+i*2))@ry(.05+.09*math.sin(t*2.3+i*1.7)),1.); show(h,on); continue          # the thick end stays deep in the wave, the arm comes out of its front and beats down beside the car
+        if t>WIN and i<4: on=t<WAV+1.1; y=ARMY[i]; x=lip(WT(t))-suck(t)-ARMX[i]; z=LEVEL-1.-sink(t); O['wsp'].update({3+i:(face(z+22,t),y,z+21)} if i!=2 else {}); place(h,(x,y+10.,z),rz(pi+(.10,-.08,.2,-.2)[i]+.06*math.sin(t*1.7+i*2))@ry(.05+.09*math.sin(t*2.3+i*1.7)),1.); show(h,on); continue          # the thick end stays deep in the wave, the arm comes out of its front and beats down beside the car
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
     # submarine: straight up through the road
     s=O['sub']; q=t-SUB; on=-1.2<q<3.2; k=-26+33*(1-(1-cl((q+.75)/1.55))**2)-7.*max(0,q-.9)**2; a=1.02-.55*max(0,q-.75); place(s,(X(SUB)-15+.62*k+2.*max(0,q),1.2*max(0,q-.6)**2,k) if on else (0,0,-120),rz(.10+.10*q)@ry(-a+.04*math.sin(t*3))@rx(.10*math.sin(t*2.2)),1.); show(s,on)
     # rubber duck: surfs over the bridge, sits down on the road for a moment and slides off
-    d=O['duck']; q=t-DUK; on=137.3<t<143.4 or t>WIN; 
+    d=O['duck']; q=t-DUK; on=136.9499<t<143.4 or t>WIN; 
     if t>WIN: z=rid(WT(t))-14.5+1.2*math.sin(t*2.1); y=-4.5+2*math.sin(t*1.3); x=face(z,t); z-=sink(t); O['wsp'][5]=(x+3.,y,z+1.6); place(d,(x+2.2,y,z),rz(pi/2-.10+.25*math.sin(t*1.7))@rx(.30+.12*math.sin(t*2.3))@ry(.14*math.sin(t*1.9)),1.); on=t<WAV+1.1
     else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-3.7) if zz is None else max(zz,w-3.7*cl((abs(y)-6)/6)); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
