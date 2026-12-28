@@ -7,7 +7,9 @@ BEAT=.5262; bt=lambda n:.06+BEAT*n                                  # the grid t
 B2=.90525; hb=lambda n:.5445+B2/2*n                                # the song itself: 66.28 beats a minute; hb = half beats (film time)
 RT=[None]                                                          # the real film time of the picture that is being made
 rt=lambda t:t if RT[0] is None else RT[0]
-beat=lambda t:math.exp(-(((rt(t)-.5445)/B2)%1)*2.6)                # 1 on the beat, falls off
+def beat(t):
+    """1 on the beat, falls off; the four pictures before the beat lead into it (without them his head jumped from one picture to the next)"""
+    p=((rt(t)-.5445)/B2)%1; v=math.exp(-p*2.6); return v+(1-v)*sm((p-.80)/.20)
 def fit(f0,s0,f1,s1,hits=(),lo=.80,hi=1.27):
     """film time -> set time: from f0 to f1 the set runs from s0 to s1, bent a little so that every crash lands exactly on a beat of the song"""
     A=[(f0,s0)]

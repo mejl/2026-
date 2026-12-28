@@ -26,7 +26,7 @@ class Driver(Man):
                         w=e.other_vert(q)
                         if w not in seen: seen.add(w); st.append(w)
                 if len(I)==51: dead+=I
-            bmesh.ops.delete(b,geom=dead,context='VERTS'); b.to_mesh(o.data); b.free(); s.disc=len(dead)
+            bmesh.ops.delete(b,geom=dead,context='VERTS'); bmesh.ops.remove_doubles(b,verts=b.verts[:],dist=2e-4); [setattr(f_,'smooth',True) for f_ in b.faces]; [setattr(e_,'smooth',True) for e_ in b.edges]; b.to_mesh(o.data); b.free(); s.disc=len(dead); o.data.normals_split_custom_set_from_vertices([(0,0,0)]*len(o.data.vertices)) if o.data.has_custom_normals else 0; m_=o.modifiers.new('round','SUBSURF'); m_.levels=m_.render_levels=2          # round cloth instead of corners, and no seam in the fur
     def under_hat(s):
         """hair and skin that would come out through the hat are pressed in under it: the head gets narrower and lower from 1 cm above the edge of the hat"""
         bpy.context.view_layer.update(); M=s.att[-1][2]; H=np.array([tuple(M@(s.hat.matrix_world.inverted()@o.matrix_world@v.co)) for o in parts(s.hat) for v in o.data.vertices]); c=(.015,0.); hr=np.hypot(H[:,0]-c[0],H[:,1]-c[1]); ha=np.arctan2(H[:,1]-c[1],H[:,0]-c[0]); ok=hr<.155; A_=[-pi+i*pi/18 for i in range(36)]; edge=[]
@@ -88,22 +88,28 @@ class Driver(Man):
             p=V(P[i]); t=(V(P[min(n-1,i+1)])-V(P[max(0,i-1)])).normalized(); q=B.find_nearest(p); nn=q[1] if q[0] else V((1,0,0)); c=V((-.02,p.y,p.z-.03)); out=(p-c); out=(out-t*out.dot(t)).normalized(); b=t.cross(out).normalized(); lift=[]
             for j in range(K): e_=(j/(K-1)-.5)*.047; h=B.ray_cast(p+b*e_+out*.10,-out,.16); lift.append((p+b*e_+out*.10-out*h[3]-p-b*e_).dot(out) if h[0] else -.02)
             top=max(lift); mean=sum(lift)/K; v+=[p+b*((j/(K-1)-.5)*.047)+out*(max(lift[j],lp(mean,top,.55))+.0045) for j in range(K)]
-        X=np.array([tuple(x) for x in v]).reshape(n,K,3); X[1:-1]=X[1:-1]*.4+(X[:-2]+X[2:])*.3; X=X.reshape(-1,3); f=[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(4,n-1) for j in range(K-1)]          # from row 4: there the loose piece takes over (before that a little tip stuck up behind the shoulder)
+        X=np.array([tuple(x) for x in v]).reshape(n,K,3); X[1:-1]=X[1:-1]*.4+(X[:-2]+X[2:])*.3; X=X.reshape(-1,3); f=[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n-1) for j in range(K-1)]
         me=bpy.data.meshes.new('belt'); me.from_pydata([tuple(Ti@V(x)) for x in X],[],f); me.materials.append(m); uv=me.uv_layers.new()
         for l in me.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/(n-1)*12)
         for q in me.polygons: q.use_smooth=True
         b=link(bpy.data.objects.new('belt',me)); b.parent=o.parent; b.parent_type=o.parent_type; b.parent_bone=o.parent_bone; b.matrix_parent_inverse=o.matrix_parent_inverse; b.matrix_basis=o.matrix_basis; b.hide_render=False; good=[i for i,k in enumerate(ok) if k]; from mathutils.kdtree import KDTree
-        kd=KDTree(len(good)); [kd.insert(Q[i],i) for i in good]; kd.balance(); vg={g.index:b.vertex_groups.new(name=g.name) for g in o.vertex_groups}
+        kd=KDTree(len(good)); [kd.insert(Q[i],i) for i in good]; kd.balance(); WW=[]; vg={g.index:b.vertex_groups.new(name=g.name) for g in o.vertex_groups}
         for i,x in enumerate(X):
             W={}; N_=kd.find_n(V(x),8)
             for _,j,d in N_:
                 for g in o.data.vertices[j].groups: W[g.group]=W.get(g.group,0)+g.weight/(d+.01)
-            t=sum(W.values()); [vg[g].add([i],w_/t,'REPLACE') for g,w_ in W.items()]
+            t=sum(W.values()); [vg[g].add([i],w_/t,'REPLACE') for g,w_ in W.items()]; WW.append([(G[g],w_/t) for g,w_ in W.items() if G[g] in s.h0])
         for md in o.modifiers:
             if md.type=='ARMATURE': a=b.modifiers.new('a','ARMATURE'); a.object=md.object; a.use_deform_preserve_volume=md.use_deform_preserve_volume
-        sd=b.modifiers.new('s','SOLIDIFY'); sd.thickness=.0016/max(1e-6,T.to_scale().x); sd.offset=0; s.band=b; s.bandtop=V(X[K//2+K*3]); s.bandacross=(V(X[K*3+K-1])-V(X[K*3])).normalized()
-        n=16; K=7; wd=lambda x:.047*(.52+.48*sm(x/.34))                   # the loose piece: gathered where it comes out of the slot in the pillar, hangs a little, the edges bend up
-        s.strap=mesh('strap',[(i/n,(j/(K-1)-.5)*wd(i/n),-.007*math.sin(pi*i/n)+.0035*(2*j/(K-1)-1)**2*(1-i/n)) for i in range(n+1) for j in range(K)],[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n) for j in range(K-1)],m,smooth=True)
+        sd=b.modifiers.new('s','SOLIDIFY'); sd.thickness=.0016/max(1e-6,T.to_scale().x); sd.offset=0; s.band=b; s.bandX=X; s.bandW=[]
+        # the loose piece goes straight to where a tight belt first touches the shoulder; before that row the band is cut away
+        s.bandW=WW; import bmesh; A=V((-.217,.281,1.590)); C=[V(X[K//2+K*i]) for i in range(n)]; r=max(range(2,22),key=lambda i:(C[i]-A).normalized().dot((C[i+1]-C[i-1]).normalized())); s.bandrow=r; bm=bmesh.new(); bm.from_mesh(me); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[q for q in bm.faces if min(v_.index for v_ in q.verts)//K<r],context='FACES_ONLY'); bm.to_mesh(me); bm.free()
+        n=24; K=7; wd=lambda x:.047*(.80+.20*sm(x/.30))                   # it hangs a little and the edges bend up
+        s.strap=mesh('strap',[(i/n,(j/(K-1)-.5)*wd(i/n),-.007*math.sin(pi*i/n)+.0035*(2*j/(K-1)-1)**2*(1-i/n)) for i in range(n+1) for j in range(K)],[(i*K+j,i*K+j+1,(i+1)*K+j+1,(i+1)*K+j) for i in range(n) for j in range(K-1)],m,smooth=True); s.strap.shape_key_add(name='Basis'); s.sk={}
+        for nm,ax in (('side',1),('lift',2)):                              # bends the last part so that it lies on the shoulder in the same direction as the band
+            q=s.strap.shape_key_add(name=nm); q.slider_min=-2.; q.slider_max=2.; s.sk[nm]=q
+            for i in range(n+1):
+                for j in range(K): x_=i/n; q.data[i*K+j].co[ax]+=x_*x_*(x_-1)*.5
         uv=s.strap.data.uv_layers.new()
         for l in s.strap.data.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/n*2.6)
         sd=s.strap.modifiers.new('s','SOLIDIFY'); sd.thickness=.0014; sd.offset=0
@@ -111,7 +117,11 @@ class Driver(Man):
         """what hangs on him moves a little later than he does: the tip of the hat and the belt"""
         a=.30*math.sin(t*2*pi*.552-1.25)+.24*nz(t,70,1.5)+.34*beat*math.sin(t*13.9)+.10*math.sin(t*4.3); f=.42*math.sin(t*2*pi*.276-.9)+.34*nz(t,71,1.2)-.25*turn
         for n,x in (('down',max(0,a)),('up',max(0,-a)),('front',max(0,f)),('back',max(0,-f))): s.hk[n].value=min(1.4,x); s.hk[n].keyframe_insert('value',frame=F[0])
-        n=s.N+'Spine2'; X=lambda p:s.root.matrix_basis@(s.H[n]+s.D[n]@(p-s.h0[n])); A=car.at((-.243,.680,1.186)); E=X(s.bandtop); d=E-A; x=d.normalized(); y=(s.root.matrix_basis.to_3x3()@s.D[n]@s.bandacross); y=(y-x*y.dot(x)).normalized(); R=Matrix((x,y,x.cross(y))).transposed(); place(s.strap,A,R,(d.length*1.03,1,1))
+        K=7; r=s.bandrow; RB=s.root.matrix_basis
+        def X(i):                                                         # where this point of the band is now, moved by his bones
+            p=V(s.bandX[i]); return RB@sum(((s.H[n]+s.D[n]@(p-s.h0[n]))*w_ for n,w_ in s.bandW[i]),V())
+        A=car.at((-.250,.648,1.186)); C=[X(K//2+K*(r+i)) for i in (0,1,2)]; T_=(C[2]-C[0]).normalized(); y=(X(K*(r+1)+K-1)-X(K*(r+1))).normalized(); nn=T_.cross(y).normalized(); E=C[1]+nn*.0012; d=E-A; x=d.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); R=Matrix((x,y,z)).transposed(); place(s.strap,A,R,(d.length,1,1)); c_=max(.3,T_.dot(x))
+        for k_,v_ in (('side',T_.dot(y)),('lift',T_.dot(z))): s.sk[k_].value=max(-2,min(2,v_/c_*d.length*2)); s.sk[k_].keyframe_insert('value',frame=F[0])
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
         g=groove; sway=.055*g*math.sin(t*2*pi*.552)+.025*nz(t,60,1.1); bob=.045*g*beat+.02*nz(t,61,1.6); o=car.HIP-V((0,0,.895)); hip=V((0,.012*g*math.sin(t*5.1),.006*g*beat))

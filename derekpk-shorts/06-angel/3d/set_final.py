@@ -128,7 +128,7 @@ def pose(t,c,ft):
     if s=='A':
         surf(a,ft,car,look=-.35*math.sin(ft*1.3)); gk=130.
         run=(t-.5445)/B2*40; bob=lambda w,k:.5+.5*math.sin(t*w+k)
-        put(O['rex'].h,(0,0,0)); O['rex'].set(t,P0+V((-11.5+1.2*math.sin(t*1.1),4.4,0)),rz(-.06),[('run',run%40,1.)],jaw=.55+.3*math.sin(t*4.2),nod={'Neck':.10*math.sin(t*2),'Head':-.12},yaw={'Neck':-.10},tail=1.); show(O['rex'].h,True)
+        put(O['rex'].h,(0,0,0)); O['rex'].set(t,P0+V((-11.5+1.2*math.sin(t*1.1),4.4,0)),rz(-.06),[('run',run,1.)],jaw=.55+.3*math.sin(t*4.2),nod={'Neck':.10*math.sin(t*2),'Head':-.12},yaw={'Neck':-.10},tail=1.); show(O['rex'].h,True)
         for i,g in enumerate(O['ging']): show(g.o,True); g.set(t,P0+V((-17.5-i*4,(-5.4,9.4)[i],height(0,8)*.8)),rz(.05*math.sin(t+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=1.,seed=20+i*5)
         put(O['ball'],P0+V((-8.2+.8*math.sin(t*1.3),-5.6,3.0+.15*abs(math.sin(t*7)))),ry(t*8.2)); put(O['train'],P0+V((-25,.6,.06)),rz(.012*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(P0+V((-20-((t*.8+r[0])%1)*20,.6+r[4]*.9,4.9+((t*.8+r[0])%1)*(2.6+2.4*r[1]))),.55+2.7*((t*.8+r[0])%1),.8*(1-((t*.8+r[0])%1))))
         q=((t-CB+2.4)%2.7)-1.0; put(O['shark'].h,(0,0,0)); O['shark'].set(t,P0+V((-24+q*5,-15+q*7,6.8-6*q*q)),rz(.7)@ry(.75*q),jaw=.8,sw=.3,sp=8); show(O['shark'].h,True); put(O['ship'],P0+V((-40,23,2.4+.7*math.sin(t*1.5))),ry(.05*math.sin(t*1.7))@rx(.10*math.sin(t*1.2))); put(O['ufo'],P0+V((-19+3*math.sin(t*1.4),7*math.sin(t*1.9),13.5+math.sin(t*2.3))),rz(t*2)@rx(.15*math.sin(t*1.9))); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
@@ -167,7 +167,7 @@ def pose(t,c,ft):
         gi=lp(1.35,0.,cl((ft-CG)/(CH-CG))) if G else 0.
         for i,(n,b) in enumerate(ring_(0).items()):
             p,d=away(n,V(b),bq if s=='H' else 0.); p=P0+p+d*gi*(3.0 if n in('rex','train','ball') else 4.6); tt=ft*.35+i*1.7; sp=bq*(3.+i%3)
-            if n=='rex': r=O['rex']; show(r.h,True); r.set(t,p,rz(-.12)@ry(-sp*.6),[('run',(ft*9)%40,1.)],jaw=.75+.10*math.sin(ft*5),nod={'Neck':.18,'Head':-.25},yaw={'Neck':-.18},tail=1.)
+            if n=='rex': r=O['rex']; show(r.h,True); r.set(t,p,rz(-.12)@ry(-sp*.6),[('run',ft*9,1.)],jaw=.75+.10*math.sin(ft*5),nod={'Neck':.18,'Head':-.25},yaw={'Neck':-.18},tail=1.)
             elif n=='shark': show(O['shark'].h,True); O['shark'].set(ft,p,rz(pi*.62)@ry(.25-sp*.5),jaw=.9,sw=.25,sp=2.2,bend=.1)
             elif n=='train': put(O[n],p,rz(.12+sp*.10)@ry(-sp*.07)@rx(sp*.16))
             else: put(O[n],p,rz(tt)@rx(tt*.8+sp)@ry(.4*tt+sp))

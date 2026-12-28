@@ -116,6 +116,21 @@ def incar(p,x=2.35,y=.98,z=1.5):
     c=CARNOW[0]
     if c is None: return False
     q=c.M.inverted()@V(p); return abs(q.x)<x and abs(q.y)<y and -.1<q.z<z
+def tidy(car):
+    """the handles and the lamp at the ceiling of the model are torn: they looked like broken plastic beside his hat"""
+    import bmesh
+    for k,z0 in (('B_lining',1.355),('B_white',1.43)):
+        o=car.o[k]; b=bmesh.new(); b.from_mesh(o.data); seen=set(); dead=[]
+        for v0 in b.verts:
+            if v0 in seen: continue
+            st=[v0]; seen.add(v0); I=[]
+            while st:
+                q=st.pop(); I.append(q)
+                for e_ in q.link_edges:
+                    w=e_.other_vert(q)
+                    if w not in seen: seen.add(w); st.append(w)
+            if len(I)<140 and min(v.co.z for v in I)>z0: dead+=I
+        print('ceiling',k,len(dead)); bmesh.ops.delete(b,geom=dead,context='VERTS'); b.to_mesh(o.data); b.free()
 def cutmirror(car):
     """the rear-view mirror becomes a thing of its own (car.mir), so that it can be taken away in shots from outside: from there it covers his face and the red hat"""
     import bmesh
@@ -163,7 +178,7 @@ class Car:
         m=mat('plate',(1,1,1),.35); N,L=nodes(m); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(plate_img()); L.new(im.outputs[0],bsdf(m).inputs['Base Color'])
         for x,z,d in ((2.232,.47,1),(-2.165,.79,-1)):
             o=mesh('plate',[(x,-.26*d,z-.055),(x,.26*d,z-.055),(x-(.0 if d>0 else .0),.26*d,z+.055),(x,-.26*d,z+.055)],[(0,1,2,3)],m); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o.parent=s.body
-        cutmirror(s); s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
+        tidy(s); cutmirror(s); s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
         for d,l in (((.0065,.0085,.074),(0,0,-.115)),((.0065,.044,.0085),(0,0,-.099))):
             bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=d; o.location=l; o.parent=s.cross; o.data.materials.append(gm)
         bpy.ops.mesh.primitive_torus_add(major_radius=.0042,minor_radius=.0011,major_segments=20,minor_segments=8,location=(0,0,-.0745),rotation=(pi/2,0,0)); o=bpy.context.object; o.parent=s.cross; o.data.materials.append(gm)
@@ -176,11 +191,17 @@ class Car:
         s.dir=0.
     def set(s,t,p,yaw=0.,pitch=0.,roll=0.,dist=None,steer=0.,bounce=1.,swing=0.,hand=None,lean=0.):
         """p: on the ground under the middle of the car. dist: how far the wheels have rolled. lean: only the body leans, the wheels stay on the road"""
-        b=bounce; R=rz(yaw)@ry(pitch)@rx(roll); place(s.root,p,R); BR=ry(b*.008*nz(t,3,5))@rx(lean+b*.010*nz(t,4,4.3)); bp=V((0,0,b*(.009*nz(t,1,7)+.005*nz(t,2,19)))); place(s.body,bp,BR); a=(p[0] if dist is None else dist)/s.R
+        snowfall(t); b=bounce; R=rz(yaw)@ry(pitch)@rx(roll); place(s.root,p,R); BR=ry(b*.008*nz(t,3,5))@rx(lean+b*.010*nz(t,4,4.3)); bp=V((0,0,b*(.009*nz(t,1,7)+.005*nz(t,2,19)))); place(s.body,bp,BR); a=(p[0] if dist is None else dist)/s.R
         for i,w in enumerate(s.w): place(w,s.AX[i],rz(steer if i<2 else 0)@ry(a%(2*pi*1000)))
         place(s.t,s.SW,Matrix.Rotation(hand if hand is not None else steer*1.6,3,s.SN)); s.turned=hand if hand is not None else steer*1.6
         place(s.cross,(.515,getattr(s,'cy',0.),1.268),ry(.30*math.sin(t*6.1)+swing)@rx(.22*math.sin(t*4.7))); s.M=Matrix.LocRotScale(V(p),R.to_quaternion(),None)@Matrix.LocRotScale(bp,BR.to_quaternion(),None); s.MR=R@BR; CARNOW[0]=s
     def at(s,p): return s.M@V(p)
+    def headlights(s,energy=260.,glow=26.):
+        """low beam: a glowing lamp behind each front glass and a wide light on the road"""
+        m=mat('headlamp',(1,1,1),.3,Emission_Color=(1,.90,.74,1),Emission_Strength=glow)
+        for q in (1,-1):
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=.044,segments=20,ring_count=12); o=bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m); o.parent=s.body; o.location=(1.905,.640*q,.690); o.scale=(.55,1.,.86); o.visible_shadow=False
+            l=bpy.data.lights.new('beam','SPOT'); l.energy=energy; l.color=(1,.90,.74); l.spot_size=rad(74); l.spot_blend=.85; l.shadow_soft_size=.06; o=link(bpy.data.objects.new('beam',l)); o.parent=s.body; o.location=(2.26,.62*q,.66); o.rotation_euler=(V((1,.03*q,-.105))).to_track_quat('-Z','Y').to_euler(); o.visible_camera=False
 # ---- people. Person space: they look towards +X, left is +Y, feet at z=0
 def inside_mouth(N,Lk,p,src):
     """teeth, gums and tongue lie in one corner of the face picture and are nearly black: lift only them. Returns the strength socket"""
@@ -351,10 +372,15 @@ def _round():
     return np.array(V_,float),O_
 ROUND=_round()
 def flakes(x0,x1,n=5000,h=7,w=11,seed=3,r=.008,free=1.65,fx=None):
-    """snow in the air: hangs in the world, the car drives through it. No snow where the inside of the car passes (lane y=-1.9, up to height `free`; fx: only between these x)"""
-    R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); bad=(np.abs(C[:,1]+1.9)<1.05)&(C[:,2]<free)
+    """snow in the air: it falls slowly (three equal layers on top of each other, see snowfall) and the car drives through it. No snow in the lane y=-1.9 where the inside of the car passes (fx: only between these x)"""
+    R=np.random.default_rng(seed); C=np.stack([R.uniform(x0,x1,n),R.uniform(-w,w,n),R.uniform(0,h+4,n)],1); bad=np.abs(C[:,1]+1.9)<1.05
     if fx: bad&=(C[:,0]>fx[0])&(C[:,0]<fx[1])
-    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T,TF=ROUND; T=T*r*1.05; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.84,1.12,(n,len(T),1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*len(T); f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in TF]); return mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25))
+    C[bad,1]+=np.where(R.random(bad.sum())<.5,-1,1)*R.uniform(2.1,4.5,bad.sum()); T,TF=ROUND; T=T*r*1.05; Q=np.linalg.qr(R.standard_normal((n,3,3)))[0]; s=R.uniform(.5,1.45,n)[:,None,None]*R.uniform(.84,1.12,(n,len(T),1)); v=(C[:,None,:]+np.einsum('nij,kj->nki',Q,T)*s).reshape(-1,3); k=np.arange(n)*len(T); f=np.concatenate([np.stack([k+a,k+b,k+c],1) for a,b,c in TF]); o=mesh('flakes',v,f,mat('flake',(1,1,1),.6,Emission_Color=(1,1,1,1),Emission_Strength=.25)); FLAKES[:]=[([o]+[link(bpy.data.objects.new('flakes',o.data)) for _ in range(2)],h+4.)]; return o
+FLAKES=[]
+def snowfall(t,v=.95):
+    """each layer sinks; under the ground it goes back to the top, where nobody sees it"""
+    for L_,H_ in FLAKES:
+        for k,o in enumerate(L_): place(o,(.22*math.sin(t*.55),.07*math.sin(t*.8+1.),(k*H_-v*t)%(3*H_)-H_))
 # ---- powder, dust and smoke: soft cards that always face the camera
 def puffs(seed=0,n=6,size=320):
     os.makedirs(A+'puff',exist_ok=True); r=[]
@@ -729,5 +755,5 @@ class Cookie:
     def set(s,t,p,R,ph=0.,run=0.,bow=0.,seed=0):
         """ph: where in the step (radians), run 0..1"""
         a=math.sin(ph); place(s.o,V(p)+V((0,0,run*(.0966*s.hh*abs(a)+.03))),R@rx(.07*run*a)@ry(.10*run))          # as high as the lower foot needs it: one foot always stands on the ground
-        v=dict(LL=a*run,LR=-a*run,AL=-a*run*.9+.12*nz(t,seed,.9),AR=a*run*.9+.12*nz(t,seed+1,.9),bow=bow+.03*nz(t,seed+2,.8),lean=.25*nz(t,seed+3,.7)+.35*run*a)
+        v=dict(LL=a*run,LR=-a*run,AL=-a*run*.9+.30*nz(t,seed,1.1),AR=a*run*.9+.30*nz(t,seed+1,1.1),bow=bow+.10*nz(t,seed+2,.9)+.035*math.sin(t*1.9+seed),lean=.60*nz(t,seed+3,.8)+.35*run*a)
         for n,x in v.items(): s.k[n].value=x; s.k[n].keyframe_insert('value',frame=F[0])

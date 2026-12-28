@@ -29,8 +29,25 @@ class Rex:
             nn=p.inputs['Normal']
             if nn.is_linked: L.new(nn.links[0].from_socket,bu.inputs['Normal'])
             L.new(bu.outputs[0],nn); p.inputs['Metallic'].default_value=0; [L.remove(l) for l in list(p.inputs['Metallic'].links)]; [L.remove(l) for l in list(p.inputs['Roughness'].links)]; p.inputs['Roughness'].default_value=.62
+        s.eyes()
+    def eyes(s):
+        """wet amber eyes with a slit instead of the dull black balls of the scan. They sit on the eye bones"""
+        o=parts(s.h)[0]; G={g.index:g.name for g in o.vertex_groups}; W=o.matrix_world; s.eye=[]
+        m=mat('rexeye',(.02,.01,.004),.04,Coat_Weight=1.,Coat_Roughness=.01); N,L=nodes(m); a=N.new('ShaderNodeAttribute'); a.attribute_name='kol'; L.new(a.outputs[0],bsdf(m).inputs['Base Color']); L.new(a.outputs[0],bsdf(m).inputs['Emission Color']); bsdf(m).inputs['Emission Strength'].default_value=.10
+        for sd in ('Left','Right'):
+            b=s.pb[s.n.index(sd+'Eye')]; P=[W@v.co for v in o.data.vertices if (lambda q:q and G[q.group].endswith(b.name))(max(v.groups,key=lambda g:g.weight,default=None))]
+            if len(P)<6: print('no eye',sd,len(P)); continue
+            lo=V([min(p[i] for p in P) for i in range(3)]); hi=V([max(p[i] for p in P) for i in range(3)]); c=(lo+hi)/2; r=max(hi-lo)/2*1.02; q=1 if c.y>0 else -1; d0=V((.55,q*.83,-.05)).normalized(); up=V((0,0,1)); x_=up.cross(d0).normalized(); u_=d0.cross(x_); v=[];C=[];f=[]; nu,nv_=56,40; R=np.random.default_rng(4); ray=R.uniform(.55,1.25,nu)
+            for j in range(nv_+1):
+                for i in range(nu):
+                    th=pi*j/nv_; ph=2*pi*i/nu; d=d0*math.cos(th)+(x_*math.cos(ph)+u_*math.sin(ph))*math.sin(th); v.append(tuple(c+d*r*(1.+.05*math.exp(-(th/.45)**2)))); px,py=math.sin(th)*math.cos(ph),math.sin(th)*math.sin(ph); slit=(px/.10)**2+(py/.50)**2
+                    C.append((.003,.002,.001) if slit<1 and th<1.2 else tuple(np.array((.58,.27,.05))*ray[i]*(1.15-.55*th)) if th<.72 else (.05,.02,.006) if th<.86 else (.10,.075,.055))
+            for j in range(nv_):
+                for i in range(nu): f.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
+            e_=mesh('rexeye',v,f,m,smooth=True); k=e_.data.color_attributes.new('kol','FLOAT_COLOR','POINT'); k.data.foreach_set('color',np.array([(*map(float,z),1) for z in C],np.float32).ravel()); e_.data.transform(s.arm.matrix_world.inverted()); e_.parent=s.arm; e_.parent_type='BONE'; e_.parent_bone=b.name; e_.matrix_parent_inverse=(b.bone.matrix_local@Matrix.Translation((0,b.bone.length,0))).inverted(); s.eye.append(e_); print('REX EYE',sd,[round(z,2) for z in c],round(r,3),len(P))
     def sample(s,a,f):
-        A=s.A[a]; n=len(A); f=f%(n-1); i=int(f); k=f-i; x,y=A[i],A[(i+1)%n]; q0,q1=x[:,:4],y[:,:4].copy(); q1[(q0*q1).sum(1)<0]*=-1; r=x*(1-k)+y*k; r[:,:4]=q0*(1-k)+q1*k; return r
+        # one running step (left+right) is 32 pictures, 64 with the tail; the resting pose plays forwards and backwards. Wrapping at 40 made the whole animal jerk once a second
+        A=s.A[a]; n=len(A); f=f%64 if a=='run' else abs((f+n-1)%(2*n-2)-(n-1)) if a=='idle' else f%(n-1); i=min(int(f),n-2); k=f-i; x,y=A[i],A[(i+1)%n]; q0,q1=x[:,:4],y[:,:4].copy(); q1[(q0*q1).sum(1)<0]*=-1; r=x*(1-k)+y*k; r[:,:4]=q0*(1-k)+q1*k; return r
     def set(s,t,p,R,mix,jaw=0.,nod={},yaw={},pray=0.,tail=.0,lid=0.):
         """mix: [(action,frame,weight)], jaw: extra open, nod/yaw: {bone: extra turn down(+)/left(+)}, pray: 0..1 tiny arms together, lid: eyes closed"""
         place(s.h,p,R); tot=sum(w for _,_,w in mix); r=None

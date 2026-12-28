@@ -148,7 +148,7 @@ def pose(t,c,ft):
         lamp('back',pt(500,16)+V((0,0,11)),pt(1100,48)+V((0,0,4)),5200,(.80,.86,1.),4.)
     if w=='all' or mon:
         blink(O['ufo'],t); far=26.*(1-e(t,223.6,229.4)) if mon==1 else 0.; go=min(1,far/8); Z3=mon==3
-        show(O['rex'].h,True); O['rex'].set(t,(3.2,10.6,.35) if Z3 else (-8.2-far,3.9,0),rz(.12+.04*math.sin(t*.8)) if Z3 else rz(-.42*(1-go)+.05*math.sin(t*.9)),[('run',(t*30)%40,go+1e-4),('idle',t*24,1.-go+1e-4)],jaw=.10+.10*math.sin(t*2.1),nod={'Head':.10*math.sin(t*1.3)-(.30 if Z3 else 0),'Neck':.06*math.sin(t*.8)-(.16 if Z3 else 0)},yaw={'Neck':.12*math.sin(t*.7),'Head':.22*math.sin(t*1.1)*(not Z3)},tail=.8)
+        show(O['rex'].h,True); O['rex'].set(t,(3.2,10.6,.35) if Z3 else (-8.2-far,3.9,0),rz(.12+.04*math.sin(t*.8)) if Z3 else rz(-.42*(1-go)+.05*math.sin(t*.9)),[('run',t*30,go+1e-4),('idle',t*24,1.-go+1e-4)],jaw=.10+.10*math.sin(t*2.1),nod={'Head':.10*math.sin(t*1.3)-(.30 if Z3 else 0),'Neck':.06*math.sin(t*.8)-(.16 if Z3 else 0)},yaw={'Neck':.12*math.sin(t*.7),'Head':.22*math.sin(t*1.1)*(not Z3)},tail=.8)
         for i,g in enumerate(O['ging']):
             show(g.o,True); q=((10.8,-12.2),(6.8,4.2))[i] if Z3 else ((-9.0,-6.2),(-10.5,9.3))[i]; hz=O['hg'](*q) if Z3 else height(*q); g.set(t,V((q[0]-far*1.1,q[1],hz-.15)),rz(.08*math.sin(t*1.4+i)+((2.62,-2.62)[i] if Z3 else (.25,-.35)[i])),ph=t*(2.4+5*go)+i,run=.12+.88*go,seed=20+i*5)
             for n,v in (('AR' if i==0 else 'AL',-1.25+.35*math.sin(t*7.5+i)),): g.k[n].value=v; g.k[n].keyframe_insert('value',frame=F[0])
