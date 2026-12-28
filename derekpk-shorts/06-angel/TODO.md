@@ -173,3 +173,4 @@
 - On Sunday: check that r/ still holds the pictures, start queue2.sh again (it goes on where it stopped), about 66 h of drawing were left on 28 Dec 14:34 UTC. After that: motion check of every shot, title.py 7188-7486, fin.py, parts.py, page, youtube.txt (new end date).
 - If the work folder is gone: the code is in 3d/, the drawing order in 3d/queue_state.txt, the models are listed in 3d/credits.json.
 - 28 Dec 15:50 Swedish time: fridge 5584-5608 and safe/shield 6034-6060 tested in the finale: both clear, nothing to change. Sea shot 1 (3572-3652) checked in motion: good.
+- 28 Dec 17:22 Swedish time: kit.py turnhub(): the airbag cover in the steering wheel turns with the wheel (a black slit had opened behind it). Sea shot 3 (3789-3856) was drawn before that: it is drawn again (aside + set_sea 3 in the queue after sea 14).

@@ -202,6 +202,29 @@ def sidemirrors(car,B):
             u=j/J; c=V((X0+.020*u,lp(y0-.012,Y0-.030,sm(u)*.55+.45*u),lp(.930,Z0-Bz*.86,u**1.5))); w=lp(.052,.033,u)+.006*(1-u)**3; h_=lp(.024,.017,u)+.008*(1-u)**3
             for i in range(m): a=2*pi*i/m; ca,sa=math.cos(a),math.sin(a); v.append((c.x+w*math.copysign(abs(ca)**.75,ca),q*c.y,c.z+h_*math.copysign(abs(sa)**.75,sa)) if u<.5 else (c.x+w*math.copysign(abs(ca)**.75,ca),q*(c.y-h_*(u-.5)*1.4*math.copysign(abs(sa)**.75,sa)),c.z+h_*math.copysign(abs(sa)**.75,sa)))
         o=mesh('sidemirror',v,[(j*m+i,j*m+(i+1)%m,(j+1)*m+(i+1)%m,(j+1)*m+i) for j in range(J) for i in range(m)],bk,smooth=True); o.parent=car.body
+def turnhub(s):
+    """the middle of the steering wheel (airbag cover and its arms) was a piece of the car body: the wheel turned around it and a black slit opened behind the arms. Now it turns with the wheel"""
+    import bmesh
+    o=s.o['B_trim']; n=o.copy(); n.data=o.data.copy(); link(n); B=bmesh.new(); B.from_mesh(o.data); B.verts.ensure_lookup_table(); seen=set(); hub=set()
+    twin={}; [twin.setdefault(tuple(round(q,4) for q in v.co),[]).append(v) for v in B.verts]
+    for v0 in B.verts:
+        if v0.index in seen: continue
+        seen.add(v0.index); stack=[v0]; isle=[]
+        while stack:
+            v=stack.pop(); isle.append(v)
+            for w in [e.other_vert(v) for e in v.link_edges]+twin[tuple(round(q,4) for q in v.co)]:
+                if w.index not in seen: seen.add(w.index); stack.append(w)
+        ok=True
+        for v in isle:
+            p=v.co-s.SW; a=p.dot(s.SN)
+            if not -.10<a<.03 or (p-s.SN*a).length>.19: ok=False; break
+        if ok: hub|={v.index for v in isle}
+    B.free()
+    for ob,keep in ((o,False),(n,True)):
+        b=bmesh.new(); b.from_mesh(ob.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b,geom=[v for v in b.verts if (v.index in hub)!=keep],context='VERTS')
+        if keep: bmesh.ops.translate(b,verts=b.verts,vec=-s.SW)
+        b.to_mesh(ob.data); b.free(); ob.data.update()
+    n.name='prius_S_pr_trim'; n.parent=s.t; s.o['S_trim']=n; return len(hub)
 class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
@@ -211,6 +234,7 @@ class Car:
         with bpy.data.libraries.load(A+'lib/prius.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n.startswith('prius_')]
         s.o={}
         for o in b.objects: link(o); k=o.name.split('.')[0].split('_'); o.parent=s.body if k[1]=='B' else s.t if k[1]=='S' else s.w[int(k[1])]; s.o[k[1]+'_'+k[-1]]=o
+        turnhub(s)
         with bpy.data.libraries.load(A+'lib/seat.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n=='seat']
         for i,y in enumerate((.362,-.362)): q=b.objects[0] if i==0 else b.objects[0].copy(); s.chair=q if i==0 else s.chair; link(q); q.parent=s.body; q.location=(-.04 if i==0 else -.10,y,.22)
         m=mat('plate',(1,1,1),.35); N,L=nodes(m); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(plate_img()); L.new(im.outputs[0],bsdf(m).inputs['Base Color'])
