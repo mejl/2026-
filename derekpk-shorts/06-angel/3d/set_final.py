@@ -25,14 +25,17 @@ def build():
             p.inputs['Emission Strength'].default_value=.55; O.setdefault('moonp',[]).append(p.inputs['Emission Strength'])
     O['pia']=load('8b6b1487',size=1.55,ground=False); O['fri']=load('fe9bd661',size=1.9,ground=False); O['saf']=load('a35cfc03',size=1.05,ground=False); O['anv']=load('90533f6a',size=1.0,ground=False); O['bath']=load('3350f810',size=1.75,ground=False); O['ven']=load('f537e142',size=1.95,ground=False); O['pi2']=load('5a0d2e4d',size=1.6,ground=False); O['jet']=load('28e20104',scale=1.) if False else None
     O['roc']=[rock(lava,.62,i) for i in range(7)]; O['roct']=[(Cloud(9,fi,seed=600+i),Cloud(8,sk,seed=620+i)) for i in range(7)]
+    canvas(O['ship']); fridge(O['fri'])
     # the log he uses as a bat
-    b=empty('bat'); q=cyl('bat',.055,2.3,(0,0,1.0),wd,parent=b,n=24,r2=.105) ; q2=cyl('bate',.103,.012,(0,0,2.155),en,parent=b,n=24); O['bat']=b
+    b=empty('bat'); lathe=lambda nm,pr,m:mesh(nm,[(r_*(1+.05*math.sin(5*a_+z_*7)*(r_>.05))*math.cos(a_),r_*(1+.05*math.cos(3*a_-z_*5)*(r_>.05))*math.sin(a_),z_) for z_,r_ in pr for a_ in (2*pi*i/28 for i in range(28))],[(j*28+i,j*28+(i+1)%28,(j+1)*28+(i+1)%28,(j+1)*28+i) for j in range(len(pr)-1) for i in range(28)]+[tuple(range(28))[::-1],tuple(range((len(pr)-1)*28,len(pr)*28))],m,smooth=True)          # a trunk with a carved handle and a knob
+    for q in (lathe('bat',[(.42,.0245),(.50,.032),(.62,.050),(.80,.068),(1.1,.082),(1.5,.094),(1.9,.104),(2.08,.105),(2.14,.098)],wd),lathe('bate',[(.075,.020),(.080,.034),(.095,.040),(.110,.036),(.124,.0245),(.25,.0235),(.422,.0247)],en),lathe('bate',[(2.139,.0985),(2.150,.092),(2.152,.02)],en)): q.parent=b
+    O['bat']=b
     # balloons
     O['bal']=[]; r=random.Random(3); st=mat('string',(.8,.8,.8),.6)
     for i in range(16):
         c=[(.85,.02,.02),(.02,.35,.05),(.95,.55,.03),(.9,.9,.88)][i%4]; bpy.ops.mesh.primitive_uv_sphere_add(radius=.36,segments=28,ring_count=16); o=bpy.context.object; o.scale=(1,1,1.2); o.data.shade_smooth(); o.data.materials.append(mat('balloon',c,.12,Transmission_Weight=0.,Coat_Weight=.6)); h=empty('bal'); o.parent=h; q=V((r.uniform(-.8,.8),r.uniform(-.7,.7),r.uniform(1.5,3.1))); v=V((0,0,2.0))-V((0,0,0)); s_=cyl('str',.006,1.,(0,0,0),st); O['bal'].append((h,q,s_))
     # golden sparks, the shield, the ring of light, steam, powder, bits
-    O['sp']=[Cloud(16,go,seed=700+i) for i in range(4)]; O['steam']=Cloud(30,puffmat((.80,.84,.95),.35),seed=6); O['pow']=[Cloud(22,P,seed=720+i) for i in range(5)]; O['ch']=[Chunks(26,[mat('w1',(.06,.03,.015),.5),mat('w2',(.8,.78,.7),.4)],(.05,.16),seed=740+i,long=2.4) for i in range(2)]; O['feat']=Chunks(26,[mat('fe',(.92,.92,.90),.8,Emission_Color=(1,.9,.7,1),Emission_Strength=.25)],(.05,.11),seed=760,long=2.2); O['bla']=[Blast(T,at,fi,sk,P,[lava,mat('rk',(.08,.07,.07),.9)],1.2,seed=780+i) for i,(T,at) in enumerate(BL)]
+    O['sp']=[Cloud(34,go,seed=700+i) for i in range(4)]; O['steam']=Cloud(30,puffmat((.80,.84,.95),.35),seed=6); O['pow']=[Cloud(22,P,seed=720+i) for i in range(5)]; O['ch']=[Chunks(26,[mat('w1',(.06,.03,.015),.5),mat('w2',(.8,.78,.7),.4)],(.05,.16),seed=740+i,long=2.4) for i in range(2)]; O['feat']=Chunks(26,[mat('fe',(.92,.92,.90),.8,Emission_Color=(1,.9,.7,1),Emission_Strength=.25)],(.05,.11),seed=760,long=2.2); O['bla']=[Blast(T,at,fi,sk,P,[lava,mat('rk',(.08,.07,.07),.9)],1.2,seed=780+i) for i,(T,at) in enumerate(BL)]
     m=bpy.data.materials.new('shield'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); tr=N.new('ShaderNodeBsdfTransparent'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(1,.70,.30,1); ad=N.new('ShaderNodeAddShader'); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],ou.inputs[0]); lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(lw.outputs['Facing'],pw.inputs[0]); pw.inputs[1].default_value=3.; vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=5.; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],vo.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); L.new(vo.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.028; mr.inputs[3].default_value=.95; mr.inputs[4].default_value=.035; s1=N.new('ShaderNodeMath'); s1.operation='ADD'; L.new(pw.outputs[0],s1.inputs[0]); L.new(mr.outputs[0],s1.inputs[1]); O['shv']=N.new('ShaderNodeMath'); O['shv'].operation='MULTIPLY'; L.new(s1.outputs[0],O['shv'].inputs[0]); O['shv'].inputs[1].default_value=1.; L.new(O['shv'].outputs[0],em.inputs[1])
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=96,ring_count=48); o=bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m); o.visible_shadow=False; O['dome']=o
     m=bpy.data.materials.new('ring'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(1,.66,.25,1); em.inputs[1].default_value=5.; L.new(em.outputs[0],ou.inputs[0]); bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.012,major_segments=160,minor_segments=8); o=bpy.context.object; o.data.materials.append(m); o.visible_shadow=False; O['ring']=o; O['ringm']=em
@@ -108,7 +111,7 @@ def rockat(i,p,d,t,C,k=1.):
     p=V(p); d=V(d).normalized(); put(o,p,rz(t*6)@rx(t*7+i),k); fi.set(1,C,lambda j,q,s:(p+d*(.95+j*.62)*k+V((s[4]*.12*j*.4,(s[1]-.5)*.2*j*.4,0)),(.78-.045*j)*k,.95*(1-j/9.5))); sk.set(1,C,lambda j,q,s:(p+d*(5+j*2.1+s[0])*k+V((s[4]*.5,(s[1]-.5)*.8,0)),(.8+.16*j)*k,.45*(1-j/9.)))
 # where things are in slow motion: direction from the car, how close, model
 def ring_(c):
-    return dict(rex=(-9.9,2.6,0),ball=(-3.2,7.6,2.6),train=(-15.5,-2.6,.10),shark=(2.5,-6.4,7.6),pia=(2.6,2.6,4.6),fri=(3.9,-1.8,3.2),saf=(.3,-2.2,5.4),anv=(-1.6,1.6,5.7),bath=(5.0,1.4,1.6),ven=(-3.4,3.2,4.4),pi2=(1.0,5.2,2.4))
+    return dict(rex=(-9.9,2.6,0),ball=(-3.2,7.6,2.6),train=(-15.5,-2.6,.10),shark=(2.5,-6.4,7.6),pia=(2.6,2.6,4.6),fri=(3.9,-1.8,3.2),saf=(-1.6,-1.0,5.8),anv=(-1.6,1.6,5.7),bath=(5.0,1.4,1.6),ven=(-3.4,3.2,4.4),pi2=(1.0,5.2,2.4))
 BIG=('rex','ging','ball','train','shark','ship','ufo','ele','cat','moon','pia','fri','saf','anv','bath','ven','pi2')
 def pose(t,c,ft):
     s=c.k['w']; G=s=='G'; x=X(t); y=LANE+.16*nz(t,3,.4); car.cy=c.k.get('cy',0.); car.set(t,(x,y,0),yaw=.014*nz(t,4,.5),dist=x,steer=.04*nz(t,5,.6),hand=.10*math.sin(t*1.7)+.05*nz(t,6,.9),bounce=1.3,swing=.1*math.sin(t*2)); C=c.cam(t,ft)['p']; show(car.o['B_glass'],not c.k.get('inside')); au.set(ft,x)
@@ -140,8 +143,8 @@ def pose(t,c,ft):
         for i,(n,T,v0,v1) in enumerate((('pia',HIT_[0],(10.5,-1.6,2.2),(15,-3,7.5)),('roc',HIT_[1],(13,-2.5,5),(18,-9,10)),('fri',HIT_[2],(10.5,-1.2,2.6),(15,-4,8)))):
             q=t-T; hit_=V((x,LANE,0))+V((.95,-.15,2.75)); p=hit_+(V(v0)*-q if q<0 else V(v1)*q)+V((0,0,-4.9*q*q*(1 if q>0 else .35))); on=-1.1<q<1.6
             if n=='roc': (rockat(0,p,V(v0) if q<0 else -V(v1),t,C,.75),used.add(0)) if on else None
-            elif on: put(O[n],p,rz(i+q*2)@rx(q*(3 if q<0 else 9))@ry(q*4))
-            O['sp'][i].set(q if q<.7 else -1,C,lambda j,qq,r,hit_=hit_:(hit_+V((math.cos(r[0]*6.28),math.sin(r[0]*6.28),r[1]*2-.6))*(3.4*(1-math.exp(-qq*6))*(.4+r[2])),.022+.075*math.exp(-qq*5)*(.3+r[3]),cl(1-qq/.6)))
+            elif on: v_=C-p; put(O[n],p,rz(math.atan2(v_.y,v_.x)-pi/2+q*.9)@rx(-.18+q*(2.2 if q<0 else 4.2))@ry(.22+q*(1.2 if q<0 else 1.8)) if n=='fri' else rz(i+q*2)@rx(q*(3 if q<0 else 9))@ry(q*4))          # the doors of the fridge look at us when he hits it
+            O['sp'][i].set(q if q<.7 else -1,C,lambda j,qq,r,hit_=hit_:(hit_+V((math.cos(r[0]*6.28),math.sin(r[0]*6.28),r[1]*2-.6))*(3.4*(1-math.exp(-qq*6))*(.4+r[2])),.008+.032*math.exp(-qq*5)*(.3+r[3]),cl(1-qq/.6)))
             if n=='pia': O['ch'][0].set(q if q<.7 else -1,(hit_.x+SP*0,hit_.y,hit_.z),v=9,up=7,drift=(10+0,2,0))
         light('fx1',P0+V((5,6,5.5)),P0+V((1,0,2.4)),1500); light('fx2',P0+V((-5,-6,6)),P0+V((0,0,2)),900); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
     elif s=='C':
@@ -163,7 +166,7 @@ def pose(t,c,ft):
         dn=e(t,CF+.10,CF+.50)*(1-e(t,CG-.30,CG)); z=lp(2.15,0,dn); R=car.MR@Matrix(((0,-1,0),(-1,0,0),(0,0,-1))); p=car.at((.15+.03*math.sin(t*3),1.04,1.13+1.70+z)); wv=(V((.40,-.34+.10*math.sin(t*13),1.62)),V((.1,.15*math.sin(t*13),1)),V((1,0,0)),V((-.1,-1,-.5)))
         a.act(ft,p,R,{'Neck':ry(-.08),'Head':ry(-.10+.05*math.sin(t*4))@rz(.12*math.sin(t*3))},(V((.10,.34,.98)),V((0,.2,-1)),V((0,-1,0)),V((-.4,1,0))),wv,(V((-.1,.12,.06)),V((1,.2,0)),.5),(V((.1,-.12,.10)),V((1,-.2,0)),.5),(.2,.03),face(ft,smile=.35,worry=.45,talk=.35+.3*math.sin(t*9),seed=3,eyes=.9),(-.22+.05*math.sin(t*7),.45,.3),(.03,0)); light('fx1',car.at((.62,.70,1.10)),car.at((.15,1.02,1.12)),5.5,.25); light('fx2',car.at((1.9,-.9,1.75)),car.at((0,.3,1.1)),70); gk=0.
     elif G or s=='H':
-        q=t-BOOM if s=='H' else 0; bq=max(0,q); k=e(ft,CG+.35,CG+1.0); guard(a,ft if G else t,car,k=1.,shake=1.); on=[]
+        q=t-BOOM if s=='H' else 0; bq=max(0,q); k=e(ft,CG+.35,CG+1.0); cp_=car.MR.transposed()@(C-car.at((0,0,0))); guard(a,ft if G else t,car,k=1.,shake=1.,yaw=.80*math.atan2(cp_.y,cp_.x)+.05*math.sin(ft*2.1)); on=[]          # he turns with the camera, so that his face stays in the picture
         gi=lp(1.35,0.,cl((ft-CG)/(CH-CG))) if G else 0.
         for i,(n,b) in enumerate(ring_(0).items()):
             p,d=away(n,V(b),bq if s=='H' else 0.); p=P0+p+d*gi*(3.0 if n in('rex','train','ball') else 4.6); tt=ft*.35+i*1.7; sp=bq*(3.+i%3)

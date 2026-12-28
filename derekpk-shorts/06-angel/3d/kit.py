@@ -655,6 +655,29 @@ def ufo(scale=.034,n=18):
         m=mat('ulamp',(.9,1,.8),.3,Emission_Color=((.10,1,.32,1) if i%2 else (1,.52,.10,1)),Emission_Strength=7.); bpy.ops.mesh.primitive_uv_sphere_add(radius=.19*scale/.027,segments=12,ring_count=8); o=bpy.context.object; o.data.materials.append(m); o.parent=h; o.location=(r*math.cos(i/n*2*pi),r*math.sin(i/n*2*pi),z); _ul[h.name].append(o)
     return h
 _ul={}
+def canvas(h):
+    """the sails: old cloth with seams, dirt and folds, a little light comes through; the hull is wet dark wood instead of a black hole"""
+    seen=set()
+    for o in parts(h):
+        for sl in o.material_slots:
+            m=sl.material
+            if not m or m.name in seen: continue
+            seen.add(m.name); p=bsdf(m); c=p.inputs['Base Color'].default_value; N,L=nodes(m)
+            if m.name.startswith('Sail'):
+                g=N.new('ShaderNodeNewGeometry'); tc=N.new('ShaderNodeTexCoord'); n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=.55; n1.inputs['Detail'].default_value=8; L.new(tc.outputs['Object'],n1.inputs['Vector']); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Generated'],mp.inputs[0]); wv=N.new('ShaderNodeTexWave'); wv.bands_direction='X'; wv.inputs['Scale'].default_value=9.; wv.inputs['Distortion'].default_value=2.5; wv.inputs['Detail'].default_value=2; L.new(mp.outputs[0],wv.inputs['Vector']); n1.inputs['Scale'].default_value=3.; L.new(tc.outputs['Generated'],n1.inputs['Vector'])
+                r=N.new('ShaderNodeValToRGB'); e_=r.color_ramp.elements; e_[0].position=.30; e_[0].color=(.17,.135,.095,1); e_[1].position=.66; e_[1].color=(.60,.51,.38,1); L.new(n1.outputs[0],r.inputs[0]); L.new(r.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=.95; bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.35; L.new(wv.outputs[1],bp.inputs['Height']); L.new(bp.outputs[0],p.inputs['Normal']); tr=N.new('ShaderNodeBsdfTranslucent'); L.new(r.outputs[0],tr.inputs[0]); mx=N.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.38; L.new(p.outputs[0],mx.inputs[1]); L.new(tr.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],next(n for n in N if n.type=='OUTPUT_MATERIAL').inputs[0])
+            elif max(c[:3])<.03: p.inputs['Base Color'].default_value=(.050,.036,.026,1); p.inputs['Roughness'].default_value=.42
+def fridge(h):
+    """a mint green family fridge with a drawing and magnets on its doors and the black grid on its back, so that one knows what comes flying even when it spins"""
+    p=lambda c,r,mt=0.: mat('fridge',c,r,Metallic=mt); mint=p((.27,.55,.45),.28); chrome=p((.75,.77,.80),.22,1.)
+    for o in parts(h):
+        if any(q in o.name for q in ('Mesh26_metal','Mesh26__Color','Mesh26_gris_0','Mesh3_','Mesh5_')): o.data.materials.clear(); o.data.materials.append(mint)
+        elif 'gris_claro' in o.name: o.data.materials.clear(); o.data.materials.append(chrome)
+    y=.347; Q=lambda x,z,w,g,c,q=0.,yy=y,n=4: mesh('fri_',[(x+(w*math.cos(a+q)-0)*1.,yy,z+g*math.sin(a+q)) for a in (2*pi*(i+.5)/n for i in range(n))],[tuple(range(n))[::-1]],mat('fri_',c,.6)); L=[Q(-.24,.30,.155,.205,(.86,.85,.80)),Q(-.24,.22,.150,.045,(.10,.42,.09),0,y+.002),Q(-.30,.40,.034,.034,(.95,.62,.03),0,y+.002,14),Q(-.24,.285,.060,.045,(.66,.05,.03),0,y+.002),Q(-.24,.345,.055,.040,(.30,.12,.05),pi/6+.0,y+.002,3),Q(-.17,.27,.022,.055,(.05,.10,.55),0,y+.002)]
+    for x,z,c in ((-.24,.445,(.75,.03,.03)),(.30,.55,(.95,.55,.02)),(.36,.10,(.05,.16,.65)),(-.08,.62,(.75,.03,.03)),(-.40,.66,(.06,.45,.10)),(.24,-.35,(.75,.20,.45)),(-.30,-.42,(.95,.55,.02))): m=cyl('magnet',.030,.02,(x,y+.008,z),mat('mag',c,.35),axis='Y',n=16); L.append(m)
+    bk=mat('grid',(.012,.012,.014),.5); L+=[cyl('grid',.006,.86,(0,-.415,-.62+.11*i),bk,axis='X',n=6) for i in range(13)]+[cyl('grid',.009,1.42,(x,-.408,.04),bk,n=6) for x in (-.40,0,.40)]
+    for o in L: q=o.location.copy(); o.parent=h; o.matrix_parent_inverse=Matrix.Identity(4); o.location=q
+    return h
 def xmastree(size=4.6,glow=16.):
     """a thick snowy spruce with lamps on its branches and a star"""
     k=size/4.6; t=load('037e1ac7',size=size); bulbs=mat('tb',(1,.7,.3),.3,Emission_Color=(1,.58,.2,1),Emission_Strength=glow); r=random.Random(5); v=[]; f=[]

@@ -312,13 +312,13 @@ def surf(a,t,car,f=None,low=.22,arms=1.,look=0.,at=-.25):
 def bat(a,t,car,H,f=None,at=-.25,log=None):
     """baseball on the roof: he hits something at every second in H. Moves the log too"""
     T=min(H,key=lambda h:abs(t-h)); q=t-T; nx=next((h for h in H if h>T),None); th=lp(1.75,-1.9,sm((q+.13)/.24)) if q<.30 or nx is None else lp(-1.9,1.75,sm((q-.30)/max(.1,(nx-T-.50))))
-    tw=.36*th; p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.35); up_=math.sin(th)**2 if abs(th)<pi/2 else 1.; d=V((math.cos(th),math.sin(th),.06+1.15*up_)); d.normalize(); c=V((.12+.36*math.cos(th*.42),.40*math.sin(th*.42),1.02+.20*up_)); s_=V((-math.sin(th),math.cos(th),0)); L_=(c-d*.02,s_*-1,d.cross(s_)*-1,V((-.1,1,-.4))); Rr=(c-d*.13,s_*-1,d.cross(s_)*-1,V((-.1,-1,-.4)))
+    tw=.36*th; p=car.at((at,.02,ROOF+.01)); R=car.MR@rz(.35); up_=math.sin(th)**2 if abs(th)<pi/2 else 1.; d=V((math.cos(th),math.sin(th),.06+1.15*up_)); d.normalize(); c=V((.12+.36*math.cos(th*.42),.40*math.sin(th*.42),1.02+.20*up_)); s_=V((-math.sin(th),math.cos(th),0)); u_=d.cross(s_); gw=lambda k:c-d*k+s_*.080+u_*.040; L_=(gw(.02),s_*-1,u_*-1,V((-.1,1,-.4))); Rr=(gw(.125),s_*-1,u_*-1,V((-.1,-1,-.4)))          # the handle lies in the palms, the fingers close round it
     a.act(t,p,R,{'Pelvis':rz(tw*.4),'Spine':rz(tw*.35)@ry(.08),'Spine1':rz(tw*.35),'Neck':rz(-tw*.4),'Head':rz(-tw*.55)@ry(-.10)},L_,Rr,(V((.12,.30,.09)),V((1,.4,0)),0.),(V((-.10,-.30,.09)),V((1,-.4,0)),0.),(.95,.95),f or face(t,smile=.25*(abs(q)<.3),worry=.3,talk=.3+.6*math.exp(-(q/.15)**2),brow=-.6,seed=3),(.35-1.15*sm((1.75-th)/3.65),.10+.15*math.sin(t*6),.50+.20*math.sin(t*6-.4)),(.05,0),(.05*math.cos(th),0,-.12))
     if log: u=R@d; place(log,p+R@(c-d*.32),u.to_track_quat('Z','Y'))
     return p+R@(c+d*1.15)
-def guard(a,t,car,k=1.,f=None,at=-.35,shake=0.):
+def guard(a,t,car,k=1.,f=None,at=-.35,shake=0.,yaw=0.):
     """arms and wings wide open over the car, palms out: nothing comes through"""
-    j=lambda n:.02*shake*nz(t,n,12); p=car.at((at,0,ROOF+.01+.10*k)); R=car.MR; arm=lambda q:(V((lp(.25,.10,k)+j(140+q),q*lp(.3,.74,k),lp(1.1,1.62,k)+j(142+q))),V((.15,q*.55,.85)),V((.55,q*.8,.1)),V((-.3,q*.6,-.7)))
+    j=lambda n:.02*shake*nz(t,n,12); p=car.at((at,0,ROOF+.01+.10*k)); R=car.MR@rz(yaw); arm=lambda q:(V((lp(.25,.10,k)+j(140+q),q*lp(.3,.74,k),lp(1.1,1.62,k)+j(142+q))),V((.15,q*.55,.85)),V((.55,q*.8,.1)),V((-.3,q*.6,-.7)))
     a.act(t,p,R,{'Pelvis':ry(.04),'Spine1':ry(-.12*k),'Neck':ry(-.10),'Head':ry(-.18*k+j(146))@rz(j(147)*2)},arm(1),arm(-1),(V((.10,.20,.07)),V((1,.3,0)),.2),(V((-.14,-.20,.10)),V((1,-.3,0)),.4),(.02,.02),f or face(t,smile=.1,worry=.15,talk=.55*k,seed=3,eyes=.9),(-.10*k,lp(.15,-.40,k)+.07*math.sin(t*3),lp(.35,1.,k)),(0,0),(0,0,-.05))
 def flop(a,t,car,f=None,k=1.,wave=0.):
     """flat on his back on the roof, completely finished, the arms on top of the feathers. wave: a weak thumbs-up (the forearm rises beside the chest, the thumb points at the sky)"""

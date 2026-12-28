@@ -1,0 +1,5 @@
+h=O['fri']; bpy.context.view_layer.update(); M=h.matrix_world.inverted()
+for o in parts(h):
+    if any(k in o.name for k in ('Mesh26__','Mesh26_metal','Mesh26_gris_0','Mesh8_','Mesh11_','Mesh3_','Mesh14','Mesh26_dark','Mesh16')):
+        P=np.array([tuple(M@o.matrix_world@V(c)) for c in o.bound_box]); print(o.name,P.min(0).round(3),P.max(0).round(3))
+for m in {s.material for o in parts(h) for s in o.material_slots}: p=bsdf(m); print(m.name,'linked' if p.inputs['Base Color'].is_linked else [round(v,3) for v in p.inputs['Base Color'].default_value[:3]],p.inputs['Metallic'].default_value,p.inputs['Roughness'].default_value)

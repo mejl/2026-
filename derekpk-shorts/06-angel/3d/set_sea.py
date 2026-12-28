@@ -52,18 +52,6 @@ def face(z,t):
     b_=suck(t); t=WT(t); A=max(.01,36*amp(t)); g=cl((z-LEVEL)/A,.02,1.); return -b_+wave(t)+16.5*math.sqrt(-math.log(g))+A*.58*cl((g-.45)/.55)
 sink=lambda t:40.*max(0,t-WAV-.05)**2; suck=lambda t:7.*max(0,t-WAV)+40.*max(0,t-WAV)**2; WT=lambda t:min(t,WAV)                # when the wave breaks at the end of the bridge it takes the monsters down with it
 def ship(t): return X(hn(132.7))-34+(t-132.7)*9.,26.-(t-130.9)*11.5
-def canvas(h):
-    """the sails: old cloth with seams, dirt and folds, a little light comes through; the hull is wet dark wood instead of a black hole"""
-    seen=set()
-    for o in parts(h):
-        for sl in o.material_slots:
-            m=sl.material
-            if not m or m.name in seen: continue
-            seen.add(m.name); p=bsdf(m); c=p.inputs['Base Color'].default_value; N,L=nodes(m)
-            if m.name.startswith('Sail'):
-                g=N.new('ShaderNodeNewGeometry'); tc=N.new('ShaderNodeTexCoord'); n1=N.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=.55; n1.inputs['Detail'].default_value=8; L.new(tc.outputs['Object'],n1.inputs['Vector']); mp=N.new('ShaderNodeMapping'); L.new(tc.outputs['Generated'],mp.inputs[0]); wv=N.new('ShaderNodeTexWave'); wv.bands_direction='X'; wv.inputs['Scale'].default_value=9.; wv.inputs['Distortion'].default_value=2.5; wv.inputs['Detail'].default_value=2; L.new(mp.outputs[0],wv.inputs['Vector']); n1.inputs['Scale'].default_value=3.; L.new(tc.outputs['Generated'],n1.inputs['Vector'])
-                r=N.new('ShaderNodeValToRGB'); e_=r.color_ramp.elements; e_[0].position=.30; e_[0].color=(.17,.135,.095,1); e_[1].position=.66; e_[1].color=(.60,.51,.38,1); L.new(n1.outputs[0],r.inputs[0]); L.new(r.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=.95; bp=N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=.55; bp.inputs['Distance'].default_value=.35; L.new(wv.outputs[1],bp.inputs['Height']); L.new(bp.outputs[0],p.inputs['Normal']); tr=N.new('ShaderNodeBsdfTranslucent'); L.new(r.outputs[0],tr.inputs[0]); mx=N.new('ShaderNodeMixShader'); mx.inputs[0].default_value=.38; L.new(p.outputs[0],mx.inputs[1]); L.new(tr.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],next(n for n in N if n.type=='OUTPUT_MATERIAL').inputs[0])
-            elif max(c[:3])<.03: p.inputs['Base Color'].default_value=(.050,.036,.026,1); p.inputs['Roughness'].default_value=.42
 def subpaint(h):
     """a yellow submarine out of steel plates: its own picture gives dirt and lines, round windows on both sides"""
     for o in parts(h):
