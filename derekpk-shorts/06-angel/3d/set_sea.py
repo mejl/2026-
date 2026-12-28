@@ -88,6 +88,7 @@ def subpaint(h):
 def build():
     global car,man,O,W,B,D,ang
     reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    bpy.context.scene.cycles.sample_clamp_direct=12.          # the sun mirrored in the water: without a limit its few very bright sparks made glowing patches that flickered from picture to picture
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
     def hh(x,y):
