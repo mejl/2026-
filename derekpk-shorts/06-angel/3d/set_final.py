@@ -56,7 +56,7 @@ def light(n,p,to,en,sz=5.):
     q=O[n]; p=V(p); q.data.size=sz; q.data.keyframe_insert('size',frame=F[0]); place(q,p,(V(to)-p).to_track_quat('-Z','Y')); q.data.energy=en; q.data.keyframe_insert('energy',frame=F[0])
 def chug(p,t,r):
     """steam of the train: beats out of the chimney in thick puffs, is torn back and grows"""
-    u=(t*.8+r[0])%1; b=t-u/.8; k=(.5+.5*math.cos(2*pi*b*2.2093))**2; return p+V((-u*17,r[4]*(.12+.8*u),u*(2.4+2.6*r[1])+.9*(1-math.exp(-u*9)))),.34+2.6*u**.8,(.12+1.0*k)*min(1.,u*25)*(1-u)**1.2
+    u=(t*.8+r[0])%1; b=t-u/.8; k=(.5+.5*math.cos(2*pi*b*2.2093))**2; return p+V((-u*17,r[4]*(.12+.8*u),u*(2.4+2.6*r[1])+.9*(1-math.exp(-u*9)))),.34+2.6*u**.8,(.40+1.3*k)*min(1.,u*25)*(1-u)**.8
 def trainlamp(h):
     """the headlamp in front of the chimney: a burning glass and a warm beam"""
     h.location=(0,0,0); bpy.context.view_layer.update(); k=h.matrix_world.inverted(); s=k.to_scale().x; m=mat('trainlamp',(1,1,1),.3,Emission_Color=(1,.80,.48,1),Emission_Strength=34.)
@@ -156,7 +156,7 @@ def pose(t,c,ft):
         surf(a,ft,car,look=-.35*math.sin(ft*1.3)); gk=130.; light('key',car.at((4.4,-2.2,3.6)),car.at((-.25,0,2.6)),260,1.2)
         run=(t-.5445)/B2*40; bob=lambda w,k:.5+.5*math.sin(t*w+k)
         put(O['rex'].h,(0,0,0)); O['rex'].set(t,P0+V((-11.5+1.2*math.sin(t*1.1),5.6,0)),rz(-.10),[('run',run,1.)],jaw=.55+.3*math.sin(t*4.2),nod={'Neck':.10*math.sin(t*2),'Head':-.12},yaw={'Neck':-.10},tail=1.); show(O['rex'].h,True)
-        for i,g in enumerate(O['ging']): show(g.o,i==1); g.set(t,P0+V((-17.5-i*4,(-5.4,9.4)[i],height(0,8)*.8 if i else -60.)),rz(.05*math.sin(t+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=1.,seed=20+i*5)
+        for i,g in enumerate(O['ging']): show(g.o,i==1); g.set(t,P0+V(((-17.5,-14.5)[i],(-5.4,9.5)[i],height(0,8)*.8 if i else -60.)),rz(.05*math.sin(t+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=1.,seed=20+i*5)
         put(O['ball'],P0+V((-8.2+.8*math.sin(t*1.3),-5.6,3.0+.15*abs(math.sin(t*7)))),ry(t*8.2)); put(O['train'],P0+V((-23+.5*math.sin(t*.9),3.1,.06)),rz(.012*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:chug(P0+V((-17.4+.5*math.sin(t*.9),3.1,4.75)),t,r))
         q=((t-CB+2.9)%3.)-1.5; put(O['shark'].h,(0,0,0)); O['shark'].set(t,P0+V((-18+q*5,-13+q*7,11.-9.5*q*q)),rz(.7)@ry(.75*q),jaw=.8,sw=.3,sp=8); show(O['shark'].h,True); put(O['ship'],P0+V((-40,23,2.4+.7*math.sin(t*1.5))),ry(.05*math.sin(t*1.7))@rx(.10*math.sin(t*1.2))); put(O['ufo'],P0+V((-19+3*math.sin(t*1.4),7*math.sin(t*1.9),13.5+math.sin(t*2.3))),rz(t*2)@rx(.15*math.sin(t*1.9))); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
         for i in range(3): O['pow'][i].set(1,C,lambda j,q,r,i=i:(P0+V((((-9,-13,-25)[i])-((t*1.5+r[0])%1)*8,((-5.6,5.6,3.1)[i])+r[4]*2.6,.25+((t*1.5+r[0])%1)*(1.1+1.4*r[1]))),.5+1.6*((t*1.5+r[0])%1),.7*(1-((t*1.5+r[0])%1))))
@@ -172,7 +172,7 @@ def pose(t,c,ft):
             if n=='pia': O['ch'][0].set(q if q<.7 else -1,(hit_.x+SP*0,hit_.y,hit_.z),v=9,up=7,drift=(10+0,2,0))
         light('fx1',P0+V((5,6,5.5)),P0+V((1,0,2.4)),1500); light('fx2',P0+V((-5,-6,6)),P0+V((0,0,2)),900); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
     elif s=='C':
-        hl=e(t,CC+.30,CC+.62)*(1-e(t,CD-.32,CD-.02)); hello(a,ft,car,k=hl,look=-1.05+.35*e(t,CC+.2,CD),head=-.16*hl,f=face(ft,smile=.55*hl,worry=.75*(1-hl),talk=.35+.2*nz(ft,98,5)+.35*hl,seed=3,wide=.9-.5*hl)); u=e(t,CC,CD); q=car.at((lp(-3.4,.9,sm((t-CC)/(CD-CC))),-5.0+.2*math.sin(t*2),lp(2.25,1.85,sm((t-CC)/(CD-CC)))+.35*math.sin(t*2.6))); R=rz(.55+.12*math.sin(t*1.5))@rx(.10*math.sin(t*2.1))@ry(.10*math.sin(t*1.7)); put(O['ele'],q,R)
+        hl=e(t,CC+.18,CC+.80)*(1-e(t,CD-.30,CD+.05)); hello(a,ft,car,k=hl,look=-1.05+.35*e(t,CC+.2,CD),head=-.16*hl,f=face(ft,smile=.55*hl,worry=.75*(1-hl),talk=.35+.2*nz(ft,98,5)+.35*hl,seed=3,wide=.9-.5*hl)); u=e(t,CC,CD); q=car.at((lp(-3.4,.9,sm((t-CC)/(CD-CC))),-5.0+.2*math.sin(t*2),lp(2.25,1.85,sm((t-CC)/(CD-CC)))+.35*math.sin(t*2.6))); R=rz(.55+.12*math.sin(t*1.5))@rx(.10*math.sin(t*2.1))@ry(.10*math.sin(t*1.7)); put(O['ele'],q,R)
         for h,b,st in O['bal']: w=q+R@V((0,0,2.65)); top=w+V((b.x*1.35+.12*math.sin(t*2+b.y*5),b.y*1.35,b.z*1.05-.4)); put(h,top,rx(.1*math.sin(t*2+b.x*4))); v=top-w; put(st,(top+w)*.5,v.to_track_quat('Z','Y'),V((1,1,v.length)))
         light('fx1',q+V((6.5,-1.5,4.5)),q+V((.6,0,1.6)),2600); light('elel',q+V((5.5,3.2,3.2)),q+V((.4,0,1.5)),1500,3.); light('fx2',car.at((3.,3.,3.2)),car.at((.2,0,1.3)),420); gk=60.
     elif s=='D':
@@ -190,7 +190,7 @@ def pose(t,c,ft):
         dn=e(t,CF+.10,CF+.50)*(1-e(t,CG-.30,CG)); z=lp(2.15,0,dn); R=car.MR@Matrix(((0,-1,0),(-1,0,0),(0,0,-1))); p=car.at((.15+.03*math.sin(t*3),1.04,1.13+1.70+z)); wv=(V((.40,-.34+.10*math.sin(t*13),1.62)),V((.1,.15*math.sin(t*13),1)),V((1,0,0)),V((-.1,-1,-.5)))
         a.act(ft,p,R,{'Neck':ry(-.08),'Head':ry(-.10+.05*math.sin(t*4))@rz(.12*math.sin(t*3))},(V((.10,.34,.98)),V((0,.2,-1)),V((0,-1,0)),V((-.4,1,0))),wv,(V((-.1,.12,.06)),V((1,.2,0)),.5),(V((.1,-.12,.10)),V((1,-.2,0)),.5),(.2,.03),face(ft,smile=.35,worry=.45,talk=.35+.3*math.sin(t*9),seed=3,eyes=.9),(-.22+.05*math.sin(t*7),.45,.3),(.03,0)); light('fx1',car.at((.62,.70,1.10)),car.at((.15,1.02,1.12)),5.5,.25); light('fx2',car.at((1.9,-.9,1.75)),car.at((0,.3,1.1)),70); gk=0.
     elif G or s=='H':
-        q=t-BOOM if s=='H' else 0; bq=max(0,q); k=e(ft,CG+.35,CG+1.0); cp_=car.MR.transposed()@(C-car.at((0,0,0))); yw=.80*math.atan2(cp_.y,cp_.x)+.05*math.sin(ft*2.1); tb=ft if G else t; u_=tb-CG; blow=[(u_-w_,s_) for w_,s_ in BLOW if u_>w_] if G else []; ln_=sum(s_*.30*math.exp(-d_/.30)*sm(d_/.07) for d_,s_ in blow); pr=cl(.10+.42*cl(u_/(CH-CG))+sum(.55*math.exp(-d_/.26)*sm(d_/.06) for d_,s_ in blow)) if G else 0.; ga=lambda q_:gather(q_,tb,car,yaw=yw); gu=lambda q_:guard(q_,tb,car,k=1.,shake=1.,yaw=yw,press=pr,lean=ln_,look=.5*math.sin(u_*2.3)); hb_=t-CH; fl=lambda q_:fling(q_,tb,car,yaw=yw); ho=lambda q_:guard(q_,tb,car,k=1.,shake=.6,yaw=yw,look=.75*math.sin(hb_*2.6)*(1-e(hb_,2.1,2.6)))
+        q=t-BOOM if s=='H' else 0; bq=max(0,q); k=e(ft,CG+.35,CG+1.0); cp_=car.MR.transposed()@(C-car.at((0,0,0))); yw=.80*math.atan2(cp_.y,cp_.x)+.05*math.sin(ft*2.1); tb=ft if G else t; u_=tb-CG; blow=[(u_-w_,s_) for w_,s_ in BLOW if u_>w_] if G else []; ln_=sum(s_*.30*math.exp(-d_/.30)*sm(d_/.15)*1.25 for d_,s_ in blow); pr=cl(.10+.42*cl(u_/(CH-CG))+sum(.55*math.exp(-d_/.26)*sm(d_/.14)*1.25 for d_,s_ in blow)) if G else 0.; ga=lambda q_:gather(q_,tb,car,yaw=yw); gu=lambda q_:guard(q_,tb,car,k=1.,shake=1.,yaw=yw,press=pr,lean=ln_,look=.5*math.sin(u_*2.3)); hb_=t-CH; fl=lambda q_:fling(q_,tb,car,yaw=yw); ho=lambda q_:guard(q_,tb,car,k=1.,shake=.6,yaw=yw,look=.75*math.sin(hb_*2.6)*(1-e(hb_,2.1,2.6)))
         if G: blend(a,tb,ga,gu,e(u_,.26,.58),arc=.10) if u_<1. else blend(a,tb,gu,ga,e(ft,CH-.36,CH-.06))
         else: blend(a,tb,ga,fl,e(hb_,-.02,.13),arc=.16) if hb_<.5 else blend(a,tb,fl,ho,e(hb_,.95,1.9))
         on=[]          # he turns with the camera, so that his face stays in the picture
