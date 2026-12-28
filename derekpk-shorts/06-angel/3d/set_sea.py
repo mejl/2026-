@@ -5,7 +5,7 @@ _g=np.arange(112.,156.,1/240); _r=np.array([keys(float(t),(145.75,1.),(146.05,.5
 f2s=lambda t:float(np.interp(t,_g,_s)); s2f=lambda s:float(np.interp(s,_s,_g)); TIME=(f2s,s2f)
 X=lambda t:(t-T0)*SP; Q=lambda n:f2s(hb(n)); hn=lambda t:Q(round((t-.5445)/(B2/2)))
 TOW=[225-360,225,585,945]
-SHK=hn(124.1); WHI=hn(130.45); CAN=[hn(132.3)+B2/2*i for i in range(4)]; TEN=[(hn(134.52),1),(hn(135.43),-1),(hn(136.33),1)]; SUB=hn(137.25); DUK=hn(140.0); TOP=hn(144.48); WAV=f2s(hb(334))
+SHK=hn(124.1); WHI=hn(130.45); CAN=[hn(132.3)+B2/2*i for i in range(4)]; TEN=[(hn(134.52),1),(hn(135.43),-1),(hn(136.33),1)]; SUB=hn(137.25); SUBT=f2s(4101.4/30); DUK=hn(140.0); TOP=hn(144.48); WAV=f2s(hb(334))
 ARMY=[-46.,44.,-27.,34.]; ARMX=[13.5,10.5,8.,1.]                              # where the four arms hang out of the big wave, across the road (measured with t/findx.txt: none in front of the car, none through duck, whale, shark or ship)
 WIN=f2s(147.85)-1e-4                              # from this cut on everything rides in the big wave (it used to jump there two pictures before the cut)
 JUMP=(684.,720.)                                # the hole in the bridge; the whale is the bridge there
@@ -140,7 +140,7 @@ def build():
     wm_=puffmat((.95,.97,1.),1.0,.7); evw=lambda T,at,h,r_,n,drift,v,up,cards,size: (D.go(T,(at[0],at[1],at[2]),n=n,v=v,up=up,drift=drift,size=size,seed=len(O['ev'])+900,life=4.2),O['ev'].append((T,at,h,r_,drift,Cloud(cards,wm_,seed=400+len(O['ev'])))))          # white mist (the other one looked like smoke against the light)
     for q,dx,y,z0,h,r_,n,up in ((-2.40,1.0,-19.5,-8.,18,4.2,4200,26.),(-2.16,0.,-18.,-7.,17,4.4,4200,24.),(-1.94,-1.5,-16.,-6.,13,3.6,3000,20.),(1.24,-1.,12.5,-4.5,16,5.,3800,25.),(1.40,-3.5,14.,-5.,18,5.5,3800,27.),(1.56,-6.,15.,-6.,14,4.5,2400,24.)): evw(SHK+q,(X(SHK+q)+dx,y,z0),h,r_,n,(22.5,3.5,0),8.,up,18,(.06,.30))
     for i in range(34): q=-1.95+i*.055; D.go(SHK+q,sp_(q),n=int(460*(1-.62*i/33)),v=2.8,up=3.2,drift=(21.5,6.5,max(-2,-2*4.9*.84*q*.6)),line=(9,2.4,3.4),size=(.06,.26),seed=1000+i,life=1.6)
-    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
 def drops(t,cam):
@@ -227,8 +227,12 @@ def heavy(t,cam,c):
     # the tower
     tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
     # pieces of road that fly
-    E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUB-.05,(X(SUB)-10,0,0),10,14),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
+    E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUBT,(X(SUB)-12.4,.4,0),9,13),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
     for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=.05,gone=1.1); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+    q=t-SUBT; fq=max(0.,t-B.fall.get(int((X(SUB)-10.5)//SEG),SUB))          # the submarine pushes the road up from below: a ring of broken plates opens around it and falls with the road
+    for i,o in enumerate(O['rim']):
+        if not -.1<q<2.6: place(o,(0,0,-300)); continue
+        w=2*pi*i/13+.2*math.sin(i*7.); qi=q-.02*(i%3)-.32*sm(-1.7*math.sin(w)+.05); k=1-(1-cl(qi/.26))**2; rr=.5+(2.25+.35*math.sin(i*4.3))*k; sz=.72+.09*(i*5%7); ti=(.75+.28*math.sin(i*2.9))*k; place(o,(X(SUB)-12.7+2.5*k+math.cos(w)*rr*1.18,.2+math.sin(w)*rr,-.42+(.40+math.sin(ti)*sz*.8)*k-4.9*fq*fq),rz(w)@ry(ti)@rx(.25*math.sin(i*3.7)*k),1.)
     A_=[(T+.34,n) for n,T in B.fall.items() if 0<=t-T-.34<2.2]          # a third of a second later the car has passed the crack
     for i,ch in enumerate(O['cj']):
         m=[a for a in A_ if a[1]%6==i]
@@ -236,7 +240,7 @@ def heavy(t,cam,c):
         else: ch.set(-1,(0,0,0))
 def pose(t,c,ft):
     x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
-    thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
+    thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUBT); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUBT)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     l_=bpy.data.lights['sun']; l_.energy=3.4*c.k.get('sun',1.); l_.keyframe_insert('energy',frame=F[0])          # less sun where it stands right in his face
     tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); mist(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; hz=belly(O['shark'].h,[car.at((-3.6+.8*q+.12,2.0+q*9.+.30*s_,ROOF+.01+z0)) for s_ in (1,-1)]); hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
@@ -274,7 +278,7 @@ CUTS=[
  # tentacles: left, right, left
  Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-20.5,3.6,13.4)),(136.95,(-17.5,3.0,13.0)))),to=at(t,(1.5,1.0,.6)),lens=21,f=11,focus=17,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
  # the submarine
- Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(1.5,-9.8,2.5)),(139.1,(5.0,-9.4,2.3)))),to=at(t,keys(t,(136.95,(-3.5,.5,1.3)),(137.7,(-4.5,.5,3.6)),(139.1,(-5.5,.5,3.2)))),lens=20,f=8,focus=10,hand=.5,shake=1.6*hit(t,SUB)),nocab=-1),
+ Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(1.5,-9.8,2.5)),(139.1,(5.0,-9.4,2.3)))),to=at(t,keys(t,(136.95,(-3.5,.5,1.3)),(137.7,(-4.5,.5,3.6)),(139.1,(-5.5,.5,3.2)))),lens=20,f=8,focus=10,hand=.5,shake=1.6*hit(t,SUBT)),nocab=-1),
  # a rubber duck
  Shot(139.10,141.05,lambda t,f:dict(p=at(t,keys(t,(139.1,(6.8,-9.4,2.9)),(141.05,(4.2,-7.9,2.3)))),to=at(t,(-7,2.6,3.2)),lens=20,f=11,focus=10,hand=.5,shake=1.4*hit(t,DUK))),
  # the tower leans
