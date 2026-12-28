@@ -6,17 +6,42 @@ def face(t,talk=0.,smile=.5,eyes=1.,brow=0.,seed=0,look=(0,0),worry=0.,oo=0.,wid
     b=(t*.37+seed*.61)%1; bl=math.sin(cl(b/.055)*pi) if b<.055 else 0; b=((t+.13)*.23+seed)%1; bl=max(bl,math.sin(cl(b/.04)*pi) if b<.04 else 0); c=max(1-eyes,bl*eyes); m=.06*nz(t,40+seed,1.3); S_=smile*(1-.10*talk)*(1-.30*oo); r={'AK_25_JawOpen':cl(talk*.66),'AA_VI_10_aa':cl(talk*.6*(1-oo)),'SR_34_Mouth_Smile_Left':cl(S_*.95+m),'SR_35_Mouth_Smile_Right':cl(S_*.95-m*.7),'AU_12_LipCornerPuller':cl(S_*(.62+.28*g_)),'AU_06_CheekRaiser':cl(S_*1.0),'AK_09_EyeBlinkLeft':c,'AK_10_EyeBlinkRight':c,'AK_03_BrowInnerUp':cl(brow*.75+worry+.36*smile+.12*nz(t,41+seed,.9)),'AK_04_BrowOuterUpLeft':cl(brow*.8+.56*smile+.1*nz(t,42+seed,.8)),'AK_05_BrowOuterUpRight':cl(brow*.8+.56*smile+.1*nz(t,43+seed,.8)),'AK_07_CheekSquintLeft':smile*.66,'AK_08_CheekSquintRight':smile*.66,'AA_VI_13_O':cl(oo*.8),'AK_48_MouthUpperUpLeft':cl(S_*(.10+.35*g_)+talk*.2),'AK_49_MouthUpperUpRight':cl(S_*(.10+.35*g_)+talk*.2),'AU_25_LipsPart':cl(S_*(.02+.43*g_)),'AK_34_MouthLowerDownLeft':ld,'AK_35_MouthLowerDownRight':ld,'AK_21_EyeWideLeft':wide,'AK_22_EyeWideRight':wide,'AK_30_MouthFrownLeft':worry*.5,'AK_31_MouthFrownRight':worry*.5}
     x,y=look; x+=.10*nz(t,44+seed,.7); y+=.06*nz(t,45+seed,.6); r.update({'AK_15_EyeLookOutLeft':cl(x),'AK_14_EyeLookInRight':cl(x),'AK_13_EyeLookInLeft':cl(-x),'AK_16_EyeLookOutRight':cl(-x),'AK_17_EyeLookUpLeft':cl(y),'AK_18_EyeLookUpRight':cl(y),'AK_11_EyeLookDownLeft':cl(-y),'AK_12_EyeLookDownRight':cl(-y)}); return r
 def mixp(a,b,k): return tuple(V(x).lerp(V(y),k) for x,y in zip(a,b))
+def beltguide(car,q):
+    """the plastic guide on the door post that the belt comes out of (the car model only had a black hole). q: 1 his side, -1 the other"""
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); sc=bpy.context.scene; BM=car.body.matrix_world.copy(); I=BM.inverted(); m=None; Y=[]
+    for z in (1.150,1.172,1.196):
+        o=BM@V((-.250,q*.45,z)); d=((BM@V((-.250,q*1.3,z)))-o).normalized()
+        for _ in range(8):
+            h=sc.ray_cast(dg,o,d,distance=.5)
+            if not h[0]: break
+            if h[4].name.split('_')[0]=='prius' and abs((I@h[1]).y)>.55:
+                Y.append((abs((I@h[1]).y),z)); ms=h[4].material_slots
+                if z==1.196 and len(ms): m=ms[h[4].data.polygons[h[3]].material_index].material
+                break
+            o=h[1]+d*.002
+    k=(Y[-1][0]-Y[0][0])/(Y[-1][1]-Y[0][1]) if len(Y)>1 else -.3; y0=min(y for y,_ in Y) if Y else .608; up=V((0,k,1)).normalized(); nn=V((0,-up.z,up.y)); C_=V((-.243,y0+.004,1.174)); v=[];f=[]; nu,nv_=44,18; pw=lambda x,p:math.copysign(abs(x)**p,x)
+    for j in range(nv_+1):
+        for i in range(nu): b=-pi/2+pi*j/nv_; a=2*pi*i/nu; p=C_+V((1,0,0))*(.063*pw(math.cos(b),.55)*pw(math.cos(a),.50))+up*(.040*pw(math.cos(b),.55)*pw(math.sin(a),.50))+nn*(.0135*pw(math.sin(b),.55)); v.append((p.x,p.y*q,p.z))
+    for j in range(nv_):
+        for i in range(nu): f.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
+    o=mesh('beltguide',v,f,m or mat('beltguide',(.42,.38,.33),.5),smooth=True); o.parent=car.body; o.matrix_parent_inverse=Matrix(); return y0
 def sparebelt(car,m):
     """the belt of the empty seat beside him: it hangs down flat on the door post (its slot was an empty black hole)"""
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); sc=bpy.context.scene; I=car.M.inverted(); P=[]
     for i in range(24):
-        z=1.176-.80*i/23; o=car.at((-.262,-.30,z)); h=sc.ray_cast(dg,o,(car.at((-.262,-1.3,z))-o).normalized(),distance=.6); y=(I@h[1]).y if h[0] else -.66; P.append((min(max(y,-.70),-.56),z))
-    P[0]=(-.640,1.190); Q=[P[0]]; k=0
+        z=1.170-.80*i/23; o=car.at((-.262,-.45,z)); d_=(car.at((-.262,-1.3,z))-o).normalized(); y=-.66
+        for _ in range(8):
+            h=sc.ray_cast(dg,o,d_,distance=.5)
+            if not h[0]: break
+            if h[4] and h[4].name.split('_')[0]=='prius' and (I@h[1]).y<-.55: y=(I@h[1]).y; break
+            o=h[1]+d_*.002                                   # through the seat and through him
+        P.append((min(max(y,-.70),-.56),z))
+    P[0]=(-beltguide(car,-1),1.176); car.gy=beltguide(car,1); Q=[P[0]]; k=0
     while k<len(P)-1:                                              # pulled tight: it only touches where the post stands out
         j=max(range(k+1,len(P)),key=lambda j:(P[j][0]-P[k][0])/(P[k][1]-P[j][1])); Q.append(P[j]); k=j
     v=[];f=[]
     for i in range(41):
-        z=1.190-(1.190-P[-1][1])*i/40; n=next(n for n in range(1,len(Q)) if Q[n][1]<=z+1e-6); a,b=Q[n-1],Q[n]; u=(a[1]-z)/max(1e-6,a[1]-b[1]); y=a[0]+(b[0]-a[0])*u+.006; tw=.012*math.sin(z*7.)
+        z=1.176-(1.176-P[-1][1])*i/40; n=next(n for n in range(1,len(Q)) if Q[n][1]<=z+1e-6); a,b=Q[n-1],Q[n]; u=(a[1]-z)/max(1e-6,a[1]-b[1]); y=a[0]+(b[0]-a[0])*u+.006; tw=.012*math.sin(z*7.)
         for q in (-1,1): v.append((-.262+q*.0235,y+q*tw*.4,z)); 
         for q in (1,-1): v.append((-.262+q*.0235,y+q*tw*.4-.0016,z))
     for i in range(40):
@@ -109,7 +134,7 @@ class Driver(Man):
         me=bpy.data.meshes.new('belt'); me.from_pydata([tuple(Ti@V(x)) for x in X],[],f); me.materials.append(m); uv=me.uv_layers.new()
         for l in me.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/(n-1)*12)
         for q in me.polygons: q.use_smooth=True
-        if not getattr(car,'spare',None): car.spare=sparebelt(car,m)
+        if CARNOW[0] and not getattr(CARNOW[0],'spare',None): CARNOW[0].spare=sparebelt(CARNOW[0],m)
         b=link(bpy.data.objects.new('belt',me)); b.parent=o.parent; b.parent_type=o.parent_type; b.parent_bone=o.parent_bone; b.matrix_parent_inverse=o.matrix_parent_inverse; b.matrix_basis=o.matrix_basis; b.hide_render=False; good=[i for i,k in enumerate(ok) if k]; from mathutils.kdtree import KDTree
         kd=KDTree(len(good)); [kd.insert(Q[i],i) for i in good]; kd.balance(); WW=[]; vg={g.index:b.vertex_groups.new(name=g.name) for g in o.vertex_groups}
         for i,x in enumerate(X):
@@ -128,9 +153,15 @@ class Driver(Man):
             q=s.strap.shape_key_add(name=nm); q.slider_min=-2.; q.slider_max=2.; s.sk[nm]=q
             for i in range(n+1):
                 for j in range(K): x_=i/n; q.data[i*K+j].co[ax]+=x_*x_*(x_-1)*.5
-        uv=s.strap.data.uv_layers.new()
+        s.twist(); uv=s.strap.data.uv_layers.new()
         for l in s.strap.data.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/n*2.6)
         sd=s.strap.modifiers.new('s','SOLIDIFY'); sd.thickness=.0014; sd.offset=0
+    def twist(s):
+        """three more shapes turn the upper end of the strap, so that it goes flat into its slot in the door post (it had stood across it)"""
+        d=s.strap.data; K=7; B_=d.shape_keys.key_blocks['Basis'].data
+        for nm,ax in (('tx',0),('ty',1),('tz',2)):
+            q=s.strap.shape_key_add(name=nm,from_mix=False); q.slider_min=-10.; q.slider_max=10.; s.sk[nm]=q
+            for i in range(len(B_)): x_=(i//K)/24; q.data[i].co[ax]+=B_[i].co[1]*(1-sm(x_/.80))
     def follow(s,t,car,beat,turn,sway):
         """what hangs on him moves a little later than he does: the tip of the hat and the belt"""
         a=.30*math.sin(t*2*pi*.552-1.25)+.24*nz(t,70,1.5)+.34*beat*math.sin(t*13.9)+.10*math.sin(t*4.3); f=.42*math.sin(t*2*pi*.276-.9)+.34*nz(t,71,1.2)-.25*turn
@@ -138,7 +169,8 @@ class Driver(Man):
         K=7; r=s.bandrow; RB=s.root.matrix_basis
         def X(i):                                                         # where this point of the band is now, moved by his bones
             p=V(s.bandX[i]); return RB@sum(((s.H[n]+s.D[n]@(p-s.h0[n]))*w_ for n,w_ in s.bandW[i]),V())
-        A=car.at((-.250,.648,1.186)); C=[X(K//2+K*(r+i)) for i in (0,1,2)]; T_=(C[2]-C[0]).normalized(); y=(X(K*(r+1)+K-1)-X(K*(r+1))).normalized(); nn=T_.cross(y).normalized(); E=C[1]+nn*.0012; d=E-A; x=d.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); R=Matrix((x,y,z)).transposed(); place(s.strap,A,R,(d.length,1,1)); c_=max(.3,T_.dot(x))
+        A=car.at((-.243,getattr(car,'gy',.612)-.002,1.176)); C=[X(K//2+K*(r+i)) for i in (0,1,2)]; T_=(C[2]-C[0]).normalized(); y=(X(K*(r+1)+K-1)-X(K*(r+1))).normalized(); nn=T_.cross(y).normalized(); E=C[1]+nn*.0012; d=E-A; x=d.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); R=Matrix((x,y,z)).transposed(); place(s.strap,A,R,(d.length,1,1)); c_=max(.3,T_.dot(x)); S_=(car.MR@V((1.,0,-.18))).normalized(); S_=S_ if S_.dot(y)>-.05 else -S_
+        for k_,v_ in (('tx',S_.dot(x)/d.length),('ty',S_.dot(y)-1.),('tz',S_.dot(z))): s.sk[k_].value=max(-10,min(10,v_)); s.sk[k_].keyframe_insert('value',frame=F[0])
         for k_,v_ in (('side',T_.dot(y)),('lift',T_.dot(z))): s.sk[k_].value=max(-2,min(2,v_/c_*d.length*2)); s.sk[k_].keyframe_insert('value',frame=F[0])
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):
         """pray 0..1, turn: head to the left (+), nod: head down (+). beat: 0..1 pulse on each beat, one: right arm relaxed, wave: left hand up"""
