@@ -265,6 +265,9 @@ def skin(N,Lk,p,col):
     l=p.inputs['Normal'].links
     if l: Lk.new(l[0].from_socket,bu.inputs['Normal'])
     Lk.new(bu.outputs[0],p.inputs['Normal']); return col
+def hairtone(m,p,k=1.7,lo=(.026,.017,.011)):
+    """the hair strips get the same brown as the painted scalp below them: their dark edges looked like black cracks when light came from above"""
+    N,L=nodes(m); b=p.inputs['Base Color']; q=b.links[0].from_socket; v=N.new('ShaderNodeVectorMath'); v.operation='SCALE'; v.inputs['Scale'].default_value=k; L.new(q,v.inputs[0]); w=N.new('ShaderNodeVectorMath'); w.operation='MAXIMUM'; w.inputs[1].default_value=lo; L.new(v.outputs[0],w.inputs[0]); L.new(w.outputs[0],b)
 def cuffs(s,img,S=.034,K=.24):
     """the sleeves were so wide and long that praying hands both came out of one cuff: every cuff goes S metres back up the arm and gets narrower. The hand and its wrist grow longer inside it"""
     o=s.ms[0]; me=o.data; ks=me.shape_keys.key_blocks if me.shape_keys else None; n=len(me.vertices); co=np.empty(n*3,np.float32); (ks[0].data if ks else me.vertices).foreach_get('co',co); co=co.reshape(-1,3); A=np.array(s.A@s.arm.matrix_world.inverted()@o.matrix_world); P=co@A[:3,:3].T+A[:3,3]
@@ -300,6 +303,7 @@ class Man:
         for pb in s.arm.pose.bones: pb.rotation_mode='QUATERNION'
         import lash,mouth; s.mouthok=[mouth.mouth(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]; s.lash=[lash.lashes(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]        # real eyelashes, before anything else holds on to the mesh
         if 'body' in s.mats and any(k in path for k in ('Male_Adult_13','Business_Male_03')): cuffs(s,s.mats['body'][1].image)
+        if 'Business_Male_03' in path and 'opacity' in s.mats: hairtone(s.mats['opacity'][0],s.mats['opacity'][2])
         import fine; s.fine=[fine.fine(o) for o in s.ms] if os.environ.get('FINE','1')=='1' else None                                      # round lips, chin and fingers
         s.keys=s.ms[0].data.shape_keys.key_blocks; s.used=set(); s.att=[]; s.lq={}
         s.N='Bip01 '; h=s.h0; s.hand={}
