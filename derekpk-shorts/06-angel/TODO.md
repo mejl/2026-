@@ -172,3 +172,4 @@
 - DerekPK: usage runs out on Tue 29 Dec and resets on Sun 3 Jan 2027; DerekPK uploads the film after New Year. No deadline -> NO shortcuts (no half pictures, no in-between pictures), order of queue.txt stays.
 - On Sunday: check that r/ still holds the pictures, start queue2.sh again (it goes on where it stopped), about 66 h of drawing were left on 28 Dec 14:34 UTC. After that: motion check of every shot, title.py 7188-7486, fin.py, parts.py, page, youtube.txt (new end date).
 - If the work folder is gone: the code is in 3d/, the drawing order in 3d/queue_state.txt, the models are listed in 3d/credits.json.
+- 28 Dec 15:50 Swedish time: fridge 5584-5608 and safe/shield 6034-6060 tested in the finale: both clear, nothing to change. Sea shot 1 (3572-3652) checked in motion: good.
