@@ -37,6 +37,8 @@ set_forest 0,1 1
 set_church 9 1
 set_forest 2 1
 set_forest 9 1
+aside 1008 1092
+set_forest 11 1
 set_home all 1
 aside 2343 2500
 set_town 0,1 1

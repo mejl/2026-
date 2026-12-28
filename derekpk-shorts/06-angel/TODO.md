@@ -182,4 +182,6 @@
 - Suit: brush-like dirt replaced by wiped soot (soot.py). Wings: brown glow was self-light, now cool white. Hat fur calmer. No fangs. Night shot 4575-4674 is drawn again (aside in the queue).
 - Sea 1 darker face, sea 2 shark with spray and mist: both drawn again (aside 3572 3788, set_sea 1,2).
 - Last chorus rewritten: bat swings back properly; he waves at the elephant (wing folds away, elephant has its own lamp); stone and moon with a heave and a breath; golden shield, he is pushed by every blow, gathers and throws his arms open; every thing flies into the sky and bursts exactly where it is (FAN, MORE, flight()); train with headlamp and puffs.
-- STILL TO DO: forest 11 snow dust (coded, not looked at; then aside 1008 1092 + set_forest 11), church preview with strict eyes, detector for highway 1166:2343 and town 2343:3447 (it was stopped at its time limit), picture check of the finale when it is drawn.
+- 22:55: church looked at in 55 small pictures: face was too dark (lighter now, fewer smudges), loose feathers looked like black flakes (real white feathers now), firework glow softer. Forest 11 snow dust looked at: soft, good; drawn again (aside 1008 1092, set_forest 11).
+- STILL TO DO: detector for highway 1166:2343 and town 2343:3447 (started again 22:56 Swedish time), picture check of night, finale and church when they are drawn.
+- IDEA for the end: a YouTube thumbnail (1280x720) from the last chorus (golden shield with T. rex and shark, about picture 6062) or shot A (5474), drawn in good quality without motion blur.
