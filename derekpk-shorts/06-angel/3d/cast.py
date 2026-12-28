@@ -206,8 +206,8 @@ def suit(dirt=0.,ms=None):
     if dirt:
         cz=clean_zone(ms); cz=zoom(cz,(h/cz.shape[0],w/cz.shape[1]),order=1)[:h,:w]; r=np.random.default_rng(4); n=sum(k*zoom(r.standard_normal((q+3,q+3)),h/(q+3)+.05,order=1)[:h,:w] for q,k in ((6,1),(14,.7),(40,.45),(120,.25),(380,.16))); n=(n-n.min())/(n.max()-n.min())-cz*.5; d=np.clip((n-.52)*2.6,0,1)*dirt; so=np.array([.16,.15,.145]); o=o*(1-d[...,None]*.80)+so*d[...,None]*.80; b=np.clip((n-.80)*16,0,1)*dirt; o=o*(1-b[...,None]*.9)+np.array([.03,.025,.022])*b[...,None]*.9; o=o*(1-.16*dirt)
     Image.fromarray((o.clip(0,1)*255).astype(np.uint8)).save(p); return p
-def cabin_cut(ms,body):
-    """no feather may hang through the roof into the car: whatever lies inside the cabin is invisible"""
+def cabin_cut(ms,body,mid=False):
+    """no feather, suit or knee of the angel may hang through the roof into the car: whatever lies inside the cabin is invisible"""
     for m in ms:
         N,L=nodes(m); ou=next(n for n in N if n.type=='OUTPUT_MATERIAL'); src=ou.inputs['Surface'].links[0].from_socket; tc=N.new('ShaderNodeTexCoord'); tc.object=body; sx=N.new('ShaderNodeSeparateXYZ'); L.new(tc.outputs['Object'],sx.inputs[0]); x,y,z=sx.outputs
         def M(op,a_,b_=0.,c_=0.):
@@ -216,7 +216,7 @@ def cabin_cut(ms,body):
                 if isinstance(v,(int,float)): n.inputs[i].default_value=v
                 else: L.new(v,n.inputs[i])
             return n.outputs[0]
-        ay=M('ABSOLUTE',y); C_=[M('LESS_THAN',z,1.478),M('GREATER_THAN',z,.25),M('LESS_THAN',z,M('MULTIPLY_ADD',x,-.55,1.62)),M('LESS_THAN',z,M('MULTIPLY_ADD',x,.28,1.76)),M('LESS_THAN',ay,.84),M('LESS_THAN',ay,M('MULTIPLY_ADD',z,-.44,1.305)),M('LESS_THAN',M('ABSOLUTE',x),2.2)]; k=C_[0]
+        ay=M('ABSOLUTE',y); C_=[M('LESS_THAN',z,1.478),M('GREATER_THAN',z,.25),M('LESS_THAN',z,M('MULTIPLY_ADD',x,-.55,1.62)),M('LESS_THAN',z,M('MULTIPLY_ADD',x,.28,1.76)),M('LESS_THAN',ay,.84),M('LESS_THAN',ay,M('MULTIPLY_ADD',z,-.44,1.305)),M('LESS_THAN',M('ABSOLUTE',x),2.2)]; C_+=[M('LESS_THAN',x,.02),M('LESS_THAN',ay,.44),M('LESS_THAN',z,1.452)] if mid else []; k=C_[0]          # mid: not at the edge of the roof, there his fingers hold on
         for q in C_[1:]: k=M('MULTIPLY',k,q)
         tr=N.new('ShaderNodeBsdfTransparent'); mx=N.new('ShaderNodeMixShader'); L.new(k,mx.inputs[0]); L.new(src,mx.inputs[1]); L.new(tr.outputs[0],mx.inputs[2]); L.new(mx.outputs[0],ou.inputs['Surface'])
 class Angel(Man):
@@ -230,7 +230,7 @@ class Angel(Man):
         for o,q in zip(wo,(1,-1)): e_=empty('wing'); e_.parent=s.root; s.wg.append((e_,q)); o.parent=e_; o.scale=(wing,)*3; s.wk.append(o.data.shape_keys.key_blocks)
         if dirt:
             m=wm; N,L=nodes(m); k=bsdf(m).inputs['Base Color']; src=k.links[0].from_socket; x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(src,x.inputs[6]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=4; nt.inputs['Detail'].default_value=3; r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.40; r.inputs[2].default_value=.62; r.inputs[3].default_value=lp(1,.42,dirt); L.new(r.outputs[0],x.inputs[7]); hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.42; hs.inputs['Value'].default_value=1.12; L.new(x.outputs[2],hs.inputs['Color']); L.new(hs.outputs[0],k); L.new(hs.outputs[0],next(n for n in N if n.type=='BSDF_TRANSLUCENT').inputs[0])
-        cb=bpy.data.objects.get('carbody'); cabin_cut({wm},cb) if cb else print('angel without car: no cabin cut')
+        cb=bpy.data.objects.get('carbody'); (cabin_cut({wm},cb),cabin_cut({q[0] for q in s.mats.values()},cb,True)) if cb else print('angel without car: no cabin cut')
         s.hb=hb; s.sp=sp; bpy.ops.mesh.primitive_torus_add(major_radius=.135,minor_radius=.0085,major_segments=64,minor_segments=12); h=bpy.context.object; h.data.shade_smooth(); h.data.materials.append(mat('halo',(1,.6,.1),.3,Emission_Color=(1,.50,.07,1),Emission_Strength=3.2)); s.halo=h; h.parent=s.root
     def loc(s,p,R,w): return (R.to_3x3() if isinstance(R,Matrix) else R).transposed()@(V(w)-V(p))
     def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03,flat=0.):

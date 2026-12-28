@@ -2,11 +2,13 @@
 from night import *
 import film
 SP=17.; X=lambda t:(t-152.5)*SP
+HL=[]
 def build():
     global car,man,a,gl,sh,key_
-    env(-60,X(181)+260); car=Car(); beams(car); [setattr(l,'energy',l.energy*.20) for l in car.L]; man=Driver(); a=Angel(1.); gl=Glow(); sh=shine(a); l=bpy.data.lights.new('key','AREA'); l.size=.8; l.color=(.86,.92,1.); key_=link(bpy.data.objects.new('key',l)); key_.visible_camera=key_.visible_glossy=False
+    env(-60,X(181)+260); car=Car(); HL[:]=beams(car); [setattr(l,'energy',l.energy*.20) for l in car.L]; man=Driver(); a=Angel(1.); gl=Glow(); sh=shine(a); l=bpy.data.lights.new('key','AREA'); l.size=.8; l.color=(.86,.92,1.); key_=link(bpy.data.objects.new('key',l)); key_.visible_camera=key_.visible_glossy=False
     film.HOOKS.append(lambda t,c,C,cam:[setattr(o,'visible_glossy',t>165) for o in [a.halo]+list(a.halo.children_recursive)])        # the halo mirrored in the windscreen looked like a yellow cord hanging in the car
 def pose(t,c,ft):
+    for l in HL: l.energy=9000. if t>177.58 else 2600.; l.keyframe_insert('energy',frame=F[0])          # from the air you see how the lamps light the snow in front of him
     x=X(t); y=LANE+.12*nz(t,3,.3); car.cy=c.k.get('cy',0.); car.set(t,(x,y,0),yaw=.012*nz(t,4,.4),dist=x,steer=.03*nz(t,5,.5),hand=.08*math.sin(t*1.3)+.05*nz(t,6,.9),bounce=.8,swing=.1*math.sin(t*2)); g=e(t,173.2,177.); up=e(t,152.9,153.8)*(1-e(t,155.6,156.6))+e(t,175.3,176.2)
     f=singer(ft,look=(0,.55*up),smile=.45+.4*g,brow=.35*up); man.sit(ft,car,turn=.10*math.sin(t*.7),nod=-.42*up,beat=0,groove=.45,tap=.3,f=f); show(car.o['B_glass'],not c.k.get('inside'))
     if t<170:
