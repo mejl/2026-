@@ -370,7 +370,7 @@ CUTS=[
  # from the pavement: the jaws snap one centimetre behind the car
  Shot(89.75,92.25,lambda t,f:dict(p=at(t,keys(t,(89.75,(-.4,-3.7,1.15)),(92.25,(-1.6,-3.5,1.0)))),to=at(t,(-3.1,.2,1.65)),lens=17,f=6.3,focus=4.2,hand=.5,shake=.8*thud(t)+1.0*hit(t,*SNAP)),clip=.8),
  # inside: teeth in the back window
- Shot(92.25,94.75,lambda t,f:dict(p=car.at((.55,.50,1.205)),to=car.at((-.62,-.12,1.02)),lens=30,f=13.,focus=.90,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.24),
+ Shot(92.25,94.75,lambda t,f:dict(p=car.at((.55,.50,1.205)),to=car.at((-.62,-.12,1.15)),lens=30,f=13.,focus=.90,hand=.3,shake=.6*thud(t)),front=1,inside=1,gap=((92.25,8.4),(92.9,5.8),(94.75,5.2)),peek=1,cy=-.24),
  # the giant ball and the gingerbread man
  Shot(94.75,98.45,lambda t,f:dict(p=at(t,keys(t,(94.75,(9.5,1.6,10.5)),(96.4,(9.0,1.4,8.6)),(98.45,(8.4,3.2,2.0)))),to=at(t,keys(t,(94.75,(-3.2,.6,.4)),(96.4,(-1.2,.5,.6)),(98.45,(-3.,.3,2.1)))),lens=24,f=8,focus=11.,hand=.5,shake=.5*thud(t)),gap=((94.75,6.0),(95.3,8.4),(96.0,11.6),(97.8,15.),(98.45,14.2)),side=((94.75,-2.6),(95.2,-2.4),(96.7,0.)),clip=.8),
  # warm light falls on the car, he stops
