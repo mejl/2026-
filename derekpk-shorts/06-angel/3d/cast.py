@@ -233,9 +233,9 @@ class Angel(Man):
     """the guardian angel: Business_Male_03 in a white suit, with real feather wings and a halo"""
     def __init__(s,dirt=0.,wing=1.75):
         super().__init__('Professions/Business_Male_03','angel'); m,c,p=s.mats['body']; c.image=bpy.data.images.load(suit(dirt,s.ms),check_existing=True); p.inputs['Roughness'].default_value=.75; p.inputs['Sheen Weight'].default_value=.2; s.wg=[]; sp=V((-.115,0,1.33)); hb=s.h0['Bip01 Spine2']
-        N,L=nodes(s.mats['head'][0]); h_=next(n for n in N if n.type=='HUE_SAT'); h_.inputs['Saturation'].default_value=1.02; h_.inputs['Value'].default_value=.74          # his face picture is much paler than the driver's
+        N,L=nodes(s.mats['head'][0]); h_=next(n for n in N if n.type=='HUE_SAT'); h_.inputs['Saturation'].default_value=1.02; h_.inputs['Value'].default_value=.90          # his face picture is much paler than the driver's
         if dirt:                                             # soot on forehead and cheeks: he has been at it all day
-            to=[l.to_socket for l in h_.outputs[0].links]; uv=N.new('ShaderNodeTexCoord'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=6.5; nt.inputs['Detail'].default_value=5; nt.inputs['Roughness'].default_value=.62; L.new(uv.outputs['UV'],nt.inputs['Vector']); r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.53; r.inputs[2].default_value=.70; r.inputs[3].default_value=1.; r.inputs[4].default_value=lp(1,.38,dirt); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(h_.outputs[0],x.inputs[6]); L.new(r.outputs[0],x.inputs[7]); [L.new(x.outputs[2],q) for q in to]
+            to=[l.to_socket for l in h_.outputs[0].links]; uv=N.new('ShaderNodeTexCoord'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=6.5; nt.inputs['Detail'].default_value=5; nt.inputs['Roughness'].default_value=.62; L.new(uv.outputs['UV'],nt.inputs['Vector']); r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.56; r.inputs[2].default_value=.72; r.inputs[3].default_value=1.; r.inputs[4].default_value=lp(1,.56,dirt); x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(h_.outputs[0],x.inputs[6]); L.new(r.outputs[0],x.inputs[7]); [L.new(x.outputs[2],q) for q in to]
         import wings; wm=wings.material(); wo=[wings.wing(q,wm) for q in (1,-1)]; s.wk=[]; s.wl=None                # wings made feather by feather (wings.py)
         for o,q in zip(wo,(1,-1)): e_=empty('wing'); e_.parent=s.root; s.wg.append((e_,q)); o.parent=e_; o.scale=(wing,)*3; s.wk.append(o.data.shape_keys.key_blocks)
         if dirt:
@@ -372,13 +372,10 @@ def stand(a,t,p,R,f=None,thumb=0.,open_=0.,nod=0.,turn=0.,arms=0.):
 class Feathers:
     """loose feathers that sail down, swing from side to side and stay on the snow"""
     def __init__(s,n=16,seed=0,size=(.10,.19)):
-        r=random.Random(seed); m=mat('loosefeather',(.86,.85,.82),.8); m.node_tree.nodes['Principled BSDF'].inputs['Subsurface Weight'].default_value=.0; s.o=[]
+        from feather import feather
+        r=random.Random(seed); s.o=[]; F_=[feather(1.,seed=40+k,n=84,name='loosefeather',col=(.95,.94,.92),shaft=(.80,.74,.64),glow=.035) for k in range(3)]          # real feathers with barbs that let the light through (the simple leaves looked like black flakes from below)
         for i in range(n):
-            L_=r.uniform(*size); v=[]; f=[]; K=9
-            for k in range(K+1):
-                u=k/K; w=L_*.15*math.sin(pi*min(1,u*.92+.08))**.7*(1 if u>.14 else .12); z=L_*.16*math.sin(u*pi*.9); v+=[(L_*(u-.5),-w,z-.25*w),(L_*(u-.5),0,z),(L_*(u-.5),w*.8,z-.25*w)]
-                if k<K: a=3*k; f+=[(a,a+3,a+4,a+1),(a+1,a+4,a+5,a+2)]
-            s.o.append((mesh('feather',v,f,m,smooth=True),[r.random() for _ in range(7)]))
+            L_=r.uniform(*size)*1.12; o=F_[i%3] if i<3 else link(bpy.data.objects.new('loosefeather',F_[i%3].data)); o.scale=(L_,)*3; s.o.append((o,[r.random() for _ in range(7)]))
     def set(s,t,q,at,floor=lambda x,y:0.,up=1.5,wide=1.6,fall=.42):
         """q: seconds since they came loose at the place `at`"""
         for o,r in s.o:
