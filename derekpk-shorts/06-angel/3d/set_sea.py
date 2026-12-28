@@ -87,7 +87,7 @@ def subpaint(h):
             bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,zw),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,zw),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2)); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     bpy.context.scene.cycles.sample_clamp_direct=12.          # the sun mirrored in the water: without a limit its few very bright sparks made glowing patches that flickered from picture to picture
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
@@ -98,8 +98,8 @@ def build():
     v=[];f=[]; yy=np.concatenate([-np.geomspace(26,2600,230)[::-1],np.linspace(-25,25,60),np.geomspace(26,2600,230)]); ny=len(yy); NR=22; sn=[]
     for j in range(NR):
         for y in yy:
-            y=float(y); u=j/(NR-1); top=hh(END_,y) if abs(y)>=26 else height(END_,y); z=lerp_(top,LEVEL-6,u); far=1+min(3.,abs(y)/320); q=noise.ridged_multi_fractal(V((y*.045/far**.5,z*.075,2.)),.9,2.1,5,1.,2.)-1.1; led=.5+.5*math.sin(z*1.55+2.2*noise.noise(V((y*.03,1.,5.))))      # ledges in the rock
-            x=END_+.15+(5*noise.noise(V((y*.03,1,2))) if abs(y)>30 else 0)-((1.6+2.3*max(-.6,q)+.9*led)*min(1,u*7)*(1.+.25*far)+7.5*u); v.append((x,y,z+(.0 if j==0 else .35*noise.noise(V((y*.5,z*.9,1)))))); sn.append(1.1 if j==0 else .42+.42*led-.45*u)
+            y=float(y); u=j/(NR-1); top=hh(END_,y) if abs(y)>=26 else height(END_,y); z=lerp_(top,LEVEL-6,u); far=1+min(3.,abs(y)/320); q=noise.ridged_multi_fractal(V((y*.045/far**.5,z*.075,2.)),.9,2.1,5,1.,2.)-1.1; bk=noise.noise(V((y*.013,z*.045,9.))); led=(.5+.5*math.sin(z*(.9+.5*bk)+y*.021+9.*noise.noise(V((y*.011,z*.03,5.)))))*sm(.5+1.7*noise.noise(V((y*.028,z*.06,2.)))); gul=noise.ridged_multi_fractal(V((y*.020,z*.012,6.)),.9,2.1,4,1.,2.)-1.1      # broken ledges and steep gullies in the rock (straight ledges looked like stripes)
+            x=END_+.15+(5*noise.noise(V((y*.03,1,2))) if abs(y)>30 else 0)-((1.8+2.3*max(-.6,q)+.9*led+3.2*max(-.5,gul))*min(1,u*7)*(1.+.25*far)+7.5*u); v.append((x,y,z+(.0 if j==0 else .35*noise.noise(V((y*.5,z*.9,1)))))); sn.append(1.1 if j==0 else .50+.30*led-.62*u+.75*noise.noise(V((y*.035,z*.05,4.)))+.45*noise.noise(V((y*.13,z*.16,8.)))-.25*max(0.,gul))
     for j in range(NR-1):
         for i in range(ny-1): a=j*ny+i; f.append((a,a+1,a+ny+1,a+ny))
     o=mesh('cliff',v,f,rock,smooth=True); a_=o.data.attributes.new('snow','FLOAT','POINT'); a_.data.foreach_set('value',np.array(sn,np.float32))
@@ -145,7 +145,7 @@ def build():
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
     for i in range(34): T=143.84+i*.17; D.go(T,(lip(T)+2,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
     for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
-    ic=[B.con,B.st,mat('asphc',(.03,.03,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
 def drops(t,cam):
@@ -173,7 +173,9 @@ def mist(t,cam):
 def foam(t,cut,cam,co):
     for n,T in B.hits():
         q=t-T
-        if 0<q<6: W.foams.append((n*SEG+6,0,4+7*(1-math.exp(-q)),1-q/6))
+        if 0<q<6:                                                  # every piece hits at another place and makes its own ring that grows
+            r=random.Random(n*7+1)
+            for i in range(2): k=r.uniform(.55,1.2); W.foams.append((n*SEG+6+r.uniform(-4.5,4.5),r.uniform(-5.5,5.5),(1.+(7.5*(1-math.exp(-1.5*max(0,q-.10*i)))))*k,(1-q/6)*min(1,q*5)*r.uniform(.75,1.)))
     for T,at,h,r_,dr,c in O['ev']:
         q=t-T
         if 0<q<7 and at[2]<-8: W.foams.append((at[0]+dr[0]*.4*min(q,1),at[1],r_*(1.1+2.0*(1-math.exp(-q))),(1-q/7)*(.50 if at[1]==-22 else .85)))
@@ -230,11 +232,11 @@ def heavy(t,cam,c):
     tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
     # pieces of road that fly
     E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUB-.05,(X(SUB)-10,0,0),10,14),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
-    for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=-40 if q>1.2 else .05); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))
-    A_=[(T,n) for n,T in B.fall.items() if 0<=t-T<1.3]
+    for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=.05,gone=1.1); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+    A_=[(T+.34,n) for n,T in B.fall.items() if 0<=t-T-.34<2.2]          # a third of a second later the car has passed the crack
     for i,ch in enumerate(O['cj']):
         m=[a for a in A_ if a[1]%6==i]
-        if m: T,n=m[-1]; ch.set(t-T,((n+1)*SEG,0,.1),v=3.5,up=4.2,drift=(3,0,0),floor=-40)
+        if m: T,n=m[-1]; ch.set(t-T,((n+1)*SEG-.3,0,-.1),v=2.6,up=3.6,drift=(5,0,0),free=True,line=9.)
         else: ch.set(-1,(0,0,0))
 def pose(t,c,ft):
     x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
@@ -263,7 +265,7 @@ CUTS=[
  # the bridge from the air; behind him it starts to fall
  Shot(114.90,119.05,lambda t,f:dict(p=at(t,keys(t,(114.9,(-30,-25,15)),(117.0,(-13.5,-13,5.2)),(119.05,(-3.5,-10.2,2.3)))),to=at(t,keys(t,(114.9,(14,4,1.)),(117.0,(-1,1,.6)),(119.05,(-4.2,.5,.7)))),lens=24,f=11,focus=keys(t,(114.9,40.),(117.,17.),(119.05,10.)),hand=.4)),
  # the back wheel: the road breaks off right behind it
- Shot(119.05,121.75,lambda t,f:dict(p=at(t,keys(t,(119.05,(4.4,1.5,3.9)),(121.75,(3.0,.9,3.1)))),to=at(t,(-6.,.3,-1.3)),lens=21,f=9,focus=5.,hand=.5,shake=.6)),
+ Shot(119.05,121.75,lambda t,f:dict(p=at(t,keys(t,(119.05,(4.5,1.15,1.90)),(121.75,(3.5,.80,1.55)))),to=at(t,(-4.6,1.65,.42)),lens=23,f=9,focus=5.,hand=.5,shake=.6),front=1),
  # megalodon
  Shot(121.75,126.30,lambda t,f:dict(p=at(t,keys(t,(121.75,(8.6,3.0,.85)),(126.3,(6.4,2.3,.70)))),to=at(t,keys(t,(121.75,(-4,-1.5,1.6)),(123.9,(-3,.6,4.4)),(126.3,(-2,2.4,2.0)))),lens=20,f=8,focus=7,hand=.5,shake=.5+1.1*hit(t,SHK)),front=1),
  # inside: an eye at the window

@@ -20,10 +20,19 @@ def rx(a): return Matrix.Rotation(a,3,'X')
 def ry(a): return Matrix.Rotation(a,3,'Y')
 def rz(a): return Matrix.Rotation(a,3,'Z')
 S=None; KEYS=[]
-def reset(hdri,strength=1.,rot=0.,sun=None):
+def softclouds(im):
+    """clouds that were burnt out in the sky photo: they get back light and shade inside and a soft edge. Only for what the camera and the mirrors see"""
+    W,H=im.size; a=np.empty(W*H*4,np.float32); im.pixels.foreach_get(a); a=a.reshape(H,W,4); u=a[H//2-8:,:,:3]
+    def blur(x,r):
+        k=np.exp(-.5*(np.arange(-3*r,3*r+1)/r)**2); k/=k.sum(); p=np.pad(x,((3*r,3*r),(3*r,3*r)),mode='edge'); p=sum(w*p[:,i:i+x.shape[1]] for i,w in enumerate(k)); return sum(w*p[i:i+x.shape[0]] for i,w in enumerate(k))
+    L=np.maximum(u.max(2),1e-4); lo,hi=.70,1.35; L2=np.where(L<lo,L,lo+(hi-lo)*(1-np.exp(-(L-lo)/(hi-lo)/1.6))); d=np.log(L); L2=L2*np.exp(.45*np.clip(d-blur(d,7),-1,1)*np.clip((L-.6)/.6,0,1)); b=u/L[...,None]*L2[...,None]
+    k=blur(np.clip((L-.75)/1.2,0,1),2)[...,None]; b=b*(1-k*.75)+L2[...,None]*np.array([1.,.63,.40])*k*.75; w=np.clip(blur(np.clip((L-.9)/.8,0,1),3)*1.2,0,1)[...,None]*.45; b=b*(1-w)+np.stack([blur(b[...,i],2) for i in range(3)],2)*w
+    a[H//2-8:,:,:3]=b; q=bpy.data.images.new('softsky',W,H,float_buffer=True); q.colorspace_settings.name=im.colorspace_settings.name; q.pixels.foreach_set(a.ravel()); q.pack(); return q
+def reset(hdri,strength=1.,rot=0.,sun=None,soft=False):
     """sun=(direction to the sun, strength, colour, size in degrees)"""
     global S; bpy.ops.wm.read_factory_settings(use_empty=True); S=bpy.context.scene; KEYS.clear(); S.render.fps=30
     w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; nt=w.node_tree; N=nt.nodes; en=N.new('ShaderNodeTexEnvironment'); en.image=bpy.data.images.load(A+f'ph/{hdri}.hdr'); mp=N.new('ShaderNodeMapping'); tc=N.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value[2]=rot; nt.links.new(tc.outputs['Generated'],mp.inputs[0]); nt.links.new(mp.outputs[0],en.inputs[0]); nt.links.new(en.outputs[0],N['Background'].inputs[0]); N['Background'].inputs[1].default_value=strength
+    if soft: e2=N.new('ShaderNodeTexEnvironment'); e2.image=softclouds(en.image); nt.links.new(mp.outputs[0],e2.inputs[0]); lp_=N.new('ShaderNodeLightPath'); o_=N.new('ShaderNodeMath'); o_.operation='MAXIMUM'; nt.links.new(lp_.outputs['Is Camera Ray'],o_.inputs[0]); nt.links.new(lp_.outputs['Is Glossy Ray'],o_.inputs[1]); mx=N.new('ShaderNodeMix'); mx.data_type='RGBA'; nt.links.new(o_.outputs[0],mx.inputs['Factor']); nt.links.new(en.outputs[0],mx.inputs[6]); nt.links.new(e2.outputs[0],mx.inputs[7]); nt.links.new(mx.outputs[2],N['Background'].inputs[0])
     if sun: l=bpy.data.lights.new('sun','SUN'); o=bpy.data.objects.new('sun',l); S.collection.objects.link(o); o.rotation_euler=V(sun[0]).to_track_quat('Z','Y').to_euler(); l.energy=sun[1]; l.color=sun[2]; l.angle=rad(sun[3] if len(sun)>3 else 1.)
     return S
 def link(o): S.collection.objects.link(o); return o
@@ -424,6 +433,20 @@ def rock(z,long,m,seed,soft=False):
             q=q*(1+.05*noise.noise(q*6+j))
         v.co=V((q.x*k.x,q.y*k.y,q.z*k.z))
     (o.data.shade_smooth if soft else o.data.shade_flat)(); o.data.materials.append(m); return o
+def slab(z,m,top,seed):
+    """a piece of the bridge deck: a flat plate with corners, asphalt on top and rough concrete at the torn edge"""
+    r=random.Random(seed); n=r.randint(4,6); A_=sorted(2*pi*(i+r.uniform(-.28,.28))/n for i in range(n)); R=[r.uniform(.75,1.2) for _ in A_]; P=[(math.cos(a)*q*1.15,math.sin(a)*q*.85) for a,q in zip(A_,R)]; h=r.uniform(.30,.48); rim=[]
+    for i in range(n):
+        a,b=P[i],P[(i+1)%n]
+        for k in range(5): u=k/5; g=.09*r.uniform(-1,1)*(k>0); rim.append((a[0]+(b[0]-a[0])*u+g,a[1]+(b[1]-a[1])*u+g*r.uniform(-1,1)))
+    v=[];f=[];mi=[]; N_=len(rim); L_=(1.,.72,.40,.08,-.30,-.70,-1.)
+    for j,w in enumerate(L_):
+        for i,(x,y) in enumerate(rim): e_=1-(.05+.13*abs(w))*(w<0)+(.075*r.uniform(-1,1) if 0<j<6 else .04*r.uniform(-1,1)*(j>0)); v.append((x*e_*z,y*e_*z,(h*w*.5+(.035*r.uniform(-1,1) if 0<j else 0.))*z))
+    for j in range(len(L_)-1):
+        for i in range(N_): a=j*N_+i; b=j*N_+(i+1)%N_; f.append((a,a+N_,b+N_,b)); mi.append(1 if j==0 else 0)
+    c=len(v); v+=[(0,0,h*.5*z),(0,0,-h*(.5+.12*r.random())*z)]; q=(len(L_)-1)*N_
+    for i in range(N_): f.append((c,i,(i+1)%N_)); mi.append(1); f.append((c+1,q+(i+1)%N_,q+i)); mi.append(0)
+    o=mesh('slab',v,f,m); o.data.materials.append(top); o.data.polygons.foreach_set('material_index',mi); o.data.shade_flat(); return o
 def lavamat():
     """black rock that glows in fine cracks and in a few hot spots (wide even lines made it a football)"""
     lava=mat('lava',(.035,.028,.026),.92); N,L=nodes(lava); tc=N.new('ShaderNodeTexCoord'); nz_=N.new('ShaderNodeTexNoise'); nz_.inputs['Scale'].default_value=3.; nz_.inputs['Detail'].default_value=5; L.new(tc.outputs['Object'],nz_.inputs['Vector']); wa=N.new('ShaderNodeVectorMath'); wa.operation='MULTIPLY_ADD'; L.new(nz_.outputs[1],wa.inputs[0]); wa.inputs[1].default_value=(.35,.35,.35); L.new(tc.outputs['Object'],wa.inputs[2]); v=N.new('ShaderNodeTexVoronoi'); v.feature='DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value=5.2; L.new(wa.outputs[0],v.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); L.new(v.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=.0; mr.inputs[2].default_value=.055; mr.inputs[3].default_value=1.; mr.inputs[4].default_value=0
@@ -444,13 +467,16 @@ class Chunks:
                 bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=3,radius=z); o=bpy.context.object; k=V((r.uniform(.8,1.3),r.uniform(.7,1.),r.uniform(.6,.95))); j=V((i*3.1,seed,0))
                 for v in o.data.vertices: q=v.co/z; v.co=V((v.co.x*k.x,v.co.y*k.y,v.co.z*k.z))*(1+.35*noise.noise(q*1.3+j)+.14*noise.noise(q*3.7+j))
                 o.data.shade_smooth(); o.data.materials.append(r.choice(mats)); s.o.append(o); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(3,9))); continue
-            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(rock(z,long,m,seed*131+i,nm=='ic') if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
-    def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03):
+            z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(slab(z*1.15,m,next((q for q in mats if q.name.startswith('asphc')),m),seed*131+i) if nm.startswith('broken') else rock(z,long,m,seed*131+i,nm=='ic') if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
+    def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03,free=False,gone=None,line=0.):
+        """free: there is no ground, they fall on. gone: from this second on the ground is away. line: they start spread out over this width (y)"""
         for o,(a,b,c,ax,w) in zip(s.o,s.p):
             if q<0: place(o,(at[0],at[1],-3)); continue
             k=v*(.25+.9*b); u=up*(.3+.9*c); T=2*u/9.81; h=u*q-4.9*q*q; qq=q
-            if q>T: h=abs(math.sin((q-T)*9))*.18*u/6*math.exp(-(q-T)*4); qq=T+(1-math.exp(-(q-T)*3))/5
-            p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq,max(floor,at[2]+h)); place(o,p,Matrix.Rotation(w*min(q,T+.3),3,ax),.0001 if incar(p) else 1.)
+            if q>T and not free: h=abs(math.sin((q-T)*9))*.18*u/6*math.exp(-(q-T)*4); qq=T+(1-math.exp(-(q-T)*3))/5
+            z_=at[2]+h if free else max(floor,at[2]+h)
+            if gone is not None and q>gone: z_-=4.9*(q-gone)**2
+            p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq+line*((a*3.7)%1-.5),z_); place(o,p,Matrix.Rotation(w*(q if free else min(q,T+.3)),3,ax),.0001 if incar(p) else 1.)
 class Shards:
     """the thing itself breaks: the model is cut into n pieces of its own shape that burst apart, tumble, hit the ground and lie still. Never again a whole piano that is replaced by a few sticks"""
     def __init__(s,h,n=11,seed=0,inner=None):

@@ -6,6 +6,23 @@ def face(t,talk=0.,smile=.5,eyes=1.,brow=0.,seed=0,look=(0,0),worry=0.,oo=0.,wid
     b=(t*.37+seed*.61)%1; bl=math.sin(cl(b/.055)*pi) if b<.055 else 0; b=((t+.13)*.23+seed)%1; bl=max(bl,math.sin(cl(b/.04)*pi) if b<.04 else 0); c=max(1-eyes,bl*eyes); m=.06*nz(t,40+seed,1.3); S_=smile*(1-.10*talk)*(1-.30*oo); r={'AK_25_JawOpen':cl(talk*.66),'AA_VI_10_aa':cl(talk*.6*(1-oo)),'SR_34_Mouth_Smile_Left':cl(S_*.95+m),'SR_35_Mouth_Smile_Right':cl(S_*.95-m*.7),'AU_12_LipCornerPuller':cl(S_*(.62+.28*g_)),'AU_06_CheekRaiser':cl(S_*1.0),'AK_09_EyeBlinkLeft':c,'AK_10_EyeBlinkRight':c,'AK_03_BrowInnerUp':cl(brow*.75+worry+.36*smile+.12*nz(t,41+seed,.9)),'AK_04_BrowOuterUpLeft':cl(brow*.8+.56*smile+.1*nz(t,42+seed,.8)),'AK_05_BrowOuterUpRight':cl(brow*.8+.56*smile+.1*nz(t,43+seed,.8)),'AK_07_CheekSquintLeft':smile*.66,'AK_08_CheekSquintRight':smile*.66,'AA_VI_13_O':cl(oo*.8),'AK_48_MouthUpperUpLeft':cl(S_*(.10+.35*g_)+talk*.2),'AK_49_MouthUpperUpRight':cl(S_*(.10+.35*g_)+talk*.2),'AU_25_LipsPart':cl(S_*(.02+.43*g_)),'AK_34_MouthLowerDownLeft':ld,'AK_35_MouthLowerDownRight':ld,'AK_21_EyeWideLeft':wide,'AK_22_EyeWideRight':wide,'AK_30_MouthFrownLeft':worry*.5,'AK_31_MouthFrownRight':worry*.5}
     x,y=look; x+=.10*nz(t,44+seed,.7); y+=.06*nz(t,45+seed,.6); r.update({'AK_15_EyeLookOutLeft':cl(x),'AK_14_EyeLookInRight':cl(x),'AK_13_EyeLookInLeft':cl(-x),'AK_16_EyeLookOutRight':cl(-x),'AK_17_EyeLookUpLeft':cl(y),'AK_18_EyeLookUpRight':cl(y),'AK_11_EyeLookDownLeft':cl(-y),'AK_12_EyeLookDownRight':cl(-y)}); return r
 def mixp(a,b,k): return tuple(V(x).lerp(V(y),k) for x,y in zip(a,b))
+def sparebelt(car,m):
+    """the belt of the empty seat beside him: it hangs down flat on the door post (its slot was an empty black hole)"""
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); sc=bpy.context.scene; I=car.M.inverted(); P=[]
+    for i in range(24):
+        z=1.176-.80*i/23; o=car.at((-.262,-.30,z)); h=sc.ray_cast(dg,o,(car.at((-.262,-1.3,z))-o).normalized(),distance=.6); y=(I@h[1]).y if h[0] else -.66; P.append((min(max(y,-.70),-.56),z))
+    P[0]=(-.640,1.190); Q=[P[0]]; k=0
+    while k<len(P)-1:                                              # pulled tight: it only touches where the post stands out
+        j=max(range(k+1,len(P)),key=lambda j:(P[j][0]-P[k][0])/(P[k][1]-P[j][1])); Q.append(P[j]); k=j
+    v=[];f=[]
+    for i in range(41):
+        z=1.190-(1.190-P[-1][1])*i/40; n=next(n for n in range(1,len(Q)) if Q[n][1]<=z+1e-6); a,b=Q[n-1],Q[n]; u=(a[1]-z)/max(1e-6,a[1]-b[1]); y=a[0]+(b[0]-a[0])*u+.006; tw=.012*math.sin(z*7.)
+        for q in (-1,1): v.append((-.262+q*.0235,y+q*tw*.4,z)); 
+        for q in (1,-1): v.append((-.262+q*.0235,y+q*tw*.4-.0016,z))
+    for i in range(40):
+        for q in range(4): a=i*4; f.append((a+q,a+(q+1)%4,a+4+(q+1)%4,a+4+q))
+    o=mesh('belt2',v,f,m); o.parent=car.body; return o
+
 class Driver(Man):
     """the man with the Santa hat. sit(): in the Prius, hands on the wheel <-> folded in prayer"""
     def __init__(s,hat=True):
@@ -92,6 +109,7 @@ class Driver(Man):
         me=bpy.data.meshes.new('belt'); me.from_pydata([tuple(Ti@V(x)) for x in X],[],f); me.materials.append(m); uv=me.uv_layers.new()
         for l in me.loops: uv.data[l.index].uv=(l.vertex_index%K/(K-1),l.vertex_index//K/(n-1)*12)
         for q in me.polygons: q.use_smooth=True
+        if not getattr(car,'spare',None): car.spare=sparebelt(car,m)
         b=link(bpy.data.objects.new('belt',me)); b.parent=o.parent; b.parent_type=o.parent_type; b.parent_bone=o.parent_bone; b.matrix_parent_inverse=o.matrix_parent_inverse; b.matrix_basis=o.matrix_basis; b.hide_render=False; good=[i for i,k in enumerate(ok) if k]; from mathutils.kdtree import KDTree
         kd=KDTree(len(good)); [kd.insert(Q[i],i) for i in good]; kd.balance(); WW=[]; vg={g.index:b.vertex_groups.new(name=g.name) for g in o.vertex_groups}
         for i,x in enumerate(X):
