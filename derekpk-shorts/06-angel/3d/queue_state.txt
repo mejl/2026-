@@ -1,4 +1,3 @@
-set_sea 9 1
 set_sea 6,7,8 1
 set_sea 10,11 1
 set_sea 12,13,14 1

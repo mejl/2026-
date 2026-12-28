@@ -297,13 +297,14 @@ def icepieces(o,i):
             if ed: f=bmesh.ops.contextual_create(b,geom=ed); [setattr(f_,'smooth',False) for f_ in f['faces']]
         z=[v.co.z for v in b.verts]; m=(min(z)+max(z))/2; bmesh.ops.translate(b,verts=b.verts,vec=(0,0,-m)); me=bpy.data.meshes.new('icepiece'); b.to_mesh(me); b.free(); [me.materials.append(s_.material) for s_ in o.material_slots]; R.append((me,m,max(z)-min(z)))
     return R
-def icicles(t,cam):
+def icicles(t,cam,away=0):
+    """away: second of the cut. What broke before it lies further out on the road, not in front of the lens"""
     for o,T,x,y,ch,cd,i,pc in O['icd']:
         q=t-T; on=-1.75<q<=0; VI=17.; z=(-q*VI-1.*q*q) if q<0 else 0
         for j,(p_,(_,zc,ln)) in enumerate(zip(pc,O['icp'][i%3])):          # the lower pieces hit first, the upper ones come down after them; each one jumps up, tips over and lies still
             s_=random.Random(i*31+j); a=s_.uniform(0,6.283); ax=V((-math.sin(a),math.cos(a),0)); vq=12.5; h0=(zc-ln/2)*1.55; tj=h0/vq; zz=zc*1.55-vq*q; X0=V((x,y,0)); tip=0.; k=0.
             if q>tj: qq=q-tj; up=s_.uniform(1.6,3.2); fl=.16*1.55; hq=ln/2*1.55; T2=2*up/9.81+.22; tip=min(1.,qq/T2); tip=tip*(2-tip)*1.45; zz=max(fl+(hq-fl)*abs(math.cos(tip)),hq+up*qq-4.9*qq*qq); k=(1-math.exp(-qq*2.6))/2.6*s_.uniform(1.6,4.2)
-            show(p_,0<q<3.2); c_=X0+V((math.cos(a)*k+3.6*(1-math.exp(-max(0,q-tj)*2.6))/2.6,math.sin(a)*k*.7,zz)) if -.1<q<3.3 else V((0,0,-30)); near=(c_-V(cam)).length<1.3; place(p_,c_,Matrix.Rotation(tip,3,ax)@rz(i*1.3+k*.4)@rx(.05*math.sin(i*2.1)),1.55 if not near else .0001)
+            show(p_,0<q<3.2); c_=X0+V((math.cos(a)*k+3.6*(1-math.exp(-max(0,q-tj)*2.6))/2.6,math.sin(a)*k*.7,zz)) if -.1<q<3.3 else V((0,0,-30)); c_.y=cam[1]+math.hypot(max(0.,c_.y-cam[1]),2.7) if away and T<away and c_.z>-20 else c_.y; near=(c_-V(cam)).length<1.3; place(p_,c_,Matrix.Rotation(tip,3,ax)@rz(i*1.3+k*.4)@rx(.05*math.sin(i*2.1)),1.55 if not near else .0001)
         show(o,on); place(o,(x,y,z) if -1.9<q<.1 else (0,0,-30),rz(i*1.3)@rx(.05*math.sin(i*2.1+q*3))@ry(.05*math.cos(i*1.7+q*2)),1.55)
         ch.set(q if q<2.5 else -1,(x,y,.4),v=5.5,up=5.5,drift=(5,0,0)); [setattr(p_,'scale',(.0001,)*3) or p_.keyframe_insert('scale',frame=F[0]) for p_ in ch.o if q>=0 and (p_.location-V(cam)).length<1.6]; cd.set(q if q<2 else -1,cam,spray((x,y,0),v=3.2,up=1.5,size=(.25,1.0),life=.9,drift=(4,0,0)))
 GAP=lambda t:keys(t,(80.5,60.),(83.2,24.),(83.6,21.),(85.0,12.),(86.0,10.4),(87.6,13.6),(89.6,10.2),(90.4,7.75),(90.9,8.8),(91.32,7.7),(92.0,8.9),(92.68,7.65),(93.3,8.8),(93.98,7.6),(95.2,11.5),(97.8,15.),(101.5,12.6),(112.6,12.6),(114.9,13.5))
@@ -354,7 +355,7 @@ def pose(t,c,ft):
     pr=e(t,102.2,103.6)*(1-e(t,112.0,112.9)); lk=e(t,99.8,100.8)*(1-e(t,102.3,103.4)); tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0))*(1-pr)+1.05*lk+.35*pr*1.
     f=singer(ft,look=(.5*tu,.08)); 
     if pr>.01: f=singer(ft,look=(0,-.2),eyes=1-pr*.98,smile=.6)
-    man.sit(ft,car,pray=pr,turn=tu,nod=.05-.30*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C); crib(t); lights(t,C)
+    man.sit(ft,car,pray=pr,turn=tu,nod=.05-.30*pr,beat=beat(ft),tap=1-pr,groove=1-.85*pr,f=f); show(car.o['B_glass'],not c.k.get('inside')); rexpose(t,C,c); stuff(t,C); icicles(t,C,c.k.get('away',0)); crib(t); lights(t,C)
     if c.k.get('rep') and ang:
         bpy.context.view_layer.update(); W=rx_.arm.matrix_world; q=[(W@b.matrix).to_translation() for b,n in zip(rx_.pb,rx_.n) if n in ('LeftInnerLip','RightInnerLip')]; S=(q[0]+q[1])*.5+V((.16,0,.30)); hs=touch.skinray(parts(rx_.h),[S+V((1.1,-k_*.16,.04*k_)) for k_ in (1,-1)],(-1,0,0),.04); hs=[(x[0]+V((.035,0,0))) if x else S+V((0,-k_*.16,0)) for x,k_ in zip(hs,(1,-1))]; w_=ft*10          # both palms lie flat on the skin of the snout; the wings are seen from the broad side
         brace(ang,ft,car,(hs[0]+hs[1])*.5,hands=hs,wing=(-1.10+.08*math.sin(w_),-.35+.20*math.sin(w_-.9),.80+.18*math.sin(w_-.3)))
@@ -367,7 +368,7 @@ CUTS=[
  # inside: he sings. In the back window something big comes closer
  Shot(80.75,83.35,lambda t,f:dict(p=car.at((.60,.11,1.215)),to=car.at((-.45,.25,1.17)),lens=33,f=11.,focus=1.0,hand=.25,shake=.8*thud(t)),front=1,inside=1,gap=((80.75,27.),(82.0,17.),(83.35,12.8)),cy=-.42),
  # low behind the car: two enormous feet. The camera runs between the road and the lamps (7 m out it drove through the Christmas trees: black pictures)
- Shot(83.35,85.95,lambda t,f:dict(p=at(t,keys(t,(83.35,(-11.5,-3.3,.42)),(85.95,(-9.2,-3.5,.80)))),to=at(t,keys(t,(83.35,(-6.5,.2,1.0)),(84.1,(-7.6,.3,1.4)),(85.1,(-7.6,.4,2.9)),(85.95,(-6.4,.4,2.8)))),lens=keys(t,(83.35,24.),(84.2,19.),(85.95,19.)),f=8,focus=6.,hand=.5,shake=1.4*thud(t)),clip=.4),
+ Shot(83.35,85.95,lambda t,f:dict(p=at(t,keys(t,(83.35,(-11.5,-3.3,.42)),(85.95,(-9.2,-3.5,.80)))),to=at(t,keys(t,(83.35,(-6.5,.2,1.0)),(84.1,(-7.6,.3,1.4)),(85.1,(-7.6,.4,2.9)),(85.95,(-6.4,.4,2.8)))),lens=keys(t,(83.35,24.),(84.2,19.),(85.95,19.)),f=8,focus=6.,hand=.5,shake=1.4*thud(t)),clip=.4,away=83.35),
  # from the front: it stands over him and roars, the lights swing
  Shot(85.95,89.75,lambda t,f:dict(p=at(t,keys(t,(85.95,(7.6,2.6,.50)),(89.75,(5.0,2.0,.60)))),to=at(t,keys(t,(85.95,(-2,.5,2.2)),(89.75,(-3,.5,2.5)))),lens=26,f=6.3,focus=8.,hand=.5,shake=.9*thud(t)),clip=.8),
  # from the pavement: the jaws snap one centimetre behind the car
