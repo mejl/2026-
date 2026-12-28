@@ -336,7 +336,7 @@ def phew(a,t,car,at=-.30,f=None):
 def hello(a,t,car,k=1.,f=None,look=-1.,head=0.):
     """kneels as in kneel(), but one hand goes up and waves politely (k) at what floats past on his right"""
     r=Rec(); kneel(r,t,car,look=look,head=head); v=r.v; w=math.sin(t*2*pi*2.6); W=(V((.16,-.44-.09*w,1.42-.02*abs(w))),V((.05,-.12-.55*w,.9)),V((.55,-.85,.05)),V((-.35,-.85,-.55))); X=(V((.30,.12,.80)),V((.80,-.35,.35)),V((-.2,-.4,-.9)),V((-.2,1,-.5))); m=lambda A,B:tuple(V(x).lerp(V(y),k) for x,y in zip(A,B)); rot=dict(v['rot']); rot['Spine1']=rot['Spine1']@rz(-.30*k)@rx(.06*k*w); rot['Spine']=rz(-.18*k)
-    a.act(t,v['p'],v['R'].to_matrix(),rot,m(v['L'],X),m(v['Rr'],W),v['lL'],v['lR'],(lp(.05,.3,k),lp(.05,.0,k)),f or v['f'],(v['wing'][0],v['wing'][1]-.12*k*math.sin(t*5.2),v['wing'][2]),v['halo'],v['pel']+V((0,0,.05*k)),v['flick'],flat=v['flat']*(1-k))
+    a.act(t,v['p'],v['R'].to_matrix(),rot,m(v['L'],X),m(v['Rr'],W),v['lL'],v['lR'],(lp(.05,.3,k),lp(.05,.0,k)),f or v['f'],(v['wing'][0]-.30*k,v['wing'][1]+k*(.50-.08*math.sin(t*5.2)),v['wing'][2]*(1-.6*k)),v['halo'],v['pel']+V((0,0,.05*k)),v['flick'],flat=v['flat']*(1-k))
 def flop(a,t,car,f=None,k=1.,wave=0.):
     """flat on his back on the roof, completely finished, the arms on top of the feathers. wave: a weak thumbs-up (the forearm rises beside the chest, the thumb points at the sky)"""
     b=.5+.5*math.sin(t*2*pi*.55); p=car.at((.62,.02,ROOF+.13)); R=car.MR@ry(-pi/2+.03); arm=lambda q:(V((.075+.02*b,q*(.60+.02*math.sin(t*1.7+q)),1.12)),V((-.12,q*.8,-.45)),V((.9,0,.1)),V((-.15,q*.6,-.1))); Rr=arm(-1)
