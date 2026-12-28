@@ -24,7 +24,16 @@ def beltguide(car,q):
         for i in range(nu): b=-pi/2+pi*j/nv_; a=2*pi*i/nu; p=C_+V((1,0,0))*(.063*pw(math.cos(b),.55)*pw(math.cos(a),.50))+up*(.040*pw(math.cos(b),.55)*pw(math.sin(a),.50))+nn*(.0135*pw(math.sin(b),.55)); v.append((p.x,p.y*q,p.z))
     for j in range(nv_):
         for i in range(nu): f.append((j*nu+i,j*nu+(i+1)%nu,(j+1)*nu+(i+1)%nu,(j+1)*nu+i))
-    o=mesh('beltguide',v,f,m or mat('beltguide',(.42,.38,.33),.5),smooth=True); o.parent=car.body; o.matrix_parent_inverse=Matrix(); return y0
+    o=mesh('beltguide',v,f,m or mat('beltguide',(.42,.38,.33),.5),smooth=True); o.parent=car.body; o.matrix_parent_inverse=Matrix();
+    if q>0:                                                             # the slot: a dark ring in the guide that turns with the belt (follow()), as in a real car. Before, the belt just ended in the air
+        v=[];f=[]; nu=48; m_=10; rk=mat('beltslot',(.016,.016,.018),.38)
+        for i in range(nu):
+            a=2*pi*i/nu; ca,sa=math.cos(a),math.sin(a); px=math.copysign(abs(ca)**.62,ca); py=math.copysign(abs(sa)**.62,sa); g_=V((math.copysign(abs(ca)**1.4,ca)/.0245,math.copysign(abs(sa)**1.4,sa)/.0068,0)).normalized()
+            for j in range(m_): b=2*pi*j/m_; v.append(tuple(V((.0245*px,.0068*py,0))+g_*(.0036*math.cos(b))+V((0,0,.0030*math.sin(b)))))
+        for i in range(nu):
+            for j in range(m_): f.append((i*m_+j,((i+1)%nu)*m_+j,((i+1)%nu)*m_+(j+1)%m_,i*m_+(j+1)%m_))
+        k_=len(v); v+=[(.0245*math.copysign(abs(math.cos(a))**.62,math.cos(a)),.0068*math.copysign(abs(math.sin(a))**.62,math.sin(a)),.0006) for a in (2*pi*i/nu for i in range(nu))]; car.slot=mesh('beltslot',v,f,rk,smooth=True); d_=mesh('beltslot',v[k_:],[tuple(range(nu))],mat('beltgap',(.002,.002,.002),.9)); d_.parent=car.slot; car.gn=nn; car.gp=C_+nn*.0135
+    return y0
 def sparebelt(car,m):
     """the belt of the empty seat beside him: it hangs down flat on the door post (its slot was an empty black hole)"""
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); sc=bpy.context.scene; I=car.M.inverted(); P=[]
@@ -169,7 +178,9 @@ class Driver(Man):
         K=7; r=s.bandrow; RB=s.root.matrix_basis
         def X(i):                                                         # where this point of the band is now, moved by his bones
             p=V(s.bandX[i]); return RB@sum(((s.H[n]+s.D[n]@(p-s.h0[n]))*w_ for n,w_ in s.bandW[i]),V())
-        A=car.at((-.243,getattr(car,'gy',.612)-.002,1.176)); C=[X(K//2+K*(r+i)) for i in (0,1,2)]; T_=(C[2]-C[0]).normalized(); y=(X(K*(r+1)+K-1)-X(K*(r+1))).normalized(); nn=T_.cross(y).normalized(); E=C[1]+nn*.0012; d=E-A; x=d.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); R=Matrix((x,y,z)).transposed(); place(s.strap,A,R,(d.length,1,1)); c_=max(.3,T_.dot(x)); S_=(car.MR@V((1.,0,-.18))).normalized(); S_=S_ if S_.dot(y)>-.05 else -S_
+        A=car.at(car.gp+car.gn*.0012) if getattr(car,'slot',None) else car.at((-.243,getattr(car,'gy',.612)-.002,1.176)); C=[X(K//2+K*(r+i)) for i in (0,1,2)]; T_=(C[2]-C[0]).normalized(); y=(X(K*(r+1)+K-1)-X(K*(r+1))).normalized(); nn=T_.cross(y).normalized(); E=C[1]+nn*.0012; d=E-A; x=d.normalized(); y=(y-x*y.dot(x)).normalized(); z=x.cross(y); R=Matrix((x,y,z)).transposed(); place(s.strap,A,R,(d.length,1,1)); c_=max(.3,T_.dot(x)); S_=None
+        if getattr(car,'slot',None): N_=(car.MR@car.gn).normalized(); S_=N_.cross(x); S_=S_.normalized() if S_.length>.05 else None; place(car.slot,A+x*.0012,Matrix((S_,N_.cross(S_),N_)).transposed()) if S_ else None          # the belt lies flat in its slot and the slot turns with it
+        S_=S_ or (car.MR@V((1.,0,-.18))).normalized(); S_=S_ if S_.dot(y)>-.05 else -S_
         for k_,v_ in (('tx',S_.dot(x)/d.length),('ty',S_.dot(y)-1.),('tz',S_.dot(z))): s.sk[k_].value=max(-10,min(10,v_)); s.sk[k_].keyframe_insert('value',frame=F[0])
         for k_,v_ in (('side',T_.dot(y)),('lift',T_.dot(z))): s.sk[k_].value=max(-2,min(2,v_/c_*d.length*2)); s.sk[k_].keyframe_insert('value',frame=F[0])
     def sit(s,t,car,pray=0.,turn=0.,look=(0,0),nod=0.,groove=1.,beat=0.,f=None,tap=0.,wheel=0.,one=0.,wave=0.):

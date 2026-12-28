@@ -173,6 +173,35 @@ def seat(k):
     c=CARNOW[0]
     if not c: return
     d=k.get('seat',0. if k.get('inside') else -.05); c.HIP=V(Car.HIP)+V((0,0,d)); place(c.chair,V((-.04,.362,.22+d)))
+def bodytree(car):
+    """the outside of the car as one shape (car space), to put plates and mirrors exactly on it"""
+    from mathutils.bvhtree import BVHTree
+    Q=[]; F_=[]
+    for k,o in car.o.items():
+        if k.startswith('B_') and k!='B_seat': L=o.matrix_local; b=len(Q); Q+=[L@v.co for v in o.data.vertices]; F_+=[[b+i for i in p.vertices] for p in o.data.polygons]
+    return BVHTree.FromPolygons(Q,F_)
+def sidemirrors(car,B):
+    """the two outside mirrors on the front doors (the model had none): a rounded housing in the colour of the car, a black foot and a real mirror glass"""
+    pm=car.o['B_paint'].data.materials[0]; bk=mat('mirrorfoot',(.012,.012,.013),.42); gl=mat('mirrorglass',(.86,.89,.91),.015,1.)
+    A_,Bz,n=.112,.074,64; X0,Y0,Z0=.655,.985,1.052
+    for q in (1,-1):
+        def ring(x,k):
+            r=[]
+            for i in range(n):
+                a=2*pi*i/n; c,s_=math.cos(a),math.sin(a); y=math.copysign(abs(c)**(2/2.9),c); z=math.copysign(abs(s_)**(2/2.9),s_); h=Bz*(1-.17*y)*(1. if z>0 else .90); r.append((X0+x+.020*y*-1*(1 if x>-.02 else 1),q*(Y0+A_*y*k),Z0+h*z*k+.008*y))
+            return r
+        prof=[(.078*math.cos(b),max(.02,math.sin(b)**.62)) for b in [pi/2*j/14 for j in range(1,15)]]; prof=[(x,k) for x,k in prof]+[(-.018,1.),(-.036,.990),(-.043,.972),(-.045,.950)]; v=[]; f=[]
+        for x,k in prof: v+=ring(x,k)
+        N_=len(prof); f=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(N_-1) for i in range(n)]; v.append((X0+.0785,q*Y0,Z0)); f+=[(N_*n,(i+1)%n,i) for i in range(n)]
+        if q<0: f=[t[::-1] for t in f]
+        o=mesh('sidemirror',v,f,pm,smooth=True); o.parent=car.body
+        v=ring(-.045,.950)+ring(-.036,.925)+ring(-.036,.90); f=[(j*n+i,j*n+(i+1)%n,(j+1)*n+(i+1)%n,(j+1)*n+i) for j in range(2) for i in range(n)]; o=mesh('sidemirror',v,f,bk,smooth=True); o.parent=car.body          # black frame
+        o=mesh('sidemirror',ring(-.037,.902),[tuple(range(n))],gl); o.parent=car.body
+        h=B.ray_cast(V((X0,q*1.4,.925)),V((0,-q,0))); y0=abs(h[0].y) if h[0] else .815; v=[]; m=28; J=12
+        for j in range(J+1):
+            u=j/J; c=V((X0+.020*u,lp(y0-.012,Y0-.030,sm(u)*.55+.45*u),lp(.930,Z0-Bz*.86,u**1.5))); w=lp(.052,.033,u)+.006*(1-u)**3; h_=lp(.024,.017,u)+.008*(1-u)**3
+            for i in range(m): a=2*pi*i/m; ca,sa=math.cos(a),math.sin(a); v.append((c.x+w*math.copysign(abs(ca)**.75,ca),q*c.y,c.z+h_*math.copysign(abs(sa)**.75,sa)) if u<.5 else (c.x+w*math.copysign(abs(ca)**.75,ca),q*(c.y-h_*(u-.5)*1.4*math.copysign(abs(sa)**.75,sa)),c.z+h_*math.copysign(abs(sa)**.75,sa)))
+        o=mesh('sidemirror',v,[(j*m+i,j*m+(i+1)%m,(j+1)*m+(i+1)%m,(j+1)*m+i) for j in range(J) for i in range(m)],bk,smooth=True); o.parent=car.body
 class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
@@ -185,8 +214,11 @@ class Car:
         with bpy.data.libraries.load(A+'lib/seat.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n=='seat']
         for i,y in enumerate((.362,-.362)): q=b.objects[0] if i==0 else b.objects[0].copy(); s.chair=q if i==0 else s.chair; link(q); q.parent=s.body; q.location=(-.04 if i==0 else -.10,y,.22)
         m=mat('plate',(1,1,1),.35); N,L=nodes(m); im=N.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(plate_img()); L.new(im.outputs[0],bsdf(m).inputs['Base Color'])
-        for x,z,d in ((2.232,.47,1),(-2.165,.79,-1)):
-            o=mesh('plate',[(x,-.26*d,z-.055),(x,.26*d,z-.055),(x-(.0 if d>0 else .0),.26*d,z+.055),(x,-.26*d,z+.055)],[(0,1,2,3)],m); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1)))]; o.parent=s.body
+        B=bodytree(s)
+        for z,d in ((.47,1),(.790,-1)):                                      # flat on the bumper and on the tailgate (it had floated 7 cm behind the car)
+            top,bot=[max((h[0].x*d for h in (B.ray_cast(V((3.*d,y,z+q)),V((-d,0,0))) for y in (-.25,-.125,0,.125,.25)) if h[0]),default=2.2) for q in (.05,-.05)]; a=(top-bot)/.10; x=lambda q:d*(max((top+bot)/2+a*q,top,bot) if d>0 else (top+bot)/2+a*q)+d*.007
+            P=[(x(-.055),-.26*d,z-.055),(x(-.055),.26*d,z-.055),(x(.055),.26*d,z+.055),(x(.055),-.26*d,z+.055)]; P+=[(p[0]-d*.010,p[1],p[2]) for p in P]; o=mesh('plate',P,[(0,1,2,3),(0,4,5,1),(1,5,6,2),(2,6,7,3),(3,7,4,0)],m); u=o.data.uv_layers.new(); [setattr(u.data[i],'uv',c) for i,c in enumerate(((0,0),(1,0),(1,1),(0,1))+((.5,.1),)*16)]; o.parent=s.body
+        sidemirrors(s,B)
         tidy(s); cutmirror(s); s.cross=empty('cross'); s.cross.parent=s.body; gm=mat('gold',(.95,.60,.18),.22,1)
         for d,l in (((.0065,.0085,.074),(0,0,-.115)),((.0065,.044,.0085),(0,0,-.099))):
             bpy.ops.mesh.primitive_cube_add(size=1); o=bpy.context.object; o.scale=d; o.location=l; o.parent=s.cross; o.data.materials.append(gm)
