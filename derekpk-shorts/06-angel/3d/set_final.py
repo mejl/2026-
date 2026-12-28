@@ -13,7 +13,7 @@ BT=lambda t:CG+.55+(t-CG)*.13                                # bullet time: how 
 BOOM=n_(446)
 def build():
     global car,man,a,O,gl,sh,au
-    x1=X(CZ)+420; CX=X(CZ)+78; env(-150,x1,seed=77,dens=.62,skip=lambda x,y:CX-74<x<CX+34 and 5<y<52); car=Car(); beams(car); [setattr(l,'energy',l.energy*.07) for l in car.L]; man=Driver(); a=Angel(.85); gl=Glow(); sh=shine(a); au=Aurora(X(195)); O={}
+    x1=X(CZ)+420; CX=X(CZ)+78; env(-150,x1,seed=77,dens=.62,skip=lambda x,y:(CX-74<x<CX+34 and 5<y<52) or (X(CH)-30<x<X(CI)+4 and -19<y<15)); car=Car(); beams(car); [setattr(l,'energy',l.energy*.07) for l in car.L]; man=Driver(); a=Angel(.85); gl=Glow(); sh=shine(a); au=Aurora(X(195)); O={}
     P=puffmat((.70,.78,.92),.42); fi=firemat(); sk=smokemat(.10,.35); go=puffmat((1.,.62,.16),6.); O['P']=P; lava=lavamat(); wd=mat('logb',(.16,.075,.03),.8); en=mat('loge',(.62,.42,.24),.7)
     O['rex']=Rex(4.2); O['ging']=[Cookie(5.6,0),Cookie(4.7,1)]; O['ball']=snowball(); O['train']=load('d89f7d5a',scale=1.12,turn=-pi/2+pi/2); O['shark']=Shark(.5); O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['ufo']=ufo()
     O['ele']=load('a8e7e10f',scale=.029); play(O['ele'],speed=2.2); O['cat']=load('aec25699',scale=1.05,ground=True); play(O['cat'],speed=2.6,offset=CATOFF)
@@ -46,7 +46,7 @@ def build():
     for i,(n,b) in enumerate(ring_(0).items()):                       # up in the sky every single thing turns into fireworks, exactly where it is
         w=FAN[n][3]; p=flight(n,V(b),w); B_.append((BOOM+w,(X(BOOM+w)+p.x,LANE+p.y,p.z),cols[i],(12,10,11,11,13,11,12,11,10,11,12)[i],('ball','ball','willow','ball','ball','ring','ball','willow','ball','ball','willow')[i]))
     for i,(sx,sy,dp,w) in enumerate(MORE): p=sky(sx,sy,dp); B_.append((BOOM+w,(X(BOOM+w)+p.x,LANE+p.y,p.z),(RED,GOLD,GREEN,WHITE,BLUE,GOLD)[i],(11,13,11,10,12,12)[i],('ball','willow','ring','ball','ball','willow')[i]))
-    O['fw']=Fireworks(B_); O['fw'].UP=.01; O['fw'].VEL=(17.,0.,0.); film.HOOKS.append(lambda t,c,C,cam:O['fw'].hook(t,c.k['w']=='H',cam))
+    O['fw']=Fireworks(B_); O['fw'].UP=.01; O['fw'].VEL=(17.,0.,0.); O['fw'].GLOW=.26; O['fw'].LAMP=.16; film.HOOKS.append(lambda t,c,C,cam:O['fw'].hook(t,c.k['w']=='H',cam))
 CATOFF=0
 BL=[(CB-2.6,(X(CB-2.6)-16,3.5,0)),(CB-1.7,(X(CB-1.7)-13,-6.5,.3)),(CB-.8,(X(CB-.8)-15,1.5,0)),(CC+.35,(X(CC+.35)-13,-14.,.3)),(CC+1.0,(X(CC+1.0)-12,-1.,0)),(CF+.4,(X(CF+.4)+6,8,.4)),(CF+1.1,(X(CF+1.1)-1,7.5,.4))]
 HID=V((0,0,-90))
@@ -197,10 +197,10 @@ def pose(t,c,ft):
         put(O['ufo'],P0+V((-3,3,12+gi*3))+(V((-.4,.5,1))*bq*38),rz(ft*1.2)@rx(.2+bq*3)); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
         rd=4.35*k*(1+.02*math.sin(ft*9)) if G else 4.4+bq*62; al=k*(1.+.18*math.sin(ft*6)+sum(1.5*math.exp(-d_/.13) for d_,s_ in blow)) if G else 2.6*math.exp(-bq*5.5); put(O['dome'],P0+V((-.1,0,1.1)),rz(ft*.15),max(rd,.01)); O['shv'].inputs[1].default_value=al; O['shv'].inputs[1].keyframe_insert('default_value',frame=F[0]); show(O['dome'],al>.02)
         if s=='H':
-            fl_=sum(math.exp(-((bq-w_)/.22)**2) for w_ in [v[3] for v in FAN.values()]+[v[3] for v in MORE]); light('fx3',P0+V((-4,2,17)),P0,2600*min(fl_,2.))
+            fl_=sum(math.exp(-((bq-w_)/.22)**2) for w_ in [v[3] for v in FAN.values()]+[v[3] for v in MORE]); light('fx3',P0+V((-4,2,17)),P0,1000*min(fl_,2.))
             for i in range(5): O['pow'][i].set(bq,C,lambda j,qq,r,i=i:(P0+V((math.cos((j+i*.2)/22*6.283),math.sin((j+i*.2)/22*6.283),0))*(4+34*(1-math.exp(-qq*1.7))+3*r[1])+V((0,0,.4+3.2*r[2]*(1-math.exp(-qq*2)))),1.+3.4*(1-math.exp(-qq*2)),.8*cl(1.2-qq/1.7)))
             for i in range(4): O['sp'][i].set(bq,C,lambda j,qq,r,i=i:(P0+V((0,0,2.5))+V((math.cos(r[0]*6.28+i),math.sin(r[0]*6.28+i),r[1]*1.5-.1))*(26*(1-math.exp(-qq*1.4))*(.3+r[2])),(.035+.09*math.exp(-qq*2))*(.4+r[3]),cl(1.1-qq/2.2)))
-        gk=lp(140,620,k) if G else 500+16000*math.exp(-bq*3.2); sk_=.05+.8*k; (light('fx1',P0+V((9,-10,11)),P0+V((0,0,3)),3200),light('fx2',P0+V((-10,9,9)),P0+V((0,0,3)),2600)) if G else (light('fx1',P0+V((10,-3.2,3)),P0+V((-8,1,17)),lp(3200,11000,e(bq,0,.25))),light('fx2',P0+V((9,3.6,3)),P0+V((-9,0,17)),lp(2600,8000,e(bq,0,.25))))
+        gk=lp(140,330,k) if G else 150+1500*math.exp(-bq*4.); sk_=(.05+.26*k) if G else .10+.20*math.exp(-bq*2.2); (light('fx1',P0+V((9,-10,11)),P0+V((0,0,3)),3200),light('fx2',P0+V((-10,9,9)),P0+V((0,0,3)),2600)) if G else (light('fx1',P0+V((10,-3.2,3)),P0+V((-8,1,17)),lp(3200,3400,e(bq,0,.25))),light('fx2',P0+V((9,3.6,3)),P0+V((-9,0,17)),lp(2600,2400,e(bq,0,.25))))
     elif s=='I':
         q=t-CI; fa=e(t,CI+.75,CI+1.35); 
         blend(a,t,lambda q:guard(q,t,car,k=1-e(t,CI+.1,CI+.7),f=face(t,smile=0,worry=.8,talk=.6,seed=3,eyes=.35)),lambda q:flop(q,t,car,wave=e(t,CI+1.75,CI+2.15)*(1-e(t,CI+3.0,CI+3.3))),fa,arc=.10)
@@ -223,7 +223,7 @@ CUTS=[
  Shot(CE,CF,lambda t,f:dict(p=at(t,keys(t,(CE,(3.9,1.9,1.75)),(CE+1.6,(4.6,2.2,1.6)),(CF,(8.4,3.0,.95)))),to=at(t,keys(t,(CE,(-.4,0,2.75)),(CE+1.6,(-.5,0,3.0)),(CF,(-3.,0,6.6)))),lens=keys(t,(CE,26.),(CF,19.)),f=8,focus=keys(t,(CE,4.6),(CE+1.6,5.4),(CF,8.6)),hand=.5,shake=.9),w='E'),
  Shot(CF,CG,lambda t,f:dict(p=car.at((.50,-.12,1.20)),to=car.at((.02,.72,1.12)),lens=26,f=14,focus=1.0,hand=.25,shake=.2),w='F',inside=1,front=1,closed=1,cy=-.6,look=dict(exposure=.85)),
  Shot(CG,CH,lambda t,f:dict(p=orb(t,f),to=at(t,(0,0,keys(f,(CG,2.1),(CH,2.3)))),lens=20,f=11,focus=7.5,hand=.15),BT,w='G'),
- Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(5.0,-2.9,1.7)),(CH+1.1,(6.6,-2.6,1.35)),(CI,(8.8,-2.1,1.2)))),to=at(t,keys(t,(CH,(0,0,2.6)),(CH+1.1,(-2.4,0,5.6)),(CI,(-3.,0,6.8)))),lens=18,f=11,focus=keys(t,(CH,6.),(CI,9.5)),hand=.4,shake=2.*hit(t,CH)),w='H'),
+ Shot(CH,CI,lambda t,f:dict(p=at(t,keys(t,(CH,(3.7,-2.5,1.95)),(CH+.45,(4.6,-2.6,1.70)),(CH+1.2,(6.8,-2.55,1.35)),(CI,(8.4,-2.2,1.2)))),to=at(t,keys(t,(CH,(0,0,2.85)),(CH+.45,(-1.2,0,3.7)),(CH+1.2,(-2.5,0,5.6)),(CI,(-3.,0,6.4)))),lens=18,f=11,focus=keys(t,(CH,4.6),(CH+1.2,7.4),(CI,9.0)),hand=.4,shake=2.*hit(t,CH)),w='H'),
  Shot(CI,CZ,lambda t,f:dict(p=at(t,keys(t,(CI,(1.6,-3.1,2.6)),(CI+1.7,(-1.3,-2.35,2.35)),(CI+2.7,(-1.9,-2.2,2.45)),(CZ,(-9.5,-3.4,5.0)))),to=at(t,keys(t,(CI,(-.4,0,2.2)),(CI+1.7,(-.55,0,1.72)),(CI+2.7,(-.2,.1,1.8)),(CZ,(14.,1.9,3.4)))),lens=keys(t,(CI,30.),(CI+1.7,33.),(CZ,30.)),f=7,focus=keys(t,(CI,4.),(CI+1.7,2.6),(CI+2.7,2.8),(CZ,14.)),hand=.35),w='I',look=dict(exposure=.75)),
 ]
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.48,look='AgX - Medium High Contrast'))

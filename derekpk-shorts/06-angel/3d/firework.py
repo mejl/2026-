@@ -5,7 +5,7 @@ GOLD=((1.,.80,.42),(1.,.42,.07)); RED=((1.,.55,.40),(1.,.05,.04)); GREEN=((.80,1
 class Fireworks:
     """bursts: [(time, place, (first colour, later colour), size in metres, kind)] kind 'ball', 'willow' (long gold rain) or 'ring'. Call hook(t,on,camera) before every picture (film.HOOKS)
     every star = a thin streak (where it was during the last moment) with a bright head, plus one soft glow around the whole burst"""
-    N=190; K=8; UP=.75; VEL=(0.,0.,0.)          # VEL: the speed the thing had when it burst; its stars keep it for a while
+    N=190; K=8; UP=.75; GLOW=1.; LAMP=1.; VEL=(0.,0.,0.)          # VEL: the speed the thing had when it burst; its stars keep it for a while
     def __init__(s,bursts,power=1.,eye=None):
         s.B=bursts; s.pw=power; K,N_=s.K,s.N; nv=2*K+6; s.nv=nv; f=[]
         for i in range(N_):
@@ -39,6 +39,6 @@ class Fireworks:
                 e_=(math.exp(-q*2.6)+.30*max(0,1-q/life))*sm(q/.17); m_=sm(q/.35); E[i%4]=(e_,P,tuple(a*(1-m_)+b*m_ for a,b in zip(c0,c1))) if e_>E[i%4][0] else E[i%4]          # the light on the snow swells and fades softly, every burst has a lamp of its own: no jumps
             T=np.gradient(X,axis=1); S_=np.cross(T,X-C0); S_/=np.maximum(np.linalg.norm(S_,axis=2),1e-9)[...,None]; V_=np.zeros((n,s.nv,3)); V_[:,0:2*K:2]=X+S_*W[...,None]; V_[:,1:2*K:2]=X-S_*W[...,None]; V_[:,2*K:]=X[:,:1]+s.O6[None]*hs[:,None,None]; c4=np.ones((n,s.nv,4),np.float32); c4[:,0:2*K:2,:3]=C*s.pw; c4[:,1:2*K:2,:3]=C*s.pw; c4[:,2*K:,:3]=C[:,:1]*s.pw*1.3
             me=o.data; me.vertices.foreach_set('co',V_.astype(np.float32).ravel()); me.attributes['glow'].data.foreach_set('color',c4.ravel()); me.update()
-            if q>=0: b_=math.exp(-q*4.5)*1.0+.16*max(0,1-q/life); h.location=V(P)-V((0,0,g*q*q*.12)); h.rotation_quaternion=(V(P)-V(C0)).to_track_quat('-Z','Y'); h.scale=[R_*(1.5+1.1*min(1,q*2))]*3; em.inputs[0].default_value=(*[a*.6+b*.4 for a,b in zip(c1,c0)],1); mu.inputs[1].default_value=.55*b_*s.pw
+            if q>=0: b_=math.exp(-q*4.5)*1.0+.16*max(0,1-q/life); h.location=V(P)-V((0,0,g*q*q*.12)); h.rotation_quaternion=(V(P)-V(C0)).to_track_quat('-Z','Y'); h.scale=[R_*(1.5+1.1*min(1,q*2))]*3; em.inputs[0].default_value=(*[a*.6+b*.4 for a,b in zip(c1,c0)],1); mu.inputs[1].default_value=.55*b_*s.pw*s.GLOW
             else: h.hide_render=True
-        for l,(e_,P,c) in zip(s.L,E): l.hide_render=e_<=.01; l.data.energy=34000*e_; l.data.color=c or (1,1,1); l.location=P if P is not None else (0,0,-500)
+        for l,(e_,P,c) in zip(s.L,E): l.hide_render=e_<=.01; l.data.energy=34000*e_*s.LAMP; l.data.color=c or (1,1,1); l.location=P if P is not None else (0,0,-500)
