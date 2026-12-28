@@ -279,8 +279,8 @@ CUTS=[
  Shot(134.20,136.95,lambda t,f:dict(p=at(t,keys(t,(134.2,(-20.5,3.6,13.4)),(136.95,(-17.5,3.0,13.0)))),to=at(t,(1.5,1.0,.6)),lens=21,f=11,focus=17,hand=.5,shake=1.6*hit(t,*[T for T,s in TEN]))),
  # the submarine
  Shot(136.95,139.10,lambda t,f:dict(p=at(t,keys(t,(136.95,(1.5,-9.8,2.5)),(139.1,(5.0,-9.4,2.3)))),to=at(t,keys(t,(136.95,(-3.5,.5,1.3)),(137.7,(-4.5,.5,3.6)),(139.1,(-5.5,.5,3.2)))),lens=20,f=8,focus=10,hand=.5,shake=1.6*hit(t,SUBT)),nocab=-1),
- # a rubber duck
- Shot(139.10,141.05,lambda t,f:dict(p=at(t,keys(t,(139.1,(6.8,-9.4,2.9)),(141.05,(4.2,-7.9,2.3)))),to=at(t,(-7,2.6,3.2)),lens=20,f=11,focus=10,hand=.5,shake=1.4*hit(t,DUK))),
+ # a rubber duck (no cut here: the camera goes on from where it was, a cut to almost the same view looked like a hiccup)
+ Shot(139.10,141.05,lambda t,f:dict(p=at(t,keys(t,(139.1,(5.0,-9.4,2.3)),(141.05,(4.2,-7.9,2.3)))),to=at(t,keys(t,(139.1,(-5.5,.5,3.2)),(140.1,(-7,2.6,3.2)))),lens=20,f=8,focus=10,hand=.5,shake=1.4*hit(t,DUK)),nocab=-1),
  # the tower leans
  Shot(141.05,142.90,lambda t,f:dict(p=at(t,keys(t,(141.05,(18,-14,8)),(142.9,(11,-9.,3.6)))),to=at(t,(-13,2,14)),lens=19,f=11,focus=45,hand=.5)),
  # and comes down behind him
