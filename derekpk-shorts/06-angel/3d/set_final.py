@@ -188,7 +188,7 @@ def pose(t,c,ft):
         q=t-CI; fa=e(t,CI+.75,CI+1.35); 
         blend(a,t,lambda q:guard(q,t,car,k=1-e(t,CI+.1,CI+.7),f=face(t,smile=0,worry=.8,talk=.6,seed=3,eyes=.35)),lambda q:flop(q,t,car,wave=e(t,CI+1.75,CI+2.15)*(1-e(t,CI+3.0,CI+3.3))),fa,arc=.10)
         gk=60+500*math.exp(-q*1.6); sk_=.03+.5*math.exp(-q*1.5); O['feat'].set(-1,(0,0,-90)); 
-        for i in range(2): O['pow'][i].set(1,C,lambda j,qq,r,i=i:(car.at((-.6+r[4]*.7,(.5 if i else -.5)+r[1]*.3,1.75))+V((-((t*.45+r[0])%1)*5.5,.3*math.sin(t+j),((t*.45+r[0])%1)*1.9)),.10+.50*((t*.45+r[0])%1),.30*(1-((t*.45+r[0])%1))*e(t,CI+.9,CI+1.6)))
+        for i in range(2): O['pow'][i].set(1,C,lambda j,qq,r,i=i:(car.at((-.6+r[4]*.7,(.5 if i else -.5)+r[1]*.3,1.75))+V((-((t*.45+r[0])%1)*5.5,.3*math.sin(t+j),((t*.45+r[0])%1)*1.9)),.20+.85*((t*.45+r[0])%1),.17*cl(((t*.45+r[0])%1)*7)*(1-((t*.45+r[0])%1))**1.3*e(t,CI+.9,CI+1.6)))
         light('fx1',car.at((-2.6,-3.4,3.6)),car.at((-.6,0,1.7)),190)
     for i in range(7):
         if i not in used: rockat(i,None,None,t,C)
