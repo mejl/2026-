@@ -39,7 +39,7 @@ def build():
     m=bpy.data.materials.new('shield'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); tr=N.new('ShaderNodeBsdfTransparent'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(1,.70,.30,1); ad=N.new('ShaderNodeAddShader'); L.new(tr.outputs[0],ad.inputs[0]); L.new(em.outputs[0],ad.inputs[1]); L.new(ad.outputs[0],ou.inputs[0]); lw=N.new('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; pw=N.new('ShaderNodeMath'); pw.operation='POWER'; L.new(lw.outputs['Facing'],pw.inputs[0]); pw.inputs[1].default_value=3.; vo=N.new('ShaderNodeTexVoronoi'); vo.feature='DISTANCE_TO_EDGE'; vo.inputs['Scale'].default_value=5.; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],vo.inputs['Vector']); mr=N.new('ShaderNodeMapRange'); L.new(vo.outputs[0],mr.inputs[0]); mr.inputs[1].default_value=0; mr.inputs[2].default_value=.028; mr.inputs[3].default_value=.95; mr.inputs[4].default_value=.035; s1=N.new('ShaderNodeMath'); s1.operation='ADD'; L.new(pw.outputs[0],s1.inputs[0]); L.new(mr.outputs[0],s1.inputs[1]); O['shv']=N.new('ShaderNodeMath'); O['shv'].operation='MULTIPLY'; L.new(s1.outputs[0],O['shv'].inputs[0]); O['shv'].inputs[1].default_value=1.; L.new(O['shv'].outputs[0],em.inputs[1])
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1,segments=96,ring_count=48); o=bpy.context.object; o.data.shade_smooth(); o.data.materials.append(m); o.visible_shadow=False; O['dome']=o
     m=bpy.data.materials.new('ring'); m.use_nodes=True; N,L=nodes(m); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); em=N.new('ShaderNodeEmission'); em.inputs[0].default_value=(1,.66,.25,1); em.inputs[1].default_value=5.; L.new(em.outputs[0],ou.inputs[0]); bpy.ops.mesh.primitive_torus_add(major_radius=1,minor_radius=.012,major_segments=160,minor_segments=8); o=bpy.context.object; o.data.materials.append(m); o.visible_shadow=False; O['ring']=o; O['ringm']=em
-    for n,c in (('fx1',(.62,.78,1.)),('fx2',(1,.80,.55)),('fx3',(.70,.82,1.))): l=bpy.data.lights.new(n,'AREA'); l.size=5.; l.color=c; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
+    for n,c in (('fx1',(.62,.78,1.)),('fx2',(1,.80,.55)),('fx3',(.70,.82,1.)),('key',(1,.88,.70))): l=bpy.data.lights.new(n,'AREA'); l.size=5.; l.color=c; q=link(bpy.data.objects.new(n,l)); q.visible_camera=q.visible_glossy=False; O[n]=q
     # a little church far away, with light in the windows: this is where he goes
     h=church(36.,power=3.2); place(h,(CX,27,height(CX,27)-1.3),rz(-pi/2-.35),h['k']); O['church']=h; mound(h,next(o for o in bpy.data.objects if o.name.startswith('snowground')),far=12.,top=True)
     from firework import Fireworks,GOLD,RED,GREEN,BLUE,PINK,WHITE; import film; cols=(GOLD,RED,GREEN,BLUE,GOLD,PINK,WHITE,GREEN,RED,BLUE,GOLD); B_=[]
@@ -126,20 +126,20 @@ def pose(t,c,ft):
     for c_ in O['ch']+[O['feat']]: c_.set(-1,(0,0,-90))
     for b in O['bla']: b.set(t if not G and s!='H' else b.T-1,C)
     for k_ in O['moonp']: k_.default_value=.13 if s=='E' else .55; k_.keyframe_insert('default_value',frame=F[0])
-    used=set(); light('fx1',HID,(0,0,0),0); light('fx2',HID,(0,0,0),0); light('fx3',HID,(0,0,0),0); gk=60.; sk_=.05
+    used=set(); light('fx1',HID,(0,0,0),0); light('fx2',HID,(0,0,0),0); light('fx3',HID,(0,0,0),0); light('key',HID,(0,0,0),0); gk=60.; sk_=.05
     P0=V((x,LANE,0)); blink(O['ufo'],ft)
     if s=='A':
-        surf(a,ft,car,look=-.35*math.sin(ft*1.3)); gk=130.
+        surf(a,ft,car,look=-.35*math.sin(ft*1.3)); gk=130.; light('key',car.at((4.4,-2.2,3.6)),car.at((-.25,0,2.6)),260,1.2)
         run=(t-.5445)/B2*40; bob=lambda w,k:.5+.5*math.sin(t*w+k)
         put(O['rex'].h,(0,0,0)); O['rex'].set(t,P0+V((-11.5+1.2*math.sin(t*1.1),4.4,0)),rz(-.06),[('run',run,1.)],jaw=.55+.3*math.sin(t*4.2),nod={'Neck':.10*math.sin(t*2),'Head':-.12},yaw={'Neck':-.10},tail=1.); show(O['rex'].h,True)
-        for i,g in enumerate(O['ging']): show(g.o,True); g.set(t,P0+V((-17.5-i*4,(-5.4,9.4)[i],height(0,8)*.8)),rz(.05*math.sin(t+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=1.,seed=20+i*5)
+        for i,g in enumerate(O['ging']): show(g.o,i==1); g.set(t,P0+V((-17.5-i*4,(-5.4,9.4)[i],height(0,8)*.8 if i else -60.)),rz(.05*math.sin(t+i)),ph=(t-.5445)/B2*2*pi+i*1.3,run=1.,seed=20+i*5)
         put(O['ball'],P0+V((-8.2+.8*math.sin(t*1.3),-5.6,3.0+.15*abs(math.sin(t*7)))),ry(t*8.2)); put(O['train'],P0+V((-25,.6,.06)),rz(.012*math.sin(t*9))); O['steam'].set(1,C,lambda i,q,r:(P0+V((-20-((t*.8+r[0])%1)*20,.6+r[4]*.9,4.9+((t*.8+r[0])%1)*(2.6+2.4*r[1]))),.55+2.7*((t*.8+r[0])%1),.8*(1-((t*.8+r[0])%1))))
-        q=((t-CB+2.9)%3.)-1.5; put(O['shark'].h,(0,0,0)); O['shark'].set(t,P0+V((-24+q*5,-15+q*7,6.8-7.6*q*q)),rz(.7)@ry(.75*q),jaw=.8,sw=.3,sp=8); show(O['shark'].h,True); put(O['ship'],P0+V((-40,23,2.4+.7*math.sin(t*1.5))),ry(.05*math.sin(t*1.7))@rx(.10*math.sin(t*1.2))); put(O['ufo'],P0+V((-19+3*math.sin(t*1.4),7*math.sin(t*1.9),13.5+math.sin(t*2.3))),rz(t*2)@rx(.15*math.sin(t*1.9))); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
+        q=((t-CB+2.9)%3.)-1.5; put(O['shark'].h,(0,0,0)); O['shark'].set(t,P0+V((-18+q*5,-13+q*7,11.-9.5*q*q)),rz(.7)@ry(.75*q),jaw=.8,sw=.3,sp=8); show(O['shark'].h,True); put(O['ship'],P0+V((-40,23,2.4+.7*math.sin(t*1.5))),ry(.05*math.sin(t*1.7))@rx(.10*math.sin(t*1.2))); put(O['ufo'],P0+V((-19+3*math.sin(t*1.4),7*math.sin(t*1.9),13.5+math.sin(t*2.3))),rz(t*2)@rx(.15*math.sin(t*1.9))); put(O['moon'],(x-420,150,125),rz(ft*.05),2.0)
         for i in range(3): O['pow'][i].set(1,C,lambda j,q,r,i=i:(P0+V((((-9,-13,-27)[i])-((t*1.5+r[0])%1)*8,((-5.6,4.4,.6)[i])+r[4]*2.6,.25+((t*1.5+r[0])%1)*(1.1+1.4*r[1]))),.5+1.6*((t*1.5+r[0])%1),.7*(1-((t*1.5+r[0])%1))))
         for i in range(4): T=CB-2.9+i*.72; q=T-t; d=V((-.30,.5-.35*i,1)).normalized(); (rockat(i,V((X(T)-34-9*(i%3),(14,-16,22,-9)[i],0))+d*46*q,d,t,C,1.5),used.add(i)) if 0<q<2.2 else None
-        light('fx1',P0+V((3,-9,9)),P0+V((-12,1,2)),5200); light('fx2',P0+V((-6,12,7)),P0+V((-12,3,3)),2600); light('fx3',P0+V((-20,6,9)),P0+V((-40,23,8)),9000)
+        light('fx1',P0+V((3,-9,9)),P0+V((-12,1,2)),5200); light('fx2',P0+V((-3,3.5,12.5)),P0+V((-14,5,3)),3600); light('fx3',P0+V((-20,6,9)),P0+V((-40,23,8)),9000)
     elif s=='B':
-        hp=bat(a,t,car,HIT_,log=O['bat']); show(O['bat'],True); gk=170.
+        hp=bat(a,t,car,HIT_,log=O['bat']); show(O['bat'],True); gk=170.; light('key',car.at((4.6,1.0,3.9)),car.at((-.25,0,2.5)),260,1.2)
         for i,(n,T,v0,v1) in enumerate((('pia',HIT_[0],(10.5,-1.6,2.2),(15,-3,7.5)),('roc',HIT_[1],(13,-2.5,5),(18,-9,10)),('fri',HIT_[2],(10.5,-1.2,2.6),(15,-4,8)))):
             q=t-T; hit_=V((x,LANE,0))+V((.95,-.15,2.75)); p=hit_+(V(v0)*-q if q<0 else V(v1)*q)+V((0,0,-4.9*q*q*(1 if q>0 else .35))); on=-1.1<q<1.6
             if n=='roc': (rockat(0,p,V(v0) if q<0 else -V(v1),t,C,.75),used.add(0)) if on else None

@@ -57,7 +57,7 @@ def mouth(o,seed=5):
         edges=[0.]; [edges.append(edges[-1]+w/1000) for w in W_]; gum=lambda q:np.interp(abs(q),[(edges[i]+edges[i+1])/2 for i in range(7)],H_)/1000
         for side in (1,-1):
             for i in range(7):
-                q=(edges[i]+edges[i+1])/2*side; p,T,Nn=frame(q); w=W_[i]/1000*(.995 if s>0 else .975); h=H_[i]/1000; a=g.normal()*.035; T,Nn=T*math.cos(a)+Nn*math.sin(a),Nn*math.cos(a)-T*math.sin(a); p=p+Nn*g.normal()*.00018; dz=s*(g.normal()*.00010+((0,.00055,-.0001,.0003,.0004,.0007,.0010) if s>0 else (0,.0002,.0002,.0012,.0019,.0026,.0032))[i]); P=[];F=[]; LV=(0.,.035,.10,.22,.40,.62,.82,1.12); KK=14
+                q=(edges[i]+edges[i+1])/2*side; p,T,Nn=frame(q); w=W_[i]/1000*(.995 if s>0 else .975); h=H_[i]/1000; a=g.normal()*.035; T,Nn=T*math.cos(a)+Nn*math.sin(a),Nn*math.cos(a)-T*math.sin(a); p=p+Nn*g.normal()*.00018; dz=s*(g.normal()*.00010+((0,.0007,.0008,.0017,.0024,.0030,.0034) if s>0 else (0,.0002,.0002,.0012,.0019,.0026,.0032))[i]); P=[];F=[]; LV=(0.,.035,.10,.22,.40,.62,.82,1.12); KK=14
                 for u in LV:
                     if i<2: ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.74,.88,.955,1.,.92,.76) if i==0 else (.62,.80,.93,1.,.92,.76)); out=np.interp(u,(0,.1,.5,1.12),(-.35,.1,.75,.35)); inn=np.interp(u,(0,.1,.4,1.12),(.75,1.5,3.0,6.0) if s>0 else (.5,1.1,2.0,3.4))
                     elif i==2: ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.22,.42,.66,.98,.92,.76)); out=np.interp(u,(0,.1,.5,1.12),(-.6,.2,1.1,.5)); inn=np.interp(u,(0,.1,.4,1.12),(.6,1.6,3.8,6.6) if s>0 else (.5,1.3,2.8,4.4))

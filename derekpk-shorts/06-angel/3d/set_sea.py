@@ -135,6 +135,10 @@ def build():
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
     for i in range(34): T=143.84+i*.17; D.go(T,(lip(T)+2,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
     for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
+    # the shark brings the sea with it: water that rises beside the bridge and flies along, streams off its body, and a second fountain where it dives in again
+    sp_=lambda q:(X(SHK+q)-6.0+.8*q+2.2*max(0,-q-.2),q*9.0+LANE*.5,8.2-4.9*.84*q*q)
+    ev(SHK-1.78,(X(SHK-1.78)-4,-17.5,-7.),17,4.6,3000,(23,5.5,0),8.,19.,18); ev(SHK-1.50,(X(SHK-1.50)-9,-15.5,-5.),13,3.8,1800,(21,5,0),7.,16.,14); ev(SHK+1.42,(X(SHK+1.42)-3,14.,-5.),15,5.,3200,(23,4,0),9.,18.,18); ev(SHK+1.62,(X(SHK+1.62)-8,16.,-6.),14,4.5,2200,(20,4,0),8.,18.,14)
+    for i in range(30): q=-1.72+i*.055; D.go(SHK+q,sp_(q),n=int(330*(1-.62*i/29)),v=2.6,up=2.6,drift=(21.5,6.5,max(-2,-2*4.9*.84*q*.55)),line=(9,2.2,3.4),size=(.05,.24),seed=1000+i,life=1.5)
     ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
@@ -232,6 +236,7 @@ def heavy(t,cam,c):
 def pose(t,c,ft):
     x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUB); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUB)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
+    l_=bpy.data.lights['sun']; l_.energy=3.4*c.k.get('sun',1.); l_.keyframe_insert('energy',frame=F[0])          # less sun where it stands right in his face
     tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); mist(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; hz=belly(O['shark'].h,[car.at((-3.6+.8*q+.12,2.0+q*9.+.30*s_,ROOF+.01+z0)) for s_ in (1,-1)]); hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
@@ -256,7 +261,7 @@ CUTS=[
  # the bridge from the air; behind him it starts to fall
  Shot(114.90,119.05,lambda t,f:dict(p=at(t,keys(t,(114.9,(-30,-25,15)),(117.0,(-13.5,-13,5.2)),(119.05,(-3.5,-10.2,2.3)))),to=at(t,keys(t,(114.9,(14,4,1.)),(117.0,(-1,1,.6)),(119.05,(-4.2,.5,.7)))),lens=24,f=11,focus=keys(t,(114.9,40.),(117.,17.),(119.05,10.)),hand=.4)),
  # the back wheel: the road breaks off right behind it
- Shot(119.05,121.75,lambda t,f:dict(p=at(t,keys(t,(119.05,(4.5,1.15,1.90)),(121.75,(3.5,.80,1.55)))),to=at(t,(-4.6,1.65,.42)),lens=23,f=9,focus=5.,hand=.5,shake=.6),front=1),
+ Shot(119.05,121.75,lambda t,f:dict(p=at(t,keys(t,(119.05,(4.5,1.15,1.90)),(121.75,(3.5,.80,1.55)))),to=at(t,(-4.6,1.65,.42)),lens=23,f=9,focus=5.,hand=.5,shake=.6),front=1,sun=.55,smp=6,look=dict(exposure=.36,look='AgX - Medium High Contrast')),
  # megalodon
  Shot(121.75,126.30,lambda t,f:dict(p=at(t,keys(t,(121.75,(8.6,3.0,.85)),(126.3,(6.4,2.3,.70)))),to=at(t,keys(t,(121.75,(-4,-1.5,1.6)),(123.9,(-3,.6,4.4)),(126.3,(-2,2.4,2.0)))),lens=20,f=8,focus=7,hand=.5,shake=.5+1.1*hit(t,SHK)),front=1),
  # inside: an eye at the window

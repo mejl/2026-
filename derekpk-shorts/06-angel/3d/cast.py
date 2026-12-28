@@ -61,7 +61,7 @@ class Driver(Man):
     """the man with the Santa hat. sit(): in the Prius, hands on the wheel <-> folded in prayer"""
     def __init__(s,hat=True):
         super().__init__('Adults/Male_Adult_13','driver'); s.lean=0
-        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.nodisc(); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat(); s.tip()
+        if hat: s.hat=load('b44d66b1',scale=1,ground=False); s.hat.children[0].matrix_local=Matrix.Rotation(rad(-135),4,'Z')@Matrix.Scale(.86,4)@Matrix.Translation(V((.037,0,.047))); s.nodisc(); s.attach(s.hat,'Head',Matrix.Translation(V((.024,.012,.118)))@Matrix.Rotation(rad(-12),4,'Y')@Matrix.Diagonal((1.30,1.20,1.24,1))); s.under_hat(); s.tip(); [setattr(n.inputs['Strength'],'default_value',n.inputs['Strength'].default_value*.42) for o in parts(s.hat) for q in o.material_slots if q.material and q.material.use_nodes for n in q.material.node_tree.nodes if n.type=='NORMAL_MAP']          # the relief of the fur was so strong that the noise filter smoothed it away in one picture and not in the next
         s.belt()
     def nodisc(s):
         """the hat model is closed inside with a black disc; it showed above his forehead"""
@@ -209,13 +209,12 @@ def clean_zone(ms,h=2048):
     m=np.clip(gaussian_filter(m,14)*1.15,0,1); np.save(p,m); return m
 def suit(dirt=0.,ms=None):
     """the business suit turned white with a gold tie; dirt 0..1: soot, burns and tears after a hard day at work"""
-    p=A+f'lib/suitb_{int(dirt*100)}.png'
+    p=A+f'lib/suitc_{int(dirt*100)}.png'
     if os.path.exists(p): return p
     from PIL import Image; from scipy.ndimage import gaussian_filter,zoom; a=np.asarray(Image.open(RB+'Avatars/Professions/Business_Male_03/Textures/m020_body_color.tga').convert('RGB')).astype(np.float32)/255; h,w,_=a.shape; y,x=np.mgrid[0:1:h*1j,0:1:w*1j]; lu=a.mean(2); mx,mn=a.max(2),a.min(2); sat=(mx-mn)/(mx+1e-3)
     hand=(y>.82)&((x<.25)|(x>.745))&(a[...,0]>a[...,2]*1.12)&(lu>.25); tie=(y>.84)&(x>.35)&(x<.62)&(sat>.16)&(lu>.12); shirt=(lu>.42)&(sat<.1)&~hand
     c=np.clip(.50+lu*3.1,0,.93); o=np.stack([c*.985,c*.98,c*.965],-1); o[shirt]=np.stack([lu*1.12+.1,lu*1.12+.11,lu*1.15+.13],-1)[shirt].clip(0,.97); g=np.clip(lu*2.2,0,1); o[tie]=np.stack([g*1.0,g*.68,g*.16],-1)[tie]; o[hand]=a[hand]
-    if dirt:
-        cz=clean_zone(ms); cz=zoom(cz,(h/cz.shape[0],w/cz.shape[1]),order=1)[:h,:w]; r=np.random.default_rng(4); n=sum(k*zoom(r.standard_normal((q+3,q+3)),h/(q+3)+.05,order=1)[:h,:w] for q,k in ((6,1),(14,.7),(40,.45),(120,.25),(380,.16))); n=(n-n.min())/(n.max()-n.min())-cz*.5; d=np.clip((n-.52)*2.6,0,1)*dirt; so=np.array([.16,.15,.145]); o=o*(1-d[...,None]*.80)+so*d[...,None]*.80; b=np.clip((n-.80)*16,0,1)*dirt; o=o*(1-b[...,None]*.9)+np.array([.03,.025,.022])*b[...,None]*.9; o=o*(1-.16*dirt)
+    if dirt: import soot; cz=clean_zone(ms); cz=zoom(cz,(h/cz.shape[0],w/cz.shape[1]),order=1)[:h,:w]; o=soot.soot(o,dirt,hand,np.clip(cz+gaussian_filter((shirt|tie).astype(np.float32),2),0,1))
     Image.fromarray((o.clip(0,1)*255).astype(np.uint8)).save(p); return p
 def cabin_cut(ms,body,mid=False):
     """no feather, suit or knee of the angel may hang through the roof into the car: whatever lies inside the cabin is invisible"""

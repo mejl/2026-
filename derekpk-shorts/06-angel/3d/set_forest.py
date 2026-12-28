@@ -31,7 +31,7 @@ def build():
     snowman(); O['sleigh']=load('00dfee50',size=3.9); O['deer']=[]
     for i in range(4): q=Deer(.030); deer.dress(q.h,i,kids=9 if i>1 else 6); O['deer'].append(q)
     O['tr']=deer.Traces(12)
-    global SKID; SKID=Cloud(22,P,seed=77)
+    global SKID; SKID=Cloud(44,P,seed=77)
 def snowman():
     """he drives the sleigh: a snowman with a top hat, a red scarf and stick arms. His head hops when it bumps"""
     sn=mat('smsnow',(.90,.92,.96),.75); N,L=nodes(sn); bu=N.new('ShaderNodeBump'); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=16; nt.inputs['Detail'].default_value=8; tc=N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Object'],nt.inputs['Vector']); L.new(nt.outputs[0],bu.inputs['Height']); bu.inputs['Strength'].default_value=.7; bu.inputs['Distance'].default_value=.02; L.new(bu.outputs[0],bsdf(sn).inputs['Normal'])
@@ -90,7 +90,11 @@ def sleigh(t,cam):
     for i in range(4):
         for j,sd in enumerate((-1,1)): O['tr'].set(i*2+j,at_(i,(.06,sd*.29,.98)),sl((1.75,(.62 if i%2 else -.62)+sd*.20,.62)) if i<2 else at_(i-2,(.10,sd*.29,1.02)),v)
         O['tr'].set(8+i,at_(i,(.46,0,1.60)),hd[i%2],v)
-    q=t-48.42; SKID.set(q if q<3 else -1,cam,lambda i,qq,s_:((x-1.4-((t*2.2+s_[0])%1)*4.,y+(.55 if i%2 else -.55)+s_[4]*.5,.15+((t*2.2+s_[0])%1)*(.6+s_[1])),.18+.85*((t*2.2+s_[0])%1),.85*(1-((t*2.2+s_[0])%1))*cl(1.3-qq*.62)*(1 if z<.5 else .2)))
+    zf=lambda q: keys(q,(44.2,17.),(46.6,1.88),(47.5,1.80),(48.42,.0),(48.8,.55),(49.3,.02),(50.4,.35),(51.6,.8),(52.5,2.6),(53.4,6.0))
+    def puff_(i,qq,s_):          # each puff is born where the runner touches the road, stays behind, grows and thins out (it used to switch on and off with the height of the sleigh)
+        u=(t*1.7+s_[0])%1; tb=t-u/1.7; w=(1-sm((zf(tb)-.04)/.34))*(1+.9*math.exp(-max(0,tb-48.42)/.10)) if 48.42<=tb<51.6 else 0.
+        return (x-1.3-u*6.5-u*u*2.,y+(.55 if i%2 else -.55)+s_[4]*(.12+.75*u),.08+u*(.35+.9*s_[1])),.10+.95*u**.7*(.7+.6*s_[2]),.62*w*sm(u*7)*(1-u)**1.5
+    SKID.set(1. if 48.3<t<52.4 else -1,cam,puff_)
 def pose(t,c,ft):
     y=LANE+.12*nz(t,3,.35); yaw=.012*nz(t,4,.4); car.cy=c.k.get('cy',0.); shake=hit(t,(24.263,.5),(27.42,.4),*[(d[1],.45) for d in O['drop']]); car.set(t,(X(t),y,0),yaw=yaw,dist=X(t),steer=.03*nz(t,5,.5),hand=.10*math.sin(t*1.7)+.06*nz(t,6,1.),bounce=1+2.5*shake); C=c.cam(t,ft)['p']
     tu=.38*math.sin((t-20)*.55)*(1-c.k.get('front',0)); man.sit(t,car,turn=tu,nod=.05,beat=beat(t),tap=1,one=c.k.get('one',0),f=singer(t,look=(.5*tu,.08)))
