@@ -265,6 +265,22 @@ def skin(N,Lk,p,col):
     l=p.inputs['Normal'].links
     if l: Lk.new(l[0].from_socket,bu.inputs['Normal'])
     Lk.new(bu.outputs[0],p.inputs['Normal']); return col
+def cuffs(s,img,S=.034,K=.24):
+    """the sleeves were so wide and long that praying hands both came out of one cuff: every cuff goes S metres back up the arm and gets narrower. The hand and its wrist grow longer inside it"""
+    o=s.ms[0]; me=o.data; ks=me.shape_keys.key_blocks if me.shape_keys else None; n=len(me.vertices); co=np.empty(n*3,np.float32); (ks[0].data if ks else me.vertices).foreach_get('co',co); co=co.reshape(-1,3); A=np.array(s.A@s.arm.matrix_world.inverted()@o.matrix_world); P=co@A[:3,:3].T+A[:3,3]
+    w_,h_=img.size; px=np.empty(w_*h_*4,np.float32); img.pixels.foreach_get(px); px=px.reshape(h_,w_,4); uv=me.uv_layers[0].data; col=np.zeros((n,3)); cn=np.zeros(n)
+    for p in me.polygons:
+        if p.material_index or abs(P[p.vertices[0]][1])<.30: continue
+        c=np.mean([uv[l].uv for l in p.loop_indices],0)
+        for l in p.loop_indices: u=np.array(uv[l].uv)*.8+c*.2; i=me.loops[l].vertex_index; col[i]+=px[int(u[1]%1*h_)%h_,int(u[0]%1*w_)%w_,:3]; cn[i]+=1
+    col/=np.maximum(cn,1)[:,None]; skin_=col[:,0]-col[:,2]>.12; d=np.zeros_like(P)
+    for q in 'LR':
+        E_,W=np.array(s.h0[f'Bip01 {q} Forearm']),np.array(s.h0[f'Bip01 {q} Hand']); L_=np.linalg.norm(W-E_); ax=(W-E_)/L_; u=(P-W)@ax; Q=P-W-u[:,None]*ax; r=np.linalg.norm(Q,axis=1); ok=(u>-.17)&(u<.052)&(r<.09)&(cn>0)&(P[:,1]*W[1]>0)
+        st=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); g=st((u+.17)/.13)*(1-st((u-.010)/.042)); r1=np.where(skin_,r,np.maximum(np.minimum(r,.036),r*(1-K*st((u+.17)/.15)))); d[ok]=(-S*g[:,None]*ax+Q*((r1/np.maximum(r,1e-6))-1)[:,None])[ok]
+    dl=(d@np.linalg.inv(A[:3,:3]).T).astype(np.float32); print('cuffs',o.name,int((np.abs(d).sum(1)>1e-5).sum()),'points')
+    for k in (ks if ks else [None]): t=k.data if k else me.vertices; c=np.empty(n*3,np.float32); t.foreach_get('co',c); t.foreach_set('co',(c.reshape(-1,3)+dl).ravel())
+    if ks: me.vertices.foreach_set('co',(co+dl).ravel())
+    me.update()
 class Man:
     def __init__(s,path,name='man',suit=None):
         b=set(bpy.data.objects); n=path.split('/')[-1]; bpy.ops.import_scene.fbx(filepath=f'{RB}Avatars/{path}/Export/{n}_facial.fbx'); new=[o for o in bpy.data.objects if o not in b]; T=glob.glob(f'{RB}Avatars/{path}/Textures/*.tga'); s.arm=next(o for o in new if o.type=='ARMATURE'); s.ms=[o for o in new if o.type=='MESH']; s.mats={}
@@ -283,6 +299,7 @@ class Man:
         B=s.arm.data.bones; s.B=[x.name for x in B]; s.par={x.name:(x.parent.name if x.parent else None) for x in B}; s.h0={x.name:A0@x.head_local for x in B}; s.r0={x.name:s.Ar@x.matrix_local.to_3x3() for x in B}; s.Lr={x.name:((x.parent.matrix_local.inverted()@x.matrix_local) if x.parent else x.matrix_local).copy() for x in B}
         for pb in s.arm.pose.bones: pb.rotation_mode='QUATERNION'
         import lash,mouth; s.mouthok=[mouth.mouth(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]; s.lash=[lash.lashes(o) for o in s.ms if o.data.shape_keys and any('link' in k.name for k in o.data.shape_keys.key_blocks)]        # real eyelashes, before anything else holds on to the mesh
+        if 'body' in s.mats and any(k in path for k in ('Male_Adult_13','Business_Male_03')): cuffs(s,s.mats['body'][1].image)
         import fine; s.fine=[fine.fine(o) for o in s.ms] if os.environ.get('FINE','1')=='1' else None                                      # round lips, chin and fingers
         s.keys=s.ms[0].data.shape_keys.key_blocks; s.used=set(); s.att=[]; s.lq={}
         s.N='Bip01 '; h=s.h0; s.hand={}

@@ -6,7 +6,7 @@ class Fireworks:
     """bursts: [(time, place, (first colour, later colour), size in metres, kind)] kind 'ball', 'willow' (long gold rain) or 'ring'. Call hook(t,on,camera) before every picture (film.HOOKS)
     every star = a thin streak (where it was during the last moment) with a bright head, plus one soft glow around the whole burst"""
     N=190; K=8; UP=.75
-    def __init__(s,bursts,power=1.):
+    def __init__(s,bursts,power=1.,eye=None):
         s.B=bursts; s.pw=power; K,N_=s.K,s.N; nv=2*K+6; s.nv=nv; f=[]
         for i in range(N_):
             b=i*nv; f+=[(b+2*j,b+2*j+1,b+2*j+3) for j in range(K-1)]+[(b+2*j,b+2*j+3,b+2*j+2) for j in range(K-1)]; h=b+2*K; f+=[(h+a,h+c,h+d) for a in (0,1) for c,d in ((2,4),(4,3),(3,5),(5,2))]
@@ -15,6 +15,8 @@ class Fireworks:
         for i,b in enumerate(bursts):
             me=bpy.data.meshes.new('fw'); me.from_pydata([(0,0,-500)]*(N_*nv),[],f); me.attributes.new('glow','FLOAT_COLOR','POINT'); me.materials.append(m); o=link(bpy.data.objects.new('fw',me)); o.visible_shadow=False; o.visible_diffuse=False; s.o.append(o); R=np.random.default_rng(900+i); d=R.normal(size=(N_,3)); d/=np.linalg.norm(d,axis=1)[:,None]
             if b[4]=='ring': d[:,2]*=.06; d/=np.linalg.norm(d,axis=1)[:,None]; c,q=math.cos(1.0),math.sin(1.0); d=np.stack([d[:,0]*c-d[:,2]*q,d[:,1],d[:,0]*q+d[:,2]*c],1)
+            if b[4]=='ring' and eye is not None:                     # a ring is only a ring when one looks into it, a little from the side
+                n=(V(b[1])-V(eye)).normalized(); sd=n.cross(V((0,0,1))).normalized(); up=sd.cross(n); n2=(n+sd*.45+up*.55).normalized(); e1=n2.cross(V((0,0,1))).normalized(); e2=n2.cross(e1); d=R.normal(size=(N_,3)); d[:,2]*=.06; d/=np.linalg.norm(d,axis=1)[:,None]; d=d@np.array([tuple(e1),tuple(e2),tuple(n2)])
             s.r.append((d,R.uniform(.88,1.03,N_) if b[4]!='willow' else R.uniform(.5,1.,N_),R.uniform(.75,1.25,N_),R.uniform(0,6.28,N_)))
             # the glow: a square with a soft round light, see-through
             gm=bpy.data.materials.new('fwglow'); gm.use_nodes=True; N,L=nodes(gm); N.clear(); ou=N.new('ShaderNodeOutputMaterial'); ad=N.new('ShaderNodeAddShader'); em=N.new('ShaderNodeEmission'); tr=N.new('ShaderNodeBsdfTransparent'); uv=N.new('ShaderNodeUVMap'); vm=N.new('ShaderNodeVectorMath'); vm.operation='DISTANCE'; vm.inputs[1].default_value=(.5,.5,0); mr=N.new('ShaderNodeMapRange'); mr.interpolation_type='SMOOTHERSTEP'; mr.inputs[1].default_value=.5; mr.inputs[2].default_value=0; pw=N.new('ShaderNodeMath'); pw.operation='POWER'; pw.inputs[1].default_value=2.2; mu=N.new('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=0

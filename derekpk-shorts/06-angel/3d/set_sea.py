@@ -294,7 +294,7 @@ CUTS=[
  # everything together in one wave; it stops at the end of the bridge
  Shot(f2s(149.95),f2s(152.5),lambda t,f:dict(p=at(t,keys(f,(149.95,(7.6,2.9,.50)),(152.5,(7.2,2.6,.75)))),to=at(t,keys(f,(149.95,(-14.,.6,15.5)),(150.7,(-13.,.6,11.5)),(151.5,(-10.,.5,5.6)),(152.5,(-6.,.2,2.4)))),lens=keys(f,(149.95,18.),(151.0,20.),(152.5,28.)),f=9,focus=8.,hand=.5,shake=2.2*hit(t,WAV))),
 # ---- much later in the film: who pushed the shark
- Memory(164.00,166.36,SHK-.42,SHK+.40,lambda t,f:dict(p=at(t,(4.6,-5.6,1.9)).lerp(under(t)+keys(f,(164.6,V((3.4,-1.9,.9))),(166.36,V((2.35,-.75,1.05)))),e(f,164.05,165.15)),to=under(t).lerp(at(t,(-2.0,.9,4.2)),keys(f,(164.,.8),(165.,.12),(166.36,0.)))+V((0,0,1.55)),lens=keys(f,(164.,21.),(165.,24.),(166.36,27.)),f=8,focus=5,hand=.3,shake=.4),'shark'),
+ Memory(164.00,166.36,SHK-.42,SHK+.40,lambda t,f:dict(p=at(t,(4.6,-5.6,1.9)).lerp(under(t)+keys(f,(164.6,V((6.0,-2.6,-.2))),(166.36,V((3.9,-1.25,-.45)))),e(f,164.05,165.15)),to=under(t).lerp(at(t,(-2.0,.9,4.2)),keys(f,(164.,.8),(165.,.12),(166.36,0.)))+V((0,0,1.55))+V((1.25,0,.95))*e(f,164.4,165.4),lens=keys(f,(164.,21.),(165.,22.),(166.36,21.)),f=8,focus=5,hand=.3,shake=.4),'shark'),
 ]
 
 if __name__=='__main__': main(build,pose,CUTS,dict(exposure=.42,look='AgX - Medium High Contrast'),TIME)
