@@ -4,7 +4,7 @@ from film import *
 V0=19.; SP=21.; X=lambda t:(t-V0)*SP; LANE=-1.9
 def build():
     global car,man,O,ang
-    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); ang=Angel(.4) if REP[0] else None; O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
+    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); GLASS[0]=(.24,.28,.27); car=Car(); man=Driver(); ang=Angel(.4) if REP[0] else None; O={}; x0,x1=-60,X(53.5)+230; ground(x0,x1); forest(x0,x1,seed=5,dens=.85); flakes(-20,x1,n=9000,h=8,w=9)
     SOFTZ[0]=.45; P=puffmat(); O['mat']=P
     # 1 a big fir that falls across the road just behind him
     # ... and four more before and after it: they go down like dominoes, one on every half beat of the song

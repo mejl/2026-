@@ -11,7 +11,7 @@ def snowman():
     root=empty('snowmanroot'); h.parent=root; h.location=(0,0,-(z3-r3)-.08); return root
 def build():
     global car,man,O,gl
-    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); car=Car(); man=Driver(); O={}; ground(-90,240); forest(-90,240,seed=8,dens=.8,skip=lambda x,y:-17<x<13 and 0<y<27); flakes(-20,60,n=3000,h=8,w=9)
+    reset('stierberg_sunrise',1.15,rad(200),((.62,.55,.40),5.2,(1,.80,.56),1.2)); GLASS[0]=(.24,.28,.27); car=Car(); man=Driver(); O={}; ground(-90,240); forest(-90,240,seed=8,dens=.8,skip=lambda x,y:-17<x<13 and 0<y<27); flakes(-20,60,n=3000,h=8,w=9)
     h=load('b8375c5e',size=13.5,turn=HT,kill=('grass','Grass','ground','Ground')); snowcap(h,.45,.60,'Roof'); snowcap(h,.62,.76,'Misc'); place(h,(-4.5,14.,height(-4.5,14)-.25),rz(0)); O['house']=h
     for o in parts(h):
         for sl in o.material_slots:

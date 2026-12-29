@@ -13,7 +13,7 @@ BT=lambda t:CG+.55+(t-CG)*.13                                # bullet time: how 
 BOOM=n_(446)
 def build():
     global car,man,a,O,gl,sh,au
-    x1=X(CZ)+420; CX=X(CZ)+78; env(-150,x1,seed=77,dens=.62,skip=lambda x,y:(CX-74<x<CX+34 and 5<y<52) or (X(CH)-30<x<X(CI)+4 and -19<y<15)); car=Car(); beams(car); [setattr(l,'energy',l.energy*.07) for l in car.L]; man=Driver(); a=Angel(.85); gl=Glow(); sh=shine(a); au=Aurora(X(195)); O={}
+    x1=X(CZ)+420; CX=X(CZ)+78; env(-150,x1,seed=77,dens=.62,skip=lambda x,y:(CX-74<x<CX+34 and 5<y<52) or (X(CH)-30<x<X(CI)+4 and -19<y<15)); GLASS[0]=(.10,.12,.125); car=Car(); beams(car); [setattr(l,'energy',l.energy*.07) for l in car.L]; man=Driver(); a=Angel(.85); gl=Glow(); sh=shine(a); au=Aurora(X(195)); O={}
     P=puffmat((.70,.78,.92),.42); fi=firemat(); sk=smokemat(.10,.35); go=puffmat((1.,.62,.16),6.); O['P']=P; lava=lavamat(); wd=mat('logb',(.16,.075,.03),.8); en=mat('loge',(.62,.42,.24),.7)
     O['rex']=Rex(4.2); O['ging']=[Cookie(5.6,0),Cookie(4.7,1)]; O['ball']=snowball(); O['train']=load('d89f7d5a',scale=1.12,turn=-pi/2+pi/2); O['shark']=Shark(.5); O['ship']=load('fe0ea2ce',scale=.0105,turn=-pi/2); O['ufo']=ufo()
     O['ele']=load('a8e7e10f',scale=.029); play(O['ele'],speed=2.2); O['cat']=load('aec25699',scale=1.05,ground=True); play(O['cat'],speed=2.6,offset=CATOFF)

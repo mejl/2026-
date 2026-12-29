@@ -5,7 +5,7 @@ SP=17.; X=lambda t:(t-152.5)*SP
 HL=[]
 def build():
     global car,man,a,gl,sh,key_
-    env(-60,X(181)+260); car=Car(); HL[:]=beams(car); [setattr(l,'energy',l.energy*.20) for l in car.L]; man=Driver(); a=Angel(.6); gl=Glow(); sh=shine(a); l=bpy.data.lights.new('key','AREA'); l.size=.8; l.color=(.86,.92,1.); key_=link(bpy.data.objects.new('key',l)); key_.visible_camera=key_.visible_glossy=False
+    env(-60,X(181)+260); GLASS[0]=(.10,.12,.125); car=Car(); HL[:]=beams(car); [setattr(l,'energy',l.energy*.20) for l in car.L]; man=Driver(); a=Angel(.6); gl=Glow(); sh=shine(a); l=bpy.data.lights.new('key','AREA'); l.size=.8; l.color=(.86,.92,1.); key_=link(bpy.data.objects.new('key',l)); key_.visible_camera=key_.visible_glossy=False
     film.HOOKS.append(lambda t,c,C,cam:[setattr(o,'visible_glossy',t>165) for o in [a.halo]+list(a.halo.children_recursive)])        # the halo mirrored in the windscreen looked like a yellow cord hanging in the car
 def pose(t,c,ft):
     for o_,l_ in gl.l: l_.color=(1,.95,.88) if t<170 else (1,.70,.34); l_.keyframe_insert('color',frame=F[0])          # white light under the wings when we see him for the first time (golden light made them look like brown leather)
@@ -18,7 +18,7 @@ def pose(t,c,ft):
         kp=car.at((1.9,-2.0,2.9)); place(key_,kp,(car.at((-.4,0,2.1))-kp).to_track_quat('-Z','Y')); key_.data.color=(lp(.93,1,g),lp(.92,.80,g),lp(.92,.52,g)); key_.data.keyframe_insert('color',frame=F[0]); key_.data.energy=62+148*g; key_.data.keyframe_insert('energy',frame=F[0]); k=sm((t-171.95)/1.45); b=.5+.5*math.sin(t*1.7)
         up_=e(t,174.2,175.2); blend(a,t,lambda q:cling(q,t,car,wind=.6,up=.35,wing=(-.30+.08*math.sin(t*8.1),-.42+.1*math.sin(t*6.7),.34+.12*math.sin(t*6.7-.6)),f=face(t,smile=.1,worry=.5,talk=.15,seed=3,eyes=.6)),lambda q:kneel(q,t,car,spread_=.45+1.1*e(t,173.2,176.5),head=.16-.62*up_,f=face(t,smile=.35+.35*up_,eyes=.05+.75*up_,worry=.35*(1-up_),talk=.10+.12*max(0,math.sin(t*5.2))*(1-up_),seed=3)),k,arc=.10)
         gl.set(car.at((-.5,0,1.7)),40.+(560.+60*b)*g,5+(1900+160*b)*g); sh(.01+.75*g+.12*g*b)
-    for l in car.L: l['b']=l.get('b',l.energy); l.energy=l['b']*(1+2.0*g); l.color=(1,.74,.42) if t>170 else (1,.86,.70); l.keyframe_insert('energy',frame=F[0]); l.keyframe_insert('color',frame=F[0])
+    for l in car.L: l['b']=l.get('b',l.energy); l.energy=l['b']*(1+2.0*g+(.8 if t<165 else 0)); l.color=(1,.74,.42) if t>170 else (1,.86,.70); l.keyframe_insert('energy',frame=F[0]); l.keyframe_insert('color',frame=F[0])
 NP=lambda t:keys(t,(152.5,(1.72,.40,1.20)),(154.9,(1.95,.42,1.24)),(156.5,(3.30,1.00,1.64)),(159.68,(3.00,.62,1.62)))
 CUTS=[
  # his singing face through the windscreen; the camera rises, and on the roof lies somebody (both in one picture: from above the edge of the roof cut off his head)

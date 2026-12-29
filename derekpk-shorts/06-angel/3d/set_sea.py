@@ -176,7 +176,8 @@ def wsplash(t,cam):
 def mist(t,cam):
     # white mist that blows off the last wave
     on=t>143.5; a=amp(t); xw=wave(t); th=sm((t-WAV)/.5)
-    def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (lip(t)+1+10*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))
+    past=lambda x:1-sm((x-X(t)+8.)/4.5)*sm((t-WAV-.33)/.2)          # it stays behind the car: cards in front of it cut the road with a straight edge
+    def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (lip(t)+1+10*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))*past(lip(t)+1+10*k+th*16*s[2])
     O['mist'].set(1 if on else -1,cam,fn)
 def foam(t,cut,cam,co):
     for n,T in B.hits():

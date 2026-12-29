@@ -231,6 +231,7 @@ def turnhub(s):
         if keep: bmesh.ops.translate(b,verts=b.verts,vec=-s.SW)
         b.to_mesh(ob.data); b.free(); ob.data.update()
     n.name='prius_S_pr_trim'; n.parent=s.t; s.o['S_trim']=n; return len(hub)
+GLASS=[None]          # colour of the film on the windows. The model's own (.8,.9,.88) is a milky veil: at night it lay over his face like fog
 class Car:
     """the white Prius. SW = middle of the steering wheel, HIP = where the driver's pelvis is"""
     AX=((1.335,.75,.323),(1.335,-.746,.323),(-1.394,.736,.325),(-1.394,-.731,.325)); R=.323; SW=V((.416,.36,.95)); SR=.170; SN=V((-.906,0,.423)); HIP=V((-.03,.362,.485))
@@ -240,6 +241,7 @@ class Car:
         with bpy.data.libraries.load(A+'lib/prius.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n.startswith('prius_')]
         s.o={}
         for o in b.objects: link(o); k=o.name.split('.')[0].split('_'); o.parent=s.body if k[1]=='B' else s.t if k[1]=='S' else s.w[int(k[1])]; s.o[k[1]+'_'+k[-1]]=o
+        if GLASS[0]: bsdf(s.o['B_glass'].data.materials[0]).inputs['Base Color'].default_value=(*GLASS[0],1)
         turnhub(s)
         with bpy.data.libraries.load(A+'lib/seat.blend',link=False) as (a,b): b.objects=[n for n in a.objects if n=='seat']
         for i,y in enumerate((.362,-.362)): q=b.objects[0] if i==0 else b.objects[0].copy(); s.chair=q if i==0 else s.chair; link(q); q.parent=s.body; q.location=(-.04 if i==0 else -.10,y,.22)

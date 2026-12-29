@@ -1,11 +1,9 @@
+set_sea 3,4 1
 set_sea 14 1
-aside 4575 4674
 set_night 0 1
 set_night 1 1
 set_night 2 1
 set_night 3 1
-aside 3789 3894
-set_sea 3,4 1
 set_highway mem 1
 set_town mem 1
 set_sea mem 1

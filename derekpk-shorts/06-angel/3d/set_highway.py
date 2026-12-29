@@ -133,7 +133,7 @@ def clod(h,a,b,k):
     mesh('roots',v,f,ro,smooth=True).parent=h
 def build():
     global car,man,O,ang
-    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60,hh=hh,skip=lambda x,y:X(61.2)-100<x<X(66.9)+75 and abs(y)<WING); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9); SOFTZ[0]=.45
+    reset('belfast_sunset_puresky',.62,rad(-20),((.80,.52,.24),6.5,(1,.52,.24),1.2)); O={}; GLASS[0]=(.24,.28,.27); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; x0,x1=-80,X(93)+260; hh=field(x0,x1); forest(x0,x1,seed=9,dens=.22,near=16,far=60,hh=hh,skip=lambda x,y:X(61.2)-100<x<X(66.9)+75 and abs(y)<WING); mountains(x0-900,x1+1500,haze=(.55,.42,.45),hz=.30,h=330); flakes(-20,x1,n=9000,h=8,w=9); SOFTZ[0]=.45
     P=puffmat((.96,.87,.86),.85); fi=firemat(); sk=smokemat(); wood=mat('pole',(.07,.05,.035),.9); O['P']=P
     poles(x0,x1,hh)
     # the log truck and its logs

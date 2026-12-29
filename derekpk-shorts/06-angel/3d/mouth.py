@@ -31,6 +31,7 @@ def mat(name,col,rough,sss=.1,rad=(.004,.0015,.001),coat=0.,bump=0.,glow=0.):
         a=N.new('ShaderNodeMath'); a.operation='SUBTRACT'; a.inputs[1].default_value=2.5; L.new(x.outputs[1],a.inputs[0]); b=N.new('ShaderNodeMath'); b.operation='ABSOLUTE'; L.new(a.outputs[0],b.inputs[0]); q=N.new('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; q.inputs[1].default_value=0; q.inputs[2].default_value=.16; q.inputs[3].default_value=.55; q.inputs[4].default_value=1.; L.new(b.outputs[0],q.inputs[0]); t2=N.new('ShaderNodeTexNoise'); t2.inputs['Scale'].default_value=260; c2=N.new('ShaderNodeTexCoord'); L.new(c2.outputs['Object'],t2.inputs['Vector']); q2=N.new('ShaderNodeMapRange'); q2.inputs[1].default_value=.3; q2.inputs[2].default_value=.7; q2.inputs[3].default_value=.72; q2.inputs[4].default_value=1.18; L.new(t2.outputs[0],q2.inputs[0]); w=N.new('ShaderNodeMath'); w.operation='MULTIPLY'; L.new(q.outputs[0],w.inputs[0]); L.new(q2.outputs[0],w.inputs[1]); mx=N.new('ShaderNodeVectorMath'); mx.operation='SCALE'; L.new(r.outputs[0],mx.inputs[0]); L.new(w.outputs[0],mx.inputs['Scale']); L.new(mx.outputs[0],p.inputs['Base Color']); L.new(mx.outputs[0],p.inputs['Emission Color'])
     return m
 WU=(8.4,6.5,7.4,6.8,6.6,9.6,9.0); HU=(9.6,8.6,9.6,8.0,7.4,6.6,6.2); WL=(5.4,6.0,6.8,6.9,7.0,10.2,9.6); HL=(8.4,8.6,9.4,8.0,7.4,6.6,6.2)          # real sizes of teeth in mm, from the middle outwards
+RISE=(0,.0007,.0017,.0036,.0052,.0066,.0076)          # how much higher the upper teeth sit further back (m): seen from below, when he sings with his head up, they hung down like the teeth of a vampire
 def mouth(o,seed=5):
     d,K,co,Lc=read(o); b0=co[K[0].name]; uv=np.empty(len(d.loops)*2,np.float32); d.uv_layers[0].data.foreach_get('uv',uv); uv=uv.reshape(-1,2); px=np.c_[uv[:,0]/.21*1000,((1-uv[:,1])-.595)/.21*1000]; hi=[i for i,m in enumerate(d.materials) if m and 'head' in m.name.lower()]; kind={}; g=np.random.default_rng(seed)
     for p in d.polygons:
@@ -57,20 +58,20 @@ def mouth(o,seed=5):
         edges=[0.]; [edges.append(edges[-1]+w/1000) for w in W_]; gum=lambda q:np.interp(abs(q),[(edges[i]+edges[i+1])/2 for i in range(7)],H_)/1000
         for side in (1,-1):
             for i in range(7):
-                q=(edges[i]+edges[i+1])/2*side; p,T,Nn=frame(q); w=W_[i]/1000*(.995 if s>0 else .975); h=H_[i]/1000; a=g.normal()*.035; T,Nn=T*math.cos(a)+Nn*math.sin(a),Nn*math.cos(a)-T*math.sin(a); p=p+Nn*g.normal()*.00018; dz=s*(g.normal()*.00010+((0,.0007,.0008,.0017,.0024,.0030,.0034) if s>0 else (0,.0002,.0002,.0012,.0019,.0026,.0032))[i]); P=[];F=[]; LV=(0.,.035,.10,.22,.40,.62,.82,1.12); KK=14
+                q=(edges[i]+edges[i+1])/2*side; p,T,Nn=frame(q); w=W_[i]/1000*(.995 if s>0 else .975); h=H_[i]/1000; a=g.normal()*.035; T,Nn=T*math.cos(a)+Nn*math.sin(a),Nn*math.cos(a)-T*math.sin(a); p=p+Nn*g.normal()*.00018; dz=s*(g.normal()*.00010+(RISE if s>0 else (0,.0002,.0002,.0012,.0019,.0026,.0032))[i]); P=[];F=[]; LV=(0.,.035,.10,.22,.40,.62,.82,1.12); KK=14
                 for u in LV:
                     if i<2: ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.74,.88,.955,1.,.92,.76) if i==0 else (.62,.80,.93,1.,.92,.76)); out=np.interp(u,(0,.1,.5,1.12),(-.35,.1,.75,.35)); inn=np.interp(u,(0,.1,.4,1.12),(.75,1.5,3.0,6.0) if s>0 else (.5,1.1,2.0,3.4))
-                    elif i==2: ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.22,.42,.66,.98,.92,.76)); out=np.interp(u,(0,.1,.5,1.12),(-.6,.2,1.1,.5)); inn=np.interp(u,(0,.1,.4,1.12),(.6,1.6,3.8,6.6) if s>0 else (.5,1.3,2.8,4.4))
+                    elif i==2: ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.46,.64,.82,1.,.92,.76)); out=np.interp(u,(0,.1,.5,1.12),(-.5,.2,.9,.4)); inn=np.interp(u,(0,.1,.4,1.12),(.6,1.6,3.8,6.6) if s>0 else (.5,1.3,2.8,4.4))
                     else: D=(7.6 if i<5 else 9.2)*(1 if s>0 else .84); ww=np.interp(u,(0,.035,.1,.3,.7,1.12),(.62,.82,.93,1.,.93,.80)); out=np.interp(u,(0,.1,.5,1.12),(-1.7,-.2,.7,.2)); inn=np.interp(u,(0,.1,.4,1.12),(D-2.2,D-.7,D,D-.8))
                     for j in range(KK):
                         t=2*math.pi*j/KK; e=2/2.7; cx=abs(math.cos(t))**e*np.sign(math.cos(t)); cy=abs(math.sin(t))**e*np.sign(math.sin(t)); n_=(out-inn)/2+(out+inn)/2*cy; P.append(p+T*(cx*w/2*ww*(1-(.42 if i<3 else .14)*max(0,-cy)))+Nn*n_/1000+np.array([0,0,zb+dz+s*(u*h)]))
                 L_=len(LV); F=[(a*KK+j,a*KK+(j+1)%KK,(a+1)*KK+(j+1)%KK,(a+1)*KK+j) for a in range(L_-1) for j in range(KK)]; P.append(np.mean(P[:KK],0)); F+=[(len(P)-1,(j+1)%KK,j) for j in range(KK)]
                 if s>0: F=[f[::-1] for f in F]
-                add(P,F,0,ids,[(.01*(1.,.96,.86,.64,.48,.36,.30)[i]*(1 if s>0 else .88),1.5)]*len(P))            # further back = in the shadow of the mouth
+                add(P,F,0,ids,[(.01*(1.,.96,.78,.46,.32,.24,.20)[i]*(1 if s>0 else .88),1.5)]*len(P))            # further back = in the shadow of the mouth
         # the gum: a soft roll along the teeth that comes down between them
         Smax=edges[-1]-.001; n=110; KK=12; P=[]
         for a in range(n):
-            q=-Smax+2*Smax*a/(n-1); p,T,Nn=frame(q); pap=max(math.exp(-((abs(q)-e)/.0011)**2) for e in edges[:-1]); hh=gum(q)-.0013*pap; dp=np.interp(abs(q),(0,.02,.05),(3.7,4.4,5.6)); mid=np.interp(abs(q),(0,.02,.05),(-2.5,-2.9,-4.0))
+            q=-Smax+2*Smax*a/(n-1); p,T,Nn=frame(q); pap=max(math.exp(-((abs(q)-e)/.0011)**2) for e in edges[:-1]); hh=gum(q)-.0013*pap+(np.interp(abs(q),[(edges[i]+edges[i+1])/2 for i in range(7)],RISE)*.9 if s>0 else 0.); dp=np.interp(abs(q),(0,.02,.05),(3.7,4.4,5.6)); mid=np.interp(abs(q),(0,.02,.05),(-2.5,-2.9,-4.0))
             for j in range(KK): t=2*math.pi*j/KK; up=math.cos(t); z=hh+.0040-.0040*up*(1 if up>0 else 1.4); P.append(p+Nn*(mid+dp*abs(math.sin(t))**.8*np.sign(math.sin(t)))/1000+np.array([0,0,zb+s*z]))
         F=[(a*KK+j,a*KK+(j+1)%KK,(a+1)*KK+(j+1)%KK,(a+1)*KK+j) for a in range(n-1) for j in range(KK)]; F=F if s>0 else [f[::-1] for f in F]; add(P,F,1,ids)
         if J=='low':
