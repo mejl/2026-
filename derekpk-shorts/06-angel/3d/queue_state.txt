@@ -1,4 +1,3 @@
-set_sea 10,11 1
 set_sea 12,13,14 1
 aside 3572 3788
 set_sea 1,2 1
