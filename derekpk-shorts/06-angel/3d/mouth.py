@@ -83,3 +83,5 @@ def mouth(o,seed=5):
             P+= [tuple(np.mean(P[:KK],0)),tuple(np.mean(P[-KK:],0))]; F=[(a*KK+j,a*KK+(j+1)%KK,(a+1)*KK+(j+1)%KK,(a+1)*KK+j) for a in range(nu-1) for j in range(KK)]; e=nu*KK; F+=[(e,(j+1)%KK,j) for j in range(KK)]+[(e+1,(nu-1)*KK+j,(nu-1)*KK+(j+1)%KK) for j in range(KK)]; add(P,F,2,ids,[(2+a/(nu-1),2+.5+.5*math.cos(2*math.pi*j/KK)) for a in range(nu) for j in range(KK)]+[(2,2.5),(3,2.5)])
     bm=bmesh.new(); bm.from_mesh(d); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in kind],context='FACES_ONLY'); bm.to_mesh(d); bm.free()
     graft(o,{k:np.concatenate(v) for k,v in XX.items()},FF,GR,[mat('tooth',(.84,.74,.60),.22,.25,(.002,),glow=.06),mat('gum',(.50,.16,.15),.32,.2,(.003,),.4,glow=.12),mat('tongue',(.60,.21,.19),.40,.25,(.004,),.5,.8,glow=.34)],MI,'mouth',TT); return True
+import sys
+if 'set_sea' in sys.argv[0] and sys.argv[2:3]==['3']: from mouth_a import mouth          # bridge shot 3 was half drawn when the teeth got their new shape: it is finished with the old ones, so that nothing jumps
