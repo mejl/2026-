@@ -5,6 +5,7 @@ set_night 3 1
 set_sea 7 1
 set_sea 8 1
 set_sea 9 1
+set_sea 10 1
 set_sea 11 1
 set_sea 12 1
 set_sea 13 1

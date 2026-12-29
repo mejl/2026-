@@ -77,7 +77,7 @@ def subpaint(h):
             bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,zw),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,zw),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); plain=next(o.data for n,o in B.o.items() if n%3); [setattr(B.o[n],'data',plain) for q in (-.9,-.6,-.3,0,.3,.6,.9,1.2) for n in (int((X(SHK+q)-6)//12)+d for d in (-1,0,1)) if n in B.o]; D=Drops(44000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); plain=next(o.data for n,o in B.o.items() if n%3); [setattr(B.o[n],'data',plain) for q in (-.9,-.6,-.3,0,.3,.6,.9,1.2) for n in (int((X(SHK+q)-6)//12)+d for d in (-1,0,1)) if n in B.o]; D=Drops(44000); B.fall=falls(); B.tfall=(585.,50.,topple,TOP); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     bpy.context.scene.cycles.sample_clamp_direct=12.          # the sun mirrored in the water: without a limit its few very bright sparks made glowing patches that flickered from picture to picture
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
@@ -143,6 +143,9 @@ def build():
     for i in range(34): q=-1.95+i*.055; D.go(SHK+q,sp_(q),n=int(460*(1-.62*i/33)),v=2.8,up=3.2,drift=(21.5,6.5,max(-2,-2*4.9*.84*q*.6)),line=(9,2.4,3.4),size=(.06,.26),seed=1000+i,life=1.6)
     ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['tch']=[Chunks(50,ic,(.10,.55),seed=561),Chunks(30,ic,(.45,.95),seed=562)]; O['tsp']=Chunks(90,[mat('spark',(1,.55,.18),.5,Emission_Color=(1,.48,.13,1),Emission_Strength=38.)],(.03,.075),seed=563,long=2.8); O['tdu']=[Cloud(46,puffmat((.56,.50,.47),.62),seed=564),Cloud(26,puffmat((.86,.90,.97),.92),seed=565)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['gulp']=[Cloud(n_,puffmat((.80,.87,.93),.60,.75),seed=660+i) for i,n_ in enumerate((44,36,40))]; gulpdrops(D); O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 TOWX=637.6                                 # where the front of the fallen tower lies on the road
+def topple(t):
+    """angle of the falling tower"""
+    return (pi/2+.02)*(math.sinh(cl((t-140.7)/(TOP-140.7))*3.1)/math.sinh(3.1))
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
 def drops(t,cam):
@@ -245,7 +248,7 @@ def heavy(t,cam,c):
     else: y=9.-(q)*13.; zz=max(-.4+1.6*abs(math.sin(max(0,q)*4.2))*math.exp(-max(0,q)*1.2),0) if abs(y)<11 else None; w=W.z(X(DUK)-15,y,t) if on else 0; z=(w-3.7) if zz is None else max(zz,w-3.7*cl((abs(y)-6)/6)); sq=1-.16*math.exp(-max(0,q)*7)*(q>0); place(d,(X(DUK)-15+q*3,y,z) if on else (0,0,-120),rz(.95+.22*q)@rx(.18*math.sin(t*3.1))@ry(.14*math.sin(t*2.4)),(1.+(1-sq)*.6,1.+(1-sq)*.6,sq))
     show(d,on)
     # the tower
-    tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=(pi/2+.02)*(math.sinh(u*3.1)/math.sinh(3.1)); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
+    tw=O['tower']; q=t-TOP; a0=140.7; u=cl((t-a0)/(TOP-a0)); th=topple(t); f=max(0,q-.50); Hx=2.05; RT=ry(th+.05*f)@rx(.012*math.sin(t*2)*u); place(tw,V((585+Hx,0,CUTZ-4.905*f*f+.25*u))-RT@V((Hx,0,0)),RT); show(tw,q<4)
     # pieces of road that fly
     E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUBT,(X(SUB)-12.4,.4,0),9,13),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
     for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=.05,gone=1.1); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))

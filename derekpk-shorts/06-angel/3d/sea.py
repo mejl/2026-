@@ -149,7 +149,7 @@ class Bridge:
                 for i in range(12): a=i/12; b=(i+1)/12; y0,y1=q*(-7.4+14.8*a),q*(-7.4+14.8*b); k=len(v); Z0,Z1=lp(z0,z1,a),lp(z0,z1,b); v.extend([(sx*.35,yy,zz+dz) for sx in(-1,1) for yy,zz in((y0,Z0),(y1,Z1)) for dz in(-.35,.35)]); f.extend([(k,k+1,k+3,k+2),(k+4,k+6,k+7,k+5),(k,k+4,k+5,k+1),(k+2,k+3,k+7,k+6),(k,k+2,k+6,k+4),(k+1,k+5,k+7,k+3)])
         tm=bpy.data.meshes.new('tower'); tm.from_pydata(v,[],f); tm.materials.append(st); tm.validate(); tm.update(); red=mat('warn',(1,.05,.02),.4,Emission_Color=(1,.04,.02,1),Emission_Strength=26)
         for x in np.arange(tower0-TW_*math.ceil((tower0-x0)/TW_),x1,TW_): o=link(bpy.data.objects.new('tower',tm)); o.location=(x,0,0); s.tw[round(float(x))]=o; [cyl('wl',.35,.7,(0,q*8.4,52.8),red,parent=o) for q in(1,-1)]
-        s.nocab=None; s.cab=mesh('cables',[(0,0,-300),(1,0,-300),(0,1,-300)],[(0,1,2)],st); s.fallen=lambda t:{}; HOOKS.append(s.cables)
+        s.nocab=None; s.cab=mesh('cables',[(0,0,-300),(1,0,-300),(0,1,-300)],[(0,1,2)],st); s.fallen=lambda t:{}; s.tfall=None; HOOKS.append(s.cables)
     def pose(s,t,sea=None):
         """moves the pieces that have broken off; returns the pieces that hit the water: (n, second, x)"""
         for n,o in s.o.items():
@@ -168,6 +168,16 @@ class Bridge:
     def cz(s,x):
         """height of the big cable; at the end of the bridge it bends down to its anchor beside the road (it had ended in the air)"""
         u=((x-s.t0)%TW_)/TW_; z=5.+45.*(2*u-1)**2; k=min(1,max(0,(x-s.x1+48)/46.)); k=k*k*(3-2*k); return z*(1-k)-2.2*k
+    def dropped(s,xs,Z,t):
+        """when a tower falls (tfall = x, height, its angle over time, second of the hit) the big cables come down with it and land beside the road: how far each point moves forward, how much it is down (0..1) and how many metres"""
+        n=len(xs); xo=np.zeros(n); tq=np.zeros(n); zd=np.zeros(n)
+        if s.tfall:
+            xt,H,fn,T=s.tfall
+            for i,x in enumerate(xs):
+                r=abs(x-xt)/(TW_/2)
+                if r>=1 or fn(t)<=0: continue
+                lg=.22*r; th=fn(t-lg); tq[i]=1-math.cos(th); xo[i]=H*math.sin(th)*math.exp(-((x-xt)/90)**2); k=max(0,(r-.3)/.7); k=k*k*(3-2*k); q=max(0,t-lg-T); ze=.95+1.5*math.exp(-((x-xt)/25)**2)+4.05*k+.5*abs(math.sin(7*q))*math.exp(-2.5*q)*(1-r); zd[i]=max(0,Z[i]-ze)*tq[i]
+        return xo,tq,zd
     def cables(s,t,cut,cam,co):
         v=[];f=[]; X0=max(s.x0,cam.x-1300); X1=min(s.x1+1,cam.x+1700); xs=np.arange(math.ceil(X0/12)*12,X1,6.); P=[]
         def tube(pts,r,k=5):
@@ -177,8 +187,8 @@ class Bridge:
         for q in (1,-1):
             if cut.k.get('nocab') in (q,2): continue
             # the cable is one long rope: what falls in one place pulls its neighbours down softly, and it stays fixed on the towers
-            D_=np.array([drop(x) for x in xs]); Z=np.array([s.cz(x) for x in xs]); a=np.maximum(0,D_-.15); u=(xs-s.t0)%TW_; u=np.minimum(u,TW_-u); hold=np.clip((u-1)/42,0,1); hold=hold*hold*(3-2*hold); K_=np.exp(-.5*(np.arange(-6,7)/2.4)**2); K_/=K_.sum(); soft=lambda q_:np.convolve(np.pad(q_,6,mode='edge'),K_,'valid')
-            dz=soft(np.minimum(6*a*a,(Z*.35+4)*(1-np.exp(-a))*1.2)-.5*np.sin(D_*7+xs*.1)*np.exp(-D_)*np.minimum(1,D_*4))*hold; dy=soft(1.8*np.sin(D_*1.9+xs*.05)*np.minimum(1,D_*.5))*hold; L=[(x,q*(8.2+b_),max(LEVEL-4,z-c_)) for x,z,b_,c_ in zip(xs,Z,dy,dz)]
+            D_=np.array([drop(x) for x in xs]); Z=np.array([s.cz(x) for x in xs]); a=np.maximum(0,D_-.15); u=(xs-s.t0)%TW_; u=np.minimum(u,TW_-u); hold=np.clip((u-1)/42,0,1); hold=hold*hold*(3-2*hold); XO,TQ,ZD=s.dropped(xs,Z,t); Z=Z-ZD; hold=np.maximum(hold,TQ); K_=np.exp(-.5*(np.arange(-6,7)/2.4)**2); K_/=K_.sum(); soft=lambda q_:np.convolve(np.pad(q_,6,mode='edge'),K_,'valid')
+            dz=soft(np.minimum(6*a*a,(Z*.35+4)*(1-np.exp(-a))*1.2)-.5*np.sin(D_*7+xs*.1)*np.exp(-D_)*np.minimum(1,D_*4))*hold; dy=soft(1.8*np.sin(D_*1.9+xs*.05)*np.minimum(1,D_*.5))*hold; L=[(x+o_,q*(8.2+b_),max(LEVEL-4,z-c_)) for x,o_,z,b_,c_ in zip(xs,XO,Z,dy,dz)]
             G=np.array(L); G_=np.vstack([2*G[:1]-G[1:2],G,2*G[-1:]-G[-2:-1]]); k=np.arange(4)[:,None,None]/4; p0,p1,p2,p3=G_[:-3],G_[1:-2],G_[2:-1],G_[3:]; tube(np.vstack([(.5*(2*p1+(p2-p0)*k+(2*p0-5*p1+4*p2-p3)*k*k+(3*p1-p0-3*p2+p3)*k**3)).transpose(1,0,2).reshape(-1,3),G[-1:]]),.30,7)
             for x in xs[::2]:
                 d=drop(x); z=s.cz(x); w=max(0,d-.3)

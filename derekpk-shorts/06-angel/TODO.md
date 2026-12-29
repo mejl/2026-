@@ -220,3 +220,6 @@
 - 29 Dec 13:30 (Swedish time): the HALO was only a glowing stick when the camera was level with it. New helper cast.halofix (runs inside kit.mirror, as soon as the camera is known): a shot with halo=1 / halo=-1 tips the ring towards the camera (upper / lower side), never less open than ~17 degrees. Set in night 0,1 (1), final A,B,C,E,G,H (-1), church 3 (-1), 6, 8 (1). Measured all shots of night, final and church (t/hm.py). Not measured: the memories (look when drawn).
   * night 1 is drawn again from the start (old: r_stick29/), order in the queue now: night 0, 1, 2, 3, then sea repairs
   * new window glass checked in final and church: good
+- 29 Dec 14:35: the two big CABLES came down with the falling tower (before: they stayed up in the air with nothing holding them, 4287-4368). sea.py Bridge.tfall + dropped(), set_sea.py topple(t) = angle of the tower. Old pictures: r_cable29/ (82), set_sea 10 is in the queue again. Bench looked at: 4295 4318 4328 4334 4340 4352 4366 (cables stay on the tower, rush over the camera, lie beside the railing), 4371 4400 4430 4470 4495 (fine), 4531 against old 4532 (join invisible).
+  * halo measured in the memories of bridge (.62-.75) and highway (.29-.86): fine, no change
+  * decided: thin hanger cables in front of shark/whale/octopus stay as they are (hardly seen in motion)
