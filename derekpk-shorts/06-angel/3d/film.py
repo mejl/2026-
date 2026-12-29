@@ -62,8 +62,21 @@ def main(build,pose,cuts,look={},time=None):
             near=sorted(NEAR[i])[len(NEAR[i])//2]<2.7 and smp==3; render_one(f'{out}/{f:05d}.jpg',f+i*4+10,w,h,max(cuts[i].k.get('smp',smp),8 if near else 0),**{**look,**cuts[i].k.get('look',{})})
 def setup(w,h,samples,blur=.3,exposure=0.,look='AgX - Medium High Contrast',gi=6.,bounces=3):
     s=bpy.context.scene; c=s.cycles; r=s.render; r.engine='CYCLES'; c.device='CPU'; c.samples=samples; c.use_adaptive_sampling=False; c.use_denoising=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.denoising_quality='BALANCED'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.max_bounces=bounces; c.diffuse_bounces=2; c.glossy_bounces=2; c.transmission_bounces=2; c.transparent_max_bounces=64; c.caustics_reflective=False; c.caustics_refractive=False; c.sample_clamp_indirect=3; c.use_light_tree=False; c.use_fast_gi=True; c.fast_gi_method='REPLACE'; c.ao_bounces_render=1; s.world.light_settings.distance=gi; s.world.cycles.sampling_method='MANUAL'; s.world.cycles.sample_map_resolution=512; r.use_persistent_data=True; r.use_motion_blur=blur>0; r.motion_blur_shutter=max(blur,.01); r.resolution_x=w; r.resolution_y=h; r.resolution_percentage=100; r.image_settings.file_format='JPEG'; r.image_settings.quality=96; s.view_settings.view_transform='AgX'; s.view_settings.look=look; s.view_settings.exposure=exposure; c.seed=0; c.use_animated_seed=True
+_ST=[0,0.,None]
+def _stat(*a):
+    """time log of pictures 2 and 3 of a job: which step takes how long (stat.log)"""
+    if _ST[2] is None: return
+    q=' '.join(str(x) for x in a if isinstance(x,str)); q=q.split('|',1)[1] if '|' in q else q
+    _ST[2].write(f'{_tm.time()-_ST[1]:7.2f} {q.strip()[:150]}\n')
 def render_one(p,f,w,h,samples,**k):
-    setup(w,h,samples,**k); t=_tm.time(); s=bpy.context.scene; s.frame_set(f); s.render.filepath=p+'.tmp.jpg'; bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('FRAME',os.path.basename(p),round(_tm.time()-t,1),'s',flush=True)
+    _ST[0]+=1; t=_tm.time(); setup(w,h,samples,**k); s=bpy.context.scene
+    if _ST[0] in (2,3) and w>1900:
+        try: _ST[1]=t; _ST[2]=open('stat.log','a'); _ST[2].write(f'== {p} samples {samples}\n'); bpy.app.handlers.render_stats.append(_stat) if _stat not in bpy.app.handlers.render_stats else None
+        except Exception as e: print('no stat',e); _ST[2]=None
+    s.frame_set(f); s.render.filepath=p+'.tmp.jpg'
+    if _ST[2]: _ST[2].write(f'{_tm.time()-t:7.2f} scene is set\n')
+    bpy.ops.render.render(write_still=True); os.replace(p+'.tmp.jpg',p); print('FRAME',os.path.basename(p),round(_tm.time()-t,1),'s',flush=True)
+    if _ST[2]: _ST[2].write(f'{_tm.time()-t:7.2f} done\n'); _ST[2].close(); _ST[2]=None
 # ---- small camera helpers
 def orbit(c,r,a,z): return V((c[0]+r*math.cos(a),c[1]+r*math.sin(a),z))
 def keys(t,*k):

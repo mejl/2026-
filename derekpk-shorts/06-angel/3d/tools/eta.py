@@ -2,7 +2,7 @@
 import sys,os,re,math; sys.path.insert(0,'/home/user/2026-/derekpk-shorts/06-angel/3d')
 import ast
 P='/home/user/2026-/derekpk-shorts/06-angel/3d/'; import importlib
-L0=[l.split() for l in open('queue.txt')]; Q=[l for l in L0 if l and l[0].startswith('set_')]; RE={f for l in L0 if l and l[0]=='aside' for f in range(int(l[1]),int(l[2])+1)}; T=0; tot=0; SPD=dict(set_town=16,set_home=17,set_highway=24,set_sea=26,set_forest=28,set_night=32,set_final=36,set_church=32); rows=[]; SEEN=set()
+L0=[l.split() for l in open('queue.txt')]; Q=[l for l in L0 if l and l[0].startswith('set_')]; RE={f for l in L0 if l and l[0]=='aside' for f in range(int(l[1]),int(l[2])+1)}; T=0; tot=0; SPD=dict(set_town=16,set_home=17,set_highway=24,set_sea=44,set_forest=28,set_night=32,set_final=36,set_church=32); rows=[]; SEEN=set()
 for nm in dict.fromkeys(q[0] for q in Q):
     g=importlib.import_module(nm); s2f=(getattr(g,'TIME',None) or (None,lambda t:t))[1]; norm=[c for c in g.CUTS if 'film' not in c.k]; mem=[c for c in g.CUTS if 'film' in c.k]
     for q in [q for q in Q if q[0]==nm]:
@@ -12,7 +12,7 @@ for nm in dict.fromkeys(q[0] for q in Q):
             try:
                 m=(c.a+c.b)/2; foc=c.cam(c.warp(m),m).get('focus') or 99
             except Exception: foc=1. if c.k.get('inside') else 5.
-            near=foc<2.7 or c.k.get('inside'); T+=len(fr)*(56 if near else SPD.get(nm,28)); tot+=len(fr); rows.append((nm,q[1],len(fr),'NEAR' if near else ''))
+            near=foc<2.7 or c.k.get('inside'); T+=len(fr)*((90 if nm=="set_sea" else 60) if near else SPD.get(nm,28)); tot+=len(fr); rows.append((nm,q[1],len(fr),'NEAR' if near else ''))
         T+=240 if T>t0 else 5
 for r in rows: print(*r)
 print('missing',tot,'hours',round(T/3600,1))
