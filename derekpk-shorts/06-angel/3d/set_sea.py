@@ -77,7 +77,7 @@ def subpaint(h):
             bpy.ops.mesh.primitive_torus_add(major_radius=.50,minor_radius=.10,major_segments=36,minor_segments=10,location=(x,y,zw),rotation=(pi/2,0,0)); q=bpy.context.object; q.data.materials.append(br); q.data.shade_smooth(); q.parent=h; q.matrix_parent_inverse=Matrix.Identity(4); g=cyl('subwin',.48,.14,(x,y,zw),gl,axis='Y',parent=h,n=32); h['parts']=list(h['parts'])+[q.name,g.name]
 def build():
     global car,man,O,W,B,D,ang
-    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); plain=next(o.data for n,o in B.o.items() if n%3); [setattr(B.o[n],'data',plain) for q in (-.9,-.6,-.3,0,.3,.6,.9,1.2) for n in (int((X(SHK+q)-6)//12)+d for d in (-1,0,1)) if n in B.o]; D=Drops(40000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
+    reset('fire_sky',1.0,rad(-68),((.93,.27,.13),3.4,(1,.38,.13),1.2),soft=True); O={}; HOOKS.append(foam); W=Sea(hs=6.6,extra=ridge,air=AIR); car=Car(); man=Driver(); ang=Angel(.55) if REP[0] else None; B=Bridge(-900,END_,tower0=225.,air=AIR); plain=next(o.data for n,o in B.o.items() if n%3); [setattr(B.o[n],'data',plain) for q in (-.9,-.6,-.3,0,.3,.6,.9,1.2) for n in (int((X(SHK+q)-6)//12)+d for d in (-1,0,1)) if n in B.o]; D=Drops(44000); B.fall=falls(); P=puffmat((.62,.66,.74),.55,.72); O['P']=P; fi=firemat(); sk=smokemat(.42,.6); dark=mat('sub',(.02,.022,.025),.35); flakes(-40,END_+90,n=9000,h=9,w=10)
     bpy.context.scene.cycles.sample_clamp_direct=12.          # the sun mirrored in the water: without a limit its few very bright sparks made glowing patches that flickered from picture to picture
     # the land at the other side
     ground(END_,END_+420,half=30); forest(END_+14,END_+420,seed=31,near=9.5,dens=.55,far=26); xs=END_+np.concatenate([np.linspace(0,60,31),np.geomspace(64,2600,90)]); ys=np.concatenate([-np.geomspace(26,2600,90)[::-1],np.geomspace(26,2600,90)]); 
@@ -140,7 +140,7 @@ def build():
     wm_=puffmat((.95,.97,1.),1.0,.7); evw=lambda T,at,h,r_,n,drift,v,up,cards,size: (D.go(T,(at[0],at[1],at[2]),n=n,v=v,up=up,drift=drift,size=size,seed=len(O['ev'])+900,life=4.2),O['ev'].append((T,at,h,r_,drift,Cloud(cards,wm_,seed=400+len(O['ev'])))))          # white mist (the other one looked like smoke against the light)
     for q,dx,y,z0,h,r_,n,up in ((-2.40,1.0,-19.5,-8.,18,4.2,4200,26.),(-2.16,0.,-18.,-7.,17,4.4,4200,24.),(-1.94,-1.5,-16.,-6.,13,3.6,3000,20.),(1.24,-1.,12.5,-4.5,16,5.,3800,25.),(1.40,-3.5,14.,-5.,18,5.5,3800,27.),(1.56,-6.,15.,-6.,14,4.5,2400,24.)): evw(SHK+q,(X(SHK+q)+dx,y,z0),h,r_,n,(22.5,3.5,0),8.,up,18,(.06,.30))
     for i in range(34): q=-1.95+i*.055; D.go(SHK+q,sp_(q),n=int(460*(1-.62*i/33)),v=2.8,up=3.2,drift=(21.5,6.5,max(-2,-2*4.9*.84*q*.6)),line=(9,2.4,3.4),size=(.06,.26),seed=1000+i,life=1.6)
-    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['tch']=[Chunks(50,ic,(.10,.55),seed=561),Chunks(30,ic,(.45,.95),seed=562)]; O['tsp']=Chunks(90,[mat('spark',(1,.55,.18),.5,Emission_Color=(1,.48,.13,1),Emission_Strength=38.)],(.03,.075),seed=563,long=2.8); O['tdu']=[Cloud(46,puffmat((.56,.50,.47),.62),seed=564),Cloud(26,puffmat((.86,.90,.97),.92),seed=565)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['tch']=[Chunks(50,ic,(.10,.55),seed=561),Chunks(30,ic,(.45,.95),seed=562)]; O['tsp']=Chunks(90,[mat('spark',(1,.55,.18),.5,Emission_Color=(1,.48,.13,1),Emission_Strength=38.)],(.03,.075),seed=563,long=2.8); O['tdu']=[Cloud(46,puffmat((.56,.50,.47),.62),seed=564),Cloud(26,puffmat((.86,.90,.97),.92),seed=565)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['gulp']=[Cloud(n_,puffmat((.80,.87,.93),.60,.75),seed=660+i) for i,n_ in enumerate((44,36,40))]; gulpdrops(D); O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
 TOWX=637.6                                 # where the front of the fallen tower lies on the road
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
@@ -152,6 +152,17 @@ def drops(t,cam):
         else: c.set(-1,cam,lambda i,q,s:((0,0,-300),.1,0))
     for T,at,h,r_,dr,c in O['ev']: q=t-T; c.set(q if 0<=q<3.6 else -1,cam,column((at[0],at[1]+(8.5 if abs(T-WA)<2. else 0),at[2]),h,r_,3.0,(dr[0]*.5,dr[1]*.5,0))          # (behind the whale: the soft cards cut through it with a hard edge)
         if 0<=q<3.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+GULP=lambda:((.15,-4.5+2*math.sin(WAV*1.3),4.5,1.),(.16,9.1,3.5,.8),(.12,-22.5,4.,1.))          # duck, shark, whale: when (after the wave breaks), where across the road, how high, how wide
+def gulpdrops(D):
+    for i,(q0,y,up_,wide) in enumerate(GULP()):
+        z=rid(WAV)-(14.5,13.5,10.5)[i]-.8; D.go(WAV+q0+.02,(face(z,WAV)+4.6,y,z+1.),n=650,v=6.5*wide,up=10.,size=(.05,.24),drift=(8.,0,0),line=(1.5,5.*wide,3.5),seed=980+i,life=2.2)
+def gulp(t,cam):
+    """the wave swallows duck, shark and whale: where each of them goes under the water shoots up (the duck was simply gone from one picture to the next)"""
+    T=WAV
+    for i,(q0,y,up_,wide) in enumerate(GULP()):
+        q=t-T-q0; on=0<=q<1.6; z=rid(T)-(14.5,13.5,10.5)[i]-.8; x=face(z,T)
+        def fn(j,q,s,x=x,y=y,z=z,up_=up_,wide=wide): a=s[0]*6.283; e_=1-math.exp(-q*4.5); r=(.25+.75*s[1])*3.4*wide*(.35+1.5*e_); return (x+3.4+2.2*s[2]+(2.+6.5*s[3])*e_+3.*q,y+math.cos(a)*r,z+1.6+math.sin(a)*r*(.95 if math.sin(a)>0 else 1.5)+up_*(.05+1.1*s[2]*s[2])*e_-(9+9*s[4])*q*q),(.5+1.5*(1-math.exp(-q*5)))*(.45+1.*s[3]**2),cl(q*13)*cl(1-q/(.45+.75*s[1]))**1.3
+        O['gulp'][i].set(q if on else -1,cam,fn if on else (lambda i,q,s:((0,0,-300),.1,0)))
 def wsplash(t,cam):
     """white water round everything that sticks out of the last wave"""
     on=WAV-3<t<WAV+1.; a=max(amp(t),.5) if t>WAV else amp(t)
@@ -248,7 +259,7 @@ def pose(t,c,ft):
     x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUBT); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUBT)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     l_=bpy.data.lights['sun']; l_.energy=3.4*c.k.get('sun',1.); l_.keyframe_insert('energy',frame=F[0])          # less sun where it stands right in his face
-    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); mist(t,C)
+    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); gulp(t,C); mist(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; hz=belly(O['shark'].h,[car.at((-3.6+.8*q+.12,2.0+q*9.+.30*s_,ROOF+.01+z0)) for s_ in (1,-1)]); hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
 def belly(h,ps):
