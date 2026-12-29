@@ -193,3 +193,4 @@
 - 00:55 Swedish time (29 Dec): the cut 4172/4173 (submarine -> duck) showed almost the same view on both sides (91 % alike) and looked like a hiccup: now one smooth take (camera of sea shot 8 starts where shot 7 ends, nocab=-1 in both). 4173-4185 moved to r_duck28. New tool t/cuts.py finds such cuts (run it on the finished film).
 - Highway 1599-2342 and forest 585-1165 looked at in small pictures (*_h4, *_f4): good. First halves: *_h5, *_f5 (t/overview.sh).
 - 01:12 Swedish time (29 Dec): forest and highway completely looked at in small pictures with the new code (*_f4 *_f5 *_h4 *_h5): all good, nothing to change before they are drawn.
+- 01:27 Swedish time (29 Dec): sea shots 4026-4286 (octopus, submarine, duck) finished and looked at in motion: all good. Join 4172/4173: one take, same motion blur (Shot key join=1 in film.py).
