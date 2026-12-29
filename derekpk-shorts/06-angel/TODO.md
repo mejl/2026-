@@ -223,3 +223,5 @@
 - 29 Dec 14:35: the two big CABLES came down with the falling tower (before: they stayed up in the air with nothing holding them, 4287-4368). sea.py Bridge.tfall + dropped(), set_sea.py topple(t) = angle of the tower. Old pictures: r_cable29/ (82), set_sea 10 is in the queue again. Bench looked at: 4295 4318 4328 4334 4340 4352 4366 (cables stay on the tower, rush over the camera, lie beside the railing), 4371 4400 4430 4470 4495 (fine), 4531 against old 4532 (join invisible).
   * halo measured in the memories of bridge (.62-.75) and highway (.29-.86): fine, no change
   * decided: thin hanger cables in front of shark/whale/octopus stay as they are (hardly seen in motion)
+  * halo in the memories of town (.29-.37) and forest (.43-.58): fine too. All scenes measured now.
+- 29 Dec 14:38: queue restarted (stops at 16:38 Swedish time at the latest)
