@@ -1,4 +1,3 @@
-set_sea 1,2 1
 set_sea 14 1
 aside 4575 4674
 set_night 0 1
