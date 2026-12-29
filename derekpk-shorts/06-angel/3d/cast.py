@@ -267,11 +267,11 @@ def halofix(k,p):
 HALOFIX[0]=halofix
 ROOF=1.47
 def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.,lie=0.,kick=1.):
-    """the angel lies flat on the roof, holds on to its front edge; lie: 1 = chest really down on the roof, legs up in the wind, and one = he wipes his real forehead (seen from the front the lifted chest looked like half a man growing out of the roof); look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
+    """the angel lies flat on the roof, holds on to its front edge; lie: 1 = chest really down on the roof, legs up in the wind, and one = he wipes his real forehead (seen from the front the lifted chest looked like half a man growing out of the roof; the legs flap wide apart, left and right of his head: straight behind it one leg looked like a pipe out of the halo); look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
     s_=.03*math.sin(t*2*pi*.9)*tired; R0=ry(pi/2-.135-.06*up+s_*.3)@rz(0); fx=-1.44-.10*slip; p=V((fx,.10*math.sin(t*1.3)*wind*.4,ROOF-.02)); w=lambda x,y,z:R0.transposed()@(V((x,y,z))-p)
     h=lambda q:(w(.155-.02*slip,q*.50,ROOF+.012),R0.transposed()@V((.95,q*.10,-.30)),R0.transposed()@V((-.28,0,-1)),R0.transposed()@V((-.3,q*1.,.45)))          # wrists on the roof (measured), the fingers reach over the edge of the windscreen
     L,Rr=h(1),h(-1); sh=lambda q:(V((-.02+.10*max(0,math.sin(t*7.3+q*2))*wind,q*(.16+.03*math.sin(t*5.1+q)),.10+.02*math.sin(t*6+q))),V((.6,q*.3,.2)),.9)
-    if lie: up-=.75*lie; sh=lambda q:(V((-.02,q*.16,.08)).lerp(V((-.40-.20*math.sin(t*7.3+q*1.6)*wind,q*(.22+.05*math.sin(t*5.1+q)),.40+.06*math.sin(t*6+q))),kick),V((.6,q*.3,.2)),.9)
+    if lie: up-=.75*lie; sh=lambda q:(V((-.02,q*.16,.08)).lerp(V((-.36-.17*math.sin(t*7.3+q*1.6)*wind,q*(.50+.06*math.sin(t*5.1+q)),.42+.06*math.sin(t*6+q))),kick),V((.6,q*.3,.2)),.9)
     if one>0 and not lie: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
     fl=.16*wind; rot={'Spine':ry(-.13-.26*up),'Spine1':ry(-.16-.26*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.13-.14*up),'Neck':ry(-.34-.16*lie+.05*s_*8)@rx(-look*.2),'Head':ry(-.52-.10*lie+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}; a.wtilt=.50*lie
     go=lambda Rr:a.act(t,car.at(p),car.MR@R0,rot,L,Rr,sh(1),sh(-1),(.55,.55 if one<.5 else .2),f or face(t,smile=.0,worry=.7*tired,talk=.25+.25*math.sin(t*2*pi*.9),seed=3,eyes=.72),wing or (-.48+fl*math.sin(t*8.1),.34+fl*math.sin(t*6.7),.28+.14*math.sin(t*6.7-.6)),(.35,.25),(0,0,0),(fl*nz(t,82,5),-.22+fl*nz(t,83,5)))

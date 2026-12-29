@@ -225,3 +225,7 @@
   * decided: thin hanger cables in front of shark/whale/octopus stay as they are (hardly seen in motion)
   * halo in the memories of town (.29-.37) and forest (.43-.58): fine too. All scenes measured now.
 - 29 Dec 14:38: queue restarted (stops at 16:38 Swedish time at the latest)
+- 29 Dec 15:35: reveal (night 0) looked at 4576-4722: very good, but his LEG stood straight up behind his head inside the halo like a pipe (4676-4722). cast.cling lie: legs wide apart now (.50), bench 4668 4690 4708 4715 4745 4775 and 5152 5158 5164 fine. Old pictures 4655-4722: r_pipe29/ (68); join at 4654/4655 checked. 4575-4654 stay.
+  * order now: night 2, 3, then rest of 0 (4655-4790), then 1
+  * the whole last chorus looked at in 32 small tests (shots A-E, 5425-5881): everything clear, no mistakes
+  * safety copy refreshed 15:17 (version 1798553811-600d): new 4560-4709 (4655-4709 are the ones with the pipe leg); 4109-4531 and 4287-4368 in it are still the OLD ones
