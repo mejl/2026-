@@ -192,3 +192,4 @@
 - 00:20 Swedish time (29 Dec): whole town looked at in 104 small pictures with the new code: good. Fixed: 3266-3316 the camera cut the left mirror open (clip .8, mirror .8 m away: black hole), now clip=.4. Same overview for highway (t/repl/p/*_h4.jpg) and forest (*_f4.jpg): running / next.
 - 00:55 Swedish time (29 Dec): the cut 4172/4173 (submarine -> duck) showed almost the same view on both sides (91 % alike) and looked like a hiccup: now one smooth take (camera of sea shot 8 starts where shot 7 ends, nocab=-1 in both). 4173-4185 moved to r_duck28. New tool t/cuts.py finds such cuts (run it on the finished film).
 - Highway 1599-2342 and forest 585-1165 looked at in small pictures (*_h4, *_f4): good. First halves: *_h5, *_f5 (t/overview.sh).
+- 01:12 Swedish time (29 Dec): forest and highway completely looked at in small pictures with the new code (*_f4 *_f5 *_h4 *_h5): all good, nothing to change before they are drawn.
