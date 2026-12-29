@@ -229,3 +229,5 @@
   * order now: night 2, 3, then rest of 0 (4655-4790), then 1
   * the whole last chorus looked at in 32 small tests (shots A-E, 5425-5881): everything clear, no mistakes
   * safety copy refreshed 15:17 (version 1798553811-600d): new 4560-4709 (4655-4709 are the ones with the pipe leg); 4109-4531 and 4287-4368 in it are still the OLD ones
+- 29 Dec 16:30: rest of the last chorus looked at in 29 small tests (shots F-I, 5884-6286): fine. Night 2 (5247-5288) looked at zoomed in and in motion: sharp, alive, smooth. Queue restarted 16:18 (stops at 18:18 at the latest).
+  * next: small tests of the church shots 0-9 before they are drawn; look at night 3, rest of night 0 (4655-4790), night 1
