@@ -140,7 +140,8 @@ def build():
     wm_=puffmat((.95,.97,1.),1.0,.7); evw=lambda T,at,h,r_,n,drift,v,up,cards,size: (D.go(T,(at[0],at[1],at[2]),n=n,v=v,up=up,drift=drift,size=size,seed=len(O['ev'])+900,life=4.2),O['ev'].append((T,at,h,r_,drift,Cloud(cards,wm_,seed=400+len(O['ev'])))))          # white mist (the other one looked like smoke against the light)
     for q,dx,y,z0,h,r_,n,up in ((-2.40,1.0,-19.5,-8.,18,4.2,4200,26.),(-2.16,0.,-18.,-7.,17,4.4,4200,24.),(-1.94,-1.5,-16.,-6.,13,3.6,3000,20.),(1.24,-1.,12.5,-4.5,16,5.,3800,25.),(1.40,-3.5,14.,-5.,18,5.5,3800,27.),(1.56,-6.,15.,-6.,14,4.5,2400,24.)): evw(SHK+q,(X(SHK+q)+dx,y,z0),h,r_,n,(22.5,3.5,0),8.,up,18,(.06,.30))
     for i in range(34): q=-1.95+i*.055; D.go(SHK+q,sp_(q),n=int(460*(1-.62*i/33)),v=2.8,up=3.2,drift=(21.5,6.5,max(-2,-2*4.9*.84*q*.6)),line=(9,2.4,3.4),size=(.06,.26),seed=1000+i,life=1.6)
-    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+    ic=[mat('brokenc',(.125,.135,.145),.95),mat('brokend',(.075,.080,.086),.95),mat('asphc',(.030,.030,.032),.9)]; O['ch']=[Chunks(30,ic,(.12,.55),seed=500+i) for i in range(6)]; O['tch']=[Chunks(50,ic,(.10,.55),seed=561),Chunks(30,ic,(.45,.95),seed=562)]; O['tsp']=Chunks(90,[mat('spark',(1,.55,.18),.5,Emission_Color=(1,.48,.13,1),Emission_Strength=38.)],(.03,.075),seed=563,long=2.8); O['tdu']=[Cloud(46,puffmat((.56,.50,.47),.62),seed=564),Cloud(26,puffmat((.86,.90,.97),.92),seed=565)]; O['rim']=[slab(.72+.09*(i*5%7),ic[i%2],ic[2],930+i) for i in range(13)]; O['dust']=[Cloud(14,puffmat((.55,.48,.47),.5),seed=520+i) for i in range(6)]; O['wsp']={}; O['ws']=[Cloud(16,puffmat((.80,.86,.92),.62,.8),seed=640+i) for i in range(7)]; O['mist']=Cloud(84,puffmat((.72,.78,.88),.60,.62),seed=600); O['cj']=[Chunks(7,ic,(.06,.3),seed=540+i) for i in range(6)]
+TOWX=637.6                                 # where the front of the fallen tower lies on the road
 DTURN=0.; CUTZ=-1.0                       # where the tower breaks: just under the road
 def hide(h,on): show(h,on)
 def drops(t,cam):
@@ -229,6 +230,11 @@ def heavy(t,cam,c):
     # pieces of road that fly
     E=[(WHI,(X(WHI)-12,0,0),9,9),(TEN[0][0],(X(TEN[0][0])-9,0,0),9,10),(TEN[1][0],(X(TEN[1][0])-9,0,0),9,10),(SUBT,(X(SUB)-12.4,.4,0),9,13),(DUK,(X(DUK)-15,0,0),8,7),(TOP,(636,0,0),12,12)]
     for (T,at,v,up),ch,du in zip(E,O['ch'],O['dust']): q=t-T; ch.set(q if 0<=q<3 else -1,at if 0<=q<3 else (0,0,0),v=v,up=up,drift=(6,0,0),floor=.05,gone=1.1); du.set(q if 0<=q<2.6 else -1,cam,spray(at,v=11,up=3.2,size=(.8,3.2),life=1.5,drift=(5,0,0)) if 0<=q<2.6 else (lambda i,q,s:((0,0,-300),.1,0)))
+    # the top of the tower hits the road (picture 4334): pieces, sparks, a wall of dust and the snow of the road, over the whole width
+    q=t-TOP; on_=0<=q<1.13; xh=TOWX; qh=q if on_ else -1
+    O['tch'][0].set(qh,(xh+.6,0,.7),v=8.,up=14.,drift=(17,0,0),floor=.05,line=18.); O['tch'][1].set(qh,(xh+.4,0,.6),v=5.,up=10.5,drift=(14,0,0),floor=.2,line=16.); O['tsp'].set(qh,(xh+1.,0,.5),v=12.,up=9.,drift=(19,0,0),floor=.03,line=18.,burn=.5)
+    wall=lambda sp,up,s0,s1,life,z0:(lambda i,q,s:((xh+(.4+.9*s[1])*sp*(1-math.exp(-q*2.2))/2.2+.4*s[2],(s[0]-.5)*18.5*(1+.35*q),z0+s1*.25+up*(s[2]**.8)*(1-math.exp(-q*7.5))-.9*q*q),lp(s0,s1,1-math.exp(-q*5.5))*(.65+.7*s[3]),cl(1-q/life/(.7+.6*s[2]))**1.2*cl(q*22+.25)))
+    O['tdu'][0].set(qh,cam,wall(19.,7.,1.7,5.2,1.9,0.)); O['tdu'][1].set(qh,cam,wall(26.,2.2,1.,3.2,1.5,-.1))
     q=t-SUBT; fq=max(0.,t-B.fall.get(int((X(SUB)-10.5)//SEG),SUB))          # the submarine pushes the road up from below: a ring of broken plates opens around it and falls with the road
     for i,o in enumerate(O['rim']):
         if not -.1<q<2.6: place(o,(0,0,-300)); continue

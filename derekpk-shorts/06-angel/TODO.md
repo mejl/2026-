@@ -194,3 +194,4 @@
 - Highway 1599-2342 and forest 585-1165 looked at in small pictures (*_h4, *_f4): good. First halves: *_h5, *_f5 (t/overview.sh).
 - 01:12 Swedish time (29 Dec): forest and highway completely looked at in small pictures with the new code (*_f4 *_f5 *_h4 *_h5): all good, nothing to change before they are drawn.
 - 01:27 Swedish time (29 Dec): sea shots 4026-4286 (octopus, submarine, duck) finished and looked at in motion: all good. Join 4172/4173: one take, same motion blur (Shot key join=1 in film.py).
+- 02:25 Swedish time (29 Dec): sea shot 10: the falling tower now hits the road with a wall of dust, snow, sparks (burn out: Chunks.set burn=) and pieces over the whole width; 4334-4368 moved to r_tow29/ and drawn again by the same queue line. TOWX = front of the fallen tower.

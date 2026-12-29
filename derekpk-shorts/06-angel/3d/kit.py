@@ -555,15 +555,15 @@ class Chunks:
                 for v in o.data.vertices: q=v.co/z; v.co=V((v.co.x*k.x,v.co.y*k.y,v.co.z*k.z))*(1+.35*noise.noise(q*1.3+j)+.14*noise.noise(q*3.7+j))
                 o.data.shade_smooth(); o.data.materials.append(r.choice(mats)); s.o.append(o); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(3,9))); continue
             z=z; d=[(x*z*long*r.uniform(.6,1.2),y*z*r.uniform(.3,.7),w*z*r.uniform(.3,.7)) for x in(-1,1) for y in(-1,1) for w in(-1,1)]; d=[(a+r.uniform(-.2,.2)*z,b+r.uniform(-.1,.1)*z,c+r.uniform(-.1,.1)*z) for a,b,c in d]; s.o.append(slab(z*1.15,m,next((q for q in mats if q.name.startswith('asphc')),m),seed*131+i) if nm.startswith('broken') else rock(z,long,m,seed*131+i,nm=='ic') if long<2.3 and nm!='fe' else mesh('chunk',d,[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)],m)); s.p.append((r.uniform(0,6.283),r.random(),r.random(),V((r.uniform(-1,1),r.uniform(-1,1),r.uniform(-1,1))).normalized(),r.uniform(4,16)))
-    def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03,free=False,gone=None,line=0.):
-        """free: there is no ground, they fall on. gone: from this second on the ground is away. line: they start spread out over this width (y)"""
+    def set(s,q,at,v=6.,up=6.,drift=(0,0,0),floor=.03,free=False,gone=None,line=0.,burn=0.):
+        """burn: glowing pieces burn down to nothing in about this time. free: there is no ground, they fall on. gone: from this second on the ground is away. line: they start spread out over this width (y)"""
         for o,(a,b,c,ax,w) in zip(s.o,s.p):
             if q<0: place(o,(at[0],at[1],-3)); continue
             k=v*(.25+.9*b); u=up*(.3+.9*c); T=2*u/9.81; h=u*q-4.9*q*q; qq=q
             if q>T and not free: h=abs(math.sin((q-T)*9))*.18*u/6*math.exp(-(q-T)*4); qq=T+(1-math.exp(-(q-T)*3))/5
             z_=at[2]+h if free else max(floor,at[2]+h)
             if gone is not None and q>gone: z_-=4.9*(q-gone)**2
-            p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq+line*((a*3.7)%1-.5),z_); place(o,p,Matrix.Rotation(w*(q if free else min(q,T+.3)),3,ax),.0001 if incar(p) else 1.)
+            p=(at[0]+math.cos(a)*k*qq+drift[0]*qq,at[1]+math.sin(a)*k*qq+drift[1]*qq+line*((a*3.7)%1-.5),z_); place(o,p,Matrix.Rotation(w*(q if free else min(q,T+.3)),3,ax),.0001 if incar(p) else 1. if not burn else max(.0001,cl(1-q/burn/(.45+.9*((c*7.3)%1)))**.6))
 class Shards:
     """the thing itself breaks: the model is cut into n pieces of its own shape that burst apart, tumble, hit the ground and lie still. Never again a whole piano that is replaced by a few sticks"""
     def __init__(s,h,n=11,seed=0,inner=None):
