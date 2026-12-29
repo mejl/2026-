@@ -12,7 +12,8 @@ def beams(car,k=1.):
     return r
 def env(x0,x1,seed=61,stars=1.,dens=.75,strength=1.,skip=None):
     reset('night_sky',.040*strength,rad(150),((-.45,.62,.64),.30*strength,(.45,.62,1.),1.5)); w=bpy.context.scene.world; N,L=w.node_tree.nodes,w.node_tree.links
-    ground(x0,x1); forest(x0,x1,seed=seed,near=8.8,dens=dens,far=46,skip=skip); mountains(x0-900,x1+1500,haze=(.006,.010,.022),hz=.55,h=300); flakes(x0,x1,n=int((x1-x0)*34),h=8,w=9)
+    ground(x0,x1); m=bpy.data.materials['road']; p=next(n for n in m.node_tree.nodes if n.type=='BSDF_PRINCIPLED' and n.inputs['Roughness'].is_linked and n.inputs['Roughness'].links[0].from_node.type=='MAP_RANGE'); ro=p.inputs['Roughness'].links[0].from_node; ro.inputs[3].default_value=.42; ro.inputs[4].default_value=.58          # smooth patches mirrored the night sky: the road looked like black water
+    forest(x0,x1,seed=seed,near=8.8,dens=dens,far=46,skip=skip); mountains(x0-900,x1+1500,haze=(.006,.010,.022),hz=.55,h=300); flakes(x0,x1,n=int((x1-x0)*34),h=8,w=9)
 class Glow:
     """golden light that comes from the angel: lights the snow, the car and the trees"""
     def __init__(s):

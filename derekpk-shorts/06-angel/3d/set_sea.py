@@ -40,7 +40,7 @@ def ridge(x,y,t):
         """u = distance in front of the crest, v = along it"""
         nonlocal dz,fo,dx,dy
         g=np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2))*np.exp(-(v/side)**4); n_=.95+.05*np.sin(v*.047+1)+.018*np.sin(v*.23+t); dz=dz+A*g*n_; c=np.clip((g-(.80 if big else .90+.05*np.sin(v*.9+t*2)))/(.18 if big else .09),0,1); fo=np.maximum(fo,c*((.50+.22*np.sin(v*.13+u*.4)) if big else (.30+.20*np.sin(v*1.1+u*.8+2*np.sin(v*.37+t))*np.sin(u*1.7+v*.5)))+.42*np.clip(g*1.3-.35,0,1)*np.clip(np.sin(v*.9+np.sin(v*.31)*2+u*.05)*.5+.5+.25*np.sin(v*2.3),0,1)**1.5); f=A*(.58 if big else .42)*np.clip((g-.45)/.55,0,1)**(2.5 if big else 1.6); dx=dx+f*ax[0]; dy=dy+f*ax[1]
-        if big or web: global RG; q=np.clip(g*n_,0,1.1); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,q,2.-q)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
+        if big or web: global RG; q=np.clip(g*n_,0,1.1); qc=q if big or t<137. else np.exp(-np.where(u>0,(u/(w*.55))**2,(u/(w*1.25))**2)); RG=(np.clip(q*2.2-.25,0,1)*min(1,A/14),q,np.stack([np.where(u>0,qc,2.-qc)*A*.115-t*1.5,v*.62+.35*np.sin(q*7+v*.4),np.full_like(q,t*.30)],1))
     if 129.5<t<137.5: a=cl(min((t-130.2)/1.2,(136.8-t)/1.5)); xs,ys=ship(t); add(-(y-ys)+2,x-xs,9.0*a,24.,55.,(0,-1),web=True) if a>0 else None
     if 137.5<t<143.5: a=cl(min((t-137.9)/1.0,(143.2-t)/1.4)); yw=8-(t-DUK)*13.; add(-(y-yw)-2,x-(X(DUK)-22),15.5*a,22.,18.,(0,-1),web=True) if a>0 else None
     if t>143.: a=amp(t); xw=wave(t); add(x-xw,y,36.*a,30.,210.,(1,0),True) if a>0 else None
@@ -133,6 +133,7 @@ def build():
     ev(SHK-2.15,(X(SHK-2.0)-2,-19,LEVEL),17,4.5,2600,(14,5,0)); ev(SHK+2.1,(X(SHK+1.7),20,LEVEL),16,5,2400,(9,2,0)); ev(126.6,(X(127.0),13,LEVEL),19,4.5,2600,(19,-1,0)); ev(WHI-3.2,(X(WHI)-13-44,27,LEVEL),18,5,2400,(12,-5,0)); ev(WHI+.02,(X(WHI)-13,-1,-.5),7,6,1800,(5,0,0),11.,9.); ev(WHI+1.7,(X(WHI)-9,-4,LEVEL),22,8,3200,(4,0,0)); 
     for T,s in TEN: ev(T-1.35,(X(T)-9,s*13,LEVEL),15,4,1500,(3,0,0))
     ev(SUB-.75,(X(SUB)-10,0,LEVEL),12,5,1800); ev(DUK+.0,(X(DUK)-19,7,0),3.2,6,2200,(2,3,0),10.,8.); ev(DUK+1.6,(X(DUK)-13,-22,LEVEL),20,7,2600,(0,-3,0)); ev(TOP+1.75,(615,0,LEVEL),20,12,3000); ev(WA-1.5,(WX-8,0,LEVEL),12,6,2600,(6,0,0)); ev(WA+1.55,(WX+6,0,LEVEL),14,6,2200); 
+    O['surf']=Cloud(64,P,seed=877)
     for i in range(34): T=143.84+i*.17; D.go(T,(lip(T)+2,0,rid(T)+1),n=330,v=5.,up=6.,drift=(20,0,0),line=(3,90,2),size=(.08,.36),seed=700+i,life=1.5)
     for i in range(7): T=WAV+.03*abs(i-3); D.go(T,(END_-4,-54+18*i,-1.),n=5200,v=11.,up=21.,drift=(5,0,1),size=(.02,.14),line=(5,24,1.),seed=950+i,life=4.2); O['ev'].append((T,(END_-4,-54+18*i,-2),13,9,(4,0,0),Cloud(12,P,seed=460+i)))
     # the shark brings the sea with it: water that rises beside the bridge and flies along, streams off its body, and a second fountain where it dives in again
@@ -179,15 +180,21 @@ def mist(t,cam):
     past=lambda x:1-sm((x-X(t)+8.)/4.5)*sm((t-WAV-.33)/.2)          # it stays behind the car: cards in front of it cut the road with a straight edge
     def fn(i,q,s): k=(t*(.55+.3*s[0])+s[1])%1; y=-95+190*((i*.618)%1)+4*s[4]; return (lip(t)+1+10*k+th*16*s[2],y,LEVEL+33*a*(1-th*.45*s[2])+3.2*math.sin(k*3.1)+1-5*k),(3.2+4.6*k)*(.7+.6*s[3])*(.4+.6*a),.85*a**.3*math.sin(pi*min(1,k*1.02))*(1-sm((t-WAV-1.6)/1.5))*past(lip(t)+1+10*k+th*16*s[2])
     O['mist'].set(1 if on else -1,cam,fn)
+LEAP=(145.55,f2s(149.95)-1e-4)
+def surf(t,cam):
+    """where the big wave runs over the bridge the water boils (it slid over road and lamps like a knife)"""
+    gone=1-sm((t-146.62)/.14)          # after that the last piece of road is under water
+    def fn(i,q,s): k=(t*(2.4+1.2*s[0])+s[1])%1; up_=(.5+2.3*s[3]**2)*k*(1.35-k)*2; return (face(.6+up_,t)+.3+2.2*k,-9.6+19.2*((i*.618)%1)+.5*s[4],-1.3+up_),(.45+1.15*k)*(.6+.7*s[3]),.95*math.sin(pi*min(1,k*1.05))*gone
+    O['surf'].set(1 if LEAP[0]<t<WIN else -1,cam,fn if LEAP[0]<t<WIN else (lambda i,q,s:((0,0,-300),.1,0)))
 def foam(t,cut,cam,co):
     for n,T in B.hits():
-        q=t-T
+        q=t-T; thin=1-.62*sm((q-.25)/.8) if LEAP[0]<t<LEAP[1] else 1.
         if 0<q<6:                                                  # every piece hits at another place and makes its own ring that grows
             r=random.Random(n*7+1)
-            for i in range(2): k=r.uniform(.55,1.2); W.foams.append((n*SEG+6+r.uniform(-4.5,4.5),r.uniform(-5.5,5.5),(1.+(7.5*(1-math.exp(-1.5*max(0,q-.10*i)))))*k,(1-q/6)*min(1,q*5)*r.uniform(.75,1.)))
+            for i in range(2): k=r.uniform(.55,1.2); W.foams.append((n*SEG+6+r.uniform(-4.5,4.5),r.uniform(-5.5,5.5),(1.+(7.5*(1-math.exp(-1.5*max(0,q-.10*i)))))*k,(1-q/6)*min(1,q*5)*r.uniform(.75,1.)*thin))
     for T,at,h,r_,dr,c in O['ev']:
         q=t-T
-        if 0<q<7 and at[2]<-8: W.foams.append((at[0]+dr[0]*.4*min(q,1),at[1],r_*(1.1+2.0*(1-math.exp(-q))),(1-q/7)*(.50 if at[1]==-22 else .85)))
+        if 0<q<7 and at[2]<-8: W.foams.append((at[0]+dr[0]*.4*min(q,1),at[1],r_*(1.1+2.0*(1-math.exp(-q))),(1-q/7)*(.50 if at[1]==-22 else .85)*(1-.56*sm((q-.4)/1.2) if LEAP[0]<t<LEAP[1] else 1.)))
     for x in TOW:
         for q in (1,-1): W.foams.append((x,q*8.4,3.6,.75))
     sx,sy=ship(t); [W.foams.append((sx,sy+d,5.5,.8)) for d in (-14,-6,3,12)] if 130<t<137 else None
@@ -208,7 +215,7 @@ def animals(t,cam,c):
         q=WHI-t; xi=X(WHI)-13
         if q>0: v=12.9-9.81*q; place(wh,(xi-q*13,q*8.6-1.0,2.6+12.9*q-4.905*q*q),rz(-math.atan2(8.6,13))@ry(lerp_(.17,math.atan2(v,15.6)*.9,sm((q-.04)/.62)))@rx(.35*q-.2),1.)
         else: f=max(0,-q-.12); place(wh,(xi+2.*-q,-1.-2.6*-q,2.6-4.905*f*f),rz(-math.atan2(8.6,13)-.12*-q)@ry(.17+.05*sm(-q/.3)+.10*-q)@rx(-.2+.5*q*-1),1.)
-    elif WA-2.4<t<WA+2.4: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE-1.15,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
+    elif WA-2.4<t<WA+2.4 and t<=WIN: q=t-WA; place(wh,(WX+1.5+q*2.0,LANE-1.15,-3.35-4.905*1.1*q*q),ry(-.10+.10*q)@rx(.05*math.sin(t*3)),1.)
     elif t>WIN: z=rid(WT(t))-10.5+1.8*math.sin(t*1.5); x=face(z,t); z-=sink(t); O['wsp'][1]=(x,-24,z-2.); place(wh,(x-1.,-24,z),rz(.26)@ry(-.34+.14*math.sin(t*1.9))@rx(.25),1.); on=t<WAV+1.1
     else: on=False; place(wh,(0,0,-90),rx(0),1.)
     show(wh,on)
@@ -224,9 +231,9 @@ def ships(t,cam,c):
 def kraken(t,cam,c):
     for i,h in enumerate(O['ten']):
         if i<3:
-            T,s=TEN[i]; q=t-T; on=T-1.25<t<T+3.2; x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.); tilt=-.32*up+1.02*sl*(1-back*.75)
-        else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(138.6 if i==3 else 136.95); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2); tilt=.12*math.sin(t*1.7+i)
-        if t>WIN and i<4: on=t<WAV+1.1; y=ARMY[i]; x=lip(WT(t))-suck(t)-ARMX[i]; z=LEVEL-1.-sink(t); O['wsp'].update({3+i:(face(z+22,t),y,z+21)} if i!=2 else {}); place(h,(x,y+10.,z),rz(pi+(.10,-.08,.2,-.2)[i]+.06*math.sin(t*1.7+i*2))@ry(.05+.09*math.sin(t*2.3+i*1.7)),1.); show(h,on); continue          # the thick end stays deep in the wave, the arm comes out of its front and beats down beside the car
+            T,s=TEN[i]; q=t-T; on=T-1.25<t<T+5.5; qs=max(0.,t-max(T+1.6,136.95)); x=X(T)-9; up=e(t,T-1.2,T-.5); sl=cl((t-(T-.36))/.36)**2.2; back=e(t,T+.35,T+2.); z=LEVEL-34+32*up-34*e(t,T+1.0,T+3.)-9.*qs*qs; tilt=-.32*up+1.02*sl*(1-back*.75)+.16*math.sin(qs*4.2)*sm(qs/.4)
+        else: T,s=(135.2,1) if i==3 else (136.2,-1); on=133.8<t<(142. if i==3 else 136.95); qs=max(0.,t-137.05); x=X(T)+(34 if i==3 else 46); z=LEVEL-30+27*e(t,T-1.6,T-.2)-7.*qs*qs; tilt=.12*math.sin(t*1.7+i)+.20*math.sin(qs*4.2)*sm(qs/.4)
+        if t>WIN and i<4: on=t<WAV+1.1; y=ARMY[i]-(12. if i==2 and t<LEAP[1] else 0.); x=lip(WT(t))-suck(t)-ARMX[i]; z=LEVEL-1.-sink(t); O['wsp'].update({3+i:(face(z+22,t),y,z+21)} if i!=2 else {}); place(h,(x,y+10.,z),rz(pi+(.10,-.08,.2,-.2)[i]+.06*math.sin(t*1.7+i*2))@ry(.05+.09*math.sin(t*2.3+i*1.7)),1.); show(h,on); continue          # the thick end stays deep in the wave, the arm comes out of its front and beats down beside the car
         # the model curls towards -X; turned so that it reaches over the road
         place(h,(x,s*(13.5),z) if on else (0,0,-120),rz((pi/2 if s>0 else -pi/2)+.12*math.sin(t*1.3+i))@ry(-tilt),1.); show(h,on)
 def heavy(t,cam,c):
@@ -260,7 +267,9 @@ def pose(t,c,ft):
     x=X(t); z=carz(x); pz=slope(x); st=(ft-.5445)/(B2/2); air=1 if 686<x<720 else 0; land=hit(t,(X_(720.6),1.)); y=LANE+.10*nz(t,3,.35)
     thr=.010*nz(t,71,9)*cl(1-abs(x-700)/600)+.010*hit(t,WHI,TOP,DUK,*[T for T,s in TEN],SUBT); car.cy=c.k.get('cy',0.); car.set(t,(x,y,z),yaw=.010*nz(t,4,.4),pitch=-pz+thr+.012*land*math.sin((t-X_(720.6))*16),dist=x,steer=.03*nz(t,5,.5),hand=.10*math.sin(ft*1.7)+.06*nz(ft,6,1.),bounce=(1.2+2.*hit(t,WHI,TOP,DUK,SUBT)) if not air else .1,swing=.35*hit(t,WHI,TOP,DUK)*math.sin(t*21)+(.9*air)); C=c.cam(t,ft)['p']
     l_=bpy.data.lights['sun']; l_.energy=3.4*c.k.get('sun',1.); l_.keyframe_insert('energy',frame=F[0])          # less sun where it stands right in his face
-    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); f=singer(ft,look=(.5*tu,.05)); man.sit(ft,car,turn=tu,nod=.05,beat=beat(ft),tap=1,groove=1,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); gulp(t,C); mist(t,C)
+    tu=.38*math.sin((ft-20)*.55)*(1-c.k.get('front',0)); fm=s2f(ft) if 'film' not in c.k and ft<LEAP[1] else ft; f=singer(fm,look=(.5*tu,.05)); nd=.05; gr=1.          # fm: the clock of the song: in the slow motion his head and body had moved at half speed (the mouth was right: sing() reads the real film time)
+    if c.k.get('fly'): kf=cl((fm-147.87)/.93); bf=math.sin(pi*kf); shut=sm((kf-.34)/.12)*(1-sm((kf-.64)/.12)); tu=-.16+.42*sm(kf); nd=.09-.46*bf; gr=1.7; f=singer(fm,look=(.3*tu,.10*bf),brow=.15+.80*bf,eyes=lp(1.,.03,shut))          # he floats: head back, eyebrows up, eyes shut in bliss (he had sat there like a wax figure)
+    man.sit(fm,car,turn=tu,nod=nd,beat=beat(fm),tap=1,groove=gr,f=f); show(car.o['B_glass'],not c.k.get('inside')); B.pose(t); animals(t,C,c); ships(t,C,c); kraken(t,C,c); heavy(t,C,c); drops(t,C); wsplash(t,C); gulp(t,C); mist(t,C); surf(t,C)
     if c.k.get('rep') and ang: q=t-SHK; z0=SA-4.9*.84*q*q; hz=belly(O['shark'].h,[car.at((-3.6+.8*q+.12,2.0+q*9.+.30*s_,ROOF+.01+z0)) for s_ in (1,-1)]); hold(ang,ft,car,at=(-3.6+.8*q,2.0+q*9.,z0),hs=[2.05 if z is None else z for z in hz],load=1.0,yaw=.05,wing=(.10,.25+.50*math.sin(ft*8),.75+.25*math.cos(ft*8)))
 X_=lambda x:T0+x/SP
 def belly(h,ps):

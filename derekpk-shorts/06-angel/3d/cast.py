@@ -248,7 +248,7 @@ class Angel(Man):
         op=cl(wing[2]) if len(wing)>2 else 0.; dt=t-s.wl[0] if s.wl else 0.; ok=1e-4<abs(dt)<.12
         s.pose(t,p,R,rot,L,Rr,lL,lR,grip,pelvis,face_ or face(t,smile=.3,seed=3),spread,thumb,flat); D=s.D['Bip01 Spine2']; H=s.H['Bip01 Spine2']
         for i,(w,q) in enumerate(s.wg):
-            a,b=wing[0],wing[1]+flick[i]; X=D@rz(q*a)@rx(q*b)@ry(-.10); bk=.045*cl(-b); place(w,H+D@(s.sp-s.hb+V((-bk,-q*.045,0))),X)
+            a,b=wing[0],wing[1]+flick[i]; X=D@ry(-getattr(s,'wtilt',0.))@rz(q*a)@rx(q*b)@ry(-.10); bk=.045*cl(-b); place(w,H+D@(s.sp-s.hb+V((-bk,-q*.045,0))),X)
             vb=(b-s.wl[1][i])/dt if ok else 0.; va=(a-s.wl[2][i])/dt if ok else 0.; oo=cl(op+.05*op*math.sin(t*2.1+i)); fx=max(-1.1,min(1.1,.10*vb+.10*va+.10*nz(t,170+i,2.2))); g_=.55+.25*nz(t,176+i,.8)          # the tips stay behind when he flaps, and the wind is always in the feathers
             for n,v_ in (('half',1-abs(2*oo-1)),('open',max(0,2*oo-1)),('flex',fx),('r1',g_*math.sin(t*11.3+i*1.7)),('r2',g_*math.sin(t*7.9+i*2.3+1))): kb=s.wk[i][n]; kb.value=v_; kb.keyframe_insert('value',frame=F[0])
         s.wl=(t,[wing[1]+flick[i] for i in (0,1)],[wing[0]]*2)
@@ -257,14 +257,19 @@ class Angel(Man):
         place(s.halo,hp,n.to_track_quat('Z','Y').to_matrix()@rx(.10+halo[0]*.5)@ry(-.06+halo[1]*.5)@rz(t))
 
 ROOF=1.47
-def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.):
-    """the angel lies flat on the roof, holds on to its front edge; look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
+def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.,lie=0.,kick=1.):
+    """the angel lies flat on the roof, holds on to its front edge; lie: 1 = chest really down on the roof, legs up in the wind, and one = he wipes his real forehead (seen from the front the lifted chest looked like half a man growing out of the roof); look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""
     s_=.03*math.sin(t*2*pi*.9)*tired; R0=ry(pi/2-.135-.06*up+s_*.3)@rz(0); fx=-1.44-.10*slip; p=V((fx,.10*math.sin(t*1.3)*wind*.4,ROOF-.02)); w=lambda x,y,z:R0.transposed()@(V((x,y,z))-p)
     h=lambda q:(w(.155-.02*slip,q*.50,ROOF+.012),R0.transposed()@V((.95,q*.10,-.30)),R0.transposed()@V((-.28,0,-1)),R0.transposed()@V((-.3,q*1.,.45)))          # wrists on the roof (measured), the fingers reach over the edge of the windscreen
     L,Rr=h(1),h(-1); sh=lambda q:(V((-.02+.10*max(0,math.sin(t*7.3+q*2))*wind,q*(.16+.03*math.sin(t*5.1+q)),.10+.02*math.sin(t*6+q))),V((.6,q*.3,.2)),.9)
-    if one>0: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
-    fl=.16*wind; rot={'Spine':ry(-.13-.26*up),'Spine1':ry(-.16-.26*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.13-.14*up),'Neck':ry(-.34+.05*s_*8)@rx(-look*.2),'Head':ry(-.52+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}
-    a.act(t,car.at(p),car.MR@R0,rot,L,Rr,sh(1),sh(-1),(.55,.55 if one<.5 else .2),f or face(t,smile=.0,worry=.7*tired,talk=.25+.25*math.sin(t*2*pi*.9),seed=3,eyes=.72),wing or (-.48+fl*math.sin(t*8.1),.34+fl*math.sin(t*6.7),.28+.14*math.sin(t*6.7-.6)),(.35,.25),(0,0,0),(fl*nz(t,82,5),-.22+fl*nz(t,83,5)))
+    if lie: up-=.75*lie; sh=lambda q:(V((-.02,q*.16,.08)).lerp(V((-.40-.20*math.sin(t*7.3+q*1.6)*wind,q*(.22+.05*math.sin(t*5.1+q)),.40+.06*math.sin(t*6+q))),kick),V((.6,q*.3,.2)),.9)
+    if one>0 and not lie: k=sm(one); T=(V((.17,-.10+.05*math.sin(t*9),1.66)),V((-.1,.9,.35)),V((-1,.1,0)),V((.3,-1,-.5))); Rr=tuple(V(x).lerp(V(y),k) for x,y in zip(Rr,T))
+    fl=.16*wind; rot={'Spine':ry(-.13-.26*up),'Spine1':ry(-.16-.26*up)@rx(.05*math.sin(t*1.9)),'Spine2':ry(-.13-.14*up),'Neck':ry(-.34-.16*lie+.05*s_*8)@rx(-look*.2),'Head':ry(-.52-.10*lie+.10*nz(t,81,1.1)+s_*2)@rx(-look*.75)}; a.wtilt=.50*lie
+    go=lambda Rr:a.act(t,car.at(p),car.MR@R0,rot,L,Rr,sh(1),sh(-1),(.55,.55 if one<.5 else .2),f or face(t,smile=.0,worry=.7*tired,talk=.25+.25*math.sin(t*2*pi*.9),seed=3,eyes=.72),wing or (-.48+fl*math.sin(t*8.1),.34+fl*math.sin(t*6.7),.28+.14*math.sin(t*6.7-.6)),(.35,.25),(0,0,0),(fl*nz(t,82,5),-.22+fl*nz(t,83,5)))
+    wl_=getattr(a,'wl',None); go(Rr)
+    if one>0 and lie:          # first the pose, then we know where his forehead is: the hand strokes over it, twice
+        k=sm(one); h_=a.H['Bip01 Head']; Dh=a.D['Bip01 Head']; sw=math.sin(t*8.5); T=(h_+Dh@V((.125,-.150+.045*sw,.115+.012*math.sin(t*17))),Dh@V((.12,.95,.25)),Dh@V((-1,.10,-.10)),Dh@V((.35,-1,-.75))); arc=V((.10*math.sin(pi*k),0,0)); a.wl=wl_; go(tuple(V(x).lerp(V(y),k)+(arc if i==0 else V((0,0,0))) for i,(x,y) in enumerate(zip(Rr,T))))
+    a.wtilt=0.
 def hold(a,t,car,at=(0,0),h=2.02,load=1.,f=None,lean=0.,wing=None,yaw=0.,push=(0,0),hs=None):
     """he stands on the roof and holds something heavy over his head. h: height of the hands over his feet, load: how much he shakes, push: hands forward/side, hs: the real height of the thing over his left and right hand (over the roof): then his palms lie on it, and he takes off a little when it is too high"""
     if hs: m_=sum(hs)/2; up_=cl(m_-2.07,0,.9); at=(at[0],at[1],(at[2] if len(at)>2 else 0.)+up_+1e-4); hs=[cl(q-up_-.02,1.70,2.15) for q in hs]; h=min(hs)+.02
@@ -345,14 +350,15 @@ def flop(a,t,car,f=None,k=1.,wave=0.):
     a.act(t,p,R,{'Spine1':ry(-.05-.05*b),'Neck':ry(.05),'Head':ry(.08+.05*math.sin(t*.9))@rz(.45+.10*math.sin(t*.7))},arm(1),Rr,lg(1),lg(-1),(.25,.9 if wave>.4 else .25),f or face(t,smile=0.,worry=.5,talk=.45+.35*b,seed=3,eyes=.25),(-.05,-.42+.02*b,.70),(.10,.05),(0,0,0),thumb=(None,-1-cl((wave-.3)/.4) if wave>.3 else None))
 class Rec:
     """stands in for the angel and only remembers what a pose wanted to do"""
-    def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03,flat=0.): s.v=dict(p=V(p),R=(R.to_3x3() if isinstance(R,Matrix) else R).to_quaternion(),rot=dict(rot),L=L,Rr=Rr,lL=lL,lR=lR,grip=grip,f=face_ or face(t,smile=.3,seed=3),wing=(tuple(wing)+(0.,))[:3],halo=halo,pel=V(pelvis),flick=flick,thumb=thumb,flat=flat)
+    def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03,flat=0.): s.v=dict(p=V(p),R=(R.to_3x3() if isinstance(R,Matrix) else R).to_quaternion(),rot=dict(rot),L=L,Rr=Rr,lL=lL,lR=lR,grip=grip,f=face_ or face(t,smile=.3,seed=3),wing=(tuple(wing)+(0.,))[:3],halo=halo,pel=V(pelvis),flick=flick,thumb=thumb,flat=flat,wt=getattr(s,'wtilt',0.))
 def blend(a,t,A,B,k,arc=0.):
     """moves the angel softly from pose A to pose B (functions that take the angel). arc: how high he goes on the way"""
     if k<=0: A(a); return
     if k>=1: B(a); return
     x,y=Rec(),Rec(); A(x); B(y); x,y=x.v,y.v; m=lambda u,v:tuple(lp(i,j,k) for i,j in zip(u,v)); arm=lambda u,v:tuple(V(i).lerp(V(j),k) for i,j in zip(u,v)); leg=lambda u,v:(V(u[0]).lerp(V(v[0]),k),V(u[1]).lerp(V(v[1]),k),lp(u[2],v[2],k)); I=Matrix.Identity(3); rot={b:x['rot'].get(b,I).to_quaternion().slerp(y['rot'].get(b,I).to_quaternion(),k).to_matrix() for b in set(x['rot'])|set(y['rot'])}
     q=y['R'].copy(); q=-q if x['R'].dot(q)<0 else q; th=[None if u is None and v is None else lp(g0 if u is None else u,g1 if v is None else v,k) for u,v,g0,g1 in zip(x['thumb'],y['thumb'],x['grip'],y['grip'])]; f={n:lp(x['f'].get(n,0),y['f'].get(n,0),k) for n in set(x['f'])|set(y['f'])}
-    a.act(t,x['p'].lerp(y['p'],k)+V((0,0,arc*math.sin(pi*k))),x['R'].slerp(q,k).to_matrix(),rot,arm(x['L'],y['L']),arm(x['Rr'],y['Rr']),leg(x['lL'],y['lL']),leg(x['lR'],y['lR']),m(x['grip'],y['grip']),f,m(x['wing'],y['wing']),m(x['halo'],y['halo']),x['pel'].lerp(y['pel'],k),m(x['flick'],y['flick']),thumb=tuple(th),flat=lp(x['flat'],y['flat'],k))
+    a.wtilt=lp(x['wt'],y['wt'],k)
+    a.act(t,x['p'].lerp(y['p'],k)+V((0,0,arc*math.sin(pi*k))),x['R'].slerp(q,k).to_matrix(),rot,arm(x['L'],y['L']),arm(x['Rr'],y['Rr']),leg(x['lL'],y['lL']),leg(x['lR'],y['lR']),m(x['grip'],y['grip']),f,m(x['wing'],y['wing']),m(x['halo'],y['halo']),x['pel'].lerp(y['pel'],k),m(x['flick'],y['flick']),thumb=tuple(th),flat=lp(x['flat'],y['flat'],k)); a.wtilt=0.
 def lie(a,t,p,R,f=None,wave=0.,head=.45,spread_=1.):
     """flat on his back; p: where his feet are, R: which way the feet point"""
     b=.5+.5*math.sin(t*2*pi*.55); arm=lambda q:(V((-.12+.02*b,q*(.72+.02*math.sin(t*1.7+q)),1.30)),V((-.55,q*.7,-.2)),V((.8,0,.1)),V((-.5,q*.6,0))); Rr=arm(-1); lg=lambda q:(V((-.10+.02*math.sin(t*1.3+q),q*.20,.03)),V((1,q*.3,0)),-.6)
