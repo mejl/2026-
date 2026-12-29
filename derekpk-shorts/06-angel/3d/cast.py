@@ -241,7 +241,7 @@ class Angel(Man):
         if dirt:
             m=wm; N,L=nodes(m); k=bsdf(m).inputs['Base Color']; src=k.links[0].from_socket; x=N.new('ShaderNodeMix'); x.data_type='RGBA'; x.blend_type='MULTIPLY'; x.inputs['Factor'].default_value=1; L.new(src,x.inputs[6]); nt=N.new('ShaderNodeTexNoise'); nt.inputs['Scale'].default_value=4; nt.inputs['Detail'].default_value=3; r=N.new('ShaderNodeMapRange'); L.new(nt.outputs[0],r.inputs[0]); r.inputs[1].default_value=.40; r.inputs[2].default_value=.62; r.inputs[3].default_value=lp(1,.66,dirt); L.new(r.outputs[0],x.inputs[7]); hs=N.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=.20; hs.inputs['Value'].default_value=1.12; L.new(x.outputs[2],hs.inputs['Color']); L.new(hs.outputs[0],k); L.new(hs.outputs[0],next(n for n in N if n.type=='BSDF_TRANSLUCENT').inputs[0])
         cb=bpy.data.objects.get('carbody'); (cabin_cut({wm},cb),cabin_cut({q[0] for q in s.mats.values()},cb,True)) if cb else print('angel without car: no cabin cut')
-        s.hb=hb; s.sp=sp; bpy.ops.mesh.primitive_torus_add(major_radius=.135,minor_radius=.0085,major_segments=64,minor_segments=12); h=bpy.context.object; h.data.shade_smooth(); h.data.materials.append(mat('halo',(1,.6,.1),.3,Emission_Color=(1,.50,.07,1),Emission_Strength=3.2)); s.halo=h; h.parent=s.root
+        s.hb=hb; s.sp=sp; bpy.ops.mesh.primitive_torus_add(major_radius=.135,minor_radius=.0085,major_segments=64,minor_segments=12); h=bpy.context.object; h.data.shade_smooth(); h.data.materials.append(mat('halo',(1,.6,.1),.3,Emission_Color=(1,.50,.07,1),Emission_Strength=3.2)); s.halo=h; h.parent=s.root; HALOS.append(s)
     def loc(s,p,R,w): return (R.to_3x3() if isinstance(R,Matrix) else R).transposed()@(V(w)-V(p))
     def act(s,t,p,R,rot={},L=None,Rr=None,lL=None,lR=None,grip=(.35,.35),face_=None,wing=(.2,.0),halo=(0,0),pelvis=(0,0,0),flick=(0,0),halo_drop=None,thumb=(None,None),spread=.03,flat=0.):
         """wing: (folded: minus = back behind him, plus = forward around him, raised -1 .. lowered 1, open 0..1 = the feathers fan out) and flick: extra per wing"""
@@ -256,6 +256,15 @@ class Angel(Man):
         if need>0: hp=hp+D@V((min(need,.15)*sm((-min(wing[1]+flick[0],wing[1]+flick[1])-.15)/.45),0,0))
         place(s.halo,hp,n.to_track_quat('Z','Y').to_matrix()@rx(.10+halo[0]*.5)@ry(-.06+halo[1]*.5)@rz(t))
 
+HALOS=[]
+def halofix(k,p):
+    """seen exactly from the side a halo is only a glowing stick. A shot with halo=1 (show the upper side) or halo=-1 (the lower side) tips every ring a little towards the camera, never less open than about 17 degrees"""
+    S_=k.get('halo')
+    if not S_: return
+    for a in HALOS:
+        o=a.halo; R=a.root.rotation_quaternion.to_matrix(); H_=o.rotation_quaternion.to_matrix(); n=(R@H_@V((0,0,1))).normalized(); v=(V(p)-(a.root.location+R@o.location)).normalized()*S_; s=n.dot(v); m=.30; w=.5*(s+m+math.sqrt((s-m)**2+.012)); an=min(.55,math.asin(min(1,w))-math.asin(max(-1,min(1,s)))); ax=n.cross(v)
+        if ax.length>1e-4 and an>1e-4: place(o,o.location,R.transposed()@Matrix.Rotation(an,3,ax.normalized())@R@H_)
+HALOFIX[0]=halofix
 ROOF=1.47
 def cling(a,t,car,wind=1.,look=0.,up=0.,tired=1.,f=None,slip=0.,wing=None,one=0.,lie=0.,kick=1.):
     """the angel lies flat on the roof, holds on to its front edge; lie: 1 = chest really down on the roof, legs up in the wind, and one = he wipes his real forehead (seen from the front the lifted chest looked like half a man growing out of the roof); look: head to the left, up: lifts his chest, one: lets go with the right hand and wipes his forehead"""

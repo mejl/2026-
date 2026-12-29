@@ -217,3 +217,6 @@
   * LOOK WHEN DRAWN: join 4531/4532 (new/old), the whole of night 0 and 1 in motion, 4418-4435, 4157-4171
   * known and left: main cable through the pirate ship's sail, cables stay up when the tower falls (4326-4360), whale through hangers (3858-3896), hanger through the shark (3692-3697), no tail visible on the shark in the spray, nobody on the pirate ship, brown broken bridge pieces, end of the wave (4558-4574)
   * safety copy: refresh when the new bridge pictures exist (it still holds the old ones)
+- 29 Dec 13:30 (Swedish time): the HALO was only a glowing stick when the camera was level with it. New helper cast.halofix (runs inside kit.mirror, as soon as the camera is known): a shot with halo=1 / halo=-1 tips the ring towards the camera (upper / lower side), never less open than ~17 degrees. Set in night 0,1 (1), final A,B,C,E,G,H (-1), church 3 (-1), 6, 8 (1). Measured all shots of night, final and church (t/hm.py). Not measured: the memories (look when drawn).
+  * night 1 is drawn again from the start (old: r_stick29/), order in the queue now: night 0, 1, 2, 3, then sea repairs
+  * new window glass checked in final and church: good

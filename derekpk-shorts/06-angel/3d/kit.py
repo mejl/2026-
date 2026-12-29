@@ -168,8 +168,10 @@ def cutmirror(car):
         if not cut: continue
         q=link(bpy.data.objects.new('mirror',o.data.copy())); q.parent=o.parent; q.matrix_local=o.matrix_local.copy(); car.mir.append(q)
         for x,keep in ((o,False),(q,True)): b=bmesh.new(); b.from_mesh(x.data); b.verts.ensure_lookup_table(); bmesh.ops.delete(b,geom=[v for v in b.verts if (v.index in cut)!=keep],context='VERTS'); b.to_mesh(x.data); b.free()
+HALOFIX=[None]                                                    # cast.py puts halofix here: it runs in every pose, as soon as the camera is known
 def mirror(k,p):
     """k: the words of a shot, p: camera. From farther outside the mirror (and the little cross on it) is gone, decided once for the whole shot"""
+    if HALOFIX[0]: HALOFIX[0](k,p)
     c=CARNOW[0]
     if not c or not getattr(c,'mir',None): return
     if '_mir' not in k: k['_mir']=k['mir'] if 'mir' in k else bool(k.get('inside')) or (V(p)-c.at((.5,0,1.3))).length<2.3
